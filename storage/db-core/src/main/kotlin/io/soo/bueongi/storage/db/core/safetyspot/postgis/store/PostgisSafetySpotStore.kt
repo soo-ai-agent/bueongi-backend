@@ -152,25 +152,6 @@ class PostgisSafetySpotStore(
         return appended
     }
 
-    // 배포 CDN 파일은 그 종류에 업로드가 없을 때만 쓴다(업로드가 CDN 을 대신한다).
-    // 돌려주는 값은 바꿨는지다. 업로드가 있으면 바꾸지 않고 false 다. 서버가 켜질 때만 불려 업로드와 겹치지 않는다.
-    fun replaceCdnUnlessUploaded(type: SafetySpotType, points: List<SafetySpotPoint>): Boolean {
-        val params: MapSqlParameterSource =
-            MapSqlParameterSource()
-                .addValue("type", type.cdnType)
-                .addValue("source", UPLOAD_SOURCE)
-        val hasUpload: Boolean? = jdbc.queryForObject(EXISTS_SLICE_SQL, params, Boolean::class.java)
-        if (hasUpload == true) {
-            return false
-        }
-        transactions.executeWithoutResult {
-            deleteSlice(type, CDN_SOURCE)
-            insertPoints(type, CDN_SOURCE, points)
-            saveSliceRecord(type, CDN_SOURCE, points.size)
-        }
-        return true
-    }
-
     private fun findNear(type: SafetySpotType, wkt: String, meters: Double): List<SafetySpotPoint> {
         val params: MapSqlParameterSource =
             MapSqlParameterSource()
@@ -324,8 +305,5 @@ class PostgisSafetySpotStore(
         const val SAVE_SLICE_SQL: String =
             "INSERT INTO safety_spot_slice (type, source, row_count, saved_at) VALUES (:type, :source, :rowCount, :savedAt) " +
                 "ON CONFLICT (type, source) DO UPDATE SET row_count = EXCLUDED.row_count, saved_at = EXCLUDED.saved_at"
-
-        const val EXISTS_SLICE_SQL: String =
-            "SELECT EXISTS (SELECT 1 FROM safety_spot_slice WHERE type = :type AND source = :source)"
     }
 }
