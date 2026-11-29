@@ -1,7 +1,6 @@
 # 치안시설(경찰): 데이터 수집과 표시
 
-지구대, 파출소, 치안센터 데이터가 어디서 와서 어떻게 저장되고 어디에 보이는지 정리한다. 여러 시설에 공통인 저장 구조는
-[DATA_STORAGE.md](../DATA_STORAGE.md)를 본다.
+지구대, 파출소, 치안센터 데이터가 어디서 와서 어떻게 저장되고 어디에 보이는지 정리한다. 여러 시설에 공통인 저장 구조는 [DATA_STORAGE.md](../DATA_STORAGE.md)를 본다.
 
 > 기준: 2026-11-25, 브랜치 `feat/nearby-safety-spot-counts`<br>
 > 건수: `data/source` 원본을 실제 업로드 파서로 읽어 센 값
@@ -45,11 +44,11 @@
 ```mermaid
 flowchart LR
     subgraph 수집
-        A1["경로 요청 후 백그라운드<br/>전국 1회"]
+        A1["관리자가 외부 API 받기 실행<br/>전국"]
         A2["관리자 CSV 업로드<br/>좌표가 있는 파일만"]
     end
     subgraph 저장
-        B1["DB safety_spot<br/>source=api:nationwide, 90일"]
+        B1["DB safety_spot<br/>source=api:nationwide"]
         B2["DB safety_spot<br/>source=upload"]
         C["공간 질의<br/>PostGIS"]
     end
@@ -69,19 +68,19 @@ flowchart LR
     C --> E4
 ```
 
-- 외부 API는 경로 요청이 처음 들어올 때 전국을 한 번 받아 DB의 `api:nationwide` 조각으로 넣는다. 그 조각의 저장
-  시각(`safety_spot_slice.saved_at`)이 90일 안이면 부르지 않고, 실패하면 10분 동안 다시 부르지 않는다.
+- 외부 API는 관리자가 받기를 실행할 때만 부른다(`POST /api/admin/safety-spots/police/fill`). 전국을 받아 DB의 `api:nationwide` 조각에 없는 좌표만 추가한다.
+  같은 좌표(소수 5자리)의 치안시설이 이미 있으면 넣지 않는다.
 - 경로 마커에 전화번호가 함께 나간다(`SafetySpotPoi.phone`). 다른 시설은 전화번호가 빈 문자열이다.
 
 ## 읽는 규칙
 
 - 외부 API 좌표는 평면좌표라 위경도로 바꾼다. 바꾼 결과가 한국 범위 밖이면 버린다. 값 없음을 뜻하는 `-`는 빈 값으로 본다.
-- 업로드 규격(`PoliceCsvFormat`)은 `위도`, `경도`나 `X좌표`, `Y좌표`(EPSG:5179)를 찾는다. 이름은 `시설명` 또는
-  `관서명`, 주소는 `주소` 또는 `소재지도로명주소`, 전화는 `전화번호`를 쓴다.
+- 업로드 규격(`PoliceCsvFormat`)은 `위도`, `경도`나 `X좌표`, `Y좌표`(EPSG:5179)를 찾는다. 이름은 `시설명` 또는 `관서명`, 주소는 `주소` 또는 `소재지도로명주소`, 전화는
+  `전화번호`를 쓴다.
 
 ## 갱신 방법
 
-따로 할 일이 없다. 90일이 지나면 다음 경로 요청 때 다시 받는다. 생활안전지도의 갱신 주기가 1년이라 충분하다.
+관리자가 외부 API 받기를 다시 실행한다. 생활안전지도의 갱신 주기가 1년이다. 새로 생긴 시설만 추가되고, 없어진 시설은 지워지지 않는다.
 
 ## 알아둘 점
 

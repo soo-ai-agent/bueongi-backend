@@ -1,7 +1,6 @@
 # 외부 서비스: 언제, 무엇이, 어떻게 불리나
 
-처음 보는 사람을 위한 지도다. 이 서버가 바깥과 주고받는 모든 접점을 **켜질 때, 켜진 뒤 백그라운드, 요청이 올 때** 세
-시점으로 나눠 적는다.
+처음 보는 사람을 위한 지도다. 이 서버가 바깥과 주고받는 모든 접점을 **켜질 때, 켜진 뒤 백그라운드, 요청이 올 때** 세 시점으로 나눠 적는다.
 
 > 원천별 상세(인증, 쿼터, 필드)는 bueongi-service 저장소의 `docs/external-api-catalog.md`,
 > 위치 공유 설계는 [`LOCATION_SHARING_DESIGN.md`](LOCATION_SHARING_DESIGN.md), 저장 구조는
@@ -9,13 +8,13 @@
 
 ## 한눈 요약
 
-**켜질 때 외부 API 호출은 없다.** 기동 중에 바깥과 닿는 것은 우리 인프라인 PostgreSQL 뿐이다(Flyway 마이그레이션). Redis 는 첫 사용 때 연결한다.
-외부 API(Tmap, 공공데이터 4종)는 전부 **사용자 요청이 있어야** 불린다.
+**켜질 때 외부 API 호출은 없다.** 기동 중에 바깥과 닿는 것은 우리 인프라인 PostgreSQL 뿐이다(Flyway 마이그레이션). Redis 는 첫 사용 때 연결한다. 외부 API 는 전부 **요청이
+있어야** 불린다. Tmap 은 사용자 요청이, 공공데이터 4종은 관리자의 받기 실행이 부른다.
 
 ```text
 켜질 때        PostgreSQL 연결, Flyway  <- 외부 API 없음
 켜진 뒤        주기적으로 도는 작업 없음
-요청이 올 때   Tmap(경로, 장소 검색), 경로 요청 뒤 공공데이터 4종(뒤에서 채우기)
+요청이 올 때   Tmap(경로, 장소 검색), 관리자가 실행한 공공데이터 4종 받기
 ```
 
 운영 알림은 앱이 보내지 않는다. 서버의 로그 감시가 ERROR 로그와 5xx 요청 로그를 보고 알린다.
@@ -39,12 +38,13 @@
 flowchart LR
     subgraph 사용자
         FE[웹, 모바일 앱]
+        AD[관리자 웹]
     end
     subgraph 백엔드["백엔드"]
         RC[core-route]
         PC[core-place]
         SH[core-share]
-        SS[core-safety-spot<br/>SafetySpotFillTrigger]
+        SS[core-safety-spot<br/>SafetySpotFillService]
         TM[client-tmap]
         TP[client-tmap-place]
         PUB[공공데이터 clients 4종]
@@ -57,14 +57,14 @@ flowchart LR
     end
 
     FE -->|경로 요청| RC --> TM -->|POST| TMAP
-    RC -. 경로가 정해지면 .-> SS --> PUB -->|GET| GOV
+    AD -->|시설 받기 실행| SS --> PUB -->|GET| GOV
     FE -->|장소 검색| PC --> TP -->|GET| TMAP
     FE -->|위치 공유| SH --> REDIS
     RC -->|공간 질의| PG
-    SS -->|받은 지역 저장| PG
+    SS -->|없는 좌표만 추가| PG
 ```
 
-- **실선**은 요청이 있을 때만 흐르는 호출, **점선**은 뒤에서 이어지는 작업이다.
+- 모든 선은 요청이 있을 때만 흐르는 호출이다. 뒤에서 이어지는 작업은 없다.
 - 켜질 때 외부 API 로 나가는 것은 없다. DB 만 연결한다.
 
 ## 1. 켜질 때: 기동 타임라인
@@ -85,78 +85,70 @@ main() 시작
   └─ 3. 포트 오픈        기본 8080, local 프로파일 8119. "Started" 로그
 ```
 
-**기동 때는 외부 API 를 부르지 않는다.** 부팅을 외부 API 지연에 묶지 않기 위해서다. 기본 시설 데이터는 관리자가 올린 CSV(DB 에
-저장)로 들어오고, 모자란 부분은 **경로 요청이 닿을 때 뒤에서 받는다**(2절).
-저장 위치와 적재 순서는 [`DATA_STORAGE.md`](DATA_STORAGE.md)에 있다.
+**기동 때는 외부 API 를 부르지 않는다.** 부팅을 외부 API 지연에 묶지 않기 위해서다. 기본 시설 데이터는 관리자가 올린 CSV(DB 에 저장)로 들어오고, 모자란 부분은 **관리자가 외부 API 받기를
+실행해 채운다**(2절). 저장 위치와 적재 순서는 [`DATA_STORAGE.md`](DATA_STORAGE.md)에 있다.
 
 ## 2. 켜진 뒤: 백그라운드
 
-기동 뒤 주기적으로 도는 작업은 없다. 뒤에서 도는 것은 `SafetySpotFillTrigger` 하나이고, 경로 요청이 성공할 때마다
-공공데이터 API 4종(아래)을 부른다. 전용 `safety-spot-fill` 스레드 하나에서만 돌고, **요청 스레드를 막지 않는다.**
+기동 뒤 주기적으로 도는 작업도, 요청 뒤에 이어 도는 작업도 없다. 공공데이터 API 4종은 관리자가 받기를 실행할 때만 부른다.
 
-### 안심시설 뒤에서 채우기: `SafetySpotFillTrigger`
+### 안심시설 받기: `SafetySpotFillService`
 
-`RouteOptionService`가 경로를 정하면 첫 기본 경로의 좌표열을 넘긴다. 트리거는 그 경로를 따라 2km 간격으로 최대 12개 점을
-골라, 그 점이 닿은 곳의 데이터를 뒤에서 받아 채운다. 파일로 안 들어오는 종류만 해당한다. 이번 응답은 지금 있는 것으로
-나가고, 다음 요청부터 채워진 데이터가 보인다.
+관리자가 `POST /api/admin/safety-spots/{type}/fill`을 부르면 `SafetySpotFillService`가 종류에 맞는 `*FillService`를 고른다. 파일로 안 들어오는 종류만
+해당한다. 클라이언트는 한 번 불리면 외부 API 를 한 쪽만 부른다. 몇 쪽을 받을지는 관리자가 `maxCalls`로 정하고, `SafetySpotFillService`가 쪽마다 진행 위치를 DB 에 남겨 다음
+실행이 이어 받는다. 응답은 이번에 부른 횟수, 받은 건수, 저장한 건수, 중복으로 뺀 건수, 다음에 받을 쪽이다.
 
-| 종류             | 클라이언트                      | 받는 단위                   | 다시 받기 |
-|------------------|---------------------------------|-----------------------------|-----------|
-| 보안등           | `client-datagokr-security-lamp` | 자치단체 하나(`instt_code`) | 90일 뒤   |
-| 가로등           | `client-safetydata-street-lamp` | 전국 한 덩이                | 90일 뒤   |
-| 치안시설         | `client-safemap`                | 전국 한 덩이                | 90일 뒤   |
-| 아동안전지킴이집 | `client-safe182`                | 지도 격자 한 칸(0.1도)      | 90일 뒤   |
+| 종류             | 클라이언트                      | 받는 범위(`scope`)                                         |
+|------------------|---------------------------------|------------------------------------------------------------|
+| 보안등           | `client-datagokr-security-lamp` | 전국 또는 자치단체 하나(`instt_code`)                      |
+| 가로등           | `client-safetydata-street-lamp` | 전국만                                                     |
+| 치안시설         | `client-safemap`                | 전국만                                                     |
+| 아동안전지킴이집 | `client-safe182`                | 전국(범위 없이 쪽 순서) 또는 자치단체 하나(CCTV 들의 범위) |
 
-- 가로등 API 는 지역 조건을 받지 않는다. 전량이 2페이지라 싸다.
-- 치안시설은 전량 4페이지이고 원천 갱신주기가 1년이다.
-- 지킴이집 원천은 사각 범위만 받고 일일 조회 한도(`result=80`)가 있다. 그래서 0.1도(약 11km) 격자 칸 단위로 받는다.
-- 키가 비어 있으면 그 종류는 건너뛴다(`isEnabled = false`).
-- 다시 받는 주기는 `bueongi.facility.region-cache-ttl-days`(기본 90)다.
+- 가로등 API 는 지역 조건을 받지 않는다. 전량은 1,000건씩 2,254쪽이다(2026-11-28 실측). `maxCalls` 상한이 100이라 다 받으려면 23번 넘게 실행해야 한다.
+- 치안시설은 전량 3쪽이고(2026-11-28 실측) 원천 갱신주기가 1년이다.
+- 지킴이집 원천은 사각 범위만 받고 일일 조회 한도(`result=80`)가 있다. 자치단체를 고르면 그 자치단체 CCTV 들이 놓인 사각 범위 하나로 묻는다. 전국은 범위를 주지 않고 쪽 번호 순서로 받는다.
+  100건씩 108쪽이다(2026-11-28 실측).
+- 키가 비어 있으면(`isEnabled = false`) 503 `FILL_SOURCE_DISABLED`로 응답한다.
+- 다시 받는 주기는 없다. 다 받은 범위는 관리자가 `restart=true`로 실행할 때만 처음부터 다시 받는다.
 
-**이미 가진 자치단체는 받지 않는다.** 보안등은 받기 전에 DB 에 그 자치단체 데이터가 있는지 먼저 본다. 업로드한 CSV 로
-이미 들어온 자치단체가 여기 걸린다. 안 그러면 CSV 와 똑같은 데이터를 위해 자치단체마다 수십 회를 쓴다(창녕 실측: CSV
-10,041 = API 10,041).
+**이미 있는 좌표는 저장하지 않는다.** 같은 종류에 좌표 소수 5자리(약 1.1m)가 같은 시설이 DB 에 있으면 그 행은 넣지 않는다. CDN, 업로드, 전에 받은 API 데이터를 모두 본다. 전에 받은 API
+데이터는 지우지 않는다.
 
-받은 것은 DB `safety_spot`에 `source = api:<지역코드>` 조각으로 들어가고, 받은 시각은 `safety_spot_slice.saved_at`에
-남는다. 0건이어도 기록한다. 가로등과 치안시설은 지역이 없어 코드 자리에 `nationwide`를, 지킴이집은 격자 칸 번호를 쓴다.
-실패하면 `log.warn` 한 줄을 남기고 기존 데이터를 유지하되 **10분 냉각** 후에만 다시 시도한다. 원천 장애 중 요청마다
-실패 호출이 반복되지 않게 하려는 것이다(`FillFailureCooldown`).
+받은 것은 DB `safety_spot`에 `source = api:<지역 키>` 조각으로 들어간다. 가로등과 치안시설은 `nationwide`, 보안등은 시설마다의 자치단체 코드, 지킴이집은 받기를 실행한 범위를
+쓴다. 원천 호출이 실패하면 그 쪽은 넣지 않고 502 `FILL_FAILED`로 응답한다. 쪽마다 저장하므로 그 앞 쪽까지는 들어가 있고, 다시 실행하면 실패한 쪽부터 받는다.
 
 ## 3. 요청이 올 때: 외부 서비스별
 
 ### Tmap 보행 경로: `clients:client-tmap`
 
 - **언제**: 사용자가 경로 비교를 요청할 때만 부른다(`POST /api/routes`).
-- **안 되면**: 경로 후보가 하나도 없으면 503 `ROUTE_SEARCH_UNAVAILABLE`로 응답한다. 폴백 경로는 없다. 서버는 죽지
-  않는다.
-- 응답 본문에 NUL(0x00)이 섞여 오는 실측 사례가 있어 문자열로 받아 다듬은 뒤 파싱한다(`sanitizeTmapJson`,
-  `TmapResponseText.kt`).
+- **안 되면**: 경로 후보가 하나도 없으면 503 `ROUTE_SEARCH_UNAVAILABLE`로 응답한다. 폴백 경로는 없다. 서버는 죽지 않는다.
+- 응답 본문에 NUL(0x00)이 섞여 오는 실측 사례가 있어 문자열로 받아 다듬은 뒤 파싱한다(`sanitizeTmapJson`, `TmapResponseText.kt`).
 
 ### Tmap POI 장소 검색: `clients:client-tmap-place`
 
-- **언제**: 장소 검색 요청일 때만 부른다(`GET /api/places/search?keyword=...`). 키는 경로와 같은 `bueongi.tmap.app-key`
-  (`client-tmap.yml`, `TMAP_APP_KEY`)다.
-- **안 되면**: 호출 실패는 503 `PLACE_SEARCH_UNAVAILABLE`로 이어진다. 키가 비어 있어도 호출은 나가고 Tmap 이 거부해
-  같은 길을 탄다. 폴백 결과는 없다.
+- **언제**: 장소 검색 요청일 때만 부른다(`GET /api/places/search?keyword=...`). 키는 경로와 같은 `bueongi.tmap.app-key` (`client-tmap.yml`,
+  `TMAP_APP_KEY`)다.
+- **안 되면**: 호출 실패는 503 `PLACE_SEARCH_UNAVAILABLE`로 이어진다. 키가 비어 있어도 호출은 나가고 Tmap 이 거부해 같은 길을 탄다. 폴백 결과는 없다.
 
 ### 공공데이터 4종: 안심시설 채우기
 
-- **언제**: 경로 요청이 성공한 뒤 `SafetySpotFillTrigger`가 뒤에서 부른다(2절).
-- **안 되면**: 기존 데이터를 유지하고 종류별 `*FillService`가 `log.warn` 한 줄을 남긴다. 받았는데 좌표가 하나도
-  없을 때도 `log.warn` 한 줄이다. 사용자 응답에는 영향이 없다.
+- **언제**: 관리자가 받기를 실행할 때만 부른다(2절).
+- **안 되면**: 기존 데이터를 유지하고 관리자에게 502 `FILL_FAILED`(키가 없으면 503 `FILL_SOURCE_DISABLED`)로 응답한다. 사용자 요청에는 영향이 없다.
 
 ### PostgreSQL 안심시설 저장: `storage:db-safety-spot`
 
-- **언제**: 켜질 때(Flyway, CDN 반영), 경로와 주변 시설 조회마다(공간 질의), 업로드와 API 지역 채우기 때(조각 교체).
+- **언제**: 켜질 때(Flyway, CDN 반영), 경로와 주변 시설 조회마다(공간 질의), 업로드(조각 교체)와 외부 API 받기(추가) 때.
 - **안 되면**: 기동이 실패한다. 실행 중 끊기면 안심시설을 쓰는 API 가 오류를 낸다.
-- 외부 "API"라기보다 우리 인프라다. 접속은 `BUEONGI_DB_URL`, `BUEONGI_DB_USERNAME`, `BUEONGI_DB_PASSWORD`이고
-  (`db-safety-spot.yml`), 저장 구조는 [`DATA_STORAGE.md`](DATA_STORAGE.md)에 있다.
+- 외부 "API"라기보다 우리 인프라다. 접속은 `BUEONGI_DB_URL`, `BUEONGI_DB_USERNAME`, `BUEONGI_DB_PASSWORD`이고 (`db-safety-spot.yml`), 저장
+  구조는 [`DATA_STORAGE.md`](DATA_STORAGE.md)에 있다.
 
 ### Redis 위치 공유 저장: `storage:db-share`
 
 - **언제**: 공유 세션 읽기/쓰기마다(필수).
-- **안 되면**: 위치 공유 API 만 503(`LocationStoreUnavailableException`, 코드 `SHARE_STORE_UNAVAILABLE`)을 돌려주고
-  ERROR 로그를 남긴다(`ShareStoreAdvice`). 서버 기동과 다른 API 는 영향이 없다.
+- **안 되면**: 위치 공유 API 만 503(`LocationStoreUnavailableException`, 코드 `SHARE_STORE_UNAVAILABLE`)을 돌려주고 ERROR 로그를
+  남긴다(`ShareStoreAdvice`). 서버 기동과 다른 API 는 영향이 없다.
 - 외부 "API"라기보다 우리 인프라다. 연결은 Spring Boot 자동구성(`spring.data.redis.url`)이 첫 사용 때 맺는다.
 
 ## 4. 한 호출의 해부: 코드가 실제로 하는 일
@@ -169,21 +161,18 @@ main() 시작
                                      └──> 공공데이터 clients 4종 (clone().build())
 ```
 
-- **타임아웃은 yml 한 곳에서 전부 적용된다**(`application.yml`의 `spring.http.client`): 연결 3초
-  (`BUEONGI_HTTP_CONNECT_TIMEOUT`), 응답 10초(`BUEONGI_HTTP_READ_TIMEOUT`). 미설정이면 무한대라, 외부가 느려지는
-  "슬로우 장애"에서 우리 스레드가 전부 잡혀 전체 장애로 번진다.
-- **키는 생성자에서 주입**받는다(`@Value`). 경로와 공공데이터 클라이언트는 키가 비어 있으면 `isEnabled = false`라
-  **호출 자체를 안 한다.** 장소 검색 클라이언트에는 이 게이트가 없다(3절).
+- **타임아웃은 yml 한 곳에서 전부 적용된다**(`application.yml`의 `spring.http.client`): 연결 3초 (`BUEONGI_HTTP_CONNECT_TIMEOUT`), 응답
+  10초(`BUEONGI_HTTP_READ_TIMEOUT`). 미설정이면 무한대라, 외부가 느려지는 "슬로우 장애"에서 우리 스레드가 전부 잡혀 전체 장애로 번진다.
+- **키는 생성자에서 주입**받는다(`@Value`). 경로와 공공데이터 클라이언트는 키가 비어 있으면 `isEnabled = false`라 **호출 자체를 안 한다.** 장소 검색 클라이언트에는 이 게이트가
+  없다(3절).
 - **통신 응답 모양(JSON 구조)은 clients 모듈 밖으로 안 나간다.**
-  - 경로: 클라이언트가 외부 JSON 을 자기 타입(`TmapRoute`)으로 받아 내보내고, core 의 경계 한 곳(`RouteFinder`)이
-    도메인 모델 `RouteCandidate`, `NavigationStep`으로 바꾼다. Tmap 을 아는 core 파일은 그 하나다
-    (`RouteTmapBoundaryTest`가 지킨다).
-  - 장소: core 는 Tmap 을 모른다. 계약 모듈 `clients:client-place`의 `PlaceSearchClient`, `Place`만 알고,
-    `clients:client-tmap-place`의 `TmapPlaceClient`가 그 계약을 구현한다. 공급자를 바꾸면 계약을 구현한 새 clients
-    모듈을 만들고 `core-app`의 의존 한 줄(새 모듈이 자기 yml 을 가지면 `application.yml` import 한 줄도)을 바꾼다. core
-    와 core 의 테스트는 그대로다.
-  - 장소 구현을 경로용 `client-tmap`과 다른 모듈에 둔 이유: `client-tmap`은 `core-route` 때문에 늘 클래스패스에 남아, 그
-    안에 장소 구현이 있으면 새 공급자와 `PlaceSearchClient` 빈이 둘이 되어 부팅이 멈춘다.
+  - 경로: 클라이언트가 외부 JSON 을 자기 타입(`TmapRoute`)으로 받아 내보내고, core 의 경계 한 곳(`RouteFinder`)이 도메인 모델 `RouteCandidate`,
+    `NavigationStep`으로 바꾼다. Tmap 을 아는 core 파일은 그 하나다 (`RouteTmapBoundaryTest`가 지킨다).
+  - 장소: core 는 Tmap 을 모른다. 계약 모듈 `clients:client-place`의 `PlaceSearchClient`, `Place`만 알고, `clients:client-tmap-place`의
+    `TmapPlaceClient`가 그 계약을 구현한다. 공급자를 바꾸면 계약을 구현한 새 clients 모듈을 만들고 `core-app`의 의존 한 줄(새 모듈이 자기 yml 을 가지면
+    `application.yml` import 한 줄도)을 바꾼다. core 와 core 의 테스트는 그대로다.
+  - 장소 구현을 경로용 `client-tmap`과 다른 모듈에 둔 이유: `client-tmap`은 `core-route` 때문에 늘 클래스패스에 남아, 그 안에 장소 구현이 있으면 새 공급자와
+    `PlaceSearchClient` 빈이 둘이 되어 부팅이 멈춘다.
 
 ### Tmap 경로: 요청 한 번의 여정
 
@@ -232,7 +221,6 @@ RouteOptionService.find(요청)
   └─ RouteFinder.find ──> 옵션 3종("추천 0", "대로우선 4", "최단 10")을 하나씩, TmapRouteClient.fetch 최대 3회
   └─ RouteFinder.findSafer ──> 경유지 계획(단일 3 + 쌍 1)마다 옵션 0 + passList 로 fetch 최대 4회
                                (reroute=true 면 건너뛴다. 요청 한 건에 최대 7회, 순차 호출)
-  └─ SafetySpotFillTrigger.onRoutePlanned(첫 기본 경로) ──> 안심시설 채우기(뒤에서, 2절)
 
 TmapRouteClient.fetch(출발, 도착, 도착 이름, 옵션, 경유지): 한 번에 POST 하나
     1. 키 확인        appKey 가 비어 있으면(isEnabled=false) 호출하지 않고 null
@@ -249,9 +237,9 @@ TmapRouteClient.fetch(출발, 도착, 도착 이름, 옵션, 경유지): 한 번
     7. 성공한 경로만  캐시에 저장한다. null 은 저장하지 않아 다음 요청이 다시 부른다
 ```
 
-`RouteFinder`가 받은 `TmapRoute`를 `RouteCandidate`로 바꾸고, null 인 옵션은 후보에서 뺀다. 세 옵션이 **전부** null 이면
-`RouteOptionService`가 `RouteSearchUnavailableException`을 던져 503 `ROUTE_SEARCH_UNAVAILABLE`("지금은 경로를 찾을 수
-없습니다")로 응답한다. 폴백 경로는 만들지 않는다. 요청 로그에는 상태 코드 503 이 실린 줄이 남는다.
+`RouteFinder`가 받은 `TmapRoute`를 `RouteCandidate`로 바꾸고, null 인 옵션은 후보에서 뺀다. 세 옵션이 **전부** null 이면 `RouteOptionService`가
+`RouteSearchUnavailableException`을 던져 503 `ROUTE_SEARCH_UNAVAILABLE`("지금은 경로를 찾을 수 없습니다")로 응답한다. 폴백 경로는 만들지 않는다. 요청 로그에는
+상태 코드 503 이 실린 줄이 남는다.
 
 ### 장소 검색: 계약에서 호출까지
 
@@ -268,8 +256,7 @@ PlaceSearchService.search(키워드)          <- core 는 PlaceSearchClient 계�
 
 ### 운영 알림: 앱은 로그만 남긴다
 
-운영 알림은 앱이 보내지 않는다. 서버의 로그 감시가 ERROR 로그와 5xx 요청 로그를 보고 알린다. 앱이 할 일은 그 감시가
-읽을 줄을 빠뜨리지 않고 남기는 것이다.
+운영 알림은 앱이 보내지 않는다. 서버의 로그 감시가 ERROR 로그와 5xx 요청 로그를 보고 알린다. 앱이 할 일은 그 감시가 읽을 줄을 빠뜨리지 않고 남기는 것이다.
 
 | 상황                      | 레벨    | 남기는 곳             | 로그                                       |
 |---------------------------|---------|-----------------------|--------------------------------------------|
@@ -278,7 +265,7 @@ PlaceSearchService.search(키워드)          <- core 는 PlaceSearchClient 계�
 | 4xx, 5xx 응답             | `WARN`  | `RequestLogFilter`    | 상태 코드가 실린 요청 로그 한 줄           |
 | 장소 검색 실패            | `WARN`  | `PlaceSearchService`  | `외부 장소 검색 실패`로 시작하는 줄        |
 | Tmap 경로 후보 하나 실패  | `WARN`  | `TmapRouteClient`     | `tmap 호출 실패`로 시작하는 줄             |
-| 시설 수집 실패, 좌표 없음 | `WARN`  | 종류별 `*FillService` | 종류 이름과 범위가 실린 한 줄              |
+| 시설 받기 실패            | `WARN`  | 공공데이터 클라이언트 | 원천 이름과 실패한 쪽 번호가 실린 한 줄    |
 
 - 로그에는 예외 클래스 이름까지만 남긴다. 스택과 예외 메시지에는 인증키가 실린 외부 URL 이 섞여 올 수 있다.
 - 시설 수집 실패와 좌표 없음을 보여 주던 관리자 화면은 없다. 확인은 로그로 한다.
@@ -315,4 +302,4 @@ curl -s localhost:8119/api/health
 | Redis          | 안 부름(첫 사용 때 연결) | 공유 세션 읽기/쓰기  | 위치 공유 API 503                    |
 | Tmap 경로      | 안 부름                  | 경로 요청            | 503                                  |
 | Tmap 장소      | 안 부름                  | 장소 검색 요청       | 503                                  |
-| 공공데이터 4종 | 안 부름                  | 경로 요청 뒤(뒤에서) | 기존 데이터 유지                     |
+| 공공데이터 4종 | 안 부름                  | 관리자의 받기 실행   | 기존 데이터 유지, 관리자에게 502     |

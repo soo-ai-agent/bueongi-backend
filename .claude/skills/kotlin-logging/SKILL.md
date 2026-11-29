@@ -89,7 +89,7 @@ log.error("결제 승인 실패 orderId={}", orderId, e)   // e.message 가 아�
 | 처리되지 않은 실패(500)            | `ERROR`            | `ApiControllerAdvice` 의 `미처리 예외` 줄              |
 | 저장소 장애로 내는 503             | `ERROR`            | `core-share` 의 `ShareStoreAdvice` 의 `미처리 예외` 줄 |
 | 모든 요청의 결과(상태 코드)        | 4xx, 5xx 는 `WARN` | `core-common` 의 `RequestLogFilter` 요청 로그 한 줄    |
-| 외부 수집 실패, 받았는데 좌표 없음 | `WARN`             | `core-safety-spot` 의 종류별 `*FillService` 한 줄      |
+| 외부 수집 실패                     | `WARN`             | `clients/client-*` 의 공공데이터 클라이언트 한 줄      |
 
 - **처리되지 않은 실패는 `ERROR` 로 남긴다.** 예외를 직접 받아 5xx 로 바꾸는 advice 를 새로 만들면 그 자리에서
   `ERROR` 한 줄을 남긴다. `WARN` 이하로 남기면 감시가 장애로 보지 않는다.
@@ -97,7 +97,7 @@ log.error("결제 승인 실패 orderId={}", orderId, e)   // e.message 가 아�
 - **예외를 조용히 삼키지 않는다.** 잡아서 기본값이나 `null` 로 넘어가는 자리는 무엇이 실패했고 어떻게 넘어갔는지
   `WARN` 한 줄을 남긴다. 빈 `catch` 는 고장을 정상으로 보이게 한다.
 - **비밀값을 로그에 넣지 않는다.** 외부 호출 실패는 스택과 예외 메시지에 인증키가 실린 URL 이 섞여 올 수 있다.
-  그런 자리는 예외를 통째로 넘기지 않고 종류(`e.javaClass.simpleName`)까지만 남긴다(두 advice 와 `SafetySpotFillTrigger` 가 그렇게 한다).
+  그런 자리는 예외를 통째로 넘기지 않고 종류(`e.javaClass.simpleName`)까지만 남긴다(두 advice 와 공공데이터 클라이언트가 그렇게 한다).
 - 앱 안에 Slack 발송, 알림 인터페이스, 알림용 이벤트 리스너를 만들지 않는다. 사람을 부르는 일은 로그 감시의 몫이다.
 - `ERROR` 를 남발하면 알림이 무뎌진다. 4xx 는 `ERROR` 가 아니다.
 

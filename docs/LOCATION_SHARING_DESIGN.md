@@ -1,7 +1,7 @@
 # bueongi backend 위치 공유(보호자) 서버 설계와 구현 노트
 
-귀가 중인 사용자의 실시간 위치를 보호자가 로그인 없이 보는 위치 공유 서버의 설계 배경, 저장 모델, 코드 배치와 운영
-정책을 정리한다. 요청과 응답의 상세 형태는 [`API.md`](API.md)의 `/share` 절이 단일 레퍼런스다.
+귀가 중인 사용자의 실시간 위치를 보호자가 로그인 없이 보는 위치 공유 서버의 설계 배경, 저장 모델, 코드 배치와 운영 정책을 정리한다. 요청과 응답의 상세 형태는 [`API.md`](API.md)의
+`/share` 절이 단일 레퍼런스다.
 
 > 상태: MVP 구현 완료(2026-06-19). 2026-11-25 저장소를 Redis 하나로 통일(DB와 인메모리 폴백 제거).<br>
 > 출발점: 칸반 태스크 `cdb5314d [Backend/Server] Redis 기반 위치 공유 최소 서버 설계/구현`(label `safe-return-mvp`)
@@ -9,22 +9,19 @@
 ## 1. 배경과 요구
 
 - bueongi는 안심 귀가 앱이다. 위치 공유를 뺀 기존 API(장소 검색, 경로 비교, 주변 안심시설)는 상태를 저장하지 않는다.
-- 요구(태스크 cdb5314d): 사용자가 토큰 URL을 외부 메신저로 공유하면 보호자가 로그인 없이 실시간 위치를 5초 폴링으로
-  조회하는 최소 서버.
-- 시간에 따라 변하는 라이브 위치(상태 있음)라 기존 도메인과 성격이 다르다. 만료(TTL)를 강제할 수 있는 저장소(Redis)가
-  맞다.
+- 요구(태스크 cdb5314d): 사용자가 토큰 URL을 외부 메신저로 공유하면 보호자가 로그인 없이 실시간 위치를 5초 폴링으로 조회하는 최소 서버.
+- 시간에 따라 변하는 라이브 위치(상태 있음)라 기존 도메인과 성격이 다르다. 만료(TTL)를 강제할 수 있는 저장소(Redis)가 맞다.
 
 ## 2. 설계 원칙
 
-1. `/share` prefix와 공통 에러 계약 재사용: 보호자가 브라우저로 여는 공개 URL이라 `/api`와 분리한다. 좌표 오류는
-   `core-common`의 `ApiControllerAdvice`가 내는 RFC 7807 + `code`(400) 그대로다. 토큰 없음/만료와 `owner_secret`
-   불일치는 404 `SHARE_SESSION_NOT_FOUND`로 같게 응답한다. CORS는 `/api/**` 정책을 `/share/**`에도 적용한다.
-2. 개인정보 최소화와 비식별 토큰: 계정이나 전화번호 대신 추측할 수 없는 128-bit URL-safe 랜덤 `token`(22자)으로만
-   식별한다(링크 공유 모델). 쓰기 요청은 생성 때만 받는 `owner_secret`으로 소유자를 확인한다.
-3. 자동 만료(TTL): 상한 TTL 1~3시간이라 공유를 끄지 않아도 시간이 지나면 위치가 사라진다(무기한 추적 금지). 사용자가
-   먼저 끝내려면 `POST /share/{token}/end`를 쓴다.
-4. Redis 필수: 위치 공유는 Redis에만 저장한다. 연결이 끊기면 위치 공유 API만 503 `SHARE_STORE_UNAVAILABLE`을 내고 서버
-   기동과 다른 API는 영향이 없다. 보호자 지도는 지도 SDK 키가 필요 없다(Leaflet과 OpenStreetMap).
+1. `/share` prefix와 공통 에러 계약 재사용: 보호자가 브라우저로 여는 공개 URL이라 `/api`와 분리한다. 좌표 오류는 `core-common`의 `ApiControllerAdvice`가 내는
+   RFC 7807 + `code`(400) 그대로다. 토큰 없음/만료와 `owner_secret` 불일치는 404 `SHARE_SESSION_NOT_FOUND`로 같게 응답한다. CORS는 `/api/**`
+   정책을 `/share/**`에도 적용한다.
+2. 개인정보 최소화와 비식별 토큰: 계정이나 전화번호 대신 추측할 수 없는 128-bit URL-safe 랜덤 `token`(22자)으로만 식별한다(링크 공유 모델). 쓰기 요청은 생성 때만 받는
+   `owner_secret`으로 소유자를 확인한다.
+3. 자동 만료(TTL): 상한 TTL 1~3시간이라 공유를 끄지 않아도 시간이 지나면 위치가 사라진다(무기한 추적 금지). 사용자가 먼저 끝내려면 `POST /share/{token}/end`를 쓴다.
+4. Redis 필수: 위치 공유는 Redis에만 저장한다. 연결이 끊기면 위치 공유 API만 503 `SHARE_STORE_UNAVAILABLE`을 내고 서버 기동과 다른 API는 영향이 없다. 보호자 지도는 지도
+   SDK 키가 필요 없다(Leaflet과 OpenStreetMap).
 5. 좌표 규약 동일: lat -90~90, lng -180~180. 비숫자(`NaN`, `Infinity`)와 범위 밖 값은 거부한다.
 
 ## 3. API 계약
@@ -42,8 +39,8 @@
 | `POST` | `/share/{token}/watching` | 사용자 앱 | 보호자가 최근 12초 안에 위치를 조회했는지              |
 | `GET`  | `/share/{token}`          | 보호자    | `text/html` 보호자 지도 페이지(Leaflet, OSM, 5초 폴링) |
 
-관리자 화면용 조회(`/api/admin/share-status`, `/api/admin/share-sessions` 등)는 같은 모듈의 `ShareAdminController`에
-있다. 관리자 위치 조회는 보호자 시청 기록을 남기지 않는다.
+관리자 화면용 조회(`/api/admin/share-status`, `/api/admin/share-sessions` 등)는 같은 모듈의 `ShareAdminController`에 있다. 관리자 위치 조회는 보호자
+시청 기록을 남기지 않는다.
 
 위치 공유가 쓰는 에러 `code`:
 
@@ -68,8 +65,7 @@ viewer:{token}    STRING "1"                                                    
 - 위치와 경로 키도 공유와 같은 상한 TTL이라 만료 시 함께 사라진다(잔존 추적 금지). 개인정보는 저장하지 않는다.
 - `expected_arrival_at`은 생성 요청에 `eta_seconds`가 있을 때만 저장하며 `now + eta_seconds + 60초`다.
 - 남은 거리, 시간은 옛 이름(`remaining_m`, `remaining_s`)으로 저장된 값도 읽는다.
-- `viewer:{token}`은 보호자가 `GET /share/{token}/location`을 부를 때마다 12초 TTL로 다시 쓴다. `watching` 판정에
-  쓴다.
+- `viewer:{token}`은 보호자가 `GET /share/{token}/location`을 부를 때마다 12초 TTL로 다시 쓴다. `watching` 판정에 쓴다.
 - `POST /share/{token}/end`는 네 키를 함께 지운다.
 - 경로 JSON이 깨져 있으면 경로만 생략하고 공유와 위치는 계속 보여준다.
 
@@ -100,20 +96,18 @@ storage/db-share/src/testFixtures/kotlin/.../store/InMemoryShareSessionStore.kt 
 ```
 
 - Redis 연결은 Spring Boot 자동 설정이 `spring.data.redis.url`(`BUEONGI_REDIS_URL`)로 만든다.
-- `SHARE_SESSION_NOT_FOUND`와 `INVALID_ROUTE_META`는 `ApiException` 하위 클래스라 공통 `ApiControllerAdvice`가
-  처리한다.
-- `/api/health`의 `locationStore`는 `ShareSessionStore.backend` 값이다. 운영 구현은 `"redis"`이고 주소와 자격증명은
-  노출하지 않는다.
+- `SHARE_SESSION_NOT_FOUND`와 `INVALID_ROUTE_META`는 `ApiException` 하위 클래스라 공통 `ApiControllerAdvice`가 처리한다.
+- `/api/health`의 `locationStore`는 `ShareSessionStore.backend` 값이다. 운영 구현은 `"redis"`이고 주소와 자격증명은 노출하지 않는다.
 
 ## 6. 진행 상태 판정
 
-보호자가 `GET /share/{token}/location`을 부를 때마다 `ShareService`가 진행 상태(`status`)를 계산해 응답에 싣는다
-(`SharePolicy.kt`의 `progressStatus`). 주기적으로 훑는 감시는 없고, 이 상태로 운영자에게 알리지도 않는다.
+보호자가 `GET /share/{token}/location`을 부를 때마다 `ShareService`가 진행 상태(`status`)를 계산해 응답에 싣는다 (`SharePolicy.kt`의
+`progressStatus`). 주기적으로 훑는 감시는 없고, 이 상태로 운영자에게 알리지도 않는다.
 
 - 예정 시각 초과: `expected_arrival_at` 뒤 300초가 지났다. `eta_seconds` 없이 만든 공유는 판정하지 않는다.
 - 위치 정지: 마지막 위치 갱신 뒤 90초가 지났거나 위치가 한 번도 없다.
-- 둘 다 참이면 마지막 위치가 목적지 반경 30m 안일 때(남은 거리가 보고돼 있으면 그것도 30m 이하) `arrival_likely`,
-  아니면 `missed_arrival_suspect`다. 경로를 올리지 않았으면 목적지를 몰라 `missed_arrival_suspect`가 된다.
+- 둘 다 참이면 마지막 위치가 목적지 반경 30m 안일 때(남은 거리가 보고돼 있으면 그것도 30m 이하) `arrival_likely`, 아니면 `missed_arrival_suspect`다. 경로를 올리지
+  않았으면 목적지를 몰라 `missed_arrival_suspect`가 된다.
 - 둘 중 하나라도 거짓이면 `in_progress`다.
 
 ## 7. 인프라와 설정
@@ -138,16 +132,14 @@ storage/db-share/src/testFixtures/kotlin/.../store/InMemoryShareSessionStore.kt 
 ## 9. Redis 장애 시 동작 정책
 
 - 저장소는 Redis 하나다(2026-11-25 통일). `RedisShareSessionStore`는 Redis 접근 실패(`DataAccessException`)를
-  `LocationStoreUnavailableException`으로 바꾸고, `ShareStoreAdvice`가 503 `SHARE_STORE_UNAVAILABLE`과
-  `Retry-After: 5`로 응답하고 ERROR 로그(`미처리 예외 | 공유 저장소 | 503 | ...`)를 남긴다. 운영 알림은 앱이 보내지
-  않는다. 서버의 로그 감시가 ERROR 로그와 5xx 요청 로그를 보고 알린다.
+  `LocationStoreUnavailableException`으로 바꾸고, `ShareStoreAdvice`가 503 `SHARE_STORE_UNAVAILABLE`과 `Retry-After: 5`로 응답하고
+  ERROR 로그(`미처리 예외 | 공유 저장소 | 503 | ...`)를 남긴다. 운영 알림은 앱이 보내지 않는다. 서버의 로그 감시가 ERROR 로그와 5xx 요청 로그를 보고 알린다.
 - 폴백 저장소는 두지 않는다. 폴백하면 재시작이나 다중 인스턴스에서 세션이 조용히 갈라진다.
 - 테스트는 `storage:db-share` testFixtures의 `InMemoryShareSessionStore`를 대역으로 쓴다(Redis 없이 전 테스트 통과).
 
 ## 10. 범위 밖(v2)
 
-보호자 회원가입, 페어링, 푸시 알림, 서버 발송 메시지, 경로 이탈 자동 감지, WebSocket/SSE 푸시(폴링으로 충분), 위치
-정확도와 방향 필드.
+보호자 회원가입, 페어링, 푸시 알림, 서버 발송 메시지, 경로 이탈 자동 감지, WebSocket/SSE 푸시(폴링으로 충분), 위치 정확도와 방향 필드.
 
 ## 부록: 초기 설계(18~19회차)와의 차이
 

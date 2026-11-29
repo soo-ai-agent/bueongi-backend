@@ -1,10 +1,8 @@
 # route, safetyspot 서비스 함수 목록 - 추상화 레벨 검토용
 
-route 모듈(`core/core-route`)과 안심시설 저장 모듈(`storage/db-safety-spot`)의 서비스 영역 클래스와 함수를 파일 단위로
-정리한 목록이다.
+route 모듈(`core/core-route`)과 안심시설 저장 모듈(`storage/db-safety-spot`)의 서비스 영역 클래스와 함수를 파일 단위로 정리한 목록이다.
 
-각 함수가 어떤 동작 유형인지 표시해서, 한 클래스 안에 서로 다른 유형이 섞여 있는지(추상화 레벨이 맞는지)를 검토하는 데
-쓴다.
+각 함수가 어떤 동작 유형인지 표시해서, 한 클래스 안에 서로 다른 유형이 섞여 있는지(추상화 레벨이 맞는지)를 검토하는 데 쓴다.
 
 > 작성 기준 시점: 2026-11-25<br>
 > 기준 브랜치: `feat/nearby-safety-spot-counts`
@@ -13,16 +11,16 @@ route 모듈(`core/core-route`)과 안심시설 저장 모듈(`storage/db-safety
 
 CRUD처럼 함수 하나가 한 유형만 갖는 것을 목표로 한다. 이 문서에서 쓰는 유형은 아래 여덟 가지다.
 
-| 유형 | 뜻                                                                  | 예                          |
-|------|---------------------------------------------------------------------|-----------------------------|
-| 조회 | 갖고 있는 것을 조건에 맞게 꺼낸다                                   | `index(type)`, `findByType` |
-| 선별 | 여러 후보 중 조건에 맞는 것만 남기거나 고른다                       | `pick`, `withinCorridor`    |
-| 계산 | 입력으로부터 수치나 판정 결과를 만든다                              | `score`, `isNight`          |
-| 변환 | 한 형태의 데이터를 다른 형태로 바꾼다(내용은 그대로)                | `toGeoPoints`               |
-| 조립 | 여러 재료를 모아 응답이나 모델 하나로 만든다                        | `assemble`, `build`         |
-| 저장 | 상태를 바꾼다(파일 쓰기, 인덱스 교체)                               | `save`, `replaceRegion`     |
-| 적재 | 부팅 때 디스크의 파일을 읽어 메모리 인덱스를 세운다                 | `load`, `readFiles`         |
-| 흐름 | 다른 컴포넌트를 순서대로 불러 유스케이스를 완성한다(자기 판단 없음) | `RouteOptionService.find`   |
+| 유형 | 뜻                                                                  | 예                           |
+|------|---------------------------------------------------------------------|------------------------------|
+| 조회 | 갖고 있는 것을 조건에 맞게 꺼낸다                                   | `findByRegion`, `findByType` |
+| 선별 | 여러 후보 중 조건에 맞는 것만 남기거나 고른다                       | `pick`, `findAlongPath`      |
+| 계산 | 입력으로부터 수치나 판정 결과를 만든다                              | `score`, `isNight`           |
+| 변환 | 한 형태의 데이터를 다른 형태로 바꾼다(내용은 그대로)                | `toGeoPoints`                |
+| 조립 | 여러 재료를 모아 응답이나 모델 하나로 만든다                        | `assemble`, `build`          |
+| 저장 | 상태를 바꾼다(파일 쓰기, DB 조각 교체)                              | `save`, `appendNew`          |
+| 적재 | 부팅 때 디스크의 파일을 읽어 메모리에 둔다                          | `load`, `readPoints`         |
+| 흐름 | 다른 컴포넌트를 순서대로 불러 유스케이스를 완성한다(자기 판단 없음) | `RouteOptionService.find`    |
 
 한 함수에 두 유형이 겹쳐 있으면 쪼갤 후보다. 한 클래스의 공개 함수들이 서로 다른 유형이면 클래스를 나눌 후보다.
 
@@ -40,24 +38,19 @@ CRUD처럼 함수 하나가 한 유형만 갖는 것을 목표로 한다. 이 �
 
 1. 기본 경로 검색(`RouteFinder.find`)
 2. 재검색(`reroute`)이 아니면 시설 뭉치 계산, 경유지 고르기, 우회 경로 검색
-3. 경로 계획 알림(`RoutePlannedHandler.onRoutePlanned`, 경로 주변 시설 채우기를 뒤에서 시작)
-4. 중복 제거(`RouteCandidateMerger.merge`)
-5. 유형 배정(`RouteTypeAssigner.assignOneRoutePerType`)
-6. 응답 조립(`RouteOptionAssembler.assemble`)
+3. 중복 제거(`RouteCandidateMerger.merge`)
+4. 유형 배정(`RouteTypeAssigner.assignOneRoutePerType`)
+5. 응답 조립(`RouteOptionAssembler.assemble`)
 
 이름 변경 이력은 다음과 같다.
 
-- 원래 이름 `safeCompare`는 비교(내부 단계)를 말하고 반환(경로 옵션 목록)을 말하지 못해 `findRouteOptions`로 바꿨다
-  (2026-09-26).
-- 클래스 이름 `SafeRouteService`가 safe 하나만 돌려주는 것처럼 읽혀, 클래스를 `RouteOptionService`로 바꾸고 메서드는
-  `find`로 줄였다(2026-11-21).
-- 엔드포인트를 `POST /api/routes/safe-compare`에서 `POST /api/routes`로 바꿨다. 모바일이 동시에 배포되므로 옛 경로는
-  남기지 않았다.
-- 컨트롤러도 실제로 다루는 대상(경로 선택지)을 클래스 이름이 말하도록 `RouteController.findRouteOptions`를
-  `RouteOptionController.find`로 바꿨다(2026-11-23). 경로 `POST /api/routes`는 그대로다.
+- 원래 이름 `safeCompare`는 비교(내부 단계)를 말하고 반환(경로 옵션 목록)을 말하지 못해 `findRouteOptions`로 바꿨다 (2026-09-26).
+- 클래스 이름 `SafeRouteService`가 safe 하나만 돌려주는 것처럼 읽혀, 클래스를 `RouteOptionService`로 바꾸고 메서드는 `find`로 줄였다(2026-11-21).
+- 엔드포인트를 `POST /api/routes/safe-compare`에서 `POST /api/routes`로 바꿨다. 모바일이 동시에 배포되므로 옛 경로는 남기지 않았다.
+- 컨트롤러도 실제로 다루는 대상(경로 선택지)을 클래스 이름이 말하도록 `RouteController.findRouteOptions`를 `RouteOptionController.find`로
+  바꿨다(2026-11-23). 경로 `POST /api/routes`는 그대로다.
 
-자기 판단은 "기본 경로가 없으면 예외"와 "reroute면 우회 생략" 분기 둘뿐이고 나머지는 협력자 호출이다. 유형이 하나로
-통일되어 있다.
+자기 판단은 "기본 경로가 없으면 예외"와 "reroute면 우회 생략" 분기 둘뿐이고 나머지는 협력자 호출이다. 유형이 하나로 통일되어 있다.
 
 ### RouteFinder (`domain/service/RouteFinder.kt`)
 
@@ -81,8 +74,8 @@ Tmap에서 경로를 받아 오는 조회 창구.
 이름 변경 이력은 다음과 같다.
 
 - 한 번만 쓰이던 `RouteRequest.endName()`은 호출부(`fetch`)로 합쳤다.
-- 클래스 이름(`RouteFinder`)이 이미 경로를 말해, 메서드 이름의 `RouteList`를 지웠다. `findRouteList`는 `find`로,
-  `findSaferRouteList`는 `findSafer`로, 비공개 `fetchRoute`는 `fetch`로 줄였다(2026-11-23).
+- 클래스 이름(`RouteFinder`)이 이미 경로를 말해, 메서드 이름의 `RouteList`를 지웠다. `findRouteList`는 `find`로, `findSaferRouteList`는
+  `findSafer`로, 비공개 `fetchRoute`는 `fetch`로 줄였다(2026-11-23).
 
 ### RouteCandidateMerger (`domain/service/RouteCandidateMerger.kt`)
 
@@ -94,8 +87,8 @@ Tmap이 중복해서 주는 비슷한 경로를 하나로 뭉친다.
 
 두 단계 중복 제거가 `merge` 한 함수에 들어 있다. 예전의 `mergeNearDuplicates`, `isNearDuplicate`는 지금 없다.
 
-`merge`는 원래 이름이 `toCandidates`(변환)였는데 실제는 두 단계 중복 제거가 주제라, 클래스 이름과 같은 `merge`로
-바꿨다(2026-09-26). 후보 모델 변환은 `RouteFinder`로 옮겼다.
+`merge`는 원래 이름이 `toCandidates`(변환)였는데 실제는 두 단계 중복 제거가 주제라, 클래스 이름과 같은 `merge`로 바꿨다(2026-09-26). 후보 모델 변환은 `RouteFinder`로
+옮겼다.
 
 ### RouteTypeAssigner (`domain/service/RouteTypeAssigner.kt`)
 
@@ -112,8 +105,7 @@ Tmap이 중복해서 주는 비슷한 경로를 하나로 뭉친다.
 - 빠름: 남은 것 중 시간 최단
 - 기본: 남은 비우회 후보 중 점수 최고
 
-계산은 `SafetyScorer`에 맡기고 있어서 실질은 선별이다. "점수 매기기"와 "유형별 고르기"가 한 본문에 있어 고르기를
-`pickIndexPerType`으로 분리했다(2026-09-26).
+계산은 `SafetyScorer`에 맡기고 있어서 실질은 선별이다. "점수 매기기"와 "유형별 고르기"가 한 본문에 있어 고르기를 `pickIndexPerType`으로 분리했다(2026-09-26).
 
 ### RouteTypeCatalog (`domain/service/RouteTypeCatalog.kt`)
 
@@ -145,8 +137,8 @@ Tmap이 중복해서 주는 비슷한 경로를 하나로 뭉친다.
 
 ### SafetySpotWaypointPlanner (`domain/safety/service/SafetySpotWaypointPlanner.kt`)
 
-안심시설 뭉치로 우회 경로의 경유지를 계획한다. 원래 이름은 `SafeWaypointFinder`였는데 조회(find)가 아니라 뭉치 계산과
-조합 선별이 주제이고, 재료가 안심시설(SafetySpot)임을 이름에 담아 바꿨다(2026-09-26).
+안심시설 뭉치로 우회 경로의 경유지를 계획한다. 원래 이름은 `SafeWaypointFinder`였는데 조회(find)가 아니라 뭉치 계산과 조합 선별이 주제이고, 재료가 안심시설(SafetySpot)임을 이름에
+담아 바꿨다(2026-09-26).
 
 | 함수                                                  | 공개   | 유형        | 역할                                                           |
 |-------------------------------------------------------|--------|-------------|----------------------------------------------------------------|
@@ -165,19 +157,17 @@ Tmap이 중복해서 주는 비슷한 경로를 하나로 뭉친다.
 
 `cluster`의 변천은 다음과 같다.
 
-1. 원래 이름은 `findSafetySpotClusters`(조회)였는데 실제는 corridor 조회, 격자 묶기, 평균 중심 계산, 정렬과 절단까지
-   하는 계산이라 `clusterSafetySpots`로 바꿨다(2026-09-26).
+1. 원래 이름은 `findSafetySpotClusters`(조회)였는데 실제는 corridor 조회, 격자 묶기, 평균 중심 계산, 정렬과 절단까지 하는 계산이라 `clusterSafetySpots`로
+   바꿨다(2026-09-26).
 2. 뭉치 하나의 대표 좌표 고르기는 결과 타입이 갖도록 `SafetySpotCluster.from(spots)`으로 옮겼다(2026-11-21).
-3. 조회(시설 저장소를 읽음)와 계산(받은 목록만 씀)이 한 함수에 있어, 비공개 `findNearRoute`와 `groupIntoClusters`
-   둘로 나눴다(2026-11-21).
-4. `groupIntoClusters`의 격자 묶기와 정렬은 `SafetySpotCluster.groupByCell(spots)`으로 옮기고(격자 크기 상수
-   `CELL_DEG`도 함께), 최대 6개로 자르기(`MAX_CLUSTERS`)만 `cluster`에 남겼다(2026-11-23).
-5. 클래스 이름이 이미 말하는 SafetySpot과 Waypoint를 메서드 이름에서 지웠다. `clusterSafetySpots`는 `cluster`로,
-   `pickWaypoints`는 `pick`으로, 비공개 `findSpotsNearRoute`는 `findNearRoute`로 줄였다(2026-11-23).
+3. 조회(시설 저장소를 읽음)와 계산(받은 목록만 씀)이 한 함수에 있어, 비공개 `findNearRoute`와 `groupIntoClusters` 둘로 나눴다(2026-11-21).
+4. `groupIntoClusters`의 격자 묶기와 정렬은 `SafetySpotCluster.groupByCell(spots)`으로 옮기고(격자 크기 상수 `CELL_DEG`도 함께), 최대 6개로
+   자르기(`MAX_CLUSTERS`)만 `cluster`에 남겼다(2026-11-23).
+5. 클래스 이름이 이미 말하는 SafetySpot과 Waypoint를 메서드 이름에서 지웠다. `clusterSafetySpots`는 `cluster`로, `pickWaypoints`는 `pick`으로, 비공개
+   `findSpotsNearRoute`는 `findNearRoute`로 줄였다(2026-11-23).
 
-`pick`은 거르기(선별)와 계획 만들기(조립) 두 단계가 있어, 본문을 비공개 `filterMiddleClusters`와 `buildPlans` 둘로
-나눴다(2026-09-26). 호출부가 한 곳뿐이라 공개 함수는 하나로 유지했다. 경유지 묶음의 낱말은 `combo`(줄임말)에서
-`plan`(계획)으로 통일했다. 계획 하나가 우회 경로 요청 한 번이 된다.
+`pick`은 거르기(선별)와 계획 만들기(조립) 두 단계가 있어, 본문을 비공개 `filterMiddleClusters`와 `buildPlans` 둘로 나눴다(2026-09-26). 호출부가 한 곳뿐이라 공개
+함수는 하나로 유지했다. 경유지 묶음의 낱말은 `combo`(줄임말)에서 `plan`(계획)으로 통일했다. 계획 하나가 우회 경로 요청 한 번이 된다.
 
 ### SafetyScorer (`domain/safety/service/SafetyScorer.kt`)
 
@@ -206,8 +196,8 @@ Tmap이 중복해서 주는 비슷한 경로를 하나로 뭉친다.
 
 한 번만 쓰이던 비공개 `spotTypesOf(axis)`는 `SPOT_TYPES_BY_ITEM.getValue(item)`으로 합쳤다.
 
-공개 함수는 계산으로 통일되어 있다. 다만 비공개 15개가 공개 3개보다 많고, 점수 공식(`fill`, `saturate`, `round`
-계열), 자료 존재 판정(`hasDataNear` 계열), 시설 세기(`count` 계열)라는 세 묶음이 한 클래스에 있다.
+공개 함수는 계산으로 통일되어 있다. 다만 비공개 15개가 공개 3개보다 많고, 점수 공식(`fill`, `saturate`, `round` 계열), 자료 존재 판정(`hasDataNear` 계열), 시설
+세기(`count` 계열)라는 세 묶음이 한 클래스에 있다.
 
 ### SafetyWeightsCatalog (`domain/safety/service/SafetyWeightsCatalog.kt`)
 
@@ -218,8 +208,7 @@ Tmap이 중복해서 주는 비슷한 경로를 하나로 뭉친다.
 | `weightsAt(time)` | 공개 | 조회 | 밤이면 `NIGHT`, 낮이면 `DAY` 가중치      |
 | `isNight(time)`   | 공개 | 계산 | 서울 월별 일출, 일몰표로 밤인지 판정한다 |
 
-조회와 그 판정 재료가 같이 있다. 프로덕션에서 `isNight`를 부르는 곳은 `weightsAt`뿐이고, 나머지 사용처는
-`SafetyWeightsCatalogTest`다.
+조회와 그 판정 재료가 같이 있다. 프로덕션에서 `isNight`를 부르는 곳은 `weightsAt`뿐이고, 나머지 사용처는 `SafetyWeightsCatalogTest`다.
 
 ## 3. route 모듈: domain/marker/service
 
@@ -243,116 +232,130 @@ Tmap이 중복해서 주는 비슷한 경로를 하나로 뭉친다.
 
 ## 4. safetyspot 모듈: storage/db-safety-spot
 
+시설은 PostgreSQL + PostGIS의 `safety_spot` 테이블에 있다. 이 절은 2026-11-29 코드 기준으로 다시 썼다.
+
 ### SafetySpotSource (`store/SafetySpotSource.kt`)
 
-읽기 창구 인터페이스. route 모듈이 보는 것은 이 인터페이스뿐이다.
+읽기 창구 인터페이스. route 모듈이 보는 것은 이 인터페이스뿐이다. 같은 좌표(소수 5자리)의 시설은 한 곳으로 돌려준다.
 
-| 멤버            | 유형 | 역할                                                     |
-|-----------------|------|----------------------------------------------------------|
-| `index(type)`   | 조회 | 종류별 공간 인덱스                                       |
-| `safePaths`     | 조회 | 안심귀갓길 목록                                          |
-| `freshness`     | 조회 | 자료 생성 시점과 버전(기본 구현은 null)                  |
-| `sources(type)` | 조회 | 한 종류의 출처별 조각 스냅샷(기본 구현은 전부 파일 출처) |
+| 멤버                                             | 유형 | 역할                                              |
+|--------------------------------------------------|------|---------------------------------------------------|
+| `findWithinRadius(type, center, radiusMeters)`   | 선별 | 중심에서 반경 안 시설                             |
+| `existsWithinRadius(type, center, radiusMeters)` | 계산 | 반경 안에 시설이 하나라도 있는지                  |
+| `findAlongPath(type, path, withinMeters)`        | 선별 | 경로 양옆 띠 안 시설                              |
+| `findByRegion(type, regionCode)`                 | 조회 | 한 지역의 시설                                    |
+| `findNearestWithRegion(type, center, maxMeters)` | 선별 | 지역 코드가 있는 가장 가까운 시설(없으면 null)    |
+| `countByOrigin(type)`                            | 계산 | 출처별 건수                                       |
+| `countByRegion()`                                | 계산 | 지역과 종류별 건수                                |
+| `safePaths`                                      | 조회 | 안심귀갓길 목록                                   |
+| `freshness`                                      | 조회 | 자료 생성 시점과 버전(CDN manifest가 없으면 null) |
 
 ### SafetySpotWriter (`store/SafetySpotWriter.kt`)
 
-쓰기 창구 인터페이스. 두 교체 모두 원자적이다.
+쓰기 창구 인터페이스.
 
-| 멤버                                      | 유형 | 역할                                                   |
-|-------------------------------------------|------|--------------------------------------------------------|
-| `replaceUpload(type, points)`             | 저장 | 파일 출처 조각만 바꾸고, API로 받은 지역 조각은 남긴다 |
-| `replaceRegion(type, regionCode, points)` | 저장 | 그 지역의 API 조각만 바꾼다                            |
+| 멤버                             | 유형 | 역할                                                                       |
+|----------------------------------|------|----------------------------------------------------------------------------|
+| `replaceUpload(type, points)`    | 저장 | 그 종류의 업로드와 CDN 조각을 바꾸고, 업로드에 든 지역의 API 조각을 지운다 |
+| `appendNew(type, scope, points)` | 저장 | API로 받은 시설 중 없는 좌표만 넣고, 새로 넣은 수를 돌려준다               |
 
 쓰는 곳은 둘이다.
 
 - `replaceUpload`: 관리자 업로드(`core-admin-safety-spot`의 `SafetySpotUploadService`)
-- `replaceRegion`: 경로 주변 채우기(`core-safety-spot`의 `*FillService` 4종)
+- `appendNew`: 관리자가 실행하는 외부 API 받기(`core-safety-spot`의 `*FillService` 4종)
 
-읽기(`SpatialSource`)와 쓰기(`LiveStore`)가 인터페이스 수준에서 분리되어 있다.
+### PostgisSafetySpotStore (`store/PostgisSafetySpotStore.kt`)
 
-### SafetySpotRepository (`store/SafetySpotRepository.kt`)
+두 인터페이스의 구현체. 거리 판정은 PostGIS geography로 하고, 조각 교체는 지우고 넣기를 한 트랜잭션으로 묶는다.
 
-두 인터페이스의 구현체. CDN JSON, 업로드분(JSON), 지역 캐시를 모아 종류마다 출처별 조각(`SafetySpotSources`)을 만든다.
-CSV 해석은 하지 않는다. 업로드가 변환해 둔 JSON만 읽는다(2026-10-11 일원화).
+| 함수                                      | 공개           | 유형 | 역할                                                    |
+|-------------------------------------------|----------------|------|---------------------------------------------------------|
+| `findWithinRadius`, `findAlongPath`       | 공개(override) | 선별 | 좌표를 WKT로 바꿔 `findNear`에 넘긴다                   |
+| `existsWithinRadius`                      | 공개(override) | 계산 | 반경 안 존재 여부 질의                                  |
+| `findByRegion`, `findNearestWithRegion`   | 공개(override) | 조회 | 지역 질의, 가장 가까운 시설 질의                        |
+| `countByOrigin`, `countByRegion`          | 공개(override) | 계산 | 출처별, 지역별 건수 질의                                |
+| `replaceUpload(type, points)`             | 공개(override) | 저장 | 업로드 조각 교체                                        |
+| `appendNew(type, scope, points)`          | 공개(override) | 저장 | `api:<scope>` 조각에 새 좌표만 추가                     |
+| `replaceCdnUnlessUploaded(type, points)`  | 공개           | 저장 | 업로드가 없는 종류만 CDN 조각 교체. 바꿨는지를 돌려준다 |
+| `findNear(type, wkt, meters)`             | 비공개         | 선별 | 도형에서 거리 안 시설 질의                              |
+| `deleteSlice(type, source)`               | 비공개         | 저장 | 조각 하나를 지운다                                      |
+| `insertPoints(type, source, points)`      | 비공개         | 저장 | 묶음으로 넣는다                                         |
+| `insertParams(type, source, point)`       | 비공개         | 변환 | 시설 하나를 SQL 파라미터로                              |
+| `saveSliceRecord(type, source, rowCount)` | 비공개         | 저장 | 조각의 저장 시각과 건수 기록                            |
+| `pointMapper(type)`                       | 비공개         | 변환 | 결과 행을 `SafetySpotPoint`로                           |
+| `readIntOrNull`, `pointWkt`, `pathWkt`    | companion      | 변환 | NULL 읽기, 좌표와 경로를 WKT로                          |
 
-| 함수                                      | 공개                 | 유형 | 역할                                                       |
-|-------------------------------------------|----------------------|------|------------------------------------------------------------|
-| `index(type)`                             | 공개(override)       | 조회 | 종류별 인덱스, 없으면 빈 인덱스                            |
-| `sources(type)`                           | 공개(override)       | 조회 | 종류별 출처 조각, 없으면 빈 조각                           |
-| `replaceUpload(type, points)`             | 공개(override)       | 저장 | 파일 조각을 새 점으로 바꾸고 인덱스를 다시 세운다          |
-| `replaceRegion(type, regionCode, points)` | 공개(override)       | 저장 | 지역 조각 하나를 새 점으로 바꾸고 인덱스를 다시 세운다     |
-| `load()`                                  | 공개(@PostConstruct) | 적재 | 부팅 때 CDN, 업로드분, 지역 캐시 순으로 읽어 조각을 세운다 |
-| `addRegionCache(sources)`                 | 비공개               | 적재 | 지역 캐시 파일을 종류별 지역 조각으로 더한다               |
-| `readFiles(dir, byType)`                  | 비공개               | 적재 | CDN 시설 JSON을 읽는다                                     |
-| `readSafePathFiles(dir, paths)`           | 비공개               | 적재 | 안심귀갓길 JSON을 읽는다                                   |
-| `readFreshness(dir)`                      | 비공개               | 적재 | `manifest.json`에서 신선도를 읽는다                        |
-| `overwriteWithUploads(byType)`            | 비공개               | 적재 | 업로드분이 있으면 그 종류의 CDN 점을 통째로 덮는다         |
-| `logLoaded(...)`                          | 비공개               | 기록 | 적재 결과 로그                                             |
-| `resolveDataDir()`                        | 비공개               | 조회 | 후보 경로 중 실제 존재하는 디렉터리 찾기                   |
-| `parseCollection(file)`                   | 비공개               | 변환 | JSON 파일을 DTO로(실패 시 null)                            |
+`safePaths`와 `freshness`는 `SafetySpotCdnFiles`의 값을 그대로 내준다.
 
-CSV 해석은 `core/core-admin-safety-spot`의 `domain/csv/<시설>/XxxCsvFormat`와
-`domain/csv/service/SafetySpotCsvReader`가 맡는다. gz 해제, 인코딩 감지, 행 판정을 하며 업로드와 미리보기가 같은 형식을
-쓴다.
+공개 함수는 인터페이스 계약 그대로이고 `replaceCdnUnlessUploaded` 하나만 기동 때 `SafetySpotCdnSync`가 부른다. 비공개는 전부 질의와 저장의 하위 단계다.
 
-공개 5개 중 4개(조회 2, 저장 2)는 인터페이스 계약 그대로다. 비공개 8개가 전부 부팅 적재의 하위 단계라, 서빙(조회,
-저장)과 JSON 적재라는 두 층이 한 파일에 있다.
+### SafetySpotFillStore (`store/SafetySpotFillStore.kt`)
 
-### GridSpatialIndex (`store/GridSpatialIndex.kt`)
+외부 API 받기가 어디까지 갔는지(`safety_spot_fill` 테이블)의 저장과 조회.
 
-시설 점들을 격자에 담아 공간 질의에 답하는 불변 인덱스. 좌표 5자리(약 1.1m)가 같은 점은 하나로 센다.
+| 함수                | 공개   | 유형 | 역할                                      |
+|---------------------|--------|------|-------------------------------------------|
+| `find(type, scope)` | 공개   | 조회 | 한 종류, 한 범위의 진행 위치(없으면 null) |
+| `findByType(type)`  | 공개   | 조회 | 한 종류의 모든 범위 진행 위치             |
+| `save(fill)`        | 공개   | 저장 | 진행 위치를 넣거나 바꾼다                 |
+| `fillMapper(type)`  | 비공개 | 변환 | 결과 행을 `SafetySpotFill`로              |
 
-| 함수                               | 공개              | 유형 | 역할                                               |
-|------------------------------------|-------------------|------|----------------------------------------------------|
-| `withinRadius(center, radiusM)`    | 공개              | 선별 | 중심점에서 반경 안 시설                            |
-| `withinCorridor(path, corridorM)`  | 공개              | 선별 | 경로 양옆 띠 안 시설                               |
-| `fillPointsBetween(path)`          | 비공개            | 계산 | 경로 점 사이가 격자 칸보다 넓으면 중간 점을 채운다 |
-| `candidateCells(anchors, radiusM)` | 비공개            | 조회 | 기준점 주변 격자 칸의 시설을 후보로 모은다         |
-| `roundCoord(value)`                | 비공개(companion) | 계산 | 좌표를 소수 5자리 정수로(중복 판정용)              |
-| `cellIndex(value)`                 | 비공개(companion) | 계산 | 좌표를 칸 번호로                                   |
-| `cellKey(latCell, lngCell)`        | 공개(companion)   | 계산 | 칸 번호 둘을 `Long` 키로                           |
+다음 쪽으로 넘기는 계산은 모델(`model/SafetySpotFill.kt`의 `start`, `afterPage`)이 갖는다.
 
-이 밖에 `size`, `all`, `regions` 프로퍼티가 있다.
+### SafetySpotCdnFiles (`store/SafetySpotCdnFiles.kt`)
 
-공개 질의 둘 다 선별로 통일되어 있다. `cellKey`만 공개인 이유는 `SafetySpotCluster.groupByCell`이 격자 묶기에 재사용하기
-때문이다.
+CDN 디렉터리가 있으면 그 파일을 읽어 메모리에 둔다. 저장소와 이미지에는 지금 그 디렉터리가 없다.
+
+| 함수                    | 공개                 | 유형 | 역할                                              |
+|-------------------------|----------------------|------|---------------------------------------------------|
+| `load()`                | 공개(@PostConstruct) | 적재 | 디렉터리를 찾아 시설, 안심귀갓길, 신선도를 읽는다 |
+| `readPoints(dir)`       | 비공개               | 적재 | 종류별 시설 JSON을 읽는다                         |
+| `readSafePaths(dir)`    | 비공개               | 적재 | 안심귀갓길 JSON을 읽는다                          |
+| `readFreshness(dir)`    | 비공개               | 적재 | `manifest.json`에서 신선도를 읽는다               |
+| `resolveDataDir()`      | 비공개               | 조회 | 후보 경로 중 실제 존재하는 디렉터리 찾기          |
+| `parseCollection(file)` | 비공개               | 변환 | JSON 파일을 DTO로(실패 시 null)                   |
+
+읽은 값은 `pointsByType`, `safePaths`, `freshness` 프로퍼티로 내준다.
+
+### SafetySpotCdnSync (`store/SafetySpotCdnSync.kt`)
+
+서버가 켜질 때 CDN 파일의 시설을 DB의 `cdn` 조각으로 맞춘다.
+
+| 함수                     | 공개                 | 유형 | 역할                                                     |
+|--------------------------|----------------------|------|----------------------------------------------------------|
+| `sync()`                 | 공개(@PostConstruct) | 흐름 | 종류마다 `syncType`을 부른다                             |
+| `syncType(type, points)` | 비공개               | 저장 | `replaceCdnUnlessUploaded`를 부르고 결과를 로그로 남긴다 |
 
 ### SafetySpotUploadStore (`store/SafetySpotUploadStore.kt`)
 
-관리자가 올린 시설 파일의 저장과 조회. 변환 결과는 `{uploadDir}/{cdnType}.json`, CSV 원본은
-`{uploadDir}/originals/{cdnType}.csv`에 둔다.
+관리자가 올린 CSV 원본을 `{uploadDir}/originals/{cdnType}.csv`에 종류마다 최신 하나만 둔다. 시설 자체는 DB에 있다.
 
-| 함수                        | 공개 | 유형 | 역할                                          |
-|-----------------------------|------|------|-----------------------------------------------|
-| `save(type, points)`        | 공개 | 저장 | 종류별 JSON을 원자적으로 쓴다                 |
-| `saveOriginal(type, bytes)` | 공개 | 저장 | 올린 CSV 원본을 종류마다 최신 하나만 둔다     |
-| `originalFiles()`           | 공개 | 조회 | 보관된 CSV 원본 목록                          |
-| `hasUpload(type)`           | 공개 | 조회 | 그 종류의 업로드 JSON이 있는지                |
-| `findByType(type)`          | 공개 | 조회 | 저장된 JSON을 점 목록으로(없거나 깨지면 null) |
+| 함수                        | 공개 | 유형 | 역할                                      |
+|-----------------------------|------|------|-------------------------------------------|
+| `saveOriginal(type, bytes)` | 공개 | 저장 | 올린 CSV 원본을 종류마다 최신 하나만 둔다 |
+| `originalFiles()`           | 공개 | 조회 | 보관된 CSV 원본 목록                      |
+| `hasUpload(type)`           | 공개 | 조회 | 그 종류의 업로드 원본이 있는지            |
 
-점을 저장 형식(`StoredSafetySpotItem`)으로 바꾸는 `SafetySpotPoint.toStoredItem()`은
-`model/StoredSafetySpotItem.kt`에 있고, 지역 캐시도 같이 쓴다.
+### SafetySpotCsvFileStore (`store/SafetySpotCsvFileStore.kt`)
 
-저장 2, 조회 3으로 유형이 명확하다.
+보관된 원본 CSV와 업로드 원본을 찾아 목록과 바이트로 내준다. 행 판정은 `core-admin-safety-spot`의 `domain/csv/<시설>/XxxCsvFormat`와
+`domain/csv/service/SafetySpotCsvReader`가 한다.
 
-### SafetySpotRegionCache (`store/SafetySpotRegionCache.kt`)
+| 함수                                                            | 공개   | 유형 | 역할                                    |
+|-----------------------------------------------------------------|--------|------|-----------------------------------------|
+| `list()`                                                        | 공개   | 조회 | 원본 폴더와 업로드 원본의 CSV 파일 목록 |
+| `readBytes(file)`                                               | 공개   | 조회 | 파일 하나의 바이트                      |
+| `addSourceDir(files, dir, type)`                                | 비공개 | 조회 | 폴더 하나의 CSV를 목록에 더한다         |
+| `sourceFile(file, type)`, `uploadFile(file, type)`              | 비공개 | 변환 | 파일을 `SafetySpotCsvFile`로            |
+| `resolveCctv(configured)`, `resolveCsvDir(configured, default)` | 비공개 | 조회 | 후보 경로 중 실제 존재하는 것 찾기      |
 
-지역 단위로 받아 온 시설의 파일 캐시(`{regionDir}/{종류}/{지역코드}.json`, TTL 90일).
+### RegionCodeFinder (`store/RegionCodeFinder.kt`)
 
-| 함수                             | 공개   | 유형 | 역할                                                |
-|----------------------------------|--------|------|-----------------------------------------------------|
-| `isCached(type, regionCode)`     | 공개   | 계산 | 저장 시각이 TTL 안인지                              |
-| `findSavedAt(type, regionCode)`  | 공개   | 조회 | 저장 시각(메모리, 파일 순)                          |
-| `save(type, regionCode, points)` | 공개   | 저장 | 지역별 JSON 원자적 저장. 결과가 비면 기존 점을 유지 |
-| `load(type, regionCode)`         | 공개   | 조회 | 한 지역의 캐시를 점 목록으로                        |
-| `list(type)`                     | 공개   | 조회 | 캐시된 지역 코드 집합                               |
-| `cacheKey(type, regionCode)`     | 비공개 | 계산 | 메모리 기억용 키                                    |
-| `fileOf(type, regionCode)`       | 비공개 | 계산 | 지역 캐시 파일 경로                                 |
+좌표가 속한 자치단체 코드를 가장 가까운 CCTV로 찾는다.
 
-예전의 `loadAll(type)`은 지역 하나를 읽는 `load(type, regionCode)`로 바뀌었고, 모든 지역 순회는
-`SafetySpotRepository.addRegionCache`가 한다.
-
-조회 3, 판정 1, 저장 1. 캐시라는 역할 안에서 자연스러운 구성이다.
+| 함수          | 공개 | 유형 | 역할                                                |
+|---------------|------|------|-----------------------------------------------------|
+| `find(point)` | 공개 | 조회 | 20km 안의 가장 가까운 CCTV의 지역 코드(없으면 null) |
 
 ### SafetySpotRefreshStatusStore (`store/SafetySpotRefreshStatusStore.kt`)
 
@@ -363,9 +366,10 @@ CSV 해석은 `core/core-admin-safety-spot`의 `domain/csv/<시설>/XxxCsvFormat
 | `recordUpload(type, replacedCount, savedAtMs)` | 공개 | 저장 | 업로드 한 건 기록  |
 | `findByType(type)`                             | 공개 | 조회 | 종류별 마지막 기록 |
 
-예전의 `record(results, savedAtMs)`(스케줄러 갱신 결과 병합)는 지금 없다. 기록하는 곳은 관리자 업로드뿐이다.
+### 테스트 대역 (`src/testFixtures`)
 
-저장 1, 조회 1. 유형이 명확하다.
+`FakeSafetySpotSource`는 PostGIS 구현과 같은 규칙을 메모리 격자 색인(`GridSpatialIndex`)으로 흉내 낸다. `FakeSafetySpotWriter`는 받은 것을 그대로
+기억한다. 둘 다 `java-test-fixtures`로 다른 모듈의 테스트에 노출한다.
 
 ## 5. 유형이 겹치거나 이름과 어긋난 함수: 검토 후보
 
@@ -379,24 +383,21 @@ CSV 해석은 `core/core-admin-safety-spot`의 `domain/csv/<시설>/XxxCsvFormat
 | `SafetySpotWaypointPlanner.cluster`       | 이름은 조회(find), 실제는 계산           | 해소 |
 | `SafetySpotWaypointPlanner.pick`          | 선별 + 조합 조립                         | 해소 |
 | `SafetyScorer`(클래스)                    | 비공개 15개에 세 묶음                    | 보류 |
-| `SafetySpotRepository`(클래스)            | CSV 파싱과 서빙                          | 해소 |
+| `PostgisSafetySpotStore`(클래스)          | 질의와 저장                              | 유지 |
 | `SafetyWeightsCatalog.isNight`            | 프로덕션 사용처는 `weightsAt`뿐          | 유지 |
 
 판정마다 근거는 다음과 같다.
 
-- `RouteFinder.findSafer`: 한도 계산은 비공개 `maxDetourDistanceMeters`로 분리했다. 한도 거르기 자체는 "쓸 만한 우회
-  경로 조회"라는 주제의 일부라 함수는 유지한다.
+- `RouteFinder.findSafer`: 한도 계산은 비공개 `maxDetourDistanceMeters`로 분리했다. 한도 거르기 자체는 "쓸 만한 우회 경로 조회"라는 주제의 일부라 함수는 유지한다.
 - `RouteCandidateMerger.merge`: `toCandidates`를 `merge`로 바꿔 클래스 이름(Merger)이 말하는 주제와 맞췄다.
 - `RouteTypeAssigner.assignOneRoutePerType`: 유형별 고르기를 비공개 `pickIndexPerType`으로 분리했다.
 - `SafetySpotWaypointPlanner.cluster`: `clusterSafetySpots`를 거쳐 `cluster`로 바꿨다. 클래스도 `SafeWaypointFinder`에서
   `SafetySpotWaypointPlanner`로 바꿨다.
-- `SafetySpotWaypointPlanner.pick`: 비공개 `filterMiddleClusters`와 `buildPlans`로 분리했다. combo 낱말은 plan으로
-  통일했다.
-- `SafetyScorer`: 공개 함수 유형은 계산 하나로 통일돼 있고, 나눠도 쓰는 곳이 이 클래스뿐이라 지금은 얻는 게 없다.
-  세기(`count` 계열)를 다른 곳이 또 쓰게 되면 그때 분리한다.
-- `SafetySpotRepository`: CSV 파싱이 core 계약으로 빠져(2026-10-11) JSON 적재와 서빙만 남았다.
-- `SafetyWeightsCatalog.isNight`: 일출, 일몰 경계 판정 자체가 테스트로 검증할 규칙이라 공개로 둔다. 비공개로 내리고
-  `weightsAt` 결과로 우회 검증하면 테스트가 더 흐려진다.
+- `SafetySpotWaypointPlanner.pick`: 비공개 `filterMiddleClusters`와 `buildPlans`로 분리했다. combo 낱말은 plan으로 통일했다.
+- `SafetyScorer`: 공개 함수 유형은 계산 하나로 통일돼 있고, 나눠도 쓰는 곳이 이 클래스뿐이라 지금은 얻는 게 없다. 세기(`count` 계열)를 다른 곳이 또 쓰게 되면 그때 분리한다.
+- `PostgisSafetySpotStore`: 읽기와 쓰기 두 창구를 한 클래스가 구현한다. 둘 다 같은 테이블과 조각 규칙을 써서 나누면 SQL과 좌표 중복 규칙이 두 파일로 갈린다. CDN 파일 읽기는
+  `SafetySpotCdnFiles`로 빠져 있다.
+- `SafetyWeightsCatalog.isNight`: 일출, 일몰 경계 판정 자체가 테스트로 검증할 규칙이라 공개로 둔다. 비공개로 내리고 `weightsAt` 결과로 우회 검증하면 테스트가 더 흐려진다.
 
 반대로 유형이 하나로 깔끔한 것은 다음과 같다.
 
@@ -404,5 +405,5 @@ CSV 해석은 `core/core-admin-safety-spot`의 `domain/csv/<시설>/XxxCsvFormat
 - `RouteTypeCatalog`(조회)
 - `RouteOptionAssembler`(조립)
 - `RouteMarkerBuilder`(조립)
-- `GridSpatialIndex`(선별)
-- `SafetySpotUploadStore`, `SafetySpotRegionCache`, `SafetySpotRefreshStatusStore`(저장과 조회 짝)
+- `SafetySpotUploadStore`, `SafetySpotFillStore`, `SafetySpotRefreshStatusStore`(저장과 조회 짝)
+- `SafetySpotCdnFiles`(적재)

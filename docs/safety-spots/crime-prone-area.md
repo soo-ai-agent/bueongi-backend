@@ -1,7 +1,6 @@
 # 범죄주의구간: 데이터 수집과 표시
 
-범죄주의구간 데이터가 어떻게 들어오고 어디에 쓰이는지 정리한다. 여러 시설에 공통인 저장 구조는
-[DATA_STORAGE.md](../DATA_STORAGE.md)를 본다.
+범죄주의구간 데이터가 어떻게 들어오고 어디에 쓰이는지 정리한다. 여러 시설에 공통인 저장 구조는 [DATA_STORAGE.md](../DATA_STORAGE.md)를 본다.
 
 > 기준: 2026-11-25, 브랜치 `feat/nearby-safety-spot-counts`
 
