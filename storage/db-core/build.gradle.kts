@@ -1,12 +1,13 @@
 plugins {
     id("java-test-fixtures")
+    kotlin("plugin.jpa")
 }
 
 dependencies {
     implementation(project(":core:core-enum"))
     implementation(project(":support:util"))
     implementation("org.springframework:spring-context")
-    implementation("org.springframework.boot:spring-boot-starter-jdbc")
+    implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.flywaydb:flyway-core")
     implementation("org.slf4j:slf4j-api")
     implementation("jakarta.annotation:jakarta.annotation-api")

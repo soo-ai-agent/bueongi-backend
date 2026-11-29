@@ -8,14 +8,17 @@ import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotFreshnes
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotOriginCount
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
 
-// 안심시설 조회 창구. 공간 질의는 PostGIS 네이티브 SQL 이라 core 가 JTS·JDBC 타입을 모르게 질의 단위로 감춘다.
-// 같은 좌표(소수 5자리)의 시설은 한 곳으로 돌려준다. 겹치면 외부 API 출처를 남긴다(파일보다 최신).
+// 안심시설 조회 창구. 공간 질의는 PostGIS 네이티브 SQL 이라 core 가 좌표 글자 형식(WKT)을 모르게 질의 단위로 감춘다.
+// 같은 종류의 같은 좌표(소수 5자리)는 저장할 때 한 행만 남으므로 읽을 때 합치지 않는다.
 interface SafetySpotSource {
-    fun findWithinRadius(type: SafetySpotType, center: GeoPoint, radiusMeters: Double): List<SafetySpotPoint>
+    // 여러 종류를 한 번에 읽는다. 돌려주는 순서는 types 에 적은 종류 순이고, 같은 종류 안에서는 좌표 순이다.
+    fun findWithinRadius(types: List<SafetySpotType>, center: GeoPoint, radiusMeters: Double): List<SafetySpotPoint>
 
-    fun existsWithinRadius(type: SafetySpotType, center: GeoPoint, radiusMeters: Double): Boolean
+    // points 중 어느 하나에서든 반경 안에 시설이 있는 종류.
+    fun findTypesNear(points: List<GeoPoint>, radiusMeters: Double): Set<SafetySpotType>
 
-    fun findAlongPath(type: SafetySpotType, path: List<GeoPoint>, withinMeters: Double): List<SafetySpotPoint>
+    // 돌려주는 순서는 findWithinRadius 와 같다.
+    fun findAlongPath(types: List<SafetySpotType>, path: List<GeoPoint>, withinMeters: Double): List<SafetySpotPoint>
 
     fun findByRegion(type: SafetySpotType, regionCode: String): List<SafetySpotPoint>
 

@@ -12,20 +12,23 @@ class NearbySafetySpotService(
     private val safetySpots: SafetySpotSource,
 ) {
     fun count(center: GeoPoint): NearbySafetySpotsResponse {
+        // 이 지역에 색인된 자료 자체가 없는 종류는 응답에서 뺀다 — 앱이 0 대신 "자료 없음"으로 그린다.
+        val typesInArea: Set<SafetySpotType> = safetySpots.findTypesNear(listOf(center), DATA_PRESENCE_RADIUS_METERS)
+        val typesWithData: ArrayList<SafetySpotType> = ArrayList()
+        for (type in SafetySpotType.entries) {
+            if (type.markerWire != null && type in typesInArea) {
+                typesWithData.add(type)
+            }
+        }
+        val nearbySpots: List<SafetySpotPoint> = safetySpots.findWithinRadius(typesWithData, center, NEARBY_RADIUS_METERS)
+        val nearbySpotsByType: Map<SafetySpotType, List<SafetySpotPoint>> = nearbySpots.groupBy { it.type }
+
         val countsByType: LinkedHashMap<SafetySpotType, Int> = LinkedHashMap()
         val spotsByType: LinkedHashMap<SafetySpotType, List<SafetySpotPoint>> = LinkedHashMap()
-        for (type in SafetySpotType.entries) {
-            if (type.markerWire == null) {
-                continue
-            }
-            // 이 지역에 색인된 자료 자체가 없는 종류는 응답에서 뺀다 — 앱이 0 대신 "자료 없음"으로 그린다.
-            val hasDataInArea: Boolean = safetySpots.existsWithinRadius(type, center, DATA_PRESENCE_RADIUS_METERS)
-            if (!hasDataInArea) {
-                continue
-            }
-            val nearbySpots: List<SafetySpotPoint> = safetySpots.findWithinRadius(type, center, NEARBY_RADIUS_METERS)
-            countsByType[type] = nearbySpots.size
-            spotsByType[type] = closestSpots(center, nearbySpots)
+        for (type in typesWithData) {
+            val spots: List<SafetySpotPoint> = nearbySpotsByType[type].orEmpty()
+            countsByType[type] = spots.size
+            spotsByType[type] = closestSpots(center, spots)
         }
         return NearbySafetySpotsResponse.from(countsByType, spotsByType)
     }

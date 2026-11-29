@@ -8,6 +8,7 @@ import io.soo.bueongi.core.route.domain.safety.model.SafetySpotCounts
 import io.soo.bueongi.core.route.domain.safety.model.SafetyWeights
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.GeoPoint
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafePath
+import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.overlapMetersWith
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.pathLengthMeters
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.pickPointsAlong
@@ -27,9 +28,10 @@ class SafetyScorer(
 ) {
     fun coverageOf(paths: List<List<GeoPoint>>): SafetyDataCoverage {
         val scorePoints: List<GeoPoint> = paths.flatMap { it.pickPointsAlong(SCORE_POINT_SPACING_METERS, MAX_SCORE_POINTS) }
+        val spotTypesNear: Set<SafetySpotType> = safetySpots.findTypesNear(scorePoints, DATA_PRESENCE_RADIUS_METERS)
         val covered: MutableSet<SafetyItem> = LinkedHashSet()
         for (item in SafetyItem.entries) {
-            if (hasDataNear(item, scorePoints)) {
+            if (hasDataNear(item, scorePoints, spotTypesNear)) {
                 covered.add(item)
             }
         }
@@ -79,15 +81,13 @@ class SafetyScorer(
         )
     }
 
-    private fun hasDataNear(item: SafetyItem, scorePoints: List<GeoPoint>): Boolean {
+    private fun hasDataNear(item: SafetyItem, scorePoints: List<GeoPoint>, spotTypesNear: Set<SafetySpotType>): Boolean {
         if (item == SafetyItem.SAFE_PATH) {
             return hasSafePathNear(scorePoints)
         }
         for (type in SPOT_TYPES_BY_ITEM.getValue(item)) {
-            for (point in scorePoints) {
-                if (safetySpots.existsWithinRadius(type, point, DATA_PRESENCE_RADIUS_METERS)) {
-                    return true
-                }
+            if (type in spotTypesNear) {
+                return true
             }
         }
         return false
@@ -107,24 +107,22 @@ class SafetyScorer(
     }
 
     private fun countNearby(path: List<GeoPoint>): SafetySpotCounts {
+        val spots: List<SafetySpotPoint> = safetySpots.findAlongPath(COUNTED_SPOT_TYPES, path, DEFAULT_CORRIDOR_METERS)
+        val countByType: Map<SafetySpotType, Int> = spots.groupingBy { it.type }.eachCount()
+        val riskSpots: List<SafetySpotPoint> =
+            safetySpots.findAlongPath(
+                listOf(SafetySpotType.CRIME_PRONE_AREA),
+                path,
+                RISK_CORRIDOR_METERS,
+            )
         return SafetySpotCounts(
-            cctv = countWithinCorridor(SafetySpotType.CCTV, path),
-            lamp =
-                countWithinCorridor(SafetySpotType.STREET_LAMP, path) +
-                    countWithinCorridor(SafetySpotType.SECURITY_LAMP, path),
-            bell = countWithinCorridor(SafetySpotType.BELL, path),
-            safehouse = countWithinCorridor(SafetySpotType.SAFEHOUSE, path),
-            police = countWithinCorridor(SafetySpotType.POLICE, path),
-            crimeProneArea = countRiskNear(path),
+            cctv = countByType[SafetySpotType.CCTV] ?: 0,
+            lamp = (countByType[SafetySpotType.STREET_LAMP] ?: 0) + (countByType[SafetySpotType.SECURITY_LAMP] ?: 0),
+            bell = countByType[SafetySpotType.BELL] ?: 0,
+            safehouse = countByType[SafetySpotType.SAFEHOUSE] ?: 0,
+            police = countByType[SafetySpotType.POLICE] ?: 0,
+            crimeProneArea = riskSpots.size,
         )
-    }
-
-    private fun countWithinCorridor(type: SafetySpotType, path: List<GeoPoint>): Int {
-        return safetySpots.findAlongPath(type, path, DEFAULT_CORRIDOR_METERS).size
-    }
-
-    private fun countRiskNear(path: List<GeoPoint>): Int {
-        return safetySpots.findAlongPath(SafetySpotType.CRIME_PRONE_AREA, path, RISK_CORRIDOR_METERS).size
     }
 
     private fun safePathOverlapRatio(path: List<GeoPoint>, lengthMeters: Double): Double {
@@ -246,6 +244,16 @@ class SafetyScorer(
         const val SAT_RISK_PER_KM: Double = 2.0
 
         const val MAX_RISK_PENALTY: Double = 0.20
+
+        private val COUNTED_SPOT_TYPES: List<SafetySpotType> =
+            listOf(
+                SafetySpotType.CCTV,
+                SafetySpotType.STREET_LAMP,
+                SafetySpotType.SECURITY_LAMP,
+                SafetySpotType.BELL,
+                SafetySpotType.SAFEHOUSE,
+                SafetySpotType.POLICE,
+            )
 
         private val SPOT_TYPES_BY_ITEM: Map<SafetyItem, List<SafetySpotType>> =
             mapOf(

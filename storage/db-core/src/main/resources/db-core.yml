@@ -6,6 +6,12 @@ spring:
     username: ${BUEONGI_DB_USERNAME:bueongi}
     # 비밀값이라 기본값을 두지 않는다. 로컬은 application-local.yml 이 compose 의 개발용 값을 준다.
     password: ${BUEONGI_DB_PASSWORD}
+  jpa:
+    # 엔티티와 실제 테이블이 다르면 뜨지 않는다. 테이블은 Flyway 만 만든다.
+    hibernate:
+      ddl-auto: validate
+    # 요청이 끝날 때까지 DB 연결을 쥐고 있지 않게 끈다 — 경로 요청은 중간에 외부 API(Tmap)를 기다린다.
+    open-in-view: false
   flyway:
     # 마이그레이션 버전이 시각(YYYYMMDDHHmm)이라 병렬 브랜치의 더 이른 버전이 나중에 머지될 수 있다.
     out-of-order: true

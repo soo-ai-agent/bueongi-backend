@@ -22,9 +22,10 @@ class RouteMarkerBuilder(
         raw.add(SafetySpotPoi(type = SafetySpotPoiType.START, x = 0, y = 0, lat = origin.lat, lng = origin.lng))
         raw.add(SafetySpotPoi(type = SafetySpotPoiType.END, x = 0, y = 0, lat = destination.lat, lng = destination.lng))
 
+        val alongPath: List<SafetySpotPoint> = safetySpots.findAlongPath(MARKER_TYPES.map { it.second }, path, corridor)
+        val alongPathByType: Map<SafetySpotType, List<SafetySpotPoint>> = alongPath.groupBy { it.type }
         for ((markerType, safetySpotType) in MARKER_TYPES) {
-            val alongPath: List<SafetySpotPoint> = safetySpots.findAlongPath(safetySpotType, path, corridor)
-            val shown: List<SafetySpotPoint> = alongPath.pickEvenly(MAX_MARKERS_PER_TYPE)
+            val shown: List<SafetySpotPoint> = alongPathByType[safetySpotType].orEmpty().pickEvenly(MAX_MARKERS_PER_TYPE)
             for (safetySpot in shown) {
                 raw.add(safetySpot.toPoi(markerType))
             }

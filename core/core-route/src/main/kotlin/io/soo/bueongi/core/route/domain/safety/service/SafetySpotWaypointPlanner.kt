@@ -15,7 +15,7 @@ class SafetySpotWaypointPlanner(
         if (routePath.size < 2) {
             return emptyList()
         }
-        val spotsNearRoute: List<SafetySpotPoint> = findNearRoute(routePath)
+        val spotsNearRoute: List<SafetySpotPoint> = safetySpots.findAlongPath(CLUSTER_SPOT_TYPES, routePath, CLUSTER_RADIUS_METERS)
         val clusters: List<SafetySpotCluster> = SafetySpotCluster.groupByCell(spotsNearRoute)
         return clusters.take(MAX_CLUSTERS)
     }
@@ -30,16 +30,6 @@ class SafetySpotWaypointPlanner(
             return emptyList()
         }
         return buildPlans(placed)
-    }
-
-    // 경로 양옆 CLUSTER_RADIUS_METERS 안의 시설을 종류별로 가져와 모은다.
-    private fun findNearRoute(routePath: List<GeoPoint>): List<SafetySpotPoint> {
-        val spotsNearRoute: ArrayList<SafetySpotPoint> = ArrayList()
-        for (spotType in CLUSTER_SPOT_TYPES) {
-            val spots: List<SafetySpotPoint> = safetySpots.findAlongPath(spotType, routePath, CLUSTER_RADIUS_METERS)
-            spotsNearRoute.addAll(spots)
-        }
-        return spotsNearRoute
     }
 
     // 경로 직선에 투영해 끝점 근처(진행률 20% 미만·80% 초과)이거나 옆이탈이 직선거리의 25%를 넘는 뭉치를 버린다.

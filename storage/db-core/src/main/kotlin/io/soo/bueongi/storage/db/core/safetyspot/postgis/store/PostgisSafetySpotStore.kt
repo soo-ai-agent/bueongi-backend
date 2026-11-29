@@ -16,7 +16,6 @@ import io.soo.bueongi.support.util.KOREA_MIN_LAT
 import io.soo.bueongi.support.util.KOREA_MIN_LNG
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
-import org.springframework.jdbc.core.RowMapper
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate
 import org.springframework.stereotype.Repository
@@ -26,9 +25,11 @@ import java.sql.Timestamp
 import java.time.Clock
 
 // 안심시설을 PostGIS 에 둔다. 거리 판정은 geography(구면, 미터)라 위도에 따라 칸 크기가 달라지는 문제가 없다.
-// 출처 조각 교체는 지우고 넣기를 한 트랜잭션으로 묶어, 다른 요청은 옛 조각이나 새 조각 하나만 본다.
+// 시설 읽기는 SafetySpotRepository(JPA)가 한다. 여기 남은 SQL 은 엔티티로 다루지 않는 것이다 —
+// 수십만 줄 묶음 넣기(겹치는 좌표는 DB 가 거른다), 지역별 집계, 업로드 기록.
 @Repository
 class PostgisSafetySpotStore(
+    private val repository: SafetySpotRepository,
     private val jdbc: NamedParameterJdbcTemplate,
     private val transactions: TransactionTemplate,
     private val cdnFiles: SafetySpotCdnFiles,
@@ -42,54 +43,43 @@ class PostgisSafetySpotStore(
     override val freshness: SafetySpotFreshness?
         get() = cdnFiles.freshness
 
-    override fun findWithinRadius(type: SafetySpotType, center: GeoPoint, radiusMeters: Double): List<SafetySpotPoint> {
+    override fun findWithinRadius(types: List<SafetySpotType>, center: GeoPoint, radiusMeters: Double): List<SafetySpotPoint> {
         if (radiusMeters <= 0) {
             return emptyList()
         }
-        return findNear(type, pointWkt(center), radiusMeters)
+        return findNear(types, pointWkt(center), radiusMeters)
     }
 
-    override fun existsWithinRadius(type: SafetySpotType, center: GeoPoint, radiusMeters: Double): Boolean {
-        val params: MapSqlParameterSource =
-            MapSqlParameterSource()
-                .addValue("type", type.cdnType)
-                .addValue("wkt", pointWkt(center))
-                .addValue("meters", radiusMeters)
-        val exists: Boolean? = jdbc.queryForObject(EXISTS_NEAR_SQL, params, Boolean::class.java)
-        return exists == true
+    override fun findTypesNear(points: List<GeoPoint>, radiusMeters: Double): Set<SafetySpotType> {
+        if (points.isEmpty()) {
+            return emptySet()
+        }
+        val coords: String = points.joinToString(",") { "(${it.lng} ${it.lat})" }
+        val cdnTypes: List<String> = repository.findTypesNear("SRID=4326;MULTIPOINT($coords)", radiusMeters)
+        // 지금 코드가 모르는 종류(옛 데이터)는 뺀다.
+        return cdnTypes.mapNotNull { SafetySpotType.ofCdnType(it) }.toSet()
     }
 
-    override fun findAlongPath(type: SafetySpotType, path: List<GeoPoint>, withinMeters: Double): List<SafetySpotPoint> {
+    override fun findAlongPath(types: List<SafetySpotType>, path: List<GeoPoint>, withinMeters: Double): List<SafetySpotPoint> {
         if (path.isEmpty() || withinMeters <= 0) {
             return emptyList()
         }
-        return findNear(type, pathWkt(path), withinMeters)
+        return findNear(types, pathWkt(path), withinMeters)
     }
 
     override fun findByRegion(type: SafetySpotType, regionCode: String): List<SafetySpotPoint> {
-        val params: MapSqlParameterSource =
-            MapSqlParameterSource()
-                .addValue("type", type.cdnType)
-                .addValue("regionCode", regionCode)
-        return jdbc.query(FIND_BY_REGION_SQL, params, pointMapper(type))
+        return repository.findByRegion(type.cdnType, regionCode)
     }
 
     override fun findNearestWithRegion(type: SafetySpotType, center: GeoPoint, maxMeters: Double): SafetySpotPoint? {
-        val params: MapSqlParameterSource =
-            MapSqlParameterSource()
-                .addValue("type", type.cdnType)
-                .addValue("wkt", pointWkt(center))
-                .addValue("meters", maxMeters)
-        return jdbc.query(FIND_NEAREST_WITH_REGION_SQL, params, pointMapper(type)).firstOrNull()
+        return repository.findNearestWithRegion(type.cdnType, pointWkt(center), maxMeters)
     }
 
     override fun countByOrigin(type: SafetySpotType): SafetySpotOriginCount {
-        val params: MapSqlParameterSource = MapSqlParameterSource().addValue("type", type.cdnType)
-        val counts: List<SafetySpotOriginCount> =
-            jdbc.query(COUNT_BY_ORIGIN_SQL, params) { rs: ResultSet, _: Int ->
-                SafetySpotOriginCount(fileCount = rs.getInt("file_count"), apiCount = rs.getInt("api_count"))
-            }
-        return counts.single()
+        return SafetySpotOriginCount(
+            fileCount = repository.countByOrigin(type.cdnType, fromApi = false),
+            apiCount = repository.countByOrigin(type.cdnType, fromApi = true),
+        )
     }
 
     override fun countByRegion(): List<RegionTypeCount> {
@@ -117,56 +107,48 @@ class PostgisSafetySpotStore(
                     )
                 }
             }
-        val counts: ArrayList<RegionTypeCount> = ArrayList()
-        for (row in rows) {
-            if (row != null) {
-                counts.add(row)
-            }
-        }
-        return counts
+        return rows.filterNotNull()
     }
 
     override fun replaceUpload(type: SafetySpotType, points: List<SafetySpotPoint>) {
+        val regionCodes: LinkedHashSet<String> = LinkedHashSet()
+        for (point in points) {
+            if (point.regionCode != null) {
+                regionCodes.add(point.regionCode)
+            }
+        }
         transactions.executeWithoutResult {
-            deleteSlice(type, UPLOAD_SOURCE)
-            deleteSlice(type, CDN_SOURCE)
-            insertPoints(type, UPLOAD_SOURCE, points)
-            // 업로드에 든 지역은 외부 API 조각을 쓰지 않는다 — 같은 시설을 좌표만 조금 달리 두 번 세지 않게.
             val params: MapSqlParameterSource = MapSqlParameterSource().addValue("type", type.cdnType)
-            jdbc.update(DELETE_API_SLICES_COVERED_BY_UPLOAD_SQL, params)
-            saveSliceRecord(type, UPLOAD_SOURCE, points.size)
+            jdbc.update(DELETE_FILE_ROWS_SQL, params)
+            // 업로드에 든 지역은 외부 API 조각을 쓰지 않는다 — 같은 시설을 좌표만 조금 달리 두 번 세지 않게.
+            if (regionCodes.isNotEmpty()) {
+                jdbc.update(DELETE_API_SLICES_SQL, params.addValue("regionCodes", regionCodes))
+            }
+            insertPoints(type, UPLOAD_SOURCE, points)
+            saveUploadRecord(type, points.size)
         }
         log.info("안심시설 업로드 교체: type={}, count={}", type.cdnType, points.size)
     }
 
     override fun appendNew(type: SafetySpotType, scope: String, points: List<SafetySpotPoint>): Int {
-        val source: String = API_SOURCE_PREFIX + scope
         var appended: Int = 0
         transactions.executeWithoutResult {
-            for (chunk in points.chunked(INSERT_BATCH_SIZE)) {
-                val batch: Array<MapSqlParameterSource> = Array(chunk.size) { i -> insertParams(type, source, chunk[i]) }
-                appended += jdbc.batchUpdate(INSERT_NEW_COORD_SQL, batch).sum()
-            }
+            // ponytail: 넣은 수를 앞뒤 행 수의 차로 센다. 같은 종류를 동시에 받으면 수가 섞인다 — 받기는 관리자가 하나씩 실행한다.
+            val before: Int = repository.countByType(type)
+            insertPoints(type, API_SOURCE_PREFIX + scope, points)
+            appended = repository.countByType(type) - before
         }
         log.info("안심시설 API 추가: type={}, scope={}, received={}, appended={}", type.cdnType, scope, points.size, appended)
         return appended
     }
 
-    private fun findNear(type: SafetySpotType, wkt: String, meters: Double): List<SafetySpotPoint> {
-        val params: MapSqlParameterSource =
-            MapSqlParameterSource()
-                .addValue("type", type.cdnType)
-                .addValue("wkt", wkt)
-                .addValue("meters", meters)
-        return jdbc.query(FIND_NEAR_SQL, params, pointMapper(type))
-    }
-
-    private fun deleteSlice(type: SafetySpotType, source: String) {
-        val params: MapSqlParameterSource =
-            MapSqlParameterSource()
-                .addValue("type", type.cdnType)
-                .addValue("source", source)
-        jdbc.update(DELETE_SLICE_SQL, params)
+    private fun findNear(types: List<SafetySpotType>, wkt: String, meters: Double): List<SafetySpotPoint> {
+        if (types.isEmpty()) {
+            return emptyList()
+        }
+        val cdnTypes: List<String> = types.map { it.cdnType }
+        val found: List<SafetySpotPoint> = repository.findNear(cdnTypes, wkt, meters)
+        return found.sortedBy { types.indexOf(it.type) }
     }
 
     private fun insertPoints(type: SafetySpotType, source: String, points: List<SafetySpotPoint>) {
@@ -190,46 +172,19 @@ class PostgisSafetySpotStore(
             .addValue("lng", point.lng)
     }
 
-    private fun saveSliceRecord(type: SafetySpotType, source: String, rowCount: Int) {
+    private fun saveUploadRecord(type: SafetySpotType, rowCount: Int) {
         val params: MapSqlParameterSource =
             MapSqlParameterSource()
                 .addValue("type", type.cdnType)
-                .addValue("source", source)
                 .addValue("rowCount", rowCount)
                 .addValue("savedAt", Timestamp.from(clock.instant()))
-        jdbc.update(SAVE_SLICE_SQL, params)
-    }
-
-    private fun pointMapper(type: SafetySpotType): RowMapper<SafetySpotPoint> {
-        return RowMapper { rs: ResultSet, _: Int ->
-            SafetySpotPoint(
-                type = type,
-                lat = rs.getDouble("lat"),
-                lng = rs.getDouble("lng"),
-                name = rs.getString("name"),
-                regionCode = rs.getString("region_code"),
-                address = rs.getString("address"),
-                phone = rs.getString("phone"),
-                purpose = rs.getString("purpose"),
-                cameraCount = readIntOrNull(rs, "camera_count"),
-            )
-        }
+        jdbc.update(SAVE_UPLOAD_RECORD_SQL, params)
     }
 
     private companion object {
-        const val CDN_SOURCE: String = "cdn"
         const val UPLOAD_SOURCE: String = "upload"
         const val API_SOURCE_PREFIX: String = "api:"
         const val INSERT_BATCH_SIZE: Int = 1_000
-
-        // 카메라 수는 CCTV 만 있고 나머지 종류는 NULL 이다.
-        fun readIntOrNull(rs: ResultSet, column: String): Int? {
-            val value: Int = rs.getInt(column)
-            if (rs.wasNull()) {
-                return null
-            }
-            return value
-        }
 
         // WKT 는 PostGIS 가 읽는 좌표 글자 형식이다. 경도를 먼저 쓴다.
         fun pointWkt(point: GeoPoint): String {
@@ -250,60 +205,29 @@ class PostgisSafetySpotStore(
             return "SRID=4326;LINESTRING($coords)"
         }
 
-        // 같은 좌표(소수 5자리)는 한 곳으로 — 외부 API 출처를 먼저 남긴다.
-        const val SPOT_COLUMNS: String = "lat, lng, name, region_code, address, phone, purpose, camera_count"
-        const val ONE_PER_COORD_ORDER: String = "ORDER BY lat_e5, lng_e5, from_api DESC, id"
-
-        const val FIND_NEAR_SQL: String =
-            "SELECT DISTINCT ON (lat_e5, lng_e5) $SPOT_COLUMNS FROM safety_spot " +
-                "WHERE type = :type AND ST_DWithin(geog, ST_GeogFromText(:wkt), :meters) $ONE_PER_COORD_ORDER"
-
-        const val EXISTS_NEAR_SQL: String =
-            "SELECT EXISTS (SELECT 1 FROM safety_spot WHERE type = :type AND ST_DWithin(geog, ST_GeogFromText(:wkt), :meters))"
-
-        const val FIND_BY_REGION_SQL: String =
-            "SELECT DISTINCT ON (lat_e5, lng_e5) $SPOT_COLUMNS FROM safety_spot " +
-                "WHERE type = :type AND coalesce(trim(region_code), '') = :regionCode $ONE_PER_COORD_ORDER"
-
-        const val FIND_NEAREST_WITH_REGION_SQL: String =
-            "SELECT $SPOT_COLUMNS FROM safety_spot WHERE type = :type AND region_code <> '' " +
-                "AND ST_DWithin(geog, ST_GeogFromText(:wkt), :meters) ORDER BY geog <-> ST_GeogFromText(:wkt) LIMIT 1"
-
-        const val COUNT_BY_ORIGIN_SQL: String =
-            "SELECT count(*) FILTER (WHERE NOT from_api) AS file_count, count(*) FILTER (WHERE from_api) AS api_count " +
-                "FROM (SELECT DISTINCT ON (lat_e5, lng_e5) from_api FROM safety_spot WHERE type = :type $ONE_PER_COORD_ORDER) d"
-
         const val COUNT_BY_REGION_SQL: String =
             "SELECT coalesce(region_code, '') AS region_code, type, count(*) AS total, " +
                 "count(*) FILTER (WHERE from_api) AS api_count, " +
-                "coalesce(sum(lat) FILTER (WHERE in_korea), 0) AS lat_sum, " +
-                "coalesce(sum(lng) FILTER (WHERE in_korea), 0) AS lng_sum, " +
-                "count(*) FILTER (WHERE in_korea) AS located_count " +
-                "FROM (SELECT DISTINCT ON (type, lat_e5, lng_e5) region_code, type, lat, lng, from_api, " +
-                "(lat BETWEEN :minLat AND :maxLat AND lng BETWEEN :minLng AND :maxLng) AS in_korea " +
-                "FROM safety_spot ORDER BY type, lat_e5, lng_e5, from_api DESC, id) d " +
-                "GROUP BY 1, 2"
+                "coalesce(sum(lat) FILTER (WHERE lat BETWEEN :minLat AND :maxLat AND lng BETWEEN :minLng AND :maxLng), 0) AS lat_sum, " +
+                "coalesce(sum(lng) FILTER (WHERE lat BETWEEN :minLat AND :maxLat AND lng BETWEEN :minLng AND :maxLng), 0) AS lng_sum, " +
+                "count(*) FILTER (WHERE lat BETWEEN :minLat AND :maxLat AND lng BETWEEN :minLng AND :maxLng) AS located_count " +
+                "FROM safety_spot GROUP BY 1, 2 ORDER BY 1, 2"
 
-        const val DELETE_SLICE_SQL: String = "DELETE FROM safety_spot WHERE type = :type AND source = :source"
+        // 파일 출처(업로드, 예전 배포 CDN) 행.
+        const val DELETE_FILE_ROWS_SQL: String = "DELETE FROM safety_spot WHERE type = :type AND NOT from_api"
 
+        // API 조각의 source 는 'api:<지역>' 이다.
+        const val DELETE_API_SLICES_SQL: String =
+            "DELETE FROM safety_spot WHERE type = :type AND from_api AND substr(source, 5) IN (:regionCodes)"
+
+        // 같은 종류의 같은 좌표(소수 5자리)가 이미 있으면 넣지 않는다.
         const val INSERT_SQL: String =
             "INSERT INTO safety_spot (type, source, region_code, name, address, phone, purpose, camera_count, lat, lng) " +
-                "VALUES (:type, :source, :regionCode, :name, :address, :phone, :purpose, :cameraCount, :lat, :lng)"
+                "VALUES (:type, :source, :regionCode, :name, :address, :phone, :purpose, :cameraCount, :lat, :lng) " +
+                "ON CONFLICT (type, lat_e5, lng_e5) DO NOTHING"
 
-        // 앞선 줄이 넣은 좌표도 다음 줄의 NOT EXISTS 에 보여, 한 번에 받은 묶음 안의 중복도 함께 걸러진다.
-        // VALUES 꼴이 아니라서 드라이버(reWriteBatchedInserts)가 문장을 합치지 않고, 줄마다 넣은 행 수를 돌려준다.
-        const val INSERT_NEW_COORD_SQL: String =
-            "INSERT INTO safety_spot (type, source, region_code, name, address, phone, purpose, camera_count, lat, lng) " +
-                "SELECT :type, :source, :regionCode, :name, :address, :phone, :purpose, :cameraCount, :lat, :lng " +
-                "WHERE NOT EXISTS (SELECT 1 FROM safety_spot WHERE type = :type " +
-                "AND lat_e5 = round(:lat * 100000)::integer AND lng_e5 = round(:lng * 100000)::integer)"
-
-        const val DELETE_API_SLICES_COVERED_BY_UPLOAD_SQL: String =
-            "DELETE FROM safety_spot WHERE type = :type AND from_api AND substr(source, 5) IN " +
-                "(SELECT DISTINCT region_code FROM safety_spot WHERE type = :type AND source = 'upload' AND region_code IS NOT NULL)"
-
-        const val SAVE_SLICE_SQL: String =
-            "INSERT INTO safety_spot_slice (type, source, row_count, saved_at) VALUES (:type, :source, :rowCount, :savedAt) " +
+        const val SAVE_UPLOAD_RECORD_SQL: String =
+            "INSERT INTO safety_spot_slice (type, source, row_count, saved_at) VALUES (:type, 'upload', :rowCount, :savedAt) " +
                 "ON CONFLICT (type, source) DO UPDATE SET row_count = EXCLUDED.row_count, saved_at = EXCLUDED.saved_at"
     }
 }

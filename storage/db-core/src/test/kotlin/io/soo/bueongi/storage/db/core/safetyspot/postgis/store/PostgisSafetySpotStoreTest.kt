@@ -6,40 +6,28 @@ import io.soo.bueongi.storage.db.core.safetyspot.common.model.GeoPoint
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
 import io.soo.bueongi.storage.db.core.safetyspot.file.store.SafetySpotCdnFiles
 import org.assertj.core.api.Assertions.assertThat
-import org.flywaydb.core.Flyway
-import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
-import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate
-import org.springframework.jdbc.datasource.DataSourceTransactionManager
-import org.springframework.jdbc.datasource.DriverManagerDataSource
-import org.springframework.transaction.support.TransactionTemplate
-import java.sql.DriverManager
 import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
 
-// 실제 PostGIS 에 대고 돈다. 접속할 DB 는 BUEONGI_DB_URL·USERNAME·PASSWORD 로 받고, 닿지 않으면 건너뛴다.
 @Tag("context")
 class PostgisSafetySpotStoreTest {
     private lateinit var store: PostgisSafetySpotStore
 
     @BeforeEach
     fun setUp() {
-        val url: String = System.getenv("BUEONGI_DB_URL") ?: "jdbc:postgresql://localhost:5432/bueongi"
-        val username: String = System.getenv("BUEONGI_DB_USERNAME") ?: "bueongi"
-        val password: String = System.getenv("BUEONGI_DB_PASSWORD") ?: "bueongi"
-        assumeTrue(canConnect(url, username, password), "PostGIS 에 닿지 않아 건너뜀: $url")
-
-        val dataSource = DriverManagerDataSource(url, username, password)
-        Flyway.configure().dataSource(dataSource).outOfOrder(true).load().migrate()
-        val jdbc = NamedParameterJdbcTemplate(dataSource)
-        jdbc.jdbcTemplate.execute("DELETE FROM safety_spot; DELETE FROM safety_spot_slice;")
+        val db = PostgisTestDb()
+        db.jdbc.jdbcTemplate.execute("DELETE FROM safety_spot; DELETE FROM safety_spot_slice;")
         store =
             PostgisSafetySpotStore(
-                jdbc = jdbc,
-                transactions = TransactionTemplate(DataSourceTransactionManager(dataSource)),
+                repository = db.repository(SafetySpotRepository::class.java),
+                jdbc = db.jdbc,
+                transactions = db.transactions,
                 cdnFiles = SafetySpotCdnFiles("no-such-dir", ObjectMapper()),
-                clock = Clock.systemUTC(),
+                clock = Clock.fixed(Instant.parse("2026-11-29T00:00:00Z"), ZoneOffset.UTC),
             )
     }
 
@@ -50,7 +38,7 @@ class PostgisSafetySpotStoreTest {
         val far: SafetySpotPoint = cctv(37.50040, 127.0050)
         store.replaceUpload(SafetySpotType.CCTV, listOf(near, far))
 
-        val found: List<SafetySpotPoint> = store.findAlongPath(SafetySpotType.CCTV, path, 30.0)
+        val found: List<SafetySpotPoint> = store.findAlongPath(listOf(SafetySpotType.CCTV), path, 30.0)
 
         assertThat(found).containsExactly(near)
     }
@@ -61,7 +49,7 @@ class PostgisSafetySpotStoreTest {
         store.appendNew(SafetySpotType.SECURITY_LAMP, "3110000", listOf(lamp(37.5, 127.0, name = "API", region = "3110000")))
         store.replaceUpload(SafetySpotType.SECURITY_LAMP, listOf(lamp(37.5, 127.0, name = "업로드", region = "3000000")))
 
-        val found: List<SafetySpotPoint> = store.findWithinRadius(SafetySpotType.SECURITY_LAMP, center, 10.0)
+        val found: List<SafetySpotPoint> = store.findWithinRadius(listOf(SafetySpotType.SECURITY_LAMP), center, 10.0)
 
         assertThat(found.map { it.name }).containsExactly("API")
     }
@@ -133,19 +121,40 @@ class PostgisSafetySpotStoreTest {
         assertThat(store.findByRegion(SafetySpotType.POLICE, "11110")).hasSize(2)
     }
 
+    @Test
+    fun `여러 지점 중 한 곳에서라도 반경 안에 있는 종류를 찾는다`() {
+        store.replaceUpload(SafetySpotType.CCTV, listOf(cctv(37.5, 127.0)))
+        store.replaceUpload(SafetySpotType.SECURITY_LAMP, listOf(lamp(37.6, 127.1, name = "보안등", region = "3000000")))
+        val farPoint = GeoPoint(35.0, 129.0)
+
+        val found: Set<SafetySpotType> = store.findTypesNear(listOf(farPoint, GeoPoint(37.5001, 127.0)), 100.0)
+
+        assertThat(found).containsExactly(SafetySpotType.CCTV)
+    }
+
+    @Test
+    fun `한 파일 안에서 좌표가 같은 줄은 하나만 넣는다`() {
+        store.replaceUpload(SafetySpotType.CCTV, listOf(cctv(37.5, 127.0), cctv(37.5, 127.0)))
+
+        assertThat(store.countByOrigin(SafetySpotType.CCTV).fileCount).isEqualTo(1)
+    }
+
+    @Test
+    fun `여러 종류를 요청한 종류 순서로 돌려준다`() {
+        store.replaceUpload(SafetySpotType.CCTV, listOf(cctv(37.5, 127.0)))
+        store.replaceUpload(SafetySpotType.SECURITY_LAMP, listOf(lamp(37.5, 127.0, name = "보안등", region = "3000000")))
+        val lampFirst: List<SafetySpotType> = listOf(SafetySpotType.SECURITY_LAMP, SafetySpotType.CCTV)
+
+        val found: List<SafetySpotPoint> = store.findWithinRadius(lampFirst, GeoPoint(37.5, 127.0), 10.0)
+
+        assertThat(found.map { it.type }).isEqualTo(lampFirst)
+    }
+
     private fun cctv(lat: Double, lng: Double): SafetySpotPoint {
         return SafetySpotPoint(SafetySpotType.CCTV, lat, lng)
     }
 
     private fun lamp(lat: Double, lng: Double, name: String, region: String): SafetySpotPoint {
         return SafetySpotPoint(SafetySpotType.SECURITY_LAMP, lat, lng, name = name, regionCode = region)
-    }
-
-    private fun canConnect(url: String, username: String, password: String): Boolean {
-        return try {
-            DriverManager.getConnection(url, username, password).use { true }
-        } catch (e: Exception) {
-            false
-        }
     }
 }

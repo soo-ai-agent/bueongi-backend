@@ -11,7 +11,7 @@ import io.soo.bueongi.support.util.isInKorea
 import java.util.Collections
 import java.util.IdentityHashMap
 
-// PostGIS 구현과 같은 규칙(같은 좌표는 한 곳, 겹치면 API 출처 우선)을 메모리 격자 색인으로 흉내 내는 테스트 대역.
+// PostGIS 저장소와 같은 규칙(같은 종류의 같은 좌표는 한 곳, 겹치면 API 출처가 남음)을 메모리 격자 색인으로 흉내 내는 테스트 대역.
 class FakeSafetySpotSource(
     points: Map<SafetySpotType, List<SafetySpotPoint>> = emptyMap(),
     override val safePaths: List<SafePath> = emptyList(),
@@ -32,16 +32,25 @@ class FakeSafetySpotSource(
         indexByType = built
     }
 
-    override fun findWithinRadius(type: SafetySpotType, center: GeoPoint, radiusMeters: Double): List<SafetySpotPoint> {
-        return index(type).withinRadius(center, radiusMeters)
+    override fun findWithinRadius(types: List<SafetySpotType>, center: GeoPoint, radiusMeters: Double): List<SafetySpotPoint> {
+        return types.flatMap { type -> index(type).withinRadius(center, radiusMeters) }
     }
 
-    override fun existsWithinRadius(type: SafetySpotType, center: GeoPoint, radiusMeters: Double): Boolean {
-        return index(type).withinRadius(center, radiusMeters).isNotEmpty()
+    override fun findTypesNear(points: List<GeoPoint>, radiusMeters: Double): Set<SafetySpotType> {
+        val found: LinkedHashSet<SafetySpotType> = LinkedHashSet()
+        for ((type, index) in indexByType) {
+            for (point in points) {
+                if (index.withinRadius(point, radiusMeters).isNotEmpty()) {
+                    found.add(type)
+                    break
+                }
+            }
+        }
+        return found
     }
 
-    override fun findAlongPath(type: SafetySpotType, path: List<GeoPoint>, withinMeters: Double): List<SafetySpotPoint> {
-        return index(type).withinCorridor(path, withinMeters)
+    override fun findAlongPath(types: List<SafetySpotType>, path: List<GeoPoint>, withinMeters: Double): List<SafetySpotPoint> {
+        return types.flatMap { type -> index(type).withinCorridor(path, withinMeters) }
     }
 
     override fun findByRegion(type: SafetySpotType, regionCode: String): List<SafetySpotPoint> {
