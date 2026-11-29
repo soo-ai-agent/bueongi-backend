@@ -1,6 +1,6 @@
 package io.soo.bueongi.core.route.domain.safety.model
-import io.soo.bueongi.storage.db.safetyspot.model.GeoPoint
-import io.soo.bueongi.storage.db.safetyspot.model.SafetySpotPoint
+import io.soo.bueongi.storage.db.core.safetyspot.common.model.GeoPoint
+import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
 import kotlin.math.floor
 
 data class SafetySpotCluster(

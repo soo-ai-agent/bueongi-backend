@@ -1,7 +1,7 @@
 package io.soo.bueongi.core.safetyspot.api.response
 
 import io.soo.bueongi.core.enums.SafetySpotType
-import io.soo.bueongi.storage.db.safetyspot.model.SafetySpotPoint
+import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
 
 data class NearbySafetySpotsResponse(
     val counts: List<NearbySafetySpotCountResponse>,

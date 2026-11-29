@@ -11,7 +11,7 @@ description: 유닛 테스트 작성과 리뷰 규칙. 테스트 메서드 하�
 > 이 문서는 테스트를 **언제 쓰고 무엇을 검증하나**와 그것을 **코틀린으로 어떻게 쓰나**(JUnit5·AssertJ·mockito-kotlin·Gradle 태스크)를 함께 다룬다.
 
 **자리:** 대상과 같은 패키지의 `src/test/kotlin/...`, 파일명은 `<대상>Test.kt`. 웹 테스트(`@WebMvcTest`·`@SpringBootTest`)만 예외로 부팅 모듈
-`core/core-app/src/test/` 에 둔다. 모듈을 넘나드는 테스트 대역은 `java-test-fixtures` 로 노출한다(`storage:db-share` 의 `InMemoryShareSessionStore`).
+`core/core-app/src/test/` 에 둔다. 모듈을 넘나드는 테스트 대역은 `java-test-fixtures` 로 노출한다(`storage:redis-core` 의 `InMemoryShareSessionStore`).
 
 **실행:** `./gradlew unitTest` 는 `context` 태그를 뺀 테스트만, `./gradlew test` 는 전부 돈다(루트 `build.gradle.kts`).
 유닛 테스트는 DB·스프링 컨텍스트 없이 돌아야 한다.

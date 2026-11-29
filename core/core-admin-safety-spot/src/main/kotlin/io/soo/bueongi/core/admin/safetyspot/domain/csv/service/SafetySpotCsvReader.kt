@@ -4,11 +4,11 @@ import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CellRegionCodeFinde
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvColumns
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCsvFormat
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCsvReadResult
-import io.soo.bueongi.storage.db.safetyspot.model.SafetySpotPoint
-import io.soo.bueongi.storage.db.safetyspot.store.CsvPage
-import io.soo.bueongi.storage.db.safetyspot.store.CsvPageBuilder
-import io.soo.bueongi.storage.db.safetyspot.store.CsvRowLoaded
-import io.soo.bueongi.storage.db.safetyspot.store.CsvRowResult
+import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
+import io.soo.bueongi.storage.db.core.safetyspot.file.model.CsvPage
+import io.soo.bueongi.storage.db.core.safetyspot.file.model.CsvRowLoaded
+import io.soo.bueongi.storage.db.core.safetyspot.file.model.CsvRowResult
+import io.soo.bueongi.storage.db.core.safetyspot.file.store.CsvPageBuilder
 import io.soo.bueongi.support.util.CP949
 import org.springframework.stereotype.Component
 import java.nio.ByteBuffer

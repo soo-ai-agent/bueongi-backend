@@ -1,6 +1,0 @@
-# storage:db-share 소유 설정 — 위치 공유 저장소(Redis).
-spring:
-  data:
-    redis:
-      # 비밀번호가 있으면 redis://:비밀번호@호스트:6379
-      url: ${BUEONGI_REDIS_URL:redis://localhost:6379}

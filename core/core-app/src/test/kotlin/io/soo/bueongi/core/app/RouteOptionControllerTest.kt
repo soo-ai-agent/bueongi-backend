@@ -11,7 +11,7 @@ import io.soo.bueongi.core.route.domain.service.RouteOptionAssembler
 import io.soo.bueongi.core.route.domain.service.RouteOptionService
 import io.soo.bueongi.core.route.domain.service.RouteTypeAssigner
 import io.soo.bueongi.core.route.domain.service.RouteTypeCatalog
-import io.soo.bueongi.storage.db.safetyspot.store.SafetySpotUploadStore
+import io.soo.bueongi.storage.db.core.safetyspot.file.store.SafetySpotUploadStore
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired

@@ -6,9 +6,9 @@ import io.soo.bueongi.core.route.domain.marker.model.SafetySpotPoiType
 import io.soo.bueongi.core.route.domain.marker.model.toMiniMapPercent
 import io.soo.bueongi.core.route.domain.marker.model.toPoi
 import io.soo.bueongi.core.route.domain.safety.service.SafetyScorer
-import io.soo.bueongi.storage.db.safetyspot.model.GeoPoint
-import io.soo.bueongi.storage.db.safetyspot.model.SafetySpotPoint
-import io.soo.bueongi.storage.db.safetyspot.store.SafetySpotSource
+import io.soo.bueongi.storage.db.core.safetyspot.common.model.GeoPoint
+import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
+import io.soo.bueongi.storage.db.core.safetyspot.common.store.SafetySpotSource
 import io.soo.bueongi.support.util.pickEvenly
 import org.springframework.stereotype.Component
 

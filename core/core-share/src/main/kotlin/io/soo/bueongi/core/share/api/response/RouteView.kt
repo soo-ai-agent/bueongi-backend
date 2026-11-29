@@ -1,6 +1,6 @@
 package io.soo.bueongi.core.share.api.response
 
-import io.soo.bueongi.storage.db.share.model.StoredRoute
+import io.soo.bueongi.storage.redis.core.share.model.StoredRoute
 
 data class RouteView(
     val expired: Boolean,

@@ -85,14 +85,14 @@ core/core-share/src/main/kotlin/io/soo/bueongi/core/share/
     ├── model/SharePolicy.kt       # 기본 만료, 유예, 정지 판정, 도착 반경 상수와 진행 상태 판정
     └── error/                     # SHARE_SESSION_NOT_FOUND, INVALID_ROUTE_META
 core/core-share/src/main/resources/share/guardian.html  # 보호자 지도 페이지(Leaflet, OSM, 5초 폴링)
-storage/db-share/src/main/kotlin/io/soo/bueongi/storage/db/share/
+storage/redis-core/src/main/kotlin/io/soo/bueongi/storage/redis/core/share/
 ├── store/ShareSessionStore.kt                 # 저장소 인터페이스
 ├── store/RedisShareSessionStore.kt            # Redis 구현(위 키 모델)
 ├── store/ShareStoreConfig.kt                  # Redis 저장소 빈 등록
 ├── store/LocationStoreUnavailableException.kt # Redis 접근 실패
 └── model/                                     # ShareSession, StoredLocation, StoredRoute 등
-storage/db-share/src/main/resources/db-share.yml  # spring.data.redis.url = ${BUEONGI_REDIS_URL:redis://localhost:6379}
-storage/db-share/src/testFixtures/kotlin/.../store/InMemoryShareSessionStore.kt  # 테스트 대역
+storage/redis-core/src/main/resources/redis-core.yml  # spring.data.redis.url = ${BUEONGI_REDIS_URL}
+storage/redis-core/src/testFixtures/kotlin/.../store/InMemoryShareSessionStore.kt  # 테스트 대역
 ```
 
 - Redis 연결은 Spring Boot 자동 설정이 `spring.data.redis.url`(`BUEONGI_REDIS_URL`)로 만든다.
@@ -135,7 +135,7 @@ storage/db-share/src/testFixtures/kotlin/.../store/InMemoryShareSessionStore.kt 
   `LocationStoreUnavailableException`으로 바꾸고, `ShareStoreAdvice`가 503 `SHARE_STORE_UNAVAILABLE`과 `Retry-After: 5`로 응답하고
   ERROR 로그(`미처리 예외 | 공유 저장소 | 503 | ...`)를 남긴다. 운영 알림은 앱이 보내지 않는다. 서버의 로그 감시가 ERROR 로그와 5xx 요청 로그를 보고 알린다.
 - 폴백 저장소는 두지 않는다. 폴백하면 재시작이나 다중 인스턴스에서 세션이 조용히 갈라진다.
-- 테스트는 `storage:db-share` testFixtures의 `InMemoryShareSessionStore`를 대역으로 쓴다(Redis 없이 전 테스트 통과).
+- 테스트는 `storage:redis-core` testFixtures의 `InMemoryShareSessionStore`를 대역으로 쓴다(Redis 없이 전 테스트 통과).
 
 ## 10. 범위 밖(v2)
 

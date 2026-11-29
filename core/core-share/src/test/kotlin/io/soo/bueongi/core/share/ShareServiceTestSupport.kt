@@ -2,7 +2,7 @@ package io.soo.bueongi.core.share
 
 import io.soo.bueongi.core.share.domain.model.LocationReport
 import io.soo.bueongi.core.share.domain.service.ShareService
-import io.soo.bueongi.storage.db.share.store.InMemoryShareSessionStore
+import io.soo.bueongi.storage.redis.core.share.store.InMemoryShareSessionStore
 
 internal const val BASE_URL: String = "http://localhost:8119"
 

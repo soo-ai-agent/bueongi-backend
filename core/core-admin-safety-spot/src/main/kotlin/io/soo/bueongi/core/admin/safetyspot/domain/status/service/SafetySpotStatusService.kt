@@ -3,10 +3,10 @@ package io.soo.bueongi.core.admin.safetyspot.domain.status.service
 import io.soo.bueongi.core.admin.safetyspot.api.response.SafetySpotStatusResponse
 import io.soo.bueongi.core.admin.safetyspot.domain.status.model.SafetySpotStatus
 import io.soo.bueongi.core.enums.SafetySpotType
-import io.soo.bueongi.storage.db.safetyspot.model.SafetySpotOriginCount
-import io.soo.bueongi.storage.db.safetyspot.model.SafetySpotRefreshRecord
-import io.soo.bueongi.storage.db.safetyspot.store.SafetySpotRefreshStatusStore
-import io.soo.bueongi.storage.db.safetyspot.store.SafetySpotSource
+import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotOriginCount
+import io.soo.bueongi.storage.db.core.safetyspot.common.store.SafetySpotSource
+import io.soo.bueongi.storage.db.core.safetyspot.memory.model.SafetySpotRefreshRecord
+import io.soo.bueongi.storage.db.core.safetyspot.memory.store.SafetySpotRefreshStatusStore
 import org.springframework.stereotype.Service
 
 @Service

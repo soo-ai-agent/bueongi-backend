@@ -1,7 +1,7 @@
 package io.soo.bueongi.core.admin.safetyspot.domain.csv.model
 
-import io.soo.bueongi.storage.db.safetyspot.model.GeoPoint
-import io.soo.bueongi.storage.db.safetyspot.store.RegionCodeFinder
+import io.soo.bueongi.storage.db.core.safetyspot.common.model.GeoPoint
+import io.soo.bueongi.storage.db.core.safetyspot.common.store.RegionCodeFinder
 
 // 좌표로 지역 코드를 찾는다. 찾은 값을 기억하므로 업로드 한 번에 하나씩 새로 만들어 쓴다.
 // ponytail: 약 1km 칸(위경도 소수 2자리)마다 한 번만 찾는다 — 지역 경계 1km 안의 행은 이웃 지역으로 붙을 수 있다.

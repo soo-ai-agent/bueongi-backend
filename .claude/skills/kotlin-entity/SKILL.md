@@ -2,12 +2,12 @@
 paths:
   - "storage/**"
 name: kotlin-entity
-description: JPA 엔티티 작성과 리뷰 규칙. storage/db-<이름> 의 @Entity 클래스, kotlin("plugin.jpa")·allOpen 빌드 설정, (모듈이 정의했다면) BaseEntity 상속, protected set 과 행위 메서드, 애그리게이트 경계, 연관관계 페치 전략, PostGIS geometry 매핑을 다룰 때 사용한다. "테이블 추가", "엔티티 상태 변경", "컬럼 추가" 요청에도 사용할 것.
+description: JPA 엔티티 작성과 리뷰 규칙. storage/db-core 의 @Entity 클래스, kotlin("plugin.jpa")·allOpen 빌드 설정, (모듈이 정의했다면) BaseEntity 상속, protected set 과 행위 메서드, 애그리게이트 경계, 연관관계 페치 전략, PostGIS geometry 매핑을 다룰 때 사용한다. "테이블 추가", "엔티티 상태 변경", "컬럼 추가" 요청에도 사용할 것.
 ---
 
 # Entity
 
-**자리:** `storage/db-<이름>/…/io/soo/bueongi/storage/db/<이름>/XxxEntity.kt` (예: `storage/db-safety-spot/…/storage/db/safetyspot/`)
+**자리:** `storage/db-core/…/io/soo/bueongi/storage/db/core/<도메인>/postgis/model/XxxEntity.kt` (예: `storage/db-core/…/storage/db/core/safetyspot/postgis/model/`)
 
 ## 엔티티가 필요한가부터 본다
 
@@ -19,10 +19,10 @@ description: JPA 엔티티 작성과 리뷰 규칙. storage/db-<이름> 의 @Ent
 
 ## 빌드 설정 — 엔티티를 소유한 storage 모듈에서
 
-엔티티를 처음 두는 `storage/db-<이름>/build.gradle.kts` 에 셋을 함께 넣는다. 루트 `build.gradle.kts` 는 `plugin.spring` 만 걸어 두었다.
+엔티티를 처음 두는 `storage/db-core/build.gradle.kts` 에 셋을 함께 넣는다. 루트 `build.gradle.kts` 는 `plugin.spring` 만 걸어 두었다.
 
 ```kotlin
-// storage/db-<이름>/build.gradle.kts
+// storage/db-core/build.gradle.kts
 plugins {
     kotlin("plugin.jpa")          // 엔티티에 인자 없는 생성자를 만든다 (버전은 settings.gradle.kts 의 kotlinVersion)
 }

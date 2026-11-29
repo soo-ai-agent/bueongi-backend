@@ -10,8 +10,8 @@ import io.soo.bueongi.core.safetyspot.domain.police.service.PoliceFillService
 import io.soo.bueongi.core.safetyspot.domain.safehouse.service.ChildSafeHouseFillService
 import io.soo.bueongi.core.safetyspot.domain.securitylamp.service.SecurityLampFillService
 import io.soo.bueongi.core.safetyspot.domain.streetlamp.service.StreetLampFillService
-import io.soo.bueongi.storage.db.safetyspot.model.SafetySpotFill
-import io.soo.bueongi.storage.db.safetyspot.store.SafetySpotFillStore
+import io.soo.bueongi.storage.db.core.safetyspot.postgis.model.SafetySpotFill
+import io.soo.bueongi.storage.db.core.safetyspot.postgis.store.SafetySpotFillStore
 import org.springframework.stereotype.Service
 import java.time.Clock
 

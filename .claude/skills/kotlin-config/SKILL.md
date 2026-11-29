@@ -20,15 +20,15 @@ spring:
   config:
     import:
       - logging.yml
-      - db-safety-spot.yml
-      - db-share.yml
+      - db-core.yml
+      - redis-core.yml
       - client-tmap.yml
 ```
 
 | 무엇을 설정하나                                  | 어느 파일                                                    |
 |--------------------------------------------------|--------------------------------------------------------------|
-| DB 접속·Flyway·(엔티티가 있으면) JPA             | `storage/db-<이름>/src/main/resources/db-<이름>.yml`         |
-| Redis 접속                                       | `storage/db-share/src/main/resources/db-share.yml`           |
+| DB 접속·Flyway·(엔티티가 있으면) JPA             | `storage/db-core/src/main/resources/db-core.yml`             |
+| Redis 접속                                       | `storage/redis-core/src/main/resources/redis-core.yml`       |
 | 외부 API 주소                                    | `clients/client-<이름>/src/main/resources/client-<이름>.yml` |
 | 로그 레벨·문자셋                                 | `support/logging/src/main/resources/logging.yml`             |
 | 서버 포트·멀티파트·HTTP 타임아웃 등 앱 전역, JWT | 부팅 모듈 `core/core-app/src/main/resources/application.yml` |
@@ -67,7 +67,7 @@ services:
 ```
 
 ```yaml
-# storage/db-<이름>/src/main/resources/db-<이름>.yml
+# storage/db-core/src/main/resources/db-core.yml
 spring:
   datasource:
     url: ${BUEONGI_DB_URL:jdbc:postgresql://localhost:5432/bueongi?reWriteBatchedInserts=true}

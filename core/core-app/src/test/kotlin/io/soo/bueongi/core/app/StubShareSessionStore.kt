@@ -1,7 +1,7 @@
 package io.soo.bueongi.core.app
 
-import io.soo.bueongi.storage.db.share.model.ShareSession
-import io.soo.bueongi.storage.db.share.store.ShareSessionStore
+import io.soo.bueongi.storage.redis.core.share.model.ShareSession
+import io.soo.bueongi.storage.redis.core.share.store.ShareSessionStore
 
 internal class StubShareSessionStore(
     override val backend: String,

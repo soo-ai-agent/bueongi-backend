@@ -8,8 +8,8 @@ import io.soo.bueongi.core.route.domain.model.RouteTag
 import io.soo.bueongi.core.route.domain.model.RouteTagVariant
 import io.soo.bueongi.core.route.domain.model.ScoredRoute
 import io.soo.bueongi.core.route.domain.safety.model.SafetyScoreDetail
-import io.soo.bueongi.storage.db.safetyspot.model.GeoPoint
-import io.soo.bueongi.storage.db.safetyspot.store.SafetySpotSource
+import io.soo.bueongi.storage.db.core.safetyspot.common.model.GeoPoint
+import io.soo.bueongi.storage.db.core.safetyspot.common.store.SafetySpotSource
 import org.springframework.stereotype.Component
 
 @Component

@@ -2,12 +2,12 @@
 paths:
   - "storage/**"
 name: kotlin-repository
-description: 저장소 접근 작성과 리뷰 규칙. storage/db-<이름> 의 Store 인터페이스(질의형 메서드·불변 저장 모델)와 그 뒤의 PostGIS 구현(JdbcTemplate·네이티브 SQL), JpaRepository 쿼리 메서드 이름, 페이징, N+1, 대량 적재(batchUpdate·COPY, 종류·출처 조각 교체)를 다룰 때 사용한다. "조회 쿼리 추가", "공간 쿼리", "반경 조회", "CSV 적재", "쿼리가 느리다", "N+1" 요청에도 사용할 것.
+description: 저장소 접근 작성과 리뷰 규칙. storage/db-core·redis-core 의 Store 인터페이스(질의형 메서드·불변 저장 모델)와 그 뒤의 PostGIS 구현(JdbcTemplate·네이티브 SQL), JpaRepository 쿼리 메서드 이름, 페이징, N+1, 대량 적재(batchUpdate·COPY, 종류·출처 조각 교체)를 다룰 때 사용한다. "조회 쿼리 추가", "공간 쿼리", "반경 조회", "CSV 적재", "쿼리가 느리다", "N+1" 요청에도 사용할 것.
 ---
 
 # Repository · Store
 
-**자리:** `storage/db-<이름>/…/io/soo/bueongi/storage/db/<이름>/` — 예: `storage/db-safety-spot/…/storage/db/safetyspot/store/`
+**자리:** `storage/db-core/…/io/soo/bueongi/storage/db/core/<도메인>/<매체>/store/` — 예: `storage/db-core/…/storage/db/core/safetyspot/postgis/store/`
 
 ## 저장소 접근은 여기서 끝난다
 
@@ -18,7 +18,7 @@ core 가 보는 것은 **Store 인터페이스(또는 JpaRepository)와 storage 
 ## Store 인터페이스 — 질의로 말하고, 저장 모델을 돌려준다
 
 ```kotlin
-// storage/db-safety-spot/…/storage/db/safetyspot/store/SafetySpotSource.kt
+// storage/db-core/…/storage/db/core/safetyspot/common/store/SafetySpotSource.kt
 interface SafetySpotSource {
     fun findAlongPath(type: SafetySpotType, path: List<GeoPoint>, withinMeters: Int): List<SafetySpot>
 
@@ -40,10 +40,11 @@ interface SafetySpotSource {
 - 구현 선택은 `@Conditional`·`@ConditionalOnProperty` 로 설정이 한다. core 나 부팅 모듈이 `if (postgis 있음)` 분기를 갖지 않는다.
 
 ```
-storage/db-safety-spot/…/store/
+storage/db-core/…/safetyspot/common/store/
   SafetySpotSource.kt          인터페이스 — core 가 아는 유일한 이름
+storage/db-core/…/safetyspot/postgis/store/
   PostgisSafetySpotSpatialSource.kt   구현 — JdbcTemplate + 네이티브 SQL (internal 이어도 된다)
-storage/db-share/…/
+storage/redis-core/…/share/store/
   ShareSessionStore.kt                인터페이스
   RedisShareSessionStore.kt           구현
   (testFixtures) InMemoryShareSessionStore.kt   테스트 대역

@@ -2,9 +2,9 @@ package io.soo.bueongi.core.admin.safetyspot.domain.status
 
 import io.soo.bueongi.core.admin.safetyspot.domain.status.service.SafetySpotStatusService
 import io.soo.bueongi.core.enums.SafetySpotType
-import io.soo.bueongi.storage.db.safetyspot.model.SafetySpotPoint
-import io.soo.bueongi.storage.db.safetyspot.store.FakeSafetySpotSource
-import io.soo.bueongi.storage.db.safetyspot.store.SafetySpotRefreshStatusStore
+import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
+import io.soo.bueongi.storage.db.core.safetyspot.common.store.FakeSafetySpotSource
+import io.soo.bueongi.storage.db.core.safetyspot.memory.store.SafetySpotRefreshStatusStore
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 

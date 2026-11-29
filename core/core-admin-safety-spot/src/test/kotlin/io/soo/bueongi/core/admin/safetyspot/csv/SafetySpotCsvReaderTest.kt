@@ -5,11 +5,11 @@ import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCoordSyst
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCsvFormat
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.service.SafetySpotCsvReader
 import io.soo.bueongi.core.enums.SafetySpotType
-import io.soo.bueongi.storage.db.safetyspot.cctv.CctvSpot
-import io.soo.bueongi.storage.db.safetyspot.model.SafetySpotPoint
-import io.soo.bueongi.storage.db.safetyspot.securitylamp.SecurityLampSpot
-import io.soo.bueongi.storage.db.safetyspot.store.FakeSafetySpotSource
-import io.soo.bueongi.storage.db.safetyspot.store.RegionCodeFinder
+import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
+import io.soo.bueongi.storage.db.core.safetyspot.common.model.cctv.CctvSpot
+import io.soo.bueongi.storage.db.core.safetyspot.common.model.securitylamp.SecurityLampSpot
+import io.soo.bueongi.storage.db.core.safetyspot.common.store.FakeSafetySpotSource
+import io.soo.bueongi.storage.db.core.safetyspot.common.store.RegionCodeFinder
 import io.soo.bueongi.support.util.Epsg5174
 import io.soo.bueongi.support.util.Epsg5179
 import org.assertj.core.api.Assertions.assertThat

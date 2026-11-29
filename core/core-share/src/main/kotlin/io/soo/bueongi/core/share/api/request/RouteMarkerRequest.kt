@@ -1,7 +1,7 @@
 package io.soo.bueongi.core.share.api.request
 
 import com.fasterxml.jackson.annotation.JsonProperty
-import io.soo.bueongi.storage.db.share.model.StoredMarker
+import io.soo.bueongi.storage.redis.core.share.model.StoredMarker
 import jakarta.validation.constraints.DecimalMax
 import jakarta.validation.constraints.DecimalMin
 import jakarta.validation.constraints.NotBlank

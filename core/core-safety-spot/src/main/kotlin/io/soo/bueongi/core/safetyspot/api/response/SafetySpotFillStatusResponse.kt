@@ -1,7 +1,7 @@
 package io.soo.bueongi.core.safetyspot.api.response
 
 import io.soo.bueongi.core.enums.SafetySpotType
-import io.soo.bueongi.storage.db.safetyspot.model.SafetySpotFill
+import io.soo.bueongi.storage.db.core.safetyspot.postgis.model.SafetySpotFill
 
 data class SafetySpotFillStatusResponse(
     val type: SafetySpotType,

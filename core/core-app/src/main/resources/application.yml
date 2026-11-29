@@ -23,8 +23,8 @@ spring:
     import:
       - logging.yml
       - client-datagokr-security-lamp.yml
-      - db-safety-spot.yml
-      - db-share.yml
+      - db-core.yml
+      - redis-core.yml
       - client-tmap.yml
       - client-safetydata-street-lamp.yml
       - client-safemap.yml

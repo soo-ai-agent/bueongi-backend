@@ -8,8 +8,8 @@ description: DB 스키마 변경 규칙(PostgreSQL 16 + PostGIS, Flyway). 마이
 
 # DB 마이그레이션 (PostgreSQL + PostGIS, Flyway)
 
-**자리:** 그 테이블을 소유한 storage 모듈 — `storage/db-<이름>/src/main/resources/db/migration/V<YYYYMMDDHHmm>__<설명>.sql`
-(예: 안심시설 테이블은 `storage/db-safety-spot/src/main/resources/db/migration/`)
+**자리:** 그 테이블을 소유한 storage 모듈 — `storage/db-core/src/main/resources/db/migration/V<YYYYMMDDHHmm>__<설명>.sql`
+(안심시설 테이블도 여기에 있다)
 
 ## 왜 필요한가 — 스키마의 원본은 마이그레이션 파일이다
 
@@ -159,7 +159,7 @@ ALTER TABLE todo ADD COLUMN due_date DATE NULL;
 테이블을 처음 갖게 되는 storage 모듈에 넣는다. 이미 되어 있으면 넘어간다.
 
 ```kotlin
-// storage/db-<이름>/build.gradle.kts
+// storage/db-core/build.gradle.kts
 implementation("org.springframework.boot:spring-boot-starter-jdbc")
 implementation("org.flywaydb:flyway-core")
 runtimeOnly("org.flywaydb:flyway-database-postgresql")
@@ -167,7 +167,7 @@ runtimeOnly("org.postgresql:postgresql")
 ```
 
 ```yaml
-# storage/db-<이름>/src/main/resources/db-<이름>.yml
+# storage/db-core/src/main/resources/db-core.yml
 spring:
   flyway:
     enabled: true

@@ -1,7 +1,7 @@
 package io.soo.bueongi.core.safetyspot.domain.safehouse.model
 
 import io.soo.bueongi.client.safe182.MapBounds
-import io.soo.bueongi.storage.db.safetyspot.model.SafetySpotPoint
+import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
 
 internal fun List<SafetySpotPoint>.toBounds(): MapBounds {
     return MapBounds(

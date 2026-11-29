@@ -7,10 +7,10 @@ import io.soo.bueongi.core.admin.safetyspot.domain.csv.service.SafetySpotCsvRead
 import io.soo.bueongi.core.admin.safetyspot.domain.error.InvalidCsvPageException
 import io.soo.bueongi.core.admin.safetyspot.domain.error.SafetySpotCsvFileNotFoundException
 import io.soo.bueongi.core.enums.SafetySpotType
-import io.soo.bueongi.storage.db.safetyspot.store.CsvSkipReason
-import io.soo.bueongi.storage.db.safetyspot.store.SafetySpotCsvFileStore
-import io.soo.bueongi.storage.db.safetyspot.store.SafetySpotCsvOrigin
-import io.soo.bueongi.storage.db.safetyspot.store.SafetySpotUploadStore
+import io.soo.bueongi.storage.db.core.safetyspot.file.model.CsvSkipReason
+import io.soo.bueongi.storage.db.core.safetyspot.file.model.SafetySpotCsvOrigin
+import io.soo.bueongi.storage.db.core.safetyspot.file.store.SafetySpotCsvFileStore
+import io.soo.bueongi.storage.db.core.safetyspot.file.store.SafetySpotUploadStore
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test

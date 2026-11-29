@@ -10,10 +10,10 @@ import io.soo.bueongi.core.safetyspot.domain.fill.error.FillSourceDisabledExcept
 import io.soo.bueongi.core.safetyspot.domain.fill.model.FillPage
 import io.soo.bueongi.core.safetyspot.domain.fill.service.NATIONWIDE
 import io.soo.bueongi.core.safetyspot.domain.safehouse.model.toBounds
-import io.soo.bueongi.storage.db.safetyspot.model.SafetySpotPoint
-import io.soo.bueongi.storage.db.safetyspot.safehouse.SafeHouseSpot
-import io.soo.bueongi.storage.db.safetyspot.store.SafetySpotSource
-import io.soo.bueongi.storage.db.safetyspot.store.SafetySpotWriter
+import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
+import io.soo.bueongi.storage.db.core.safetyspot.common.model.safehouse.SafeHouseSpot
+import io.soo.bueongi.storage.db.core.safetyspot.common.store.SafetySpotSource
+import io.soo.bueongi.storage.db.core.safetyspot.common.store.SafetySpotWriter
 import io.soo.bueongi.support.util.FetchedPage
 import org.springframework.stereotype.Service
 

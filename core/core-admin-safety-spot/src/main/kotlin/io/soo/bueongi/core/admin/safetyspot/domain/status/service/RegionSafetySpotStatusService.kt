@@ -7,9 +7,9 @@ import io.soo.bueongi.core.admin.safetyspot.domain.status.model.RegionName
 import io.soo.bueongi.core.admin.safetyspot.domain.status.model.RegionSafetySpotCount
 import io.soo.bueongi.core.admin.safetyspot.domain.status.model.RegionSafetySpots
 import io.soo.bueongi.core.enums.SafetySpotType
-import io.soo.bueongi.storage.db.safetyspot.model.RegionTypeCount
-import io.soo.bueongi.storage.db.safetyspot.model.SafetySpotPoint
-import io.soo.bueongi.storage.db.safetyspot.store.SafetySpotSource
+import io.soo.bueongi.storage.db.core.safetyspot.common.model.RegionTypeCount
+import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
+import io.soo.bueongi.storage.db.core.safetyspot.common.store.SafetySpotSource
 import org.springframework.stereotype.Service
 
 @Service

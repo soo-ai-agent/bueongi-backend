@@ -1,6 +1,6 @@
 # route, safetyspot 서비스 함수 목록 - 추상화 레벨 검토용
 
-route 모듈(`core/core-route`)과 안심시설 저장 모듈(`storage/db-safety-spot`)의 서비스 영역 클래스와 함수를 파일 단위로 정리한 목록이다.
+route 모듈(`core/core-route`)과 안심시설 저장 모듈(`storage/db-core`)의 서비스 영역 클래스와 함수를 파일 단위로 정리한 목록이다.
 
 각 함수가 어떤 동작 유형인지 표시해서, 한 클래스 안에 서로 다른 유형이 섞여 있는지(추상화 레벨이 맞는지)를 검토하는 데 쓴다.
 
@@ -230,11 +230,12 @@ Tmap이 중복해서 주는 비슷한 경로를 하나로 뭉친다.
 
 `build`는 원래 `buildMarkers`였는데 클래스 이름(`RouteMarkerBuilder`)이 이미 마커를 말해 줄였다(2026-11-23).
 
-## 4. safetyspot 모듈: storage/db-safety-spot
+## 4. safetyspot 패키지: storage/db-core
 
-시설은 PostgreSQL + PostGIS의 `safety_spot` 테이블에 있다. 이 절은 2026-11-29 코드 기준으로 다시 썼다.
+시설은 PostgreSQL + PostGIS의 `safety_spot` 테이블에 있다. 이 절은 2026-11-29 코드 기준으로 다시 썼다. 경로는
+`storage/db-core/.../db/core/safetyspot/` 아래이고, 폴더는 저장 매체(`common`, `postgis`, `file`, `memory`)로 가른다.
 
-### SafetySpotSource (`store/SafetySpotSource.kt`)
+### SafetySpotSource (`common/store/SafetySpotSource.kt`)
 
 읽기 창구 인터페이스. route 모듈이 보는 것은 이 인터페이스뿐이다. 같은 좌표(소수 5자리)의 시설은 한 곳으로 돌려준다.
 
@@ -250,7 +251,7 @@ Tmap이 중복해서 주는 비슷한 경로를 하나로 뭉친다.
 | `safePaths`                                      | 조회 | 안심귀갓길 목록                                   |
 | `freshness`                                      | 조회 | 자료 생성 시점과 버전(CDN manifest가 없으면 null) |
 
-### SafetySpotWriter (`store/SafetySpotWriter.kt`)
+### SafetySpotWriter (`common/store/SafetySpotWriter.kt`)
 
 쓰기 창구 인터페이스.
 
@@ -264,7 +265,7 @@ Tmap이 중복해서 주는 비슷한 경로를 하나로 뭉친다.
 - `replaceUpload`: 관리자 업로드(`core-admin-safety-spot`의 `SafetySpotUploadService`)
 - `appendNew`: 관리자가 실행하는 외부 API 받기(`core-safety-spot`의 `*FillService` 4종)
 
-### PostgisSafetySpotStore (`store/PostgisSafetySpotStore.kt`)
+### PostgisSafetySpotStore (`postgis/store/PostgisSafetySpotStore.kt`)
 
 두 인터페이스의 구현체. 거리 판정은 PostGIS geography로 하고, 조각 교체는 지우고 넣기를 한 트랜잭션으로 묶는다.
 
@@ -289,7 +290,7 @@ Tmap이 중복해서 주는 비슷한 경로를 하나로 뭉친다.
 
 공개 함수는 인터페이스 계약 그대로이고 `replaceCdnUnlessUploaded` 하나만 기동 때 `SafetySpotCdnSync`가 부른다. 비공개는 전부 질의와 저장의 하위 단계다.
 
-### SafetySpotFillStore (`store/SafetySpotFillStore.kt`)
+### SafetySpotFillStore (`postgis/store/SafetySpotFillStore.kt`)
 
 외부 API 받기가 어디까지 갔는지(`safety_spot_fill` 테이블)의 저장과 조회.
 
@@ -300,9 +301,9 @@ Tmap이 중복해서 주는 비슷한 경로를 하나로 뭉친다.
 | `save(fill)`        | 공개   | 저장 | 진행 위치를 넣거나 바꾼다                 |
 | `fillMapper(type)`  | 비공개 | 변환 | 결과 행을 `SafetySpotFill`로              |
 
-다음 쪽으로 넘기는 계산은 모델(`model/SafetySpotFill.kt`의 `start`, `afterPage`)이 갖는다.
+다음 쪽으로 넘기는 계산은 모델(`postgis/model/SafetySpotFill.kt`의 `start`, `afterPage`)이 갖는다.
 
-### SafetySpotCdnFiles (`store/SafetySpotCdnFiles.kt`)
+### SafetySpotCdnFiles (`file/store/SafetySpotCdnFiles.kt`)
 
 CDN 디렉터리가 있으면 그 파일을 읽어 메모리에 둔다. 저장소와 이미지에는 지금 그 디렉터리가 없다.
 
@@ -317,7 +318,7 @@ CDN 디렉터리가 있으면 그 파일을 읽어 메모리에 둔다. 저장�
 
 읽은 값은 `pointsByType`, `safePaths`, `freshness` 프로퍼티로 내준다.
 
-### SafetySpotCdnSync (`store/SafetySpotCdnSync.kt`)
+### SafetySpotCdnSync (`postgis/store/SafetySpotCdnSync.kt`)
 
 서버가 켜질 때 CDN 파일의 시설을 DB의 `cdn` 조각으로 맞춘다.
 
@@ -326,7 +327,7 @@ CDN 디렉터리가 있으면 그 파일을 읽어 메모리에 둔다. 저장�
 | `sync()`                 | 공개(@PostConstruct) | 흐름 | 종류마다 `syncType`을 부른다                             |
 | `syncType(type, points)` | 비공개               | 저장 | `replaceCdnUnlessUploaded`를 부르고 결과를 로그로 남긴다 |
 
-### SafetySpotUploadStore (`store/SafetySpotUploadStore.kt`)
+### SafetySpotUploadStore (`file/store/SafetySpotUploadStore.kt`)
 
 관리자가 올린 CSV 원본을 `{uploadDir}/originals/{cdnType}.csv`에 종류마다 최신 하나만 둔다. 시설 자체는 DB에 있다.
 
@@ -336,7 +337,7 @@ CDN 디렉터리가 있으면 그 파일을 읽어 메모리에 둔다. 저장�
 | `originalFiles()`           | 공개 | 조회 | 보관된 CSV 원본 목록                      |
 | `hasUpload(type)`           | 공개 | 조회 | 그 종류의 업로드 원본이 있는지            |
 
-### SafetySpotCsvFileStore (`store/SafetySpotCsvFileStore.kt`)
+### SafetySpotCsvFileStore (`file/store/SafetySpotCsvFileStore.kt`)
 
 보관된 원본 CSV와 업로드 원본을 찾아 목록과 바이트로 내준다. 행 판정은 `core-admin-safety-spot`의 `domain/csv/<시설>/XxxCsvFormat`와
 `domain/csv/service/SafetySpotCsvReader`가 한다.
@@ -349,7 +350,7 @@ CDN 디렉터리가 있으면 그 파일을 읽어 메모리에 둔다. 저장�
 | `sourceFile(file, type)`, `uploadFile(file, type)`              | 비공개 | 변환 | 파일을 `SafetySpotCsvFile`로            |
 | `resolveCctv(configured)`, `resolveCsvDir(configured, default)` | 비공개 | 조회 | 후보 경로 중 실제 존재하는 것 찾기      |
 
-### RegionCodeFinder (`store/RegionCodeFinder.kt`)
+### RegionCodeFinder (`common/store/RegionCodeFinder.kt`)
 
 좌표가 속한 자치단체 코드를 가장 가까운 CCTV로 찾는다.
 
@@ -357,7 +358,7 @@ CDN 디렉터리가 있으면 그 파일을 읽어 메모리에 둔다. 저장�
 |---------------|------|------|-----------------------------------------------------|
 | `find(point)` | 공개 | 조회 | 20km 안의 가장 가까운 CCTV의 지역 코드(없으면 null) |
 
-### SafetySpotRefreshStatusStore (`store/SafetySpotRefreshStatusStore.kt`)
+### SafetySpotRefreshStatusStore (`memory/store/SafetySpotRefreshStatusStore.kt`)
 
 관리자 업로드의 마지막 실행 기록(관리자 화면용). 메모리에만 둔다.
 

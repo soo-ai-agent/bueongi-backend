@@ -1,7 +1,7 @@
 package io.soo.bueongi.core.admin.safetyspot.api.response
 
 import io.soo.bueongi.core.admin.safetyspot.domain.status.model.RegionSafetySpotCount
-import io.soo.bueongi.storage.db.safetyspot.model.GeoPoint
+import io.soo.bueongi.storage.db.core.safetyspot.common.model.GeoPoint
 
 data class RegionSafetySpotResponse(
     val code: String,

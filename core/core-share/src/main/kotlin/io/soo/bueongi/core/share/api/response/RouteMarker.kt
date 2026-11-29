@@ -1,7 +1,7 @@
 package io.soo.bueongi.core.share.api.response
 
 import com.fasterxml.jackson.annotation.JsonProperty
-import io.soo.bueongi.storage.db.share.model.StoredMarker
+import io.soo.bueongi.storage.redis.core.share.model.StoredMarker
 
 data class RouteMarker(
     val type: String,

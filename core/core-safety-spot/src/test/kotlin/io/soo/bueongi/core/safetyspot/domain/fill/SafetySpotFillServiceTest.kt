@@ -9,8 +9,8 @@ import io.soo.bueongi.core.safetyspot.domain.fill.model.FillPage
 import io.soo.bueongi.core.safetyspot.domain.fill.service.NATIONWIDE
 import io.soo.bueongi.core.safetyspot.domain.fill.service.SafetySpotFillService
 import io.soo.bueongi.core.safetyspot.domain.police.service.PoliceFillService
-import io.soo.bueongi.storage.db.safetyspot.model.SafetySpotFill
-import io.soo.bueongi.storage.db.safetyspot.store.SafetySpotFillStore
+import io.soo.bueongi.storage.db.core.safetyspot.postgis.model.SafetySpotFill
+import io.soo.bueongi.storage.db.core.safetyspot.postgis.store.SafetySpotFillStore
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test

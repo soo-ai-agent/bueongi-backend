@@ -48,19 +48,20 @@
 
 ### 코드에서 종류별로 찾는 곳
 
-| 종류             | 위치(`storage/db-safety-spot/.../safetyspot/`) |
-|------------------|------------------------------------------------|
-| CCTV             | `cctv/CctvSpot.kt`(시설 모양)                  |
-| 가로등           | `streetlamp/StreetLampSpot.kt`                 |
-| 보안등           | `securitylamp/SecurityLampSpot.kt`             |
-| 비상벨           | `bell/BellSpot.kt`                             |
-| 아동안전지킴이집 | `safehouse/SafeHouseSpot.kt`                   |
-| 치안시설         | `police/PoliceSpot.kt`                         |
-| 보행신호등       | `pedestriansignal/PedestrianSignalSpot.kt`     |
-| 범죄주의구간     | `crimepronearea/CrimeProneAreaSpot.kt`         |
+| 종류             | 위치(`storage/db-core/.../safetyspot/common/model/`) |
+|------------------|------------------------------------------------------|
+| CCTV             | `cctv/CctvSpot.kt`(시설 모양)                        |
+| 가로등           | `streetlamp/StreetLampSpot.kt`                       |
+| 보안등           | `securitylamp/SecurityLampSpot.kt`                   |
+| 비상벨           | `bell/BellSpot.kt`                                   |
+| 아동안전지킴이집 | `safehouse/SafeHouseSpot.kt`                         |
+| 치안시설         | `police/PoliceSpot.kt`                               |
+| 보행신호등       | `pedestriansignal/PedestrianSignalSpot.kt`           |
+| 범죄주의구간     | `crimepronearea/CrimeProneAreaSpot.kt`               |
 
-모든 종류가 같이 쓰는 것은 종류 폴더 밖에 둔다. 부모 타입 `SafetySpotPoint`와 좌표는 `model/`이고, DB 저장과 조회 (`PostgisSafetySpotStore`), 기동 때 CDN
-반영(`SafetySpotCdnFiles`, `SafetySpotCdnSync`), 지역 코드 찾기(`RegionCodeFinder`)는 `store/`다. 테이블은
+모든 종류가 같이 쓰는 것은 종류 폴더 밖에 둔다. 폴더는 저장 매체로 가른다. 부모 타입 `SafetySpotPoint`, 좌표, 조회와 쓰기 창구, 지역 코드 찾기(`RegionCodeFinder`)는
+`common/`이고, DB 저장과 조회(`PostgisSafetySpotStore`)와 기동 때 CDN 반영(`SafetySpotCdnSync`)은 `postgis/`, CDN 파일과 CSV 원본
+읽기(`SafetySpotCdnFiles`, `SafetySpotCsvFileStore`)는 `file/`, 업로드 기록(`SafetySpotRefreshStatusStore`)은 `memory/`다. 테이블은
 `src/main/resources/db/migration/V202611251400__create_safety_spot.sql`(Flyway)이 만든다.
 
 core 는 DB 를 직접 모른다. 조회는 `SafetySpotSource`, 쓰기는 `SafetySpotWriter` 인터페이스만 본다. 테스트는 메모리 대역(`FakeSafetySpotSource`)을 쓴다.
@@ -121,8 +122,8 @@ flowchart LR
 `safety_spot_slice`는 파일 출처 조각(`cdn`, `upload`)마다 한 행이다. 키는 `(type, source)`이고 `row_count`, `saved_at`을 담는다. 기동 때 그 종류에
 업로드가 있는지를 이 표로 판정한다. 외부 API 조각은 여기에 기록하지 않는다.
 
-접속 설정은 `db-safety-spot.yml`이 `BUEONGI_DB_URL`, `BUEONGI_DB_USERNAME`, `BUEONGI_DB_PASSWORD`로 받는다. 비밀번호는 기본값이 없고, `local`
-프로파일만 개발용 값 `bueongi`를 준다. 마이그레이션 버전이 시각이라 `spring.flyway.out-of-order: true`로 둔다.
+접속 설정은 `db-core.yml`이 `BUEONGI_DB_URL`, `BUEONGI_DB_USERNAME`, `BUEONGI_DB_PASSWORD`로 받는다. 비밀번호는 기본값이 없고, `local` 프로파일만
+개발용 값 `bueongi`를 준다. 마이그레이션 버전이 시각이라 `spring.flyway.out-of-order: true`로 둔다.
 
 ## 3. 서버가 켜질 때
 
@@ -306,8 +307,8 @@ redis.expire(shareKey, ttl)
 세션은 최대 3시간 뒤 사라진다. 이름, 전화번호 같은 개인정보는 저장하지 않는다.
 
 연결 주소는 `BUEONGI_REDIS_URL`(기본 `redis://localhost:6379`)이고, Spring Boot 자동구성의 `spring.data.redis.url`로
-들어간다(`db-share.yml`). 연결은 첫 사용 때 맺는다. 운영 코드의 저장소는 `RedisShareSessionStore` 하나뿐이고, `InMemoryShareSessionStore`는 테스트
-픽스처(`storage/db-share/src/testFixtures`)에만 있다.
+들어간다(`redis-core.yml`). 연결은 첫 사용 때 맺는다. 운영 코드의 저장소는 `RedisShareSessionStore` 하나뿐이고, `InMemoryShareSessionStore`는 테스트
+픽스처(`storage/redis-core/src/testFixtures`)에만 있다.
 
 ```mermaid
 flowchart LR

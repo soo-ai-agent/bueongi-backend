@@ -27,8 +27,8 @@ COPY core/core-route/build.gradle.kts ./core/core-route/
 COPY core/core-admin-safety-spot/build.gradle.kts ./core/core-admin-safety-spot/
 COPY core/core-admin-auth/build.gradle.kts ./core/core-admin-auth/
 COPY core/core-app/build.gradle.kts ./core/core-app/
-COPY storage/db-safety-spot/build.gradle.kts ./storage/db-safety-spot/
-COPY storage/db-share/build.gradle.kts ./storage/db-share/
+COPY storage/db-core/build.gradle.kts ./storage/db-core/
+COPY storage/redis-core/build.gradle.kts ./storage/redis-core/
 COPY clients/client-tmap/build.gradle.kts ./clients/client-tmap/
 COPY clients/client-tmap-place/build.gradle.kts ./clients/client-tmap-place/
 COPY clients/client-datagokr-security-lamp/build.gradle.kts ./clients/client-datagokr-security-lamp/

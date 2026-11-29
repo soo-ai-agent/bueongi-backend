@@ -7,9 +7,9 @@ import io.soo.bueongi.core.safetyspot.domain.fill.error.FillFailedException
 import io.soo.bueongi.core.safetyspot.domain.fill.error.FillSourceDisabledException
 import io.soo.bueongi.core.safetyspot.domain.fill.model.FillPage
 import io.soo.bueongi.core.safetyspot.domain.fill.service.NATIONWIDE
-import io.soo.bueongi.storage.db.safetyspot.model.SafetySpotPoint
-import io.soo.bueongi.storage.db.safetyspot.securitylamp.SecurityLampSpot
-import io.soo.bueongi.storage.db.safetyspot.store.SafetySpotWriter
+import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
+import io.soo.bueongi.storage.db.core.safetyspot.common.model.securitylamp.SecurityLampSpot
+import io.soo.bueongi.storage.db.core.safetyspot.common.store.SafetySpotWriter
 import io.soo.bueongi.support.util.FetchedPage
 import org.springframework.stereotype.Service
 

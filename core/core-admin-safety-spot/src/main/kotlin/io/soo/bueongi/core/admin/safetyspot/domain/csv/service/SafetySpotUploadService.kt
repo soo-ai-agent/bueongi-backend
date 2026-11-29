@@ -6,10 +6,10 @@ import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCsvFormat
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCsvReadResult
 import io.soo.bueongi.core.admin.safetyspot.domain.error.EmptySafetySpotUploadException
 import io.soo.bueongi.core.enums.SafetySpotType
-import io.soo.bueongi.storage.db.safetyspot.store.RegionCodeFinder
-import io.soo.bueongi.storage.db.safetyspot.store.SafetySpotRefreshStatusStore
-import io.soo.bueongi.storage.db.safetyspot.store.SafetySpotUploadStore
-import io.soo.bueongi.storage.db.safetyspot.store.SafetySpotWriter
+import io.soo.bueongi.storage.db.core.safetyspot.common.store.RegionCodeFinder
+import io.soo.bueongi.storage.db.core.safetyspot.common.store.SafetySpotWriter
+import io.soo.bueongi.storage.db.core.safetyspot.file.store.SafetySpotUploadStore
+import io.soo.bueongi.storage.db.core.safetyspot.memory.store.SafetySpotRefreshStatusStore
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service

@@ -238,7 +238,7 @@ Tmap 키가 없거나 후보 호출이 전부 실패하면 503 `ROUTE_SEARCH_UNA
 
 귀가 중인 사용자가 공유 토큰을 발급받아 외부 메신저로 URL을 직접 공유하면, 보호자는 토큰 URL만으로(로그인 없이) 위치를 5초 폴링으로 본다. 다른 앱 API와 달리 상태가 있으며, Redis TTL로
 1~3시간 후 자동 만료된다. 출처: `core-share/.../controller/ShareController.kt`, `api/request/*`, `api/response/*`,
-`domain/service/ShareService.kt`, `storage/db-share/.../store/RedisShareSessionStore.kt`.
+`domain/service/ShareService.kt`, `storage/redis-core/.../store/RedisShareSessionStore.kt`.
 
 - 경로 prefix: 보호자가 브라우저로 직접 여는 공개 URL이라 앱 전용 `/api`와 분리해 `/share` 아래에 둔다. CORS는 `/api/**`와 같은 정책을 `/share/**`에도 적용한다.
 - 저장소: `ShareSessionStore` 인터페이스의 운영 구현은 `RedisShareSessionStore` 하나다(`BUEONGI_REDIS_URL`). 만료는 Redis 키 TTL이 강제한다.
@@ -419,12 +419,12 @@ Tmap 키가 없거나 후보 호출이 전부 실패하면 503 `ROUTE_SEARCH_UNA
 외부 API 는 쪽 단위로 준다. 한 번 실행하면 `maxCalls` 번까지만 부르고 멈춘다. 어디까지 받았는지를 DB(`safety_spot_fill`)에 쪽마다 남기므로, 다음 실행은 그다음 쪽부터 이어 받는다.
 다 받은 범위는 다시 실행해도 외부 API 를 부르지 않는다.
 
-| 입력              | 값                                                                                 |
-|-------------------|------------------------------------------------------------------------------------|
-| `{type}`          | `lamp`(가로등), `police`(치안시설), `security_lamp`(보안등), `safehouse`(지킴이집) |
-| `scope`(쿼리)     | 생략하면 `nationwide`(전국). 보안등과 지킴이집만 개방자치단체코드 7자리를 받는다   |
-| `maxCalls`(쿼리)  | 이번 실행에서 외부 API 를 부를 최대 횟수. 1~100, 생략하면 1                        |
-| `restart`(쿼리)   | `true`면 진행 위치를 버리고 1쪽부터 다시 받는다. 생략하면 `false`                  |
+| 입력             | 값                                                                                 |
+|------------------|------------------------------------------------------------------------------------|
+| `{type}`         | `lamp`(가로등), `police`(치안시설), `security_lamp`(보안등), `safehouse`(지킴이집) |
+| `scope`(쿼리)    | 생략하면 `nationwide`(전국). 보안등과 지킴이집만 개방자치단체코드 7자리를 받는다   |
+| `maxCalls`(쿼리) | 이번 실행에서 외부 API 를 부를 최대 횟수. 1~100, 생략하면 1                        |
+| `restart`(쿼리)  | `true`면 진행 위치를 버리고 1쪽부터 다시 받는다. 생략하면 `false`                  |
 
 요청 예시 둘이다.
 

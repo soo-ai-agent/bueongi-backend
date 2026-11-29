@@ -5,10 +5,10 @@ import io.soo.bueongi.core.admin.safetyspot.api.response.SafetySpotCsvPageRespon
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCsvFormat
 import io.soo.bueongi.core.admin.safetyspot.domain.error.InvalidCsvPageException
 import io.soo.bueongi.core.admin.safetyspot.domain.error.SafetySpotCsvFileNotFoundException
-import io.soo.bueongi.storage.db.safetyspot.store.CsvPage
-import io.soo.bueongi.storage.db.safetyspot.store.SafetySpotCsvFile
-import io.soo.bueongi.storage.db.safetyspot.store.SafetySpotCsvFileStore
-import io.soo.bueongi.storage.db.safetyspot.store.SafetySpotCsvOrigin
+import io.soo.bueongi.storage.db.core.safetyspot.file.model.CsvPage
+import io.soo.bueongi.storage.db.core.safetyspot.file.model.SafetySpotCsvFile
+import io.soo.bueongi.storage.db.core.safetyspot.file.model.SafetySpotCsvOrigin
+import io.soo.bueongi.storage.db.core.safetyspot.file.store.SafetySpotCsvFileStore
 import org.springframework.stereotype.Service
 
 @Service

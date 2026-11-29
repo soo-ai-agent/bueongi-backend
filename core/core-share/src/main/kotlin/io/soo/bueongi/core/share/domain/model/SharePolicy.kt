@@ -1,10 +1,10 @@
 package io.soo.bueongi.core.share.domain.model
 
 import io.soo.bueongi.core.enums.ShareProgressStatus
-import io.soo.bueongi.storage.db.safetyspot.model.GeoPoint
-import io.soo.bueongi.storage.db.share.model.ShareSession
-import io.soo.bueongi.storage.db.share.model.StoredLocation
-import io.soo.bueongi.storage.db.share.model.StoredRouteDestination
+import io.soo.bueongi.storage.db.core.safetyspot.common.model.GeoPoint
+import io.soo.bueongi.storage.redis.core.share.model.ShareSession
+import io.soo.bueongi.storage.redis.core.share.model.StoredLocation
+import io.soo.bueongi.storage.redis.core.share.model.StoredRouteDestination
 import java.time.Instant
 
 const val DEFAULT_EXPIRES_HOURS: Int = 1

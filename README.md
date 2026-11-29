@@ -232,8 +232,8 @@ core/
 ├── core-common/             # 둘 이상의 도메인이 쓰는 것, 앱 전역 웹 설정(advice, CORS, 필터)
 └── core-enum/               # 여러 계층이 함께 쓰는 enum
 storage/
-├── db-safety-spot/          # 안심시설과 받기 진행 위치(PostgreSQL + PostGIS, Flyway), CSV 원본 보관, CDN 파일 반영
-└── db-share/                # 위치 공유 세션(Redis)
+├── db-core/                 # PostgreSQL + PostGIS(Flyway). 안심시설, 받기 진행 위치, CSV 원본 보관, CDN 파일 반영
+└── redis-core/              # Redis. 위치 공유 세션
 clients/                     # 외부 API 어댑터: core, storage를 참조하지 않음
 ├── client-place/            # 장소 검색 계약(외부 호출 없음)
 ├── client-tmap-place/       # 장소 검색 Tmap 구현(client-place 계약을 구현)
@@ -260,12 +260,14 @@ compose.yaml                 # 로컬 개발용 PostGIS, Redis
   `domain/fill`, `domain/nearby`, `domain/police`, `core-route`의 `domain/safety`, `domain/marker`,
   `core-admin-safety-spot`의 `domain/csv`, `domain/status`).
 - 도메인 모듈끼리는 참조하지 않습니다. 공유가 필요하면 `core-common`이나 `storage` 인터페이스를 거칩니다.
+- storage 모듈은 저장 기술마다 하나입니다. 도메인은 패키지로 가르고, 그 아래를 저장 매체(`common`, `postgis`, `file`, `memory`)로, 다시 역할(`store`,
+  `model`)로 나눕니다(예: `storage/db-core/.../db/core/safetyspot/postgis/store/`). `common`은 어느 매체에도 묶이지 않는 창구 인터페이스와 값
+  타입입니다. `redis-core`는 매체가 하나라 도메인 아래에 바로 `store`, `model`을 둡니다.
 - `/api/admin/**`은 모듈이 아니라 경로 규약입니다. 관리자 조회도 그 데이터를 가진 도메인 모듈이 답합니다.
 - `@WebMvcTest`, `@SpringBootTest`는 `core-app`에만 둡니다. 모듈을 넘나드는 테스트 대역은 `java-test-fixtures`로 노출합니다(예:
-  `storage:db-share`의 `InMemoryShareSessionStore`, `storage:db-safety-spot`의 `FakeSafetySpotSource`,
-  `FakeSafetySpotWriter`).
-- 모듈마다 자기 설정 yml을 갖고(`db-safety-spot.yml`, `client-tmap.yml` 등), `application.yml`이 `spring.config.import`로 합칩니다.
-- DB 스키마는 Flyway가 관리합니다. 마이그레이션 파일은 `storage/db-safety-spot/src/main/resources/db/migration/`에 둡니다.
+  `storage:redis-core`의 `InMemoryShareSessionStore`, `storage:db-core`의 `FakeSafetySpotSource`, `FakeSafetySpotWriter`).
+- 모듈마다 자기 설정 yml을 갖고(`db-core.yml`, `client-tmap.yml` 등), `application.yml`이 `spring.config.import`로 합칩니다.
+- DB 스키마는 Flyway가 관리합니다. 마이그레이션 파일은 `storage/db-core/src/main/resources/db/migration/`에 둡니다.
 
 ## 코드 작성 규칙
 
@@ -277,7 +279,7 @@ compose.yaml                 # 로컬 개발용 PostGIS, Redis
    `@Valid`를 쓰거나, 요청 DTO가 만들어질 때 스스로 검사합니다(예: `RouteRequest`, `NearbySafetySpotsRequest`의 좌표 범위).
 2. 업무 흐름은 각 도메인 모듈의 `domain/*`에서 조율합니다.
 3. 상세 구현은 구현 레이어로 분리하고 재사용 가능한 단위로 씁니다(예: `SafetyScorer`, `SafetySpotWaypointPlanner`, `RouteFinder`).
-4. 저장소 접근은 `storage:db-<도메인>`으로 격리합니다. DB, 파일과 Redis 접근 코드는 storage 밖에 두지 않습니다.
+4. 저장소 접근은 storage 모듈(`storage:db-core`, `storage:redis-core`)로 격리합니다. DB, 파일과 Redis 접근 코드는 storage 밖에 두지 않습니다.
 5. 참조는 상위에서 하위로 한 방향입니다: `core-app` -> `core-<도메인>` -> (`core-common`, `core-enum`, storage, clients, support). storage와
    clients는 서로 참조하지 않고 `core-<도메인>`, `core-common`도 참조하지 않습니다. 둘이 쓸 수 있는 것은 support와, storage의 `core-enum`(저장하는
    enum)뿐입니다. clients 안에서는 구현 모듈이 자기 계약 모듈만 참조합니다(`client-tmap-place` -> `client-place`). support는 아무것도 참조하지 않습니다. 도메인

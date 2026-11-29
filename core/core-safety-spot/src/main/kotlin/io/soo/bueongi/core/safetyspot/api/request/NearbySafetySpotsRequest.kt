@@ -1,7 +1,7 @@
 package io.soo.bueongi.core.safetyspot.api.request
 
 import io.soo.bueongi.core.safetyspot.domain.nearby.error.CoordinateOutOfRangeException
-import io.soo.bueongi.storage.db.safetyspot.model.GeoPoint
+import io.soo.bueongi.storage.db.core.safetyspot.common.model.GeoPoint
 
 data class NearbySafetySpotsRequest(
     private val lat: Double,

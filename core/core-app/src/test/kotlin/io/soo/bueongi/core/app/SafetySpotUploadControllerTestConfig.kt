@@ -2,11 +2,11 @@ package io.soo.bueongi.core.app
 
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.service.SafetySpotCsvReader
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.service.SafetySpotUploadService
-import io.soo.bueongi.storage.db.safetyspot.store.FakeSafetySpotSource
-import io.soo.bueongi.storage.db.safetyspot.store.FakeSafetySpotWriter
-import io.soo.bueongi.storage.db.safetyspot.store.RegionCodeFinder
-import io.soo.bueongi.storage.db.safetyspot.store.SafetySpotRefreshStatusStore
-import io.soo.bueongi.storage.db.safetyspot.store.SafetySpotUploadStore
+import io.soo.bueongi.storage.db.core.safetyspot.common.store.FakeSafetySpotSource
+import io.soo.bueongi.storage.db.core.safetyspot.common.store.FakeSafetySpotWriter
+import io.soo.bueongi.storage.db.core.safetyspot.common.store.RegionCodeFinder
+import io.soo.bueongi.storage.db.core.safetyspot.file.store.SafetySpotUploadStore
+import io.soo.bueongi.storage.db.core.safetyspot.memory.store.SafetySpotRefreshStatusStore
 import org.springframework.boot.test.context.TestConfiguration
 import org.springframework.context.annotation.Bean
 import java.nio.file.Files

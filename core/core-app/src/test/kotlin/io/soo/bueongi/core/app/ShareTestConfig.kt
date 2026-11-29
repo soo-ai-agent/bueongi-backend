@@ -2,8 +2,8 @@ package io.soo.bueongi.core.app
 
 import io.soo.bueongi.core.share.MutableTestClock
 import io.soo.bueongi.core.share.domain.service.ShareService
-import io.soo.bueongi.storage.db.share.store.InMemoryShareSessionStore
-import io.soo.bueongi.storage.db.share.store.ShareSessionStore
+import io.soo.bueongi.storage.redis.core.share.store.InMemoryShareSessionStore
+import io.soo.bueongi.storage.redis.core.share.store.ShareSessionStore
 import org.springframework.boot.test.context.TestConfiguration
 import org.springframework.context.annotation.Bean
 

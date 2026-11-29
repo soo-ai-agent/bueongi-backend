@@ -7,9 +7,9 @@ import io.soo.bueongi.core.common.request.LatLng
 import io.soo.bueongi.core.common.request.NamedLatLng
 import io.soo.bueongi.core.enums.RouteType
 import io.soo.bueongi.core.share.domain.error.InvalidRouteMetaException
-import io.soo.bueongi.storage.db.share.model.StoredCoord
-import io.soo.bueongi.storage.db.share.model.StoredRoute
-import io.soo.bueongi.storage.db.share.model.StoredRouteDestination
+import io.soo.bueongi.storage.redis.core.share.model.StoredCoord
+import io.soo.bueongi.storage.redis.core.share.model.StoredRoute
+import io.soo.bueongi.storage.redis.core.share.model.StoredRouteDestination
 import jakarta.validation.Valid
 import jakarta.validation.constraints.Min
 import jakarta.validation.constraints.NotNull

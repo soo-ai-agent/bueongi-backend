@@ -1,6 +1,6 @@
 package io.soo.bueongi.core.admin.safetyspot.domain.csv.model
 
-import io.soo.bueongi.storage.db.safetyspot.model.SafetySpotPoint
+import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
 
 data class SafetySpotCsvReadResult(
     val coordSystem: SafetySpotCoordSystem,

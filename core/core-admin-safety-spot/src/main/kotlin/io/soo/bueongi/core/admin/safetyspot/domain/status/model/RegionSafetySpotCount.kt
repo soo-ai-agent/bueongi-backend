@@ -1,8 +1,8 @@
 package io.soo.bueongi.core.admin.safetyspot.domain.status.model
 
 import io.soo.bueongi.core.enums.SafetySpotType
-import io.soo.bueongi.storage.db.safetyspot.model.GeoPoint
-import io.soo.bueongi.storage.db.safetyspot.model.RegionTypeCount
+import io.soo.bueongi.storage.db.core.safetyspot.common.model.GeoPoint
+import io.soo.bueongi.storage.db.core.safetyspot.common.model.RegionTypeCount
 
 data class RegionSafetySpotCount(
     val code: String,

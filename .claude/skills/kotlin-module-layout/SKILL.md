@@ -13,14 +13,14 @@ description: 멀티모듈 배치와 레이어 의존 방향 규칙. 새 파일�
 
 이 프로젝트는 폴더가 아니라 **Gradle 모듈**로 나뉘어 있다. 모듈은 폴더와 달리 **서로 참조할 수 있는 방향이 빌드 설정으로 강제된다.**
 
-`storage:db-safety-spot` 은 `core:core-route` 를 참조할 수 없다. 실수로 참조하면 컴파일이 안 된다. 규칙을 사람이 기억하는 대신 빌드가 지켜 주는 것이다.
+`storage:db-core` 는 `core:core-route` 를 참조할 수 없다. 실수로 참조하면 컴파일이 안 된다. 규칙을 사람이 기억하는 대신 빌드가 지켜 주는 것이다.
 
 모듈 목록은 `settings.gradle.kts` 가 정본이다. 2026-11 기준:
 
 ```
 core/     core-app(부팅) · core-route · core-share · core-place · core-safety-spot
           core-admin-auth · core-admin-safety-spot · core-common · core-enum
-storage/  db-safety-spot · db-share
+storage/  db-core(PostGIS) · redis-core(Redis)
 clients/  client-place(계약) · client-tmap-place · client-tmap · client-safemap
           client-safe182 · client-datagokr-security-lamp · client-safetydata-street-lamp
 support/  logging · util
@@ -44,15 +44,15 @@ JPA **엔티티**는 변경 감지 문맥에 묶여 있어 구현 레이어 위�
 
 ## 모듈
 
-| 모듈                 | 담는 것                                                                                                                                                 | 담지 않는 것                                   |
-|----------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------|
-| `core:core-app`      | **유일한 부팅 모듈.** 부팅 클래스, `application.yml`·`application-local.yml`, `/api/health`·`/api/app-info`, 웹 테스트(`@WebMvcTest`·`@SpringBootTest`) | 특정 도메인의 Controller·Service               |
-| `core:core-<도메인>` | 한 도메인을 통째로 — 그 도메인의 Controller·DTO·Service·구현체·도메인 모델                                                                              | 다른 도메인의 코드, 저장 구현, 외부 호출       |
-| `core:core-common`   | **둘 이상의 도메인이** 쓰는 것만 — `ApiException`·`ApiControllerAdvice`, 사건 타입, 공용 요청 DTO, 전역 웹 설정(CORS·필터)                              | 한 도메인만 쓰는 것                            |
-| `core:core-enum`     | **여러 모듈이** 공유하는 enum                                                                                                                           | 한 모듈만 쓰는 enum, 값·로직                   |
-| `storage:db-<이름>`  | 저장·조회. Store 인터페이스와 구현, 엔티티·리포지토리, 저장 모델, 그 테이블의 Flyway 마이그레이션                                                       | 비즈니스 흐름, HTTP, `core-common` 의존        |
-| `clients:client-*`   | 외부 시스템 호출 어댑터                                                                                                                                 | 비즈니스 판단, 저장소 접근, `core-common` 의존 |
-| `support:*`          | 로깅·도메인 지식 없는 범용 함수                                                                                                                         | 도메인 코드 일체                               |
+| 모듈                                   | 담는 것                                                                                                                                                 | 담지 않는 것                                   |
+|----------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------|
+| `core:core-app`                        | **유일한 부팅 모듈.** 부팅 클래스, `application.yml`·`application-local.yml`, `/api/health`·`/api/app-info`, 웹 테스트(`@WebMvcTest`·`@SpringBootTest`) | 특정 도메인의 Controller·Service               |
+| `core:core-<도메인>`                   | 한 도메인을 통째로 — 그 도메인의 Controller·DTO·Service·구현체·도메인 모델                                                                              | 다른 도메인의 코드, 저장 구현, 외부 호출       |
+| `core:core-common`                     | **둘 이상의 도메인이** 쓰는 것만 — `ApiException`·`ApiControllerAdvice`, 사건 타입, 공용 요청 DTO, 전역 웹 설정(CORS·필터)                              | 한 도메인만 쓰는 것                            |
+| `core:core-enum`                       | **여러 모듈이** 공유하는 enum                                                                                                                           | 한 모듈만 쓰는 enum, 값·로직                   |
+| `storage:db-core`·`storage:redis-core` | 저장·조회. 저장 기술마다 모듈 하나(PostGIS·Redis). Store 인터페이스와 구현, 저장 모델, Flyway 마이그레이션                                              | 비즈니스 흐름, HTTP, `core-common` 의존        |
+| `clients:client-*`                     | 외부 시스템 호출 어댑터                                                                                                                                 | 비즈니스 판단, 저장소 접근, `core-common` 의존 |
+| `support:*`                            | 로깅·도메인 지식 없는 범용 함수                                                                                                                         | 도메인 코드 일체                               |
 
 ### 도메인 모듈 안은 두 겹이다
 
@@ -68,6 +68,30 @@ core/core-<도메인>/…/core/<도메인>/
 > 저장소 README 1조는 아직 "응답 DTO 는 서비스가 `XxxResponse.from(...)` 으로 만든다"고 적혀 있고, 기존 코드 일부
 > (예: `SafetySpotCsvFileService.list()` 가 `List<SafetySpotCsvFileResponse>` 를 돌려줌)가 그 모양이다.
 > **새 코드는 이 스킬(Controller 변환)을 따르고**, README 1조는 이 방향으로 고칠 예정이다. 기존 코드는 그 파일을 고칠 일이 생길 때 옮긴다.
+
+### storage 모듈 안은 도메인 → 매체 → 역할 순이다
+
+storage 는 **저장 기술마다 모듈 하나**다 — `storage:db-core`(PostgreSQL + PostGIS), `storage:redis-core`(Redis).
+도메인은 모듈이 아니라 패키지로 가른다. 새 도메인의 테이블이 생기면 `db-core` 안에 도메인 패키지를 더한다.
+
+```
+storage/db-core/…/storage/db/core/<도메인>/
+  common/   store/ · model/     매체에 묶이지 않는 것 — core 가 보는 창구 인터페이스와 값 타입
+  postgis/  store/ · model/     DB 를 읽고 쓰는 것
+  file/     store/ · model/     디스크 파일을 읽고 쓰는 것(CSV 원본·CDN JSON)
+  memory/   store/ · model/     메모리에만 두는 것
+storage/redis-core/…/storage/redis/core/<도메인>/
+  store/ · model/               매체가 Redis 하나라 매체 폴더를 두지 않는다
+```
+
+판정은 위에서 아래로 한 번씩 묻는다.
+
+1. **어느 매체를 읽거나 쓰는가** — DB 면 `postgis/`, 파일이면 `file/`, 메모리면 `memory/`.
+   창구 인터페이스의 시그니처에 나오는 타입과 어느 매체에도 묶이지 않은 값은 `common/` 이다.
+2. **읽고 쓰는 쪽인가, 담기는 모양인가** — 앞은 `store/`, 뒤는 `model/`.
+
+두 매체를 잇는 클래스는 **쓰는 쪽 매체**에 둔다(CDN 파일을 읽어 DB 에 넣는 `SafetySpotCdnSync` 는 `postgis/store/`).
+그래야 매체 사이 참조가 `postgis → file` 한 방향으로 남는다. 시설 종류별 타입은 `common/model/<종류>/` 에 둔다.
 
 ### 새 기능은 어느 도메인 것인가 — 소유 판정 네 단계
 
@@ -215,7 +239,7 @@ Controller  →  Domain Service  →  Implement  →  Repository / Client
   core 를 import 하게 되어 방향이 뒤집힌다. 타입을 생산하는 쪽이 소유자다.
 
 - **storage 가 올려다볼 수 있는 것은 `core:core-enum` 하나뿐이다** — 저장 모델·엔티티의 enum 값이
-  공유 enum 일 때다(`storage/db-safety-spot/build.gradle.kts` 의 `SafetySpotType`). `core-common` 은 금지다: 저장 모델·엔티티는
+  공유 enum 일 때다(`storage/db-core/build.gradle.kts` 의 `SafetySpotType`). `core-common` 은 금지다: 저장 모델·엔티티는
   `ApiException` 을 던질 수 없고, 불변식 위반은 표준 예외(`check`·`require`)로 던진다.
   도메인 판정(404·409)은 core 가 그것을 받아 자기 예외로 바꾼다.
 
@@ -229,7 +253,7 @@ Controller  →  Domain Service  →  Implement  →  Repository / Client
   `project(":core:core-share")` 가 보이면 위반이다.
 
 - 다른 도메인의 데이터가 필요하면 둘 중 하나로 푼다 —
-  ① 그 데이터를 가진 **storage 의 Store 인터페이스**를 직접 의존한다(`core-route` → `storage:db-safety-spot`),
+  ① 그 데이터를 가진 **storage 의 Store 인터페이스**를 직접 의존한다(`core-route` → `storage:db-core`),
   ② 답을 기다리지 않는 통지라면 **`core-common` 의 사건 타입**으로 이벤트를 발행한다(**kotlin-domain-service**).
 
 - 애그리게이트 경계를 넘는 상태 변경은 루트 엔티티를 통해 수행한다 (kotlin-entity 참고).

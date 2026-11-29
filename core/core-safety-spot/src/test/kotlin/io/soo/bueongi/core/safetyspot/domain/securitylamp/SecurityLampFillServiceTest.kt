@@ -5,7 +5,7 @@ import io.soo.bueongi.client.datagokr.securitylamp.SecurityLampClient
 import io.soo.bueongi.core.safetyspot.domain.fill.model.FillPage
 import io.soo.bueongi.core.safetyspot.domain.fill.service.NATIONWIDE
 import io.soo.bueongi.core.safetyspot.domain.securitylamp.service.SecurityLampFillService
-import io.soo.bueongi.storage.db.safetyspot.store.FakeSafetySpotWriter
+import io.soo.bueongi.storage.db.core.safetyspot.common.store.FakeSafetySpotWriter
 import io.soo.bueongi.support.util.FetchedPage
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test

@@ -15,9 +15,9 @@ dependencies {
     implementation(project(":core:core-route"))
     implementation(project(":core:core-admin-safety-spot"))
     implementation(project(":core:core-admin-auth"))
-    implementation(project(":storage:db-safety-spot"))
-    implementation(project(":storage:db-share"))
-    testImplementation(testFixtures(project(":storage:db-share")))
+    implementation(project(":storage:db-core"))
+    implementation(project(":storage:redis-core"))
+    testImplementation(testFixtures(project(":storage:redis-core")))
     implementation(project(":clients:client-tmap"))
     implementation(project(":clients:client-tmap-place"))
     implementation(project(":support:logging"))
@@ -28,7 +28,7 @@ dependencies {
     testImplementation("org.springframework.security:spring-security-test")
     testImplementation("io.jsonwebtoken:jjwt-api:0.12.6")
 
-    testImplementation(testFixtures(project(":storage:db-safety-spot")))
+    testImplementation(testFixtures(project(":storage:db-core")))
     testImplementation(testFixtures(project(":core:core-share")))
 }
 

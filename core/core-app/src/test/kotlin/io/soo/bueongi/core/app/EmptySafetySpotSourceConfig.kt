@@ -1,7 +1,7 @@
 package io.soo.bueongi.core.app
 
-import io.soo.bueongi.storage.db.safetyspot.store.FakeSafetySpotSource
-import io.soo.bueongi.storage.db.safetyspot.store.SafetySpotSource
+import io.soo.bueongi.storage.db.core.safetyspot.common.store.FakeSafetySpotSource
+import io.soo.bueongi.storage.db.core.safetyspot.common.store.SafetySpotSource
 import org.springframework.boot.test.context.TestConfiguration
 import org.springframework.context.annotation.Bean
 

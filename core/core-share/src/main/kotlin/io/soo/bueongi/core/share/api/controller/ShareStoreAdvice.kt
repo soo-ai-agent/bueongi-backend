@@ -1,6 +1,6 @@
 package io.soo.bueongi.core.share.api.controller
 
-import io.soo.bueongi.storage.db.share.store.LocationStoreUnavailableException
+import io.soo.bueongi.storage.redis.core.share.store.LocationStoreUnavailableException
 import io.soo.bueongi.support.logging.currentRequestOrigin
 import io.soo.bueongi.support.logging.traceColumn
 import org.slf4j.Logger

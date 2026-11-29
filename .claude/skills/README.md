@@ -17,10 +17,10 @@ Kotlin 1.9.25 + Spring Boot 3.4.0 + Java 21, Gradle 멀티모듈 백엔드의 �
 | 부팅 모듈   | `core/core-app` 하나뿐 (`bootRun`, `bootJar`, `@WebMvcTest`, `@SpringBootTest` 는 여기서만)                           |
 | 도메인 모듈 | `core/core-<도메인>`: `route`, `share`, `place`, `safety-spot`, `admin-auth`, `admin-safety-spot`                     |
 | 공용        | `core/core-common`(`ApiException`, `ApiControllerAdvice`), `core/core-enum`(여러 모듈이 쓰는 enum)                    |
-| 저장        | `storage/db-<이름>`: `db-safety-spot`(패키지 `io.soo.bueongi.storage.db.safetyspot`), `db-share`(Redis)               |
+| 저장        | `storage/db-core`(PostGIS, 패키지 `io.soo.bueongi.storage.db.core`), `storage/redis-core`(Redis)               |
 | 외부 연동   | `clients/client-*` (core-common 을 의존하지 않는다)                                                                   |
 | 지원        | `support/logging`, `support/util`                                                                                     |
-| DB          | **PostgreSQL 16 + PostGIS**, 스키마는 Flyway(`storage/db-<이름>/src/main/resources/db/migration/`)                    |
+| DB          | **PostgreSQL 16 + PostGIS**, 스키마는 Flyway(`storage/db-core/src/main/resources/db/migration/`)                    |
 | 에러 응답   | Spring `ProblemDetail` + `code` 속성. 응답 래퍼(`{result, data, error}`)는 없다                                       |
 | 테스트      | JUnit5 + AssertJ + **mockito-kotlin 5.2.1**. 컨텍스트, DB 테스트는 `@Tag("context")`, `unitTest` 태스크가 그것을 뺀다 |
 | 프로파일    | 기본(default) + `local`(`application-local.yml`). 비밀값은 환경변수, `.env.local`                                     |
@@ -81,8 +81,8 @@ Kotlin 1.9.25 + Spring Boot 3.4.0 + Java 21, Gradle 멀티모듈 백엔드의 �
 
 ## 예시 코드
 
-예시는 대개 가상 Todo 도메인이다. 경로, 모듈, 패키지 이름은 이 저장소에 맞췄다 (`core/core-<도메인>`, `storage/db-<이름>`, `io.soo.bueongi...`). 실코드 인용이 더
-정확한 자리는 점차 이 저장소 코드(`core-route`, `core-share`, `storage/db-safety-spot` 등)로 바꾼다.
+예시는 대개 가상 Todo 도메인이다. 경로, 모듈, 패키지 이름은 이 저장소에 맞췄다 (`core/core-<도메인>`, `storage/db-core`, `io.soo.bueongi...`). 실코드 인용이 더
+정확한 자리는 점차 이 저장소 코드(`core-route`, `core-share`, `storage/db-core` 등)로 바꾼다.
 
 관련 문서: 외부 서비스 목록 [docs/EXTERNAL_SERVICES.md](../../docs/EXTERNAL_SERVICES.md), API 계약 [docs/API.md](../../docs/API.md),
 운영 배포 [deploy/README.md](../../deploy/README.md).

@@ -4,7 +4,7 @@ import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvColumns
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCoordSystem
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCsvFormat
 import io.soo.bueongi.core.enums.SafetySpotType
-import io.soo.bueongi.storage.db.safetyspot.store.CsvSkipReason
+import io.soo.bueongi.storage.db.core.safetyspot.file.model.CsvSkipReason
 
 // 전국 CCTV 표준데이터 — WGS84. 방범 목적(생활방범·다목적·어린이보호·차량방범) 행만 적재한다.
 class CctvCsvFormat : SafetySpotCsvFormat(

@@ -2,9 +2,9 @@ package io.soo.bueongi.core.share
 
 import io.soo.bueongi.core.enums.ShareProgressStatus
 import io.soo.bueongi.core.share.domain.error.ShareSessionNotFoundException
-import io.soo.bueongi.storage.db.share.model.StoredCoord
-import io.soo.bueongi.storage.db.share.model.StoredRoute
-import io.soo.bueongi.storage.db.share.model.StoredRouteDestination
+import io.soo.bueongi.storage.redis.core.share.model.StoredCoord
+import io.soo.bueongi.storage.redis.core.share.model.StoredRoute
+import io.soo.bueongi.storage.redis.core.share.model.StoredRouteDestination
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotEquals

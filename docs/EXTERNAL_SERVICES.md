@@ -29,8 +29,8 @@
 | 가로등           | `clients:client-safetydata-street-lamp` | `www.safetydata.go.kr` | `SAFETYDATA_SERVICE_KEY` |
 | 치안시설         | `clients:client-safemap`                | `safemap.go.kr`        | `SAFEMAP_SERVICE_KEY`    |
 | 아동안전지킴이집 | `clients:client-safe182`                | `www.safe182.go.kr`    | `SAFE182_AUTH_KEY`       |
-| PostgreSQL       | `storage:db-safety-spot`                | `BUEONGI_DB_URL` 값    | `BUEONGI_DB_PASSWORD`    |
-| Redis            | `storage:db-share`                      | `BUEONGI_REDIS_URL` 값 | 없음                     |
+| PostgreSQL       | `storage:db-core`                       | `BUEONGI_DB_URL` 값    | `BUEONGI_DB_PASSWORD`    |
+| Redis            | `storage:redis-core`                    | `BUEONGI_REDIS_URL` 값 | 없음                     |
 
 ### 전체 구조도
 
@@ -137,14 +137,14 @@ main() 시작
 - **언제**: 관리자가 받기를 실행할 때만 부른다(2절).
 - **안 되면**: 기존 데이터를 유지하고 관리자에게 502 `FILL_FAILED`(키가 없으면 503 `FILL_SOURCE_DISABLED`)로 응답한다. 사용자 요청에는 영향이 없다.
 
-### PostgreSQL 안심시설 저장: `storage:db-safety-spot`
+### PostgreSQL 안심시설 저장: `storage:db-core`
 
 - **언제**: 켜질 때(Flyway, CDN 반영), 경로와 주변 시설 조회마다(공간 질의), 업로드(조각 교체)와 외부 API 받기(추가) 때.
 - **안 되면**: 기동이 실패한다. 실행 중 끊기면 안심시설을 쓰는 API 가 오류를 낸다.
-- 외부 "API"라기보다 우리 인프라다. 접속은 `BUEONGI_DB_URL`, `BUEONGI_DB_USERNAME`, `BUEONGI_DB_PASSWORD`이고 (`db-safety-spot.yml`), 저장
-  구조는 [`DATA_STORAGE.md`](DATA_STORAGE.md)에 있다.
+- 외부 "API"라기보다 우리 인프라다. 접속은 `BUEONGI_DB_URL`, `BUEONGI_DB_USERNAME`, `BUEONGI_DB_PASSWORD`이고 (`db-core.yml`), 저장 구조는
+  [`DATA_STORAGE.md`](DATA_STORAGE.md)에 있다.
 
-### Redis 위치 공유 저장: `storage:db-share`
+### Redis 위치 공유 저장: `storage:redis-core`
 
 - **언제**: 공유 세션 읽기/쓰기마다(필수).
 - **안 되면**: 위치 공유 API 만 503(`LocationStoreUnavailableException`, 코드 `SHARE_STORE_UNAVAILABLE`)을 돌려주고 ERROR 로그를
@@ -258,14 +258,14 @@ PlaceSearchService.search(키워드)          <- core 는 PlaceSearchClient 계�
 
 운영 알림은 앱이 보내지 않는다. 서버의 로그 감시가 ERROR 로그와 5xx 요청 로그를 보고 알린다. 앱이 할 일은 그 감시가 읽을 줄을 빠뜨리지 않고 남기는 것이다.
 
-| 상황                      | 레벨    | 남기는 곳             | 로그                                       |
-|---------------------------|---------|-----------------------|--------------------------------------------|
-| 처리 못한 예외(500)       | `ERROR` | `ApiControllerAdvice` | `미처리 예외`로 시작하는 줄, 상태 코드 500 |
-| 위치 공유 저장소 장애     | `ERROR` | `ShareStoreAdvice`    | `미처리 예외`로 시작하는 줄, 상태 코드 503 |
-| 4xx, 5xx 응답             | `WARN`  | `RequestLogFilter`    | 상태 코드가 실린 요청 로그 한 줄           |
-| 장소 검색 실패            | `WARN`  | `PlaceSearchService`  | `외부 장소 검색 실패`로 시작하는 줄        |
-| Tmap 경로 후보 하나 실패  | `WARN`  | `TmapRouteClient`     | `tmap 호출 실패`로 시작하는 줄             |
-| 시설 받기 실패            | `WARN`  | 공공데이터 클라이언트 | 원천 이름과 실패한 쪽 번호가 실린 한 줄    |
+| 상황                     | 레벨    | 남기는 곳             | 로그                                       |
+|--------------------------|---------|-----------------------|--------------------------------------------|
+| 처리 못한 예외(500)      | `ERROR` | `ApiControllerAdvice` | `미처리 예외`로 시작하는 줄, 상태 코드 500 |
+| 위치 공유 저장소 장애    | `ERROR` | `ShareStoreAdvice`    | `미처리 예외`로 시작하는 줄, 상태 코드 503 |
+| 4xx, 5xx 응답            | `WARN`  | `RequestLogFilter`    | 상태 코드가 실린 요청 로그 한 줄           |
+| 장소 검색 실패           | `WARN`  | `PlaceSearchService`  | `외부 장소 검색 실패`로 시작하는 줄        |
+| Tmap 경로 후보 하나 실패 | `WARN`  | `TmapRouteClient`     | `tmap 호출 실패`로 시작하는 줄             |
+| 시설 받기 실패           | `WARN`  | 공공데이터 클라이언트 | 원천 이름과 실패한 쪽 번호가 실린 한 줄    |
 
 - 로그에는 예외 클래스 이름까지만 남긴다. 스택과 예외 메시지에는 인증키가 실린 외부 URL 이 섞여 올 수 있다.
 - 시설 수집 실패와 좌표 없음을 보여 주던 관리자 화면은 없다. 확인은 로그로 한다.
