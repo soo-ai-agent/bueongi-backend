@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test
 class SafetySpotStatusServiceTest {
     // 좌표가 겹치면 색인이 하나로 접으므로 lng 로 목록끼리 떨어뜨린다.
     private fun points(type: SafetySpotType, count: Int, lng: Double = 127.0): List<SafetySpotPoint> =
-        (1..count).map { i -> SafetySpotPoint.of(type = type, lat = 37.5 + i * 0.001, lng = lng) }
+        (1..count).map { i -> SafetySpotPoint(type = type, lat = 37.5 + i * 0.001, lng = lng) }
 
     @Test
     fun `종류별 적재건수와 갱신 이력을 집계한다`() {

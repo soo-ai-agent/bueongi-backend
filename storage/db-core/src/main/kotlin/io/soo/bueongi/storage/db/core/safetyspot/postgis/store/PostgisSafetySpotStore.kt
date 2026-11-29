@@ -199,12 +199,12 @@ class PostgisSafetySpotStore(
         return MapSqlParameterSource()
             .addValue("type", type.cdnType)
             .addValue("source", source)
-            .addValue("regionCode", point.regionCodeOrNull())
+            .addValue("regionCode", point.regionCode)
             .addValue("name", point.name)
             .addValue("address", point.address)
-            .addValue("phone", point.phoneOrNull())
-            .addValue("purpose", point.purposeOrNull())
-            .addValue("cameraCount", point.cameraCountOrNull())
+            .addValue("phone", point.phone)
+            .addValue("purpose", point.purpose)
+            .addValue("cameraCount", point.cameraCount)
             .addValue("lat", point.lat)
             .addValue("lng", point.lng)
     }
@@ -221,7 +221,7 @@ class PostgisSafetySpotStore(
 
     private fun pointMapper(type: SafetySpotType): RowMapper<SafetySpotPoint> {
         return RowMapper { rs: ResultSet, _: Int ->
-            SafetySpotPoint.of(
+            SafetySpotPoint(
                 type = type,
                 lat = rs.getDouble("lat"),
                 lng = rs.getDouble("lng"),

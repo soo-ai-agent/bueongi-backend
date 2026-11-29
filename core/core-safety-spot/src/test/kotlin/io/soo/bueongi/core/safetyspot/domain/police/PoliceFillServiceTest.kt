@@ -7,7 +7,7 @@ import io.soo.bueongi.core.safetyspot.domain.fill.error.FillSourceDisabledExcept
 import io.soo.bueongi.core.safetyspot.domain.fill.model.FillPage
 import io.soo.bueongi.core.safetyspot.domain.fill.service.NATIONWIDE
 import io.soo.bueongi.core.safetyspot.domain.police.service.PoliceFillService
-import io.soo.bueongi.storage.db.core.safetyspot.common.model.police.PoliceSpot
+import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
 import io.soo.bueongi.storage.db.core.safetyspot.common.store.FakeSafetySpotWriter
 import io.soo.bueongi.support.util.FetchedPage
 import org.assertj.core.api.Assertions.assertThat
@@ -29,7 +29,7 @@ class PoliceFillServiceTest {
 
         val page: FillPage = service.fillPage(2)
 
-        val stored: PoliceSpot = safetySpotWriter.appendedByScope.getValue(NATIONWIDE).single() as PoliceSpot
+        val stored: SafetySpotPoint = safetySpotWriter.appendedByScope.getValue(NATIONWIDE).single()
         assertThat(stored.name).isEqualTo("역삼지구대")
         assertThat(stored.phone).isEqualTo("02-000-0000")
         assertThat(page).isEqualTo(FillPage(received = 1, saved = 1, totalPages = 4, last = false))

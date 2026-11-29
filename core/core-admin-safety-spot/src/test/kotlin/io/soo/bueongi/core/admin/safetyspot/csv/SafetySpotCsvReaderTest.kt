@@ -6,8 +6,6 @@ import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCsvFormat
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.service.SafetySpotCsvReader
 import io.soo.bueongi.core.enums.SafetySpotType
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
-import io.soo.bueongi.storage.db.core.safetyspot.common.model.cctv.CctvSpot
-import io.soo.bueongi.storage.db.core.safetyspot.common.model.securitylamp.SecurityLampSpot
 import io.soo.bueongi.storage.db.core.safetyspot.common.store.FakeSafetySpotSource
 import io.soo.bueongi.storage.db.core.safetyspot.common.store.RegionCodeFinder
 import io.soo.bueongi.support.util.Epsg5174
@@ -42,7 +40,7 @@ class SafetySpotCsvReaderTest {
         assertThat(result.skipped).isEqualTo(2)
         val first = result.points.first()
         assertThat(first.name).isEqualTo("종로구청")
-        val cctv: CctvSpot = first as CctvSpot
+        val cctv: SafetySpotPoint = first
         assertThat(cctv.purpose).isEqualTo("생활방범")
         assertThat(cctv.cameraCount).isEqualTo(4)
         assertThat(first.address).isEqualTo("서울 종로구 1")
@@ -58,8 +56,8 @@ class SafetySpotCsvReaderTest {
 
         val result = reader.readPoints(bytes(csv), SafetySpotCsvFormat.forType(SafetySpotType.CCTV))
 
-        val cctv: CctvSpot = result.points.single() as CctvSpot
-        assertThat(cctv.openLocalGovCode).isEqualTo("3000000")
+        val cctv: SafetySpotPoint = result.points.single()
+        assertThat(cctv.regionCode).isEqualTo("3000000")
     }
 
     @Test
@@ -149,13 +147,13 @@ class SafetySpotCsvReaderTest {
             개천면0132,경상남도 고성군 개천면 가천리 1000-2,35.129938,128.2775089937
             """.trimIndent()
 
-        val nearbyCctv: SafetySpotPoint = SafetySpotPoint.of(SafetySpotType.CCTV, lat = 35.13, lng = 128.2775, regionCode = "5340000")
+        val nearbyCctv: SafetySpotPoint = SafetySpotPoint(SafetySpotType.CCTV, lat = 35.13, lng = 128.2775, regionCode = "5340000")
         val source = FakeSafetySpotSource(mapOf(SafetySpotType.CCTV to listOf(nearbyCctv)))
         val cellRegionCodeFinder = CellRegionCodeFinder(RegionCodeFinder(source))
 
         val result = reader.readPoints(bytes(csv), SafetySpotCsvFormat.forType(SafetySpotType.SECURITY_LAMP), cellRegionCodeFinder)
 
-        assertThat(result.points.single().regionCodeOrNull()).isEqualTo("5340000")
+        assertThat(result.points.single().regionCode).isEqualTo("5340000")
     }
 
     @Test
@@ -261,7 +259,7 @@ class SafetySpotCsvReaderTest {
         val result = reader.readPoints(buffer.toByteArray(), SafetySpotCsvFormat.forType(SafetySpotType.CCTV))
 
         assertThat(result.points).hasSize(1)
-        val point = result.points.single() as CctvSpot
+        val point = result.points.single()
         assertThat(point.lat).isEqualTo(37.5)
         assertThat(point.name).isEqualTo("종로구청")
     }
@@ -272,8 +270,8 @@ class SafetySpotCsvReaderTest {
 
         val result = reader.readPoints(bytes(csv), SafetySpotCsvFormat.forType(SafetySpotType.SECURITY_LAMP))
 
-        val point = result.points.single() as SecurityLampSpot
+        val point = result.points.single()
         assertThat(point.name).isEqualTo("길끝")
-        assertThat(point.openLocalGovCode).isEqualTo("3000000")
+        assertThat(point.regionCode).isEqualTo("3000000")
     }
 }

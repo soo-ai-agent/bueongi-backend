@@ -11,7 +11,6 @@ import io.soo.bueongi.core.safetyspot.domain.fill.model.FillPage
 import io.soo.bueongi.core.safetyspot.domain.fill.service.NATIONWIDE
 import io.soo.bueongi.core.safetyspot.domain.safehouse.model.toBounds
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
-import io.soo.bueongi.storage.db.core.safetyspot.common.model.safehouse.SafeHouseSpot
 import io.soo.bueongi.storage.db.core.safetyspot.common.store.SafetySpotSource
 import io.soo.bueongi.storage.db.core.safetyspot.common.store.SafetySpotWriter
 import io.soo.bueongi.support.util.FetchedPage
@@ -54,7 +53,8 @@ class ChildSafeHouseFillService(
         val points: ArrayList<SafetySpotPoint> = ArrayList(fetched.size)
         for (row in fetched) {
             points.add(
-                SafeHouseSpot(
+                SafetySpotPoint(
+                    type = SafetySpotType.SAFEHOUSE,
                     lat = row.lat,
                     lng = row.lng,
                     name = row.name,

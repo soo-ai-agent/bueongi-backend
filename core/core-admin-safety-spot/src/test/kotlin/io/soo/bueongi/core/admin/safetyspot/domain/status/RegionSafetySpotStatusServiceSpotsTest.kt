@@ -19,7 +19,7 @@ class RegionSafetySpotStatusServiceSpotsTest {
     private fun points(type: SafetySpotType, count: Int, region: String = MAPO): List<SafetySpotPoint> {
         val made: ArrayList<SafetySpotPoint> = ArrayList(count)
         for (i in 0 until count) {
-            made.add(SafetySpotPoint.of(type, lat = 37.50 + i * 0.001, lng = 127.00, name = "p$i", regionCode = region))
+            made.add(SafetySpotPoint(type, lat = 37.50 + i * 0.001, lng = 127.00, name = "p$i", regionCode = region))
         }
         return made
     }
@@ -31,8 +31,8 @@ class RegionSafetySpotStatusServiceSpotsTest {
                 mapOf(
                     SafetySpotType.CCTV to
                         listOf(
-                            SafetySpotPoint.of(SafetySpotType.CCTV, 37.50, 127.00, name = "마포 사거리", regionCode = MAPO),
-                            SafetySpotPoint.of(SafetySpotType.CCTV, 35.54, 128.49, regionCode = CHANGNYEONG),
+                            SafetySpotPoint(SafetySpotType.CCTV, 37.50, 127.00, name = "마포 사거리", regionCode = MAPO),
+                            SafetySpotPoint(SafetySpotType.CCTV, 35.54, 128.49, regionCode = CHANGNYEONG),
                         ),
                 ),
             ).findByCode(MAPO, limit = 100)
@@ -123,8 +123,8 @@ class RegionSafetySpotStatusServiceSpotsTest {
                 mapOf(
                     SafetySpotType.CCTV to
                         listOf(
-                            SafetySpotPoint.of(SafetySpotType.CCTV, 37.50, 127.00),
-                            SafetySpotPoint.of(SafetySpotType.CCTV, 37.51, 127.01, regionCode = MAPO),
+                            SafetySpotPoint(SafetySpotType.CCTV, 37.50, 127.00),
+                            SafetySpotPoint(SafetySpotType.CCTV, 37.51, 127.01, regionCode = MAPO),
                         ),
                 ),
             ).findByCode("unknown", limit = 100)

@@ -30,7 +30,7 @@ data class NearbySafetySpotsResponse(
                             // 경로 마커 직렬화와 같은 규칙 — 결측은 빈 값으로 메워 보낸다.
                             name = point.name ?: "",
                             address = point.address ?: "",
-                            phone = point.phoneOrNull() ?: "",
+                            phone = point.phone ?: "",
                         ),
                     )
                 }

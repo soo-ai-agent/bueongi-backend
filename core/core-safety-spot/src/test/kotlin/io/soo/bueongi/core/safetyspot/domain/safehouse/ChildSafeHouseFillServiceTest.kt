@@ -23,8 +23,8 @@ class ChildSafeHouseFillServiceTest {
     private val safetySpotWriter = FakeSafetySpotWriter()
     private val cctvList: List<SafetySpotPoint> =
         listOf(
-            SafetySpotPoint.of(SafetySpotType.CCTV, 37.50, 126.80, regionCode = BUCHEON),
-            SafetySpotPoint.of(SafetySpotType.CCTV, 37.54, 126.76, regionCode = BUCHEON),
+            SafetySpotPoint(SafetySpotType.CCTV, 37.50, 126.80, regionCode = BUCHEON),
+            SafetySpotPoint(SafetySpotType.CCTV, 37.54, 126.76, regionCode = BUCHEON),
         )
     private val service =
         ChildSafeHouseFillService(client, safetySpotWriter, FakeSafetySpotSource(mapOf(SafetySpotType.CCTV to cctvList)))

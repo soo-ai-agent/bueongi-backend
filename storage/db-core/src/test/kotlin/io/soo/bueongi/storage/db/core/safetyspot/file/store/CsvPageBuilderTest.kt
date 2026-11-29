@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test
 class CsvPageBuilderTest {
     private val skipped: CsvRowResult = CsvRowSkipped(CsvSkipReason.NO_COORDINATE)
 
-    private val loaded: CsvRowResult = CsvRowLoaded(SafetySpotPoint.of(type = SafetySpotType.CCTV, lat = 37.5, lng = 127.0))
+    private val loaded: CsvRowResult = CsvRowLoaded(SafetySpotPoint(type = SafetySpotType.CCTV, lat = 37.5, lng = 127.0))
 
     @Test
     fun `요청한 쪽의 행만 담고 집계는 파일 전체로 센다`() {

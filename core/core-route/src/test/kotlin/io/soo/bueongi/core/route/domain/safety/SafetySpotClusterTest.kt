@@ -12,9 +12,9 @@ class SafetySpotClusterTest {
     fun `대표 좌표는 평균점이 아니라 평균점에 가장 가까운 실제 시설 위치다`() {
         val spots: List<SafetySpotPoint> =
             listOf(
-                SafetySpotPoint.of(SafetySpotType.CCTV, 37.5, 127.000),
-                SafetySpotPoint.of(SafetySpotType.CCTV, 37.5, 127.002),
-                SafetySpotPoint.of(SafetySpotType.CCTV, 37.5, 127.010),
+                SafetySpotPoint(SafetySpotType.CCTV, 37.5, 127.000),
+                SafetySpotPoint(SafetySpotType.CCTV, 37.5, 127.002),
+                SafetySpotPoint(SafetySpotType.CCTV, 37.5, 127.010),
             )
 
         val cluster: SafetySpotCluster = SafetySpotCluster.from(spots)

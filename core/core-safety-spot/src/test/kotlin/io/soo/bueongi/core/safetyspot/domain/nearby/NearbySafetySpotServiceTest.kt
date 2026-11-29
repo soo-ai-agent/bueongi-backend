@@ -20,13 +20,13 @@ class NearbySafetySpotServiceTest {
                 mapOf(
                     SafetySpotType.CCTV to
                         listOf(
-                            SafetySpotPoint.of(SafetySpotType.CCTV, 37.551, 126.90),
-                            SafetySpotPoint.of(SafetySpotType.CCTV, 37.552, 126.90),
-                            SafetySpotPoint.of(SafetySpotType.CCTV, 37.5563, 126.90),
+                            SafetySpotPoint(SafetySpotType.CCTV, 37.551, 126.90),
+                            SafetySpotPoint(SafetySpotType.CCTV, 37.552, 126.90),
+                            SafetySpotPoint(SafetySpotType.CCTV, 37.5563, 126.90),
                         ),
                     SafetySpotType.BELL to
                         listOf(
-                            SafetySpotPoint.of(SafetySpotType.BELL, 37.5563, 126.90),
+                            SafetySpotPoint(SafetySpotType.BELL, 37.5563, 126.90),
                         ),
                 ),
             )
@@ -47,7 +47,7 @@ class NearbySafetySpotServiceTest {
                 mapOf(
                     SafetySpotType.POLICE to
                         listOf(
-                            SafetySpotPoint.of(SafetySpotType.POLICE, 37.551, 126.90),
+                            SafetySpotPoint(SafetySpotType.POLICE, 37.551, 126.90),
                         ),
                 ),
             )
@@ -65,7 +65,7 @@ class NearbySafetySpotServiceTest {
                 mapOf(
                     SafetySpotType.CRIME_PRONE_AREA to
                         listOf(
-                            SafetySpotPoint.of(SafetySpotType.CRIME_PRONE_AREA, 37.551, 126.90),
+                            SafetySpotPoint(SafetySpotType.CRIME_PRONE_AREA, 37.551, 126.90),
                         ),
                 ),
             )

@@ -48,5 +48,5 @@ class GridSpatialIndexDedupTest {
     }
 
     private fun lamp(name: String, lat: Double, lng: Double): SafetySpotPoint =
-        SafetySpotPoint.of(type = SafetySpotType.STREET_LAMP, lat = lat, lng = lng, name = name)
+        SafetySpotPoint(type = SafetySpotType.STREET_LAMP, lat = lat, lng = lng, name = name)
 }

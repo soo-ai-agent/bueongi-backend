@@ -23,13 +23,13 @@ class RegionSafetySpotStatusServiceTest {
                 mapOf(
                     SafetySpotType.CCTV to
                         listOf(
-                            SafetySpotPoint.of(SafetySpotType.CCTV, 37.50, 127.00, regionCode = MAPO),
-                            SafetySpotPoint.of(SafetySpotType.CCTV, 37.51, 127.01, regionCode = MAPO),
-                            SafetySpotPoint.of(SafetySpotType.CCTV, 35.54, 128.49, regionCode = CHANGNYEONG),
+                            SafetySpotPoint(SafetySpotType.CCTV, 37.50, 127.00, regionCode = MAPO),
+                            SafetySpotPoint(SafetySpotType.CCTV, 37.51, 127.01, regionCode = MAPO),
+                            SafetySpotPoint(SafetySpotType.CCTV, 35.54, 128.49, regionCode = CHANGNYEONG),
                         ),
                     SafetySpotType.BELL to
                         listOf(
-                            SafetySpotPoint.of(SafetySpotType.BELL, 37.52, 127.02, regionCode = MAPO),
+                            SafetySpotPoint(SafetySpotType.BELL, 37.52, 127.02, regionCode = MAPO),
                         ),
                 ),
             ).list()
@@ -46,10 +46,10 @@ class RegionSafetySpotStatusServiceTest {
         // 파일 2 + API 1 — 뒤바뀌면 단언이 깨지도록 비대칭으로 둔다.
         val filePoints: List<SafetySpotPoint> =
             listOf(
-                SafetySpotPoint.of(SafetySpotType.CCTV, 37.50, 127.00, regionCode = MAPO),
-                SafetySpotPoint.of(SafetySpotType.CCTV, 37.52, 127.02, regionCode = MAPO),
+                SafetySpotPoint(SafetySpotType.CCTV, 37.50, 127.00, regionCode = MAPO),
+                SafetySpotPoint(SafetySpotType.CCTV, 37.52, 127.02, regionCode = MAPO),
             )
-        val apiPoint: SafetySpotPoint = SafetySpotPoint.of(SafetySpotType.SECURITY_LAMP, 37.51, 127.01, regionCode = MAPO)
+        val apiPoint: SafetySpotPoint = SafetySpotPoint(SafetySpotType.SECURITY_LAMP, 37.51, 127.01, regionCode = MAPO)
         val source =
             FakeSafetySpotSource(
                 points = mapOf(SafetySpotType.CCTV to filePoints),
@@ -68,7 +68,7 @@ class RegionSafetySpotStatusServiceTest {
     fun `이름표에 있는 코드는 사람이 읽는 이름으로 바꾼다`() {
         val summary =
             service(
-                mapOf(SafetySpotType.CCTV to listOf(SafetySpotPoint.of(SafetySpotType.CCTV, 37.5, 127.0, regionCode = MAPO))),
+                mapOf(SafetySpotType.CCTV to listOf(SafetySpotPoint(SafetySpotType.CCTV, 37.5, 127.0, regionCode = MAPO))),
             ).list()
 
         assertThat(summary.single().sido).isEqualTo("서울특별시")
@@ -82,8 +82,8 @@ class RegionSafetySpotStatusServiceTest {
                 mapOf(
                     SafetySpotType.CCTV to
                         listOf(
-                            SafetySpotPoint.of(SafetySpotType.CCTV, 38.1, 127.7, regionCode = HWACHEON),
-                            SafetySpotPoint.of(SafetySpotType.CCTV, 37.7, 128.8, regionCode = GANGNEUNG),
+                            SafetySpotPoint(SafetySpotType.CCTV, 38.1, 127.7, regionCode = HWACHEON),
+                            SafetySpotPoint(SafetySpotType.CCTV, 37.7, 128.8, regionCode = GANGNEUNG),
                         ),
                 ),
             ).list()
@@ -96,7 +96,7 @@ class RegionSafetySpotStatusServiceTest {
     fun `모르는 코드는 코드를 그대로 보여 주고 시도는 비운다 - 추측하지 않는다`() {
         val summary =
             service(
-                mapOf(SafetySpotType.CCTV to listOf(SafetySpotPoint.of(SafetySpotType.CCTV, 37.5, 127.0, regionCode = "9999999"))),
+                mapOf(SafetySpotType.CCTV to listOf(SafetySpotPoint(SafetySpotType.CCTV, 37.5, 127.0, regionCode = "9999999"))),
             ).list()
 
         assertThat(summary.single().name).isEqualTo("9999999")
@@ -110,8 +110,8 @@ class RegionSafetySpotStatusServiceTest {
                 mapOf(
                     SafetySpotType.CCTV to
                         listOf(
-                            SafetySpotPoint.of(SafetySpotType.CCTV, 37.5, 127.0),
-                            SafetySpotPoint.of(SafetySpotType.CCTV, 37.6, 127.1, regionCode = MAPO),
+                            SafetySpotPoint(SafetySpotType.CCTV, 37.5, 127.0),
+                            SafetySpotPoint(SafetySpotType.CCTV, 37.6, 127.1, regionCode = MAPO),
                         ),
                 ),
             ).list()
@@ -127,8 +127,8 @@ class RegionSafetySpotStatusServiceTest {
                 mapOf(
                     SafetySpotType.CCTV to
                         listOf(
-                            SafetySpotPoint.of(SafetySpotType.CCTV, 35.1, 126.9, regionCode = GWANGJU_BUKGU),
-                            SafetySpotPoint.of(SafetySpotType.CCTV, 34.8, 126.4, regionCode = MOKPO),
+                            SafetySpotPoint(SafetySpotType.CCTV, 35.1, 126.9, regionCode = GWANGJU_BUKGU),
+                            SafetySpotPoint(SafetySpotType.CCTV, 34.8, 126.4, regionCode = MOKPO),
                         ),
                 ),
             ).list()
@@ -146,7 +146,7 @@ class RegionSafetySpotStatusServiceTest {
                 mapOf(
                     SafetySpotType.CCTV to
                         listOf(
-                            SafetySpotPoint.of(SafetySpotType.CCTV, 34.9, 127.5, regionCode = SUNCHEON),
+                            SafetySpotPoint(SafetySpotType.CCTV, 34.9, 127.5, regionCode = SUNCHEON),
                         ),
                 ),
             ).list()
@@ -161,9 +161,9 @@ class RegionSafetySpotStatusServiceTest {
                 mapOf(
                     SafetySpotType.CCTV to
                         listOf(
-                            SafetySpotPoint.of(SafetySpotType.CCTV, 37.4, 126.9, regionCode = GEUMCHEON),
-                            SafetySpotPoint.of(SafetySpotType.CCTV, 36.6, 127.4, regionCode = CHEONGJU),
-                            SafetySpotPoint.of(SafetySpotType.CCTV, 34.7, 127.7, regionCode = YEOSU),
+                            SafetySpotPoint(SafetySpotType.CCTV, 37.4, 126.9, regionCode = GEUMCHEON),
+                            SafetySpotPoint(SafetySpotType.CCTV, 36.6, 127.4, regionCode = CHEONGJU),
+                            SafetySpotPoint(SafetySpotType.CCTV, 34.7, 127.7, regionCode = YEOSU),
                         ),
                 ),
             ).list()
@@ -182,9 +182,9 @@ class RegionSafetySpotStatusServiceTest {
                 mapOf(
                     SafetySpotType.CCTV to
                         listOf(
-                            SafetySpotPoint.of(SafetySpotType.CCTV, 37.5, 127.0, regionCode = "11110"),
-                            SafetySpotPoint.of(SafetySpotType.CCTV, 33.4, 126.5, regionCode = "50110"),
-                            SafetySpotPoint.of(SafetySpotType.CCTV, 37.8, 127.7, regionCode = "42110"),
+                            SafetySpotPoint(SafetySpotType.CCTV, 37.5, 127.0, regionCode = "11110"),
+                            SafetySpotPoint(SafetySpotType.CCTV, 33.4, 126.5, regionCode = "50110"),
+                            SafetySpotPoint(SafetySpotType.CCTV, 37.8, 127.7, regionCode = "42110"),
                         ),
                 ),
             ).list()
@@ -202,8 +202,8 @@ class RegionSafetySpotStatusServiceTest {
                 mapOf(
                     SafetySpotType.CCTV to
                         listOf(
-                            SafetySpotPoint.of(SafetySpotType.CCTV, 35.19, 126.91, regionCode = "12300"),
-                            SafetySpotPoint.of(SafetySpotType.CCTV, 34.80, 126.40, regionCode = "12110"),
+                            SafetySpotPoint(SafetySpotType.CCTV, 35.19, 126.91, regionCode = "12300"),
+                            SafetySpotPoint(SafetySpotType.CCTV, 34.80, 126.40, regionCode = "12110"),
                         ),
                 ),
             ).list()
@@ -220,7 +220,7 @@ class RegionSafetySpotStatusServiceTest {
                 mapOf(
                     SafetySpotType.CCTV to
                         listOf(
-                            SafetySpotPoint.of(SafetySpotType.CCTV, 37.5, 127.0, regionCode = "99999"),
+                            SafetySpotPoint(SafetySpotType.CCTV, 37.5, 127.0, regionCode = "99999"),
                         ),
                 ),
             ).list()
@@ -236,10 +236,10 @@ class RegionSafetySpotStatusServiceTest {
                 mapOf(
                     SafetySpotType.CCTV to
                         listOf(
-                            SafetySpotPoint.of(SafetySpotType.CCTV, 37.48, 126.58, regionCode = "3490000"),
-                            SafetySpotPoint.of(SafetySpotType.CCTV, 35.14, 126.93, regionCode = "3590000"),
-                            SafetySpotPoint.of(SafetySpotType.CCTV, 34.80, 126.40, regionCode = "4800000"),
-                            SafetySpotPoint.of(SafetySpotType.CCTV, 34.46, 126.25, regionCode = "5000000"),
+                            SafetySpotPoint(SafetySpotType.CCTV, 37.48, 126.58, regionCode = "3490000"),
+                            SafetySpotPoint(SafetySpotType.CCTV, 35.14, 126.93, regionCode = "3590000"),
+                            SafetySpotPoint(SafetySpotType.CCTV, 34.80, 126.40, regionCode = "4800000"),
+                            SafetySpotPoint(SafetySpotType.CCTV, 34.46, 126.25, regionCode = "5000000"),
                         ),
                 ),
             ).list()
@@ -259,8 +259,8 @@ class RegionSafetySpotStatusServiceTest {
                 mapOf(
                     SafetySpotType.CCTV to
                         listOf(
-                            SafetySpotPoint.of(SafetySpotType.CCTV, 37.50, 127.00, regionCode = MAPO),
-                            SafetySpotPoint.of(SafetySpotType.CCTV, 37.60, 127.20, regionCode = MAPO),
+                            SafetySpotPoint(SafetySpotType.CCTV, 37.50, 127.00, regionCode = MAPO),
+                            SafetySpotPoint(SafetySpotType.CCTV, 37.60, 127.20, regionCode = MAPO),
                         ),
                 ),
             ).list()
@@ -277,9 +277,9 @@ class RegionSafetySpotStatusServiceTest {
                 mapOf(
                     SafetySpotType.CCTV to
                         listOf(
-                            SafetySpotPoint.of(SafetySpotType.CCTV, 37.50, 127.00, regionCode = MAPO),
-                            SafetySpotPoint.of(SafetySpotType.CCTV, 0.0, 0.0, regionCode = MAPO),
-                            SafetySpotPoint.of(SafetySpotType.CCTV, Double.NaN, 127.0, regionCode = MAPO),
+                            SafetySpotPoint(SafetySpotType.CCTV, 37.50, 127.00, regionCode = MAPO),
+                            SafetySpotPoint(SafetySpotType.CCTV, 0.0, 0.0, regionCode = MAPO),
+                            SafetySpotPoint(SafetySpotType.CCTV, Double.NaN, 127.0, regionCode = MAPO),
                         ),
                 ),
             ).list()
@@ -298,7 +298,7 @@ class RegionSafetySpotStatusServiceTest {
                 mapOf(
                     SafetySpotType.CCTV to
                         listOf(
-                            SafetySpotPoint.of(SafetySpotType.CCTV, 0.0, 0.0, regionCode = MAPO),
+                            SafetySpotPoint(SafetySpotType.CCTV, 0.0, 0.0, regionCode = MAPO),
                         ),
                 ),
             ).list()
@@ -313,9 +313,9 @@ class RegionSafetySpotStatusServiceTest {
                 mapOf(
                     SafetySpotType.CCTV to
                         listOf(
-                            SafetySpotPoint.of(SafetySpotType.CCTV, 37.5, 127.0, regionCode = null),
-                            SafetySpotPoint.of(SafetySpotType.CCTV, 35.1, 129.0, regionCode = null),
-                            SafetySpotPoint.of(SafetySpotType.CCTV, 37.56, 126.91, regionCode = MAPO),
+                            SafetySpotPoint(SafetySpotType.CCTV, 37.5, 127.0, regionCode = null),
+                            SafetySpotPoint(SafetySpotType.CCTV, 35.1, 129.0, regionCode = null),
+                            SafetySpotPoint(SafetySpotType.CCTV, 37.56, 126.91, regionCode = MAPO),
                         ),
                 ),
             ).list()

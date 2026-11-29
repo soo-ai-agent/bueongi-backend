@@ -8,7 +8,6 @@ import io.soo.bueongi.core.safetyspot.domain.fill.error.FillSourceDisabledExcept
 import io.soo.bueongi.core.safetyspot.domain.fill.model.FillPage
 import io.soo.bueongi.core.safetyspot.domain.fill.service.NATIONWIDE
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
-import io.soo.bueongi.storage.db.core.safetyspot.common.model.securitylamp.SecurityLampSpot
 import io.soo.bueongi.storage.db.core.safetyspot.common.store.SafetySpotWriter
 import io.soo.bueongi.support.util.FetchedPage
 import org.springframework.stereotype.Service
@@ -44,7 +43,7 @@ class SecurityLampFillService(
     private fun appendByRegion(points: List<SafetySpotPoint>): Int {
         val pointsByRegion: LinkedHashMap<String, ArrayList<SafetySpotPoint>> = LinkedHashMap()
         for (point in points) {
-            val region: String = point.regionCodeOrNull() ?: NATIONWIDE
+            val region: String = point.regionCode ?: NATIONWIDE
             pointsByRegion.getOrPut(region) { ArrayList() }.add(point)
         }
         var saved: Int = 0
@@ -58,11 +57,12 @@ class SecurityLampFillService(
         val points: ArrayList<SafetySpotPoint> = ArrayList(fetched.size)
         for (row in fetched) {
             points.add(
-                SecurityLampSpot(
+                SafetySpotPoint(
+                    type = SafetySpotType.SECURITY_LAMP,
                     lat = row.lat,
                     lng = row.lng,
                     name = row.name,
-                    openLocalGovCode = row.sigungu,
+                    regionCode = row.sigungu,
                     address = row.address,
                     phone = row.phone,
                 ),

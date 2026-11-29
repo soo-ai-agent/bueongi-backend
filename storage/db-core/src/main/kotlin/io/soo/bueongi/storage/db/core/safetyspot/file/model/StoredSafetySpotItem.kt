@@ -7,7 +7,6 @@ import io.soo.bueongi.core.enums.SafetySpotType
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.GeoPoint
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafePath
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
-import io.soo.bueongi.storage.db.core.safetyspot.common.model.cctv.CctvSpot
 
 // CDN 파일은 원천이 비운 칸이 빠진 채 온다 — 좌표가 비면 행을 버리고, 나머지는 시설의 빈 칸이 된다.
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -27,7 +26,7 @@ data class StoredSafetySpotItem(
         val point: GeoPoint = GeoPoint.orNull(lat, lng) ?: return null
         val trimmedAddress: String = address.orEmpty().trim()
         val trimmedPhone: String = phone.orEmpty().trim()
-        return SafetySpotPoint.of(
+        return SafetySpotPoint(
             type = type,
             lat = point.lat,
             lng = point.lng,
@@ -55,7 +54,7 @@ data class StoredSafetySpotItem(
 }
 
 private fun SafetySpotPoint.cctvPropertiesOrNull(): StoredSafetySpotProperties? {
-    if (this !is CctvSpot) {
+    if (type != SafetySpotType.CCTV) {
         return null
     }
     if (purpose == null && cameraCount == null) {
@@ -69,9 +68,9 @@ internal fun SafetySpotPoint.toStoredItem(): StoredSafetySpotItem {
         name = name,
         lat = lat,
         lng = lng,
-        sigunguCode = regionCodeOrNull(),
+        sigunguCode = regionCode,
         address = address,
-        phone = phoneOrNull(),
+        phone = phone,
         properties = cctvPropertiesOrNull(),
     )
 }

@@ -121,24 +121,24 @@ class PostgisSafetySpotStoreTest {
         store.appendNew(
             SafetySpotType.POLICE,
             "nationwide",
-            listOf(SafetySpotPoint.of(SafetySpotType.POLICE, 37.5, 127.0, regionCode = "11110")),
+            listOf(SafetySpotPoint(SafetySpotType.POLICE, 37.5, 127.0, regionCode = "11110")),
         )
 
         store.appendNew(
             SafetySpotType.POLICE,
             "nationwide",
-            listOf(SafetySpotPoint.of(SafetySpotType.POLICE, 37.6, 127.1, regionCode = "11110")),
+            listOf(SafetySpotPoint(SafetySpotType.POLICE, 37.6, 127.1, regionCode = "11110")),
         )
 
         assertThat(store.findByRegion(SafetySpotType.POLICE, "11110")).hasSize(2)
     }
 
     private fun cctv(lat: Double, lng: Double): SafetySpotPoint {
-        return SafetySpotPoint.of(SafetySpotType.CCTV, lat, lng)
+        return SafetySpotPoint(SafetySpotType.CCTV, lat, lng)
     }
 
     private fun lamp(lat: Double, lng: Double, name: String, region: String): SafetySpotPoint {
-        return SafetySpotPoint.of(SafetySpotType.SECURITY_LAMP, lat, lng, name = name, regionCode = region)
+        return SafetySpotPoint(SafetySpotType.SECURITY_LAMP, lat, lng, name = name, regionCode = region)
     }
 
     private fun canConnect(url: String, username: String, password: String): Boolean {

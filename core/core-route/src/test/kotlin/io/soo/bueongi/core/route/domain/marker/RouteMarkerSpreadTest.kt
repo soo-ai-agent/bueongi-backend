@@ -17,7 +17,7 @@ class RouteMarkerSpreadTest {
         val points: ArrayList<SafetySpotPoint> = ArrayList(count)
         for (index in 0 until count) {
             val lng: Double = origin.lng + (destination.lng - origin.lng) * index / (count - 1)
-            points.add(SafetySpotPoint.of(SafetySpotType.STREET_LAMP, origin.lat, lng))
+            points.add(SafetySpotPoint(SafetySpotType.STREET_LAMP, origin.lat, lng))
         }
         return points
     }

@@ -43,7 +43,7 @@ class RouteOptionServiceTest {
 
     private val cctv =
         listOf(127.002, 127.004, 127.006, 127.008).map {
-            SafetySpotPoint.of(SafetySpotType.CCTV, 37.5, it)
+            SafetySpotPoint(SafetySpotType.CCTV, 37.5, it)
         }
     private val source = FakeSafetySpotSource(mapOf(SafetySpotType.CCTV to cctv))
     private val scorer = nightScorer(source)
@@ -143,7 +143,7 @@ class RouteOptionServiceTest {
 
     @Test
     fun `회랑에 실 지구대가 있으면 추정으로 중복 채우지 않는다`() {
-        val police = listOf(SafetySpotPoint.of(SafetySpotType.POLICE, 37.5, 127.005, name = "역삼지구대"))
+        val police = listOf(SafetySpotPoint(SafetySpotType.POLICE, 37.5, 127.005, name = "역삼지구대"))
         val richSource = FakeSafetySpotSource(mapOf(SafetySpotType.CCTV to cctv, SafetySpotType.POLICE to police))
         val svc =
             routeOptionService(

@@ -47,7 +47,7 @@ class FakeSafetySpotSource(
     override fun findByRegion(type: SafetySpotType, regionCode: String): List<SafetySpotPoint> {
         val found: ArrayList<SafetySpotPoint> = ArrayList()
         for (point in index(type).all) {
-            if (point.regionCodeOrNull().orEmpty().trim() == regionCode) {
+            if (point.regionCode.orEmpty().trim() == regionCode) {
                 found.add(point)
             }
         }
@@ -58,7 +58,7 @@ class FakeSafetySpotSource(
         var nearest: SafetySpotPoint? = null
         var nearestDistance: Double = Double.MAX_VALUE
         for (point in index(type).withinRadius(center, maxMeters)) {
-            if (point.regionCodeOrNull().isNullOrBlank()) {
+            if (point.regionCode.isNullOrBlank()) {
                 continue
             }
             val distance: Double = center.distanceMetersTo(point.toGeoPoint())
@@ -85,7 +85,7 @@ class FakeSafetySpotSource(
         for ((type, index) in indexByType) {
             val byRegion: LinkedHashMap<String, MutableList<SafetySpotPoint>> = LinkedHashMap()
             for (point in index.all) {
-                byRegion.getOrPut(point.regionCodeOrNull().orEmpty()) { ArrayList() }.add(point)
+                byRegion.getOrPut(point.regionCode.orEmpty()) { ArrayList() }.add(point)
             }
             for ((regionCode, regionPoints) in byRegion) {
                 tallies.add(tallyOf(regionCode, type, regionPoints))
@@ -122,7 +122,7 @@ class FakeSafetySpotSource(
         fun of(type: SafetySpotType, points: List<GeoPoint>): FakeSafetySpotSource {
             val spots: ArrayList<SafetySpotPoint> = ArrayList()
             for (point in points) {
-                spots.add(SafetySpotPoint.of(type, point.lat, point.lng))
+                spots.add(SafetySpotPoint(type, point.lat, point.lng))
             }
             return FakeSafetySpotSource(mapOf(type to spots))
         }

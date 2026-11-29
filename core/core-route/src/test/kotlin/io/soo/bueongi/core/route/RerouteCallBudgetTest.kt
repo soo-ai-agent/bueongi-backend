@@ -43,7 +43,7 @@ class RerouteCallBudgetTest {
             mapOf(
                 SafetySpotType.CCTV to
                     listOf(127.002, 127.004, 127.006, 127.008).map {
-                        SafetySpotPoint.of(SafetySpotType.CCTV, 37.5, it)
+                        SafetySpotPoint(SafetySpotType.CCTV, 37.5, it)
                     },
             ),
         )

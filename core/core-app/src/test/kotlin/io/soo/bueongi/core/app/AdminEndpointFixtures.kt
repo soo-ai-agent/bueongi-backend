@@ -27,7 +27,7 @@ class AdminEndpointFixtures {
         // 저장소가 같은 좌표를 하나로 세므로 지점을 달리한다.
         val cctv: ArrayList<SafetySpotPoint> = ArrayList()
         for (i in 0 until 2) {
-            cctv.add(SafetySpotPoint.of(type = SafetySpotType.CCTV, lat = 37.5 + i * 0.001, lng = 127.0, regionCode = "3130000"))
+            cctv.add(SafetySpotPoint(type = SafetySpotType.CCTV, lat = 37.5 + i * 0.001, lng = 127.0, regionCode = "3130000"))
         }
         return FakeSafetySpotSource(mapOf(SafetySpotType.CCTV to cctv))
     }

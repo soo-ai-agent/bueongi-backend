@@ -72,7 +72,7 @@ abstract class SafetySpotCsvFormat(
             return CsvRowSkipped(skipReason)
         }
         val point: SafetySpotPoint =
-            SafetySpotPoint.of(
+            SafetySpotPoint(
                 type = type,
                 lat = location.lat,
                 lng = location.lng,

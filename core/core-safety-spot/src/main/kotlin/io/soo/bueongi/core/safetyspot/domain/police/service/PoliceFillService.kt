@@ -8,7 +8,6 @@ import io.soo.bueongi.core.safetyspot.domain.fill.error.FillSourceDisabledExcept
 import io.soo.bueongi.core.safetyspot.domain.fill.model.FillPage
 import io.soo.bueongi.core.safetyspot.domain.fill.service.NATIONWIDE
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
-import io.soo.bueongi.storage.db.core.safetyspot.common.model.police.PoliceSpot
 import io.soo.bueongi.storage.db.core.safetyspot.common.store.SafetySpotWriter
 import io.soo.bueongi.support.util.FetchedPage
 import org.springframework.stereotype.Service
@@ -36,11 +35,12 @@ class PoliceFillService(
         val points: ArrayList<SafetySpotPoint> = ArrayList(fetched.size)
         for (row in fetched) {
             points.add(
-                PoliceSpot(
+                SafetySpotPoint(
+                    type = SafetySpotType.POLICE,
                     lat = row.lat,
                     lng = row.lng,
                     name = row.name,
-                    standardSigunguCode = row.sigungu,
+                    regionCode = row.sigungu,
                     address = row.address,
                     phone = row.phone,
                 ),
