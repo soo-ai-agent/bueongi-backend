@@ -6,7 +6,6 @@ import io.soo.bueongi.storage.db.core.safetyspot.common.store.FakeSafetySpotSour
 import io.soo.bueongi.storage.db.core.safetyspot.common.store.FakeSafetySpotWriter
 import io.soo.bueongi.storage.db.core.safetyspot.common.store.RegionCodeFinder
 import io.soo.bueongi.storage.db.core.safetyspot.file.store.SafetySpotUploadStore
-import io.soo.bueongi.storage.db.core.safetyspot.memory.store.SafetySpotRefreshStatusStore
 import org.springframework.boot.test.context.TestConfiguration
 import org.springframework.context.annotation.Bean
 import java.nio.file.Files
@@ -20,7 +19,6 @@ class SafetySpotUploadControllerTestConfig {
             reader = SafetySpotCsvReader(),
             uploadStore = SafetySpotUploadStore(dir),
             safetySpotWriter = FakeSafetySpotWriter(),
-            refreshStatusStore = SafetySpotRefreshStatusStore(),
             regionCodeFinder = RegionCodeFinder(FakeSafetySpotSource()),
         )
     }

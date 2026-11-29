@@ -7,6 +7,7 @@ import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafePath
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotFreshness
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotOriginCount
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
+import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotRefreshRecord
 import io.soo.bueongi.storage.db.core.safetyspot.common.store.SafetySpotSource
 import io.soo.bueongi.storage.db.core.safetyspot.common.store.SafetySpotWriter
 import io.soo.bueongi.storage.db.core.safetyspot.file.store.SafetySpotCdnFiles
@@ -108,6 +109,15 @@ class PostgisSafetySpotStore(
                 }
             }
         return rows.filterNotNull()
+    }
+
+    override fun findLastUpload(type: SafetySpotType): SafetySpotRefreshRecord? {
+        val params: MapSqlParameterSource = MapSqlParameterSource().addValue("type", type.cdnType)
+        val records: List<SafetySpotRefreshRecord> =
+            jdbc.query(FIND_LAST_UPLOAD_SQL, params) { rs: ResultSet, _: Int ->
+                SafetySpotRefreshRecord(savedAtMs = rs.getTimestamp("saved_at").time, replacedCount = rs.getInt("row_count"))
+            }
+        return records.firstOrNull()
     }
 
     override fun replaceUpload(type: SafetySpotType, points: List<SafetySpotPoint>) {
@@ -229,5 +239,8 @@ class PostgisSafetySpotStore(
         const val SAVE_UPLOAD_RECORD_SQL: String =
             "INSERT INTO safety_spot_slice (type, source, row_count, saved_at) VALUES (:type, 'upload', :rowCount, :savedAt) " +
                 "ON CONFLICT (type, source) DO UPDATE SET row_count = EXCLUDED.row_count, saved_at = EXCLUDED.saved_at"
+
+        const val FIND_LAST_UPLOAD_SQL: String =
+            "SELECT saved_at, row_count FROM safety_spot_slice WHERE type = :type AND source = 'upload'"
     }
 }

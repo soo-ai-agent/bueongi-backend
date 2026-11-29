@@ -3,8 +3,8 @@ package io.soo.bueongi.core.admin.safetyspot.domain.status
 import io.soo.bueongi.core.admin.safetyspot.domain.status.service.SafetySpotStatusService
 import io.soo.bueongi.core.enums.SafetySpotType
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
+import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotRefreshRecord
 import io.soo.bueongi.storage.db.core.safetyspot.common.store.FakeSafetySpotSource
-import io.soo.bueongi.storage.db.core.safetyspot.memory.store.SafetySpotRefreshStatusStore
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -22,13 +22,10 @@ class SafetySpotStatusServiceTest {
                     SafetySpotType.STREET_LAMP to points(SafetySpotType.STREET_LAMP, 10),
                     SafetySpotType.POLICE to points(SafetySpotType.POLICE, 8),
                 ),
+                lastUploads = mapOf(SafetySpotType.CCTV to SafetySpotRefreshRecord(savedAtMs = 1_700_000_000_000L, replacedCount = 372)),
             )
-        val holder =
-            SafetySpotRefreshStatusStore().apply {
-                recordUpload(SafetySpotType.CCTV, replacedCount = 372, savedAtMs = 1_700_000_000_000L)
-            }
 
-        val summary = SafetySpotStatusService(source, holder).find()
+        val summary = SafetySpotStatusService(source).find()
 
         assertThat(summary.safetySpots.map { it.type })
             .containsExactly(
@@ -57,7 +54,7 @@ class SafetySpotStatusServiceTest {
     fun `갱신 이력이 전혀 없으면 시각과 건수가 null 이다`() {
         val source = FakeSafetySpotSource(mapOf(SafetySpotType.CCTV to points(SafetySpotType.CCTV, 5)))
 
-        val summary = SafetySpotStatusService(source, SafetySpotRefreshStatusStore()).find()
+        val summary = SafetySpotStatusService(source).find()
 
         assertThat(summary.safetySpots).allSatisfy { f ->
             assertThat(f.lastRefreshAtMs).isNull()
@@ -74,7 +71,7 @@ class SafetySpotStatusServiceTest {
                 apiPoints = mapOf(SafetySpotType.SECURITY_LAMP to points(SafetySpotType.SECURITY_LAMP, 4, lng = 126.9)),
             )
 
-        val summary = SafetySpotStatusService(source, SafetySpotRefreshStatusStore()).find()
+        val summary = SafetySpotStatusService(source).find()
 
         val lamp = summary.safetySpots.first { it.type == SafetySpotType.SECURITY_LAMP }
         assertThat(lamp.apiCount).isEqualTo(4)
@@ -84,13 +81,13 @@ class SafetySpotStatusServiceTest {
 
     @Test
     fun `업로드한 종류만 갱신 이력이 남는다`() {
-        val source = FakeSafetySpotSource(mapOf(SafetySpotType.PEDESTRIAN_SIGNAL to points(SafetySpotType.PEDESTRIAN_SIGNAL, 2)))
-        val holder =
-            SafetySpotRefreshStatusStore().apply {
-                recordUpload(SafetySpotType.CCTV, replacedCount = 315_459, savedAtMs = 1L)
-            }
+        val source =
+            FakeSafetySpotSource(
+                points = mapOf(SafetySpotType.PEDESTRIAN_SIGNAL to points(SafetySpotType.PEDESTRIAN_SIGNAL, 2)),
+                lastUploads = mapOf(SafetySpotType.CCTV to SafetySpotRefreshRecord(savedAtMs = 1L, replacedCount = 315_459)),
+            )
 
-        val summary = SafetySpotStatusService(source, holder).find()
+        val summary = SafetySpotStatusService(source).find()
 
         assertThat(summary.safetySpots.first { it.type == SafetySpotType.CCTV }.lastRefreshAtMs).isEqualTo(1L)
         assertThat(summary.safetySpots.first { it.type == SafetySpotType.PEDESTRIAN_SIGNAL }.lastRefreshAtMs).isNull()

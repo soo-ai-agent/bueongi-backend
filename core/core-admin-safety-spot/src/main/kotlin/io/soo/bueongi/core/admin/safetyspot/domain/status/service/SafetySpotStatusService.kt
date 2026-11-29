@@ -4,20 +4,18 @@ import io.soo.bueongi.core.admin.safetyspot.api.response.SafetySpotStatusRespons
 import io.soo.bueongi.core.admin.safetyspot.domain.status.model.SafetySpotStatus
 import io.soo.bueongi.core.enums.SafetySpotType
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotOriginCount
+import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotRefreshRecord
 import io.soo.bueongi.storage.db.core.safetyspot.common.store.SafetySpotSource
-import io.soo.bueongi.storage.db.core.safetyspot.memory.model.SafetySpotRefreshRecord
-import io.soo.bueongi.storage.db.core.safetyspot.memory.store.SafetySpotRefreshStatusStore
 import org.springframework.stereotype.Service
 
 @Service
 class SafetySpotStatusService(
     private val safetySpotSource: SafetySpotSource,
-    private val refreshStatusStore: SafetySpotRefreshStatusStore,
 ) {
     fun find(): SafetySpotStatusResponse {
         val statuses: ArrayList<SafetySpotStatus> = ArrayList()
         for (type in SafetySpotType.entries) {
-            val record: SafetySpotRefreshRecord? = refreshStatusStore.findByType(type)
+            val record: SafetySpotRefreshRecord? = safetySpotSource.findLastUpload(type)
             val count: SafetySpotOriginCount = safetySpotSource.countByOrigin(type)
             val status =
                 SafetySpotStatus(

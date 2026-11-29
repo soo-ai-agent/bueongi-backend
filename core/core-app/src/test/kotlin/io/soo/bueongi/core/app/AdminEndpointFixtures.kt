@@ -7,9 +7,9 @@ import io.soo.bueongi.core.admin.safetyspot.domain.status.service.SafetySpotStat
 import io.soo.bueongi.core.enums.SafetySpotType
 import io.soo.bueongi.core.share.domain.service.ShareService
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
+import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotRefreshRecord
 import io.soo.bueongi.storage.db.core.safetyspot.common.store.FakeSafetySpotSource
 import io.soo.bueongi.storage.db.core.safetyspot.common.store.SafetySpotSource
-import io.soo.bueongi.storage.db.core.safetyspot.memory.store.SafetySpotRefreshStatusStore
 import io.soo.bueongi.storage.redis.core.share.model.ShareSession
 import io.soo.bueongi.storage.redis.core.share.model.StoredCoord
 import io.soo.bueongi.storage.redis.core.share.model.StoredLocation
@@ -29,16 +29,15 @@ class AdminEndpointFixtures {
         for (i in 0 until 2) {
             cctv.add(SafetySpotPoint(type = SafetySpotType.CCTV, lat = 37.5 + i * 0.001, lng = 127.0, regionCode = "3130000"))
         }
-        return FakeSafetySpotSource(mapOf(SafetySpotType.CCTV to cctv))
+        return FakeSafetySpotSource(
+            points = mapOf(SafetySpotType.CCTV to cctv),
+            lastUploads = mapOf(SafetySpotType.CCTV to SafetySpotRefreshRecord(savedAtMs = 1L, replacedCount = 2)),
+        )
     }
 
     @Bean
     fun safetySpotStatusService(source: SafetySpotSource): SafetySpotStatusService {
-        val holder =
-            SafetySpotRefreshStatusStore().apply {
-                recordUpload(SafetySpotType.CCTV, replacedCount = 2, savedAtMs = 1L)
-            }
-        return SafetySpotStatusService(source, holder)
+        return SafetySpotStatusService(source)
     }
 
     @Bean

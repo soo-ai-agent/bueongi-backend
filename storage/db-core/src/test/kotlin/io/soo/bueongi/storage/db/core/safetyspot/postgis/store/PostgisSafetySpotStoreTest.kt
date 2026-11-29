@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper
 import io.soo.bueongi.core.enums.SafetySpotType
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.GeoPoint
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
+import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotRefreshRecord
 import io.soo.bueongi.storage.db.core.safetyspot.file.store.SafetySpotCdnFiles
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
@@ -148,6 +149,17 @@ class PostgisSafetySpotStoreTest {
         val found: List<SafetySpotPoint> = store.findWithinRadius(lampFirst, GeoPoint(37.5, 127.0), 10.0)
 
         assertThat(found.map { it.type }).isEqualTo(lampFirst)
+    }
+
+    @Test
+    fun `업로드하면 그 시각과 넘긴 줄 수가 마지막 업로드로 남는다`() {
+        store.replaceUpload(SafetySpotType.CCTV, listOf(cctv(37.5, 127.0), cctv(37.6, 127.1)))
+
+        val record: SafetySpotRefreshRecord? = store.findLastUpload(SafetySpotType.CCTV)
+
+        assertThat(
+            record,
+        ).isEqualTo(SafetySpotRefreshRecord(savedAtMs = Instant.parse("2026-11-29T00:00:00Z").toEpochMilli(), replacedCount = 2))
     }
 
     private fun cctv(lat: Double, lng: Double): SafetySpotPoint {

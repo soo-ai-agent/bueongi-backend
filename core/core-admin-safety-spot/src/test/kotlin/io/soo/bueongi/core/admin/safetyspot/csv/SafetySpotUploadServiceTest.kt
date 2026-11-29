@@ -11,7 +11,6 @@ import io.soo.bueongi.storage.db.core.safetyspot.common.store.FakeSafetySpotWrit
 import io.soo.bueongi.storage.db.core.safetyspot.common.store.RegionCodeFinder
 import io.soo.bueongi.storage.db.core.safetyspot.common.store.SafetySpotWriter
 import io.soo.bueongi.storage.db.core.safetyspot.file.store.SafetySpotUploadStore
-import io.soo.bueongi.storage.db.core.safetyspot.memory.store.SafetySpotRefreshStatusStore
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
@@ -22,21 +21,19 @@ import java.nio.file.Path
 class SafetySpotUploadServiceTest {
     private val mapper = ObjectMapper()
 
-    private fun service(tmp: Path, safetySpotWriter: SafetySpotWriter, statusStore: SafetySpotRefreshStatusStore) =
+    private fun service(tmp: Path, safetySpotWriter: SafetySpotWriter) =
         SafetySpotUploadService(
             reader = SafetySpotCsvReader(),
             uploadStore = SafetySpotUploadStore(tmp.toFile().absolutePath),
             safetySpotWriter = safetySpotWriter,
-            refreshStatusStore = statusStore,
             regionCodeFinder = RegionCodeFinder(FakeSafetySpotSource()),
         )
 
     @Test
-    fun `업로드는 원본 보관 + 저장소 교체 + 상태 기록을 하고 집계를 반환한다`(
+    fun `업로드는 원본 보관 + 저장소 교체를 하고 집계를 반환한다`(
         @TempDir tmp: Path,
     ) {
         val safetySpotWriter = FakeSafetySpotWriter()
-        val statusStore = SafetySpotRefreshStatusStore()
         val csv =
             """
             위도,경도,관리기관명,소재지지번주소,설치목적구분,카메라대수
@@ -45,7 +42,7 @@ class SafetySpotUploadServiceTest {
             37.52,127.02,교통과,서울 3,교통단속,1
             """.trimIndent()
 
-        val result = service(tmp, safetySpotWriter, statusStore).upload(SafetySpotType.CCTV, csv.toByteArray())
+        val result = service(tmp, safetySpotWriter).upload(SafetySpotType.CCTV, csv.toByteArray())
 
         assertThat(result.type).isEqualTo(SafetySpotType.CCTV)
         assertThat(result.coordSystem).isEqualTo(SafetySpotCoordSystem.WGS84)
@@ -56,8 +53,6 @@ class SafetySpotUploadServiceTest {
         assertThat(File(tmp.toFile(), "originals/cctv.csv")).exists()
         assertThat(safetySpotWriter.lastType).isEqualTo(SafetySpotType.CCTV)
         assertThat(safetySpotWriter.lastPoints).hasSize(2)
-        val record = statusStore.findByType(SafetySpotType.CCTV)!!
-        assertThat(record.replacedCount).isEqualTo(2)
     }
 
     @Test
@@ -66,7 +61,7 @@ class SafetySpotUploadServiceTest {
     ) {
         val csv = "위도,경도,관리기관명,설치목적구분\n37.5,127.0,종로구청,생활방범\n"
 
-        service(tmp, FakeSafetySpotWriter(), SafetySpotRefreshStatusStore()).upload(SafetySpotType.CCTV, csv.toByteArray())
+        service(tmp, FakeSafetySpotWriter()).upload(SafetySpotType.CCTV, csv.toByteArray())
 
         assertThat(File(tmp.toFile(), "originals/cctv.csv")).hasContent(csv)
     }
@@ -83,11 +78,7 @@ class SafetySpotUploadServiceTest {
             """.trimIndent()
 
         assertThatThrownBy {
-            service(
-                tmp,
-                safetySpotWriter,
-                SafetySpotRefreshStatusStore(),
-            ).upload(SafetySpotType.POLICE, csv.toByteArray())
+            service(tmp, safetySpotWriter).upload(SafetySpotType.POLICE, csv.toByteArray())
         }
             .isInstanceOf(EmptySafetySpotUploadException::class.java)
 

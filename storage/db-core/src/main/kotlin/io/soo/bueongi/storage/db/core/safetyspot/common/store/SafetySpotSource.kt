@@ -7,6 +7,7 @@ import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafePath
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotFreshness
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotOriginCount
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
+import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotRefreshRecord
 
 // 안심시설 조회 창구. 공간 질의는 PostGIS 네이티브 SQL 이라 core 가 좌표 글자 형식(WKT)을 모르게 질의 단위로 감춘다.
 // 같은 종류의 같은 좌표(소수 5자리)는 저장할 때 한 행만 남으므로 읽을 때 합치지 않는다.
@@ -28,6 +29,9 @@ interface SafetySpotSource {
     fun countByOrigin(type: SafetySpotType): SafetySpotOriginCount
 
     fun countByRegion(): List<RegionTypeCount>
+
+    // 그 종류를 업로드한 적이 없으면 null.
+    fun findLastUpload(type: SafetySpotType): SafetySpotRefreshRecord?
 
     val safePaths: List<SafePath>
 

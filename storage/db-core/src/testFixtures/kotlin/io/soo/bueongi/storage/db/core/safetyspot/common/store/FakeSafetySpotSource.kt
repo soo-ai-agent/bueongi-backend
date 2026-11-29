@@ -7,6 +7,7 @@ import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafePath
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotFreshness
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotOriginCount
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
+import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotRefreshRecord
 import io.soo.bueongi.support.util.isInKorea
 import java.util.Collections
 import java.util.IdentityHashMap
@@ -18,6 +19,7 @@ class FakeSafetySpotSource(
     // API 지역 수집 출처로 칠 점들. 색인에는 points 와 합쳐 들어간다 — 실구현처럼 API 점이 앞이다.
     apiPoints: Map<SafetySpotType, List<SafetySpotPoint>> = emptyMap(),
     override val freshness: SafetySpotFreshness? = null,
+    private val lastUploads: Map<SafetySpotType, SafetySpotRefreshRecord> = emptyMap(),
 ) : SafetySpotSource {
     private val indexByType: Map<SafetySpotType, GridSpatialIndex>
     private val apiOrigin: MutableSet<SafetySpotPoint> = Collections.newSetFromMap(IdentityHashMap())
@@ -87,6 +89,10 @@ class FakeSafetySpotSource(
             }
         }
         return SafetySpotOriginCount(fileCount = index(type).size - apiCount, apiCount = apiCount)
+    }
+
+    override fun findLastUpload(type: SafetySpotType): SafetySpotRefreshRecord? {
+        return lastUploads[type]
     }
 
     override fun countByRegion(): List<RegionTypeCount> {

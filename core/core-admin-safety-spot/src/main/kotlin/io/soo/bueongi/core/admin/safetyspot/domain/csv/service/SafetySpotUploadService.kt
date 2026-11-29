@@ -9,7 +9,6 @@ import io.soo.bueongi.core.enums.SafetySpotType
 import io.soo.bueongi.storage.db.core.safetyspot.common.store.RegionCodeFinder
 import io.soo.bueongi.storage.db.core.safetyspot.common.store.SafetySpotWriter
 import io.soo.bueongi.storage.db.core.safetyspot.file.store.SafetySpotUploadStore
-import io.soo.bueongi.storage.db.core.safetyspot.memory.store.SafetySpotRefreshStatusStore
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
@@ -19,7 +18,6 @@ class SafetySpotUploadService(
     private val reader: SafetySpotCsvReader,
     private val uploadStore: SafetySpotUploadStore,
     private val safetySpotWriter: SafetySpotWriter,
-    private val refreshStatusStore: SafetySpotRefreshStatusStore,
     private val regionCodeFinder: RegionCodeFinder,
 ) {
     private val log: Logger = LoggerFactory.getLogger(SafetySpotUploadService::class.java)
@@ -37,7 +35,6 @@ class SafetySpotUploadService(
         uploadStore.saveOriginal(type, csvBytes)
         safetySpotWriter.replaceUpload(type, result.points)
         val saved: Int = result.points.size
-        refreshStatusStore.recordUpload(type, saved, System.currentTimeMillis())
         log.info(
             "시설 업로드 반영: type={}, coordSystem={}, received={}, saved={}, skipped={}",
             type.cdnType,
