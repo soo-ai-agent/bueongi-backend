@@ -79,19 +79,18 @@ storage/db-core/…/storage/db/core/<도메인>/
   common/   store/ · model/     매체에 묶이지 않는 것 — core 가 보는 창구 인터페이스와 값 타입
   postgis/  store/ · model/     DB 를 읽고 쓰는 것
   file/     store/ · model/     디스크 파일을 읽고 쓰는 것(CSV 원본·CDN JSON)
-  memory/   store/ · model/     메모리에만 두는 것
 storage/redis-core/…/storage/redis/core/<도메인>/
   store/ · model/               매체가 Redis 하나라 매체 폴더를 두지 않는다
 ```
 
 판정은 위에서 아래로 한 번씩 묻는다.
 
-1. **어느 매체를 읽거나 쓰는가** — DB 면 `postgis/`, 파일이면 `file/`, 메모리면 `memory/`.
+1. **어느 매체를 읽거나 쓰는가** — DB 면 `postgis/`, 파일이면 `file/`.
    창구 인터페이스의 시그니처에 나오는 타입과 어느 매체에도 묶이지 않은 값은 `common/` 이다.
 2. **읽고 쓰는 쪽인가, 담기는 모양인가** — 앞은 `store/`, 뒤는 `model/`.
 
-두 매체를 잇는 클래스는 **쓰는 쪽 매체**에 둔다(CDN 파일을 읽어 DB 에 넣는 `SafetySpotCdnSync` 는 `postgis/store/`).
-그래야 매체 사이 참조가 `postgis → file` 한 방향으로 남는다. 시설 종류별 타입은 `common/model/<종류>/` 에 둔다.
+두 매체를 잇는 클래스는 **쓰는 쪽 매체**에 둔다(파일을 읽어 DB 에 넣는 클래스는 `postgis/store/`).
+그래야 매체 사이 참조가 `postgis → file` 한 방향으로 남는다.
 
 ### 새 기능은 어느 도메인 것인가 — 소유 판정 네 단계
 

@@ -135,7 +135,7 @@ java -jar core/core-app/build/libs/core-app-0.0.1-SNAPSHOT.jar
 | `SAFETYDATA_SERVICE_KEY`              | (빈 값)                                                               | 재난안전데이터(가로등 받기)                                        |
 | `SAFE182_ESNTL_ID`                    | (빈 값)                                                               | 안전Dream(아동안전지킴이집 받기) 발급 ID. 인증키와 둘 다 있어야 함 |
 | `SAFE182_AUTH_KEY`                    | (빈 값)                                                               | 안전Dream(아동안전지킴이집 받기) 인증키                            |
-| `BUEONGI_FACILITY_DATA_DIR`           | `cdn`                                                                 | 안심시설 CDN 파일 디렉터리(선택). 있으면 기동 때 DB로 옮김         |
+| `BUEONGI_FACILITY_DATA_DIR`           | `cdn`                                                                 | 안심귀갓길과 신선도 파일 디렉터리(선택). 시설은 읽지 않음         |
 | `BUEONGI_FACILITY_CCTV_CSV`           | `data/source/cctv/CCTV정보.csv`                                       | 관리자 CSV 화면에 보여 줄 CCTV 원본(적재는 업로드로). `.gz`도 읽음 |
 | `BUEONGI_FACILITY_UPLOAD_DIR`         | `./data/facility-uploads`                                             | 관리자가 올린 CSV 원본 보관 디렉터리(미리보기용)                   |
 | `BUEONGI_FACILITY_UPLOAD_MAX_SIZE`    | `128MB`                                                               | 관리자 CSV 업로드 한 번의 크기 한도                                |
@@ -260,7 +260,7 @@ compose.yaml                 # 로컬 개발용 PostGIS, Redis
   `domain/fill`, `domain/nearby`, `domain/police`, `core-route`의 `domain/safety`, `domain/marker`,
   `core-admin-safety-spot`의 `domain/csv`, `domain/status`).
 - 도메인 모듈끼리는 참조하지 않습니다. 공유가 필요하면 `core-common`이나 `storage` 인터페이스를 거칩니다.
-- storage 모듈은 저장 기술마다 하나입니다. 도메인은 패키지로 가르고, 그 아래를 저장 매체(`common`, `postgis`, `file`, `memory`)로, 다시 역할(`store`,
+- storage 모듈은 저장 기술마다 하나입니다. 도메인은 패키지로 가르고, 그 아래를 저장 매체(`common`, `postgis`, `file`)로, 다시 역할(`store`,
   `model`)로 나눕니다(예: `storage/db-core/.../db/core/safetyspot/postgis/store/`). `common`은 어느 매체에도 묶이지 않는 창구 인터페이스와 값
   타입입니다. `redis-core`는 매체가 하나라 도메인 아래에 바로 `store`, `model`을 둡니다.
 - `/api/admin/**`은 모듈이 아니라 경로 규약입니다. 관리자 조회도 그 데이터를 가진 도메인 모듈이 답합니다.

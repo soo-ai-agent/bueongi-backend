@@ -13,7 +13,9 @@ description: JPA 엔티티 작성과 리뷰 규칙. storage/db-core 의 @Entity 
 
 이 저장소의 DB 는 **PostgreSQL 16 + PostGIS** 다. JPA 엔티티는 **읽기 매핑이 편할 때만** 둔다.
 
-- 공간 조회(경로 30m 안, 반경 500m)는 네이티브 SQL 이라 JdbcTemplate 으로 쓰고 불변 저장 모델로 받는다 — 엔티티가 필요 없다(**kotlin-repository**).
+- 안심시설(`safety_spot`)은 읽기 전용 엔티티 `SafetySpotPoint` 로 읽는다(2026-11-29). 공간 조회(경로 30m 안, 반경 500m)는 리포지토리의 네이티브 `@Query` 다.
+  필드가 전부 `val` 이고 저장을 엔티티로 하지 않아, 창구(`SafetySpotSource`)의 반환 타입으로 core 까지 올라간다 —
+  **kotlin-module-layout** 의 "엔티티는 구현 레이어 위로 올리지 않는다"의 예외다.
 - 수십만 건 적재는 JPA `saveAll` 로 하지 않는다 — `IDENTITY` 키는 JDBC 배치를 끈다. `batchUpdate`·`COPY` 를 쓴다(**kotlin-repository** 「대량 적재」).
 - 상태가 바뀌고 불변식이 있는 행(관리자 설정, 세션 등)에 엔티티가 값을 한다. 아래 규칙은 엔티티를 두기로 했을 때의 규칙이다.
 

@@ -46,22 +46,14 @@
 샘플 원천으로 만든 CDN 파일(CCTV, 보안등, 비상벨, 지킴이집, 치안시설, 보행신호등, 안심귀갓길, 모두 17곳)과 그 실행의 `manifest.json`은 2026-10-11 에 지웠다. 실제 시설처럼
 마커로 나가고 있었다.
 
-### 코드에서 종류별로 찾는 곳
+### 코드에서 찾는 곳
 
-| 종류             | 위치(`storage/db-core/.../safetyspot/common/model/`) |
-|------------------|------------------------------------------------------|
-| CCTV             | `cctv/CctvSpot.kt`(시설 모양)                        |
-| 가로등           | `streetlamp/StreetLampSpot.kt`                       |
-| 보안등           | `securitylamp/SecurityLampSpot.kt`                   |
-| 비상벨           | `bell/BellSpot.kt`                                   |
-| 아동안전지킴이집 | `safehouse/SafeHouseSpot.kt`                         |
-| 치안시설         | `police/PoliceSpot.kt`                               |
-| 보행신호등       | `pedestriansignal/PedestrianSignalSpot.kt`           |
-| 범죄주의구간     | `crimepronearea/CrimeProneAreaSpot.kt`               |
+시설 한 곳은 종류와 상관없이 `SafetySpotPoint` 하나로 다룬다(`storage/db-core/.../safetyspot/common/model/SafetySpotPoint.kt`). 테이블
+`safety_spot`의 한 행과 같은 모양의 JPA 엔티티이고, 종류는 `type` 필드가 말한다. 2026-11-29 까지는 종류마다 타입이 따로 있었다(`CctvSpot` 등 8개).
 
-모든 종류가 같이 쓰는 것은 종류 폴더 밖에 둔다. 폴더는 저장 매체로 가른다. 부모 타입 `SafetySpotPoint`, 좌표, 조회와 쓰기 창구, 지역 코드 찾기(`RegionCodeFinder`)는
-`common/`이고, DB 저장과 조회(`PostgisSafetySpotStore`)와 기동 때 CDN 반영(`SafetySpotCdnSync`)은 `postgis/`, CDN 파일과 CSV 원본
-읽기(`SafetySpotCdnFiles`, `SafetySpotCsvFileStore`)는 `file/`, 업로드 기록(`SafetySpotRefreshStatusStore`)은 `memory/`다. 테이블은
+폴더는 저장 매체로 가른다. `SafetySpotPoint`, 좌표, 조회와 쓰기 창구, 지역 코드 찾기(`RegionCodeFinder`)는 `common/`이고, DB 저장과
+조회(`PostgisSafetySpotStore`, `SafetySpotRepository`)는 `postgis/`, CDN 파일과 CSV 원본 읽기(`SafetySpotCdnFiles`,
+`SafetySpotCsvFileStore`)는 `file/`이다. 테이블은
 `src/main/resources/db/migration/V202611251400__create_safety_spot.sql`(Flyway)이 만든다.
 
 core 는 DB 를 직접 모른다. 조회는 `SafetySpotSource`, 쓰기는 `SafetySpotWriter` 인터페이스만 본다. 테스트는 메모리 대역(`FakeSafetySpotSource`)을 쓴다.
@@ -96,8 +88,8 @@ flowchart LR
 
 | `source`        | 넣는 곳                   | 바뀌는 때                                  |
 |-----------------|---------------------------|--------------------------------------------|
-| `cdn`           | `SafetySpotCdnSync`(기동) | CDN 디렉터리가 있고 업로드가 없을 때만     |
-| `upload`        | 관리자 CSV 업로드         | 업로드할 때. 그 종류의 `cdn` 조각도 지운다 |
+| `cdn`           | 지금은 넣는 곳이 없다     | 2026-11-27 까지 기동 때 넣던 행이 운영 DB 에 남아 있을 수 있다 |
+| `upload`        | 관리자 CSV 업로드         | 업로드할 때. 그 종류의 `cdn` 행도 지운다   |
 | `api:<지역 키>` | 외부 API 채우기 서비스    | 관리자가 받기를 실행할 때. 추가만 한다     |
 
 지역 키는 종류마다 다르다. 보안등은 시설마다의 개방자치단체코드, 가로등과 치안시설은 전국 한 덩이 `nationwide`, 지킴이집은 받기를 실행한 범위(`nationwide` 또는 자치단체 코드)다.
@@ -113,14 +105,14 @@ flowchart LR
 | `name`, `address`, `phone`, `purpose`, `camera_count` | 마커와 화면에 보이는 값                                        |
 | `lat`, `lng`                                          | 위경도                                                         |
 | `geog`                                                | `GEOGRAPHY(Point, 4326)` 생성 컬럼. GIST 인덱스로 공간 질의    |
-| `lat_e5`, `lng_e5`                                    | 좌표 소수 5자리(약 1.1m) 생성 컬럼. 같은 지점을 한 곳으로 센다 |
+| `lat_e5`, `lng_e5`                                    | 좌표 소수 5자리(약 1.1m) 생성 컬럼. 같은 지점을 가리는 기준이다 |
 | `from_api`                                            | `source`가 `api:`로 시작하는지. 생성 컬럼                      |
 
-인덱스는 `geog`의 GIST 하나와 `(type, source)`, `(type, region_code)`, `(type, lat_e5, lng_e5)` B-tree 셋이다. 마지막 것은 외부 API 로 받은
-시설을 넣기 전에 같은 좌표가 있는지 찾는 데 쓴다.
+인덱스는 `geog`의 GIST 하나와 `(type, source)`, `(type, region_code)`, `(type, lat_e5, lng_e5)` B-tree 셋이다. 마지막 것은 유일
+인덱스다. 같은 종류의 같은 좌표는 한 행만 들어가고, 넣는 문장은 겹치면 넣지 않는다(`ON CONFLICT ... DO NOTHING`).
 
-`safety_spot_slice`는 파일 출처 조각(`cdn`, `upload`)마다 한 행이다. 키는 `(type, source)`이고 `row_count`, `saved_at`을 담는다. 기동 때 그 종류에
-업로드가 있는지를 이 표로 판정한다. 외부 API 조각은 여기에 기록하지 않는다.
+`safety_spot_slice`는 종류마다 마지막 업로드를 한 행으로 담는다. 키는 `(type, source)`이고 `row_count`(파일에서 읽어 넘긴 줄 수),
+`saved_at`을 담는다. 관리자 시설 현황의 "마지막 갱신"이 이 표를 읽는다. 외부 API 조각은 여기에 기록하지 않는다.
 
 접속 설정은 `db-core.yml`이 `BUEONGI_DB_URL`, `BUEONGI_DB_USERNAME`, `BUEONGI_DB_PASSWORD`로 받는다. 비밀번호는 기본값이 없고, `local` 프로파일만
 개발용 값 `bueongi`를 준다. 마이그레이션 버전이 시각이라 `spring.flyway.out-of-order: true`로 둔다.
@@ -128,9 +120,9 @@ flowchart LR
 ## 3. 서버가 켜질 때
 
 1. Flyway 가 마이그레이션을 적용한다. 처음이면 `postgis` 확장과 두 표를 만든다.
-2. `SafetySpotCdnFiles`가 `cdn/`(`BUEONGI_FACILITY_DATA_DIR`)을 읽는다. 지금은 이 디렉터리가 없어 3, 4는 건너뛴다.
-3. `SafetySpotCdnSync`가 종류마다 CDN 시설을 `cdn` 조각으로 바꿔 넣는다. 그 종류에 `upload` 조각이 있으면 건너뛴다.
-4. 안심귀갓길(`safepath/`)과 신선도(`manifest.json`)는 작아서 DB 에 넣지 않고 메모리에 둔다.
+2. Hibernate 가 엔티티(`SafetySpotPoint`)와 테이블이 맞는지 확인한다(`ddl-auto: validate`). 다르면 뜨지 않는다.
+3. `SafetySpotCdnFiles`가 `cdn/`(`BUEONGI_FACILITY_DATA_DIR`)에서 안심귀갓길(`safepath/`)과 신선도(`manifest.json`)를 읽어 메모리에
+   둔다. 지금은 이 디렉터리가 없어 건너뛴다. 시설은 CDN 에서 읽지 않는다.
 
 업로드분과 API 조각은 DB 에 이미 있으므로 기동 때 다시 읽을 것이 없다.
 
@@ -199,11 +191,12 @@ sequenceDiagram
     Admin->>Upload: 보안등 CSV 업로드
     Upload->>Upload: 헤더 해석, 좌표 변환, 빠진 지역 코드 채우기
     Upload->>Disk: facility-uploads/originals/security_lamp.csv (원본)
-    Upload->>DB: upload, cdn 조각 교체 + 업로드에 든 지역의 API 조각 삭제 (replaceUpload)
+    Upload->>DB: 파일 출처 행 교체 + 업로드에 든 지역의 API 조각 삭제 (replaceUpload)
 ```
 
-업로드는 그 종류의 **`upload`와 `cdn` 조각을 대신한다.** 업로드에 든 지역 코드와 같은 API 조각은 지운다. 같은 시설을 좌표만 조금 달리 두 번 세지 않기 위해서다. 다른 지역의 API 조각은
-남는다.
+업로드는 그 종류의 **파일 출처 행(`upload`, `cdn`)을 대신한다.** 업로드에 든 지역 코드와 같은 API 조각은 지운다. 같은 시설을 좌표만 조금 달리 두 번
+세지 않기 위해서다. 다른 지역의 API 조각은 남는다. 남은 API 행과 좌표(소수 5자리)가 같은 줄, 파일 안에서 좌표가 겹치는 줄은 넣지 않는다. 그래서
+응답의 `saved`(넘긴 줄 수)보다 실제 행 수가 적을 수 있다. 실측(2026-11-29): CCTV 는 319,164줄을 넘겨 212,936행이 들어간다.
 
 지역 코드가 빈 행은 `RegionCodeFinder`로 채운다. 20km 안에서 지역 코드가 있는 가장 가까운 CCTV 를 KNN(`<->`)으로 찾고, 약 1km 칸(0.01도)마다 한 번만 묻는다. CCTV 가
 먼저 올라가 있어야 찾을 수 있다.
@@ -259,13 +252,32 @@ core 는 `SafetySpotSource`의 질의 메서드만 부른다. 구현은 `Postgis
 |-------------------------|-----------------------------------------------------------|
 | `findAlongPath`         | 경로 양옆 몇 m 안의 시설(`ST_DWithin`, geography 라 미터) |
 | `findWithinRadius`      | 한 점에서 반경 안의 시설                                  |
-| `existsWithinRadius`    | 반경 안에 하나라도 있는지                                 |
+| `findTypesNear`         | 여러 지점 중 어디서든 반경 안에 시설이 있는 종류          |
+| `findLastUpload`        | 그 종류의 마지막 업로드 시각과 줄 수                      |
 | `findByRegion`          | 지역 코드 하나의 시설                                     |
 | `findNearestWithRegion` | 지역 코드가 있는 가장 가까운 시설(KNN `<->`)              |
 | `countByOrigin`         | 파일 출처와 API 출처 건수(관리자 현황)                    |
 | `countByRegion`         | 지역별 집계(관리자 지역 현황)                             |
 
-같은 좌표(소수 5자리)는 `DISTINCT ON (lat_e5, lng_e5)`로 한 곳만 돌려준다. 겹치면 **더 최신인 API 출처가 남는다** (`ORDER BY ... from_api DESC`).
+`findAlongPath`와 `findWithinRadius`는 종류 여러 개를 한 번에 받는다. 요청 하나가 종류 수만큼 SQL 을 보내지 않게 하기 위해서다. 돌려주는 순서는 요청한 종류
+순이고 같은 종류 안에서는 좌표 순이다.
+
+같은 종류의 같은 좌표(소수 5자리)는 넣을 때 한 행만 남으므로 읽을 때 합치지 않는다. 겹치면 **API 출처가 남는다** (업로드가 API 행과 겹치는 줄을 넣지
+않는다). 2026-11-29 까지는 행을 다 넣고 조회마다 `DISTINCT ON (lat_e5, lng_e5)`로 합쳤다.
+
+시설 읽기는 `SafetySpotRepository`(JPA, 네이티브 SQL)가 하고, 묶음 넣기와 지역별 집계, 업로드 기록은 `PostgisSafetySpotStore`의 JDBC SQL 이
+한다. 수십만 줄을 겹침 없이 넣는 일은 엔티티 저장으로 하지 않는다.
+
+**실측(2026-11-29, 시설 4종 약 34만 행)**: 요청 하나가 보내는 SQL 수와 시간.
+
+| 요청                      | 바꾸기 전         | 바꾼 뒤         |
+|---------------------------|-------------------|-----------------|
+| 주변 안심시설(서울시청)   | 10번, 8ms         | 2번, 5ms        |
+| 경로(강남역-서울시청 10km) | 181번, 12.8초     | 10번, 0.33초    |
+| 경로(시청-종로3가)        | 89번, 0.11초      | 13번, 0.03초    |
+
+10km 경로의 12.8초는 같은 조회 문장이 여섯 번째 실행부터 도형을 모르는 실행 계획으로 굳어 한 번에 1.1초씩 걸린 것이다. 도형을 서브쿼리로 감싸 풀었다
+(`SafetySpotRepository.findNear`의 주석).
 
 **확정**: 실측(2026-11-25). 주변 안심시설 API 가 약 16ms(워밍 뒤), 서울 약 3km 경로의 회랑 질의가 종류당 4~20ms 였다.
 
@@ -327,6 +339,4 @@ flowchart LR
 | 위치 공유 세션                           | Redis                                          | 남음(만료 전까지)                           |
 | 업로드 원본 CSV(미리보기용)              | 디스크 `data/facility-uploads/originals/`      | 남음. 컨테이너를 새로 만들면 사라짐         |
 | 안심귀갓길, 신선도                       | 메모리(`SafetySpotCdnFiles`)                   | 기동 때 CDN 파일에서 다시 읽음(지금은 없음) |
-| 시설 교체 기록(마지막 업로드 시각, 건수) | 메모리(`SafetySpotRefreshStatusStore.records`) | 사라짐                                      |
-
-메모리에만 있는 시설 교체 기록은 "최근 상태를 보여 주는" 용도라 재시작 때 비어도 괜찮다고 판단했다.
+| 시설 교체 기록(마지막 업로드 시각, 건수) | PostgreSQL(`safety_spot_slice`)                | 남음                                        |

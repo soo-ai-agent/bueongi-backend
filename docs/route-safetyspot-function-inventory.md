@@ -19,7 +19,7 @@ CRUD처럼 함수 하나가 한 유형만 갖는 것을 목표로 한다. 이 �
 | 변환 | 한 형태의 데이터를 다른 형태로 바꾼다(내용은 그대로)                | `toGeoPoints`                |
 | 조립 | 여러 재료를 모아 응답이나 모델 하나로 만든다                        | `assemble`, `build`          |
 | 저장 | 상태를 바꾼다(파일 쓰기, DB 조각 교체)                              | `save`, `appendNew`          |
-| 적재 | 부팅 때 디스크의 파일을 읽어 메모리에 둔다                          | `load`, `readPoints`         |
+| 적재 | 부팅 때 디스크의 파일을 읽어 메모리에 둔다                          | `load`, `readSafePaths`      |
 | 흐름 | 다른 컴포넌트를 순서대로 불러 유스케이스를 완성한다(자기 판단 없음) | `RouteOptionService.find`    |
 
 한 함수에 두 유형이 겹쳐 있으면 쪼갤 후보다. 한 클래스의 공개 함수들이 서로 다른 유형이면 클래스를 나눌 후보다.
@@ -233,21 +233,22 @@ Tmap이 중복해서 주는 비슷한 경로를 하나로 뭉친다.
 ## 4. safetyspot 패키지: storage/db-core
 
 시설은 PostgreSQL + PostGIS의 `safety_spot` 테이블에 있다. 이 절은 2026-11-29 코드 기준으로 다시 썼다. 경로는
-`storage/db-core/.../db/core/safetyspot/` 아래이고, 폴더는 저장 매체(`common`, `postgis`, `file`, `memory`)로 가른다.
+`storage/db-core/.../db/core/safetyspot/` 아래이고, 폴더는 저장 매체(`common`, `postgis`, `file`)로 가른다.
 
 ### SafetySpotSource (`common/store/SafetySpotSource.kt`)
 
-읽기 창구 인터페이스. route 모듈이 보는 것은 이 인터페이스뿐이다. 같은 좌표(소수 5자리)의 시설은 한 곳으로 돌려준다.
+읽기 창구 인터페이스. route 모듈이 보는 것은 이 인터페이스뿐이다. 같은 종류의 같은 좌표(소수 5자리)는 넣을 때 한 행만 남는다.
 
 | 멤버                                             | 유형 | 역할                                              |
 |--------------------------------------------------|------|---------------------------------------------------|
-| `findWithinRadius(type, center, radiusMeters)`   | 선별 | 중심에서 반경 안 시설                             |
-| `existsWithinRadius(type, center, radiusMeters)` | 계산 | 반경 안에 시설이 하나라도 있는지                  |
-| `findAlongPath(type, path, withinMeters)`        | 선별 | 경로 양옆 띠 안 시설                              |
+| `findWithinRadius(types, center, radiusMeters)`  | 선별 | 중심에서 반경 안 시설(여러 종류를 한 번에)        |
+| `findTypesNear(points, radiusMeters)`            | 계산 | 여러 지점 중 어디서든 반경 안에 시설이 있는 종류  |
+| `findAlongPath(types, path, withinMeters)`       | 선별 | 경로 양옆 띠 안 시설(여러 종류를 한 번에)         |
 | `findByRegion(type, regionCode)`                 | 조회 | 한 지역의 시설                                    |
 | `findNearestWithRegion(type, center, maxMeters)` | 선별 | 지역 코드가 있는 가장 가까운 시설(없으면 null)    |
 | `countByOrigin(type)`                            | 계산 | 출처별 건수                                       |
 | `countByRegion()`                                | 계산 | 지역과 종류별 건수                                |
+| `findLastUpload(type)`                           | 조회 | 마지막 업로드 시각과 줄 수(없으면 null)           |
 | `safePaths`                                      | 조회 | 안심귀갓길 목록                                   |
 | `freshness`                                      | 조회 | 자료 생성 시점과 버전(CDN manifest가 없으면 null) |
 
@@ -257,7 +258,7 @@ Tmap이 중복해서 주는 비슷한 경로를 하나로 뭉친다.
 
 | 멤버                             | 유형 | 역할                                                                       |
 |----------------------------------|------|----------------------------------------------------------------------------|
-| `replaceUpload(type, points)`    | 저장 | 그 종류의 업로드와 CDN 조각을 바꾸고, 업로드에 든 지역의 API 조각을 지운다 |
+| `replaceUpload(type, points)`    | 저장 | 그 종류의 파일 출처 행을 바꾸고, 업로드에 든 지역의 API 조각을 지운다      |
 | `appendNew(type, scope, points)` | 저장 | API로 받은 시설 중 없는 좌표만 넣고, 새로 넣은 수를 돌려준다               |
 
 쓰는 곳은 둘이다.
@@ -267,28 +268,40 @@ Tmap이 중복해서 주는 비슷한 경로를 하나로 뭉친다.
 
 ### PostgisSafetySpotStore (`postgis/store/PostgisSafetySpotStore.kt`)
 
-두 인터페이스의 구현체. 거리 판정은 PostGIS geography로 하고, 조각 교체는 지우고 넣기를 한 트랜잭션으로 묶는다.
+두 인터페이스의 구현체. 시설 읽기는 `SafetySpotRepository`에 맡기고, 엔티티로 다루지 않는 일(묶음 넣기, 지역별 집계, 업로드 기록)만 JDBC SQL 로
+직접 한다. 업로드 교체는 지우고 넣기를 한 트랜잭션으로 묶는다.
 
-| 함수                                      | 공개           | 유형 | 역할                                                    |
-|-------------------------------------------|----------------|------|---------------------------------------------------------|
-| `findWithinRadius`, `findAlongPath`       | 공개(override) | 선별 | 좌표를 WKT로 바꿔 `findNear`에 넘긴다                   |
-| `existsWithinRadius`                      | 공개(override) | 계산 | 반경 안 존재 여부 질의                                  |
-| `findByRegion`, `findNearestWithRegion`   | 공개(override) | 조회 | 지역 질의, 가장 가까운 시설 질의                        |
-| `countByOrigin`, `countByRegion`          | 공개(override) | 계산 | 출처별, 지역별 건수 질의                                |
-| `replaceUpload(type, points)`             | 공개(override) | 저장 | 업로드 조각 교체                                        |
-| `appendNew(type, scope, points)`          | 공개(override) | 저장 | `api:<scope>` 조각에 새 좌표만 추가                     |
-| `replaceCdnUnlessUploaded(type, points)`  | 공개           | 저장 | 업로드가 없는 종류만 CDN 조각 교체. 바꿨는지를 돌려준다 |
-| `findNear(type, wkt, meters)`             | 비공개         | 선별 | 도형에서 거리 안 시설 질의                              |
-| `deleteSlice(type, source)`               | 비공개         | 저장 | 조각 하나를 지운다                                      |
-| `insertPoints(type, source, points)`      | 비공개         | 저장 | 묶음으로 넣는다                                         |
-| `insertParams(type, source, point)`       | 비공개         | 변환 | 시설 하나를 SQL 파라미터로                              |
-| `saveSliceRecord(type, source, rowCount)` | 비공개         | 저장 | 조각의 저장 시각과 건수 기록                            |
-| `pointMapper(type)`                       | 비공개         | 변환 | 결과 행을 `SafetySpotPoint`로                           |
-| `readIntOrNull`, `pointWkt`, `pathWkt`    | companion      | 변환 | NULL 읽기, 좌표와 경로를 WKT로                          |
+| 함수                                    | 공개           | 유형 | 역할                                                     |
+|-----------------------------------------|----------------|------|----------------------------------------------------------|
+| `findWithinRadius`, `findAlongPath`     | 공개(override) | 선별 | 좌표를 WKT로 바꿔 `findNear`에 넘긴다                    |
+| `findTypesNear`                         | 공개(override) | 계산 | 지점들을 MULTIPOINT 로 묶어 근처에 있는 종류를 묻는다    |
+| `findByRegion`, `findNearestWithRegion` | 공개(override) | 조회 | 지역 질의, 가장 가까운 시설 질의                         |
+| `countByOrigin`, `countByRegion`        | 공개(override) | 계산 | 출처별, 지역별 건수 질의                                 |
+| `findLastUpload(type)`                  | 공개(override) | 조회 | `safety_spot_slice`의 업로드 기록                        |
+| `replaceUpload(type, points)`           | 공개(override) | 저장 | 파일 출처 행 교체                                        |
+| `appendNew(type, scope, points)`        | 공개(override) | 저장 | `api:<scope>` 조각에 새 좌표만 추가                      |
+| `findNear(types, wkt, meters)`          | 비공개         | 선별 | 도형에서 거리 안 시설 질의. 요청한 종류 순으로 돌려준다  |
+| `insertPoints(type, source, points)`    | 비공개         | 저장 | 묶음으로 넣는다. 겹치는 좌표는 DB 가 거른다              |
+| `insertParams(type, source, point)`     | 비공개         | 변환 | 시설 하나를 SQL 파라미터로                               |
+| `saveUploadRecord(type, rowCount)`      | 비공개         | 저장 | 업로드 시각과 줄 수 기록                                 |
+| `pointWkt`, `pathWkt`                   | companion      | 변환 | 좌표와 경로를 WKT로                                      |
 
 `safePaths`와 `freshness`는 `SafetySpotCdnFiles`의 값을 그대로 내준다.
 
-공개 함수는 인터페이스 계약 그대로이고 `replaceCdnUnlessUploaded` 하나만 기동 때 `SafetySpotCdnSync`가 부른다. 비공개는 전부 질의와 저장의 하위 단계다.
+### SafetySpotRepository (`postgis/store/SafetySpotRepository.kt`)
+
+`SafetySpotPoint` 엔티티의 JPA 리포지토리. 거리 조건이 PostGIS 함수라 조회는 네이티브 SQL 이다.
+
+| 함수                                         | 유형 | 역할                                         |
+|----------------------------------------------|------|----------------------------------------------|
+| `findNear(types, wkt, meters)`               | 선별 | 도형에서 거리 안의 시설(좌표 순)             |
+| `findTypesNear(wkt, meters)`                 | 계산 | 도형에서 거리 안에 시설이 있는 종류          |
+| `findByRegion(type, regionCode)`             | 조회 | 한 지역의 시설                               |
+| `findNearestWithRegion(type, wkt, meters)`   | 선별 | 지역 코드가 있는 가장 가까운 시설            |
+| `countByOrigin(type, fromApi)`               | 계산 | 파일 출처 또는 API 출처 행 수                |
+| `countByType(type)`                          | 계산 | 한 종류의 행 수                              |
+
+종류 칸의 와이어 값(`emergency_bell` 등)과 enum 사이 변환은 `SafetySpotTypeConverter`가 한다.
 
 ### SafetySpotFillStore (`postgis/store/SafetySpotFillStore.kt`)
 
@@ -310,22 +323,12 @@ CDN 디렉터리가 있으면 그 파일을 읽어 메모리에 둔다. 저장�
 | 함수                    | 공개                 | 유형 | 역할                                              |
 |-------------------------|----------------------|------|---------------------------------------------------|
 | `load()`                | 공개(@PostConstruct) | 적재 | 디렉터리를 찾아 시설, 안심귀갓길, 신선도를 읽는다 |
-| `readPoints(dir)`       | 비공개               | 적재 | 종류별 시설 JSON을 읽는다                         |
 | `readSafePaths(dir)`    | 비공개               | 적재 | 안심귀갓길 JSON을 읽는다                          |
 | `readFreshness(dir)`    | 비공개               | 적재 | `manifest.json`에서 신선도를 읽는다               |
 | `resolveDataDir()`      | 비공개               | 조회 | 후보 경로 중 실제 존재하는 디렉터리 찾기          |
 | `parseCollection(file)` | 비공개               | 변환 | JSON 파일을 DTO로(실패 시 null)                   |
 
-읽은 값은 `pointsByType`, `safePaths`, `freshness` 프로퍼티로 내준다.
-
-### SafetySpotCdnSync (`postgis/store/SafetySpotCdnSync.kt`)
-
-서버가 켜질 때 CDN 파일의 시설을 DB의 `cdn` 조각으로 맞춘다.
-
-| 함수                     | 공개                 | 유형 | 역할                                                     |
-|--------------------------|----------------------|------|----------------------------------------------------------|
-| `sync()`                 | 공개(@PostConstruct) | 흐름 | 종류마다 `syncType`을 부른다                             |
-| `syncType(type, points)` | 비공개               | 저장 | `replaceCdnUnlessUploaded`를 부르고 결과를 로그로 남긴다 |
+읽은 값은 `safePaths`, `freshness` 프로퍼티로 내준다.
 
 ### SafetySpotUploadStore (`file/store/SafetySpotUploadStore.kt`)
 
@@ -357,15 +360,6 @@ CDN 디렉터리가 있으면 그 파일을 읽어 메모리에 둔다. 저장�
 | 함수          | 공개 | 유형 | 역할                                                |
 |---------------|------|------|-----------------------------------------------------|
 | `find(point)` | 공개 | 조회 | 20km 안의 가장 가까운 CCTV의 지역 코드(없으면 null) |
-
-### SafetySpotRefreshStatusStore (`memory/store/SafetySpotRefreshStatusStore.kt`)
-
-관리자 업로드의 마지막 실행 기록(관리자 화면용). 메모리에만 둔다.
-
-| 함수                                           | 공개 | 유형 | 역할               |
-|------------------------------------------------|------|------|--------------------|
-| `recordUpload(type, replacedCount, savedAtMs)` | 공개 | 저장 | 업로드 한 건 기록  |
-| `findByType(type)`                             | 공개 | 조회 | 종류별 마지막 기록 |
 
 ### 테스트 대역 (`src/testFixtures`)
 
@@ -406,5 +400,5 @@ CDN 디렉터리가 있으면 그 파일을 읽어 메모리에 둔다. 저장�
 - `RouteTypeCatalog`(조회)
 - `RouteOptionAssembler`(조립)
 - `RouteMarkerBuilder`(조립)
-- `SafetySpotUploadStore`, `SafetySpotFillStore`, `SafetySpotRefreshStatusStore`(저장과 조회 짝)
+- `SafetySpotUploadStore`, `SafetySpotFillStore`(저장과 조회 짝)
 - `SafetySpotCdnFiles`(적재)

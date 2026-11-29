@@ -78,8 +78,8 @@ main() 시작
   ├─ 2. 빈 조립
   │     ├─ PostgreSQL     BUEONGI_DB_URL 로 연결하고 Flyway 가 마이그레이션을 적용한다.
   │     │                  DB 에 닿지 않으면 여기서 죽는다.
-  │     ├─ 안심시설 반영   BUEONGI_FACILITY_DATA_DIR(기본 cdn) 디렉터리가 있으면 JSON 을 DB 의 cdn 조각으로 바꾼다.
-  │     │                  지금 저장소와 이미지에는 그 디렉터리가 없어 건너뛴다. 업로드분과 API 조각은 이미 DB 에 있다.
+  │     ├─ 안심귀갓길 읽기 BUEONGI_FACILITY_DATA_DIR(기본 cdn) 디렉터리가 있으면 안심귀갓길과 신선도를 메모리로 읽는다.
+  │     │                  지금 저장소와 이미지에는 그 디렉터리가 없어 건너뛴다. 시설은 DB 에 있다(업로드, API 받기).
   │     └─ Redis 설정      BUEONGI_REDIS_URL(기본 redis://localhost:6379). 연결은 첫 사용 때 한다.
   │
   └─ 3. 포트 오픈        기본 8080, local 프로파일 8119. "Started" 로그
