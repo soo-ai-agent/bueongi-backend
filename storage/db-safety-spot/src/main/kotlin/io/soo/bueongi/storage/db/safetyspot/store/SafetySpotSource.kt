@@ -22,8 +22,6 @@ interface SafetySpotSource {
     // 지역 코드가 있는 가장 가까운 시설. maxMeters 안에 없으면 null.
     fun findNearestWithRegion(type: SafetySpotType, center: GeoPoint, maxMeters: Double): SafetySpotPoint?
 
-    fun existsInRegion(type: SafetySpotType, regionCode: String): Boolean
-
     fun countByOrigin(type: SafetySpotType): SafetySpotOriginCount
 
     fun countByRegion(): List<RegionTypeCount>

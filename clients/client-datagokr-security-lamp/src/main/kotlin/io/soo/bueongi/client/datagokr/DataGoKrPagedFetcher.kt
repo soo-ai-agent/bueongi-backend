@@ -5,6 +5,7 @@ import io.soo.bueongi.client.datagokr.query.DataGoKrFieldNames
 import io.soo.bueongi.client.datagokr.response.DataGoKrEnvelope
 import io.soo.bueongi.client.datagokr.response.DataGoKrResponse
 import io.soo.bueongi.support.logging.NO_RESPONSE_STATUS
+import io.soo.bueongi.support.util.FetchedPage
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
@@ -27,60 +28,30 @@ class DataGoKrPagedFetcher(
 
     private val restClient: RestClient = restClientBuilder.clone().build()
 
-    // null = 수집 실패(부분 실패 포함), 빈 목록과 다르다 — 호출자는 기존 데이터를 유지한다.
-    fun fetchAll(endpoint: String, fields: DataGoKrFieldNames, municipalityCode: String? = null): List<DataGoKrPoint>? {
+    // null = 수집 실패, 빈 쪽과 다르다 — 호출자는 기존 데이터를 유지한다.
+    fun fetchPage(endpoint: String, fields: DataGoKrFieldNames, pageNo: Int, municipalityCode: String?): FetchedPage<DataGoKrPoint>? {
         check(isEnabled) { "data.go.kr 인증키 미설정 — isEnabled 확인 후 호출해야 한다." }
-        val points: ArrayList<DataGoKrPoint> = ArrayList<DataGoKrPoint>()
-        var pageNo: Int = 1
-        var received: Long = 0L
-        var totalCount: Long = Long.MAX_VALUE
-
-        while (pageNo <= DataGoKrApiSpec.MAX_PAGES && received < totalCount) {
-            val envelope: DataGoKrEnvelope = fetchPage(endpoint, pageNo, municipalityCode) ?: return null
-            val response: DataGoKrResponse = envelope.payload()
-            val code: String = response.header.resultCode
-            if (code.isNotBlank() && code !in DataGoKrApiSpec.SUCCESS_CODES) {
-                log.warn(
-                    failureLine(
-                        endpoint = endpoint,
-                        cause = "resultCode=$code",
-                        paging = "page=$pageNo",
-                    ),
-                )
-                return null
-            }
-
-            val rows: List<JsonNode> = extractItems(response.body.items)
-            val pageTotalCount: Long? = response.body.totalCount
-            if (pageTotalCount != null) {
-                totalCount = pageTotalCount
-            }
-            received += rows.size
-            rows.mapNotNullTo(points) { it.toPoint(fields) }
-
-            if (rows.isEmpty() || rows.size < DataGoKrApiSpec.STANDARD_PAGE_SIZE) {
-                if (totalCount == Long.MAX_VALUE) {
-                    totalCount = received
-                }
-                break
-            }
-            pageNo += 1
-        }
-        if (received < totalCount) {
+        val envelope: DataGoKrEnvelope = requestPage(endpoint, pageNo, municipalityCode) ?: return null
+        val response: DataGoKrResponse = envelope.payload()
+        val code: String = response.header.resultCode
+        if (code.isNotBlank() && code !in DataGoKrApiSpec.SUCCESS_CODES) {
             log.warn(
                 failureLine(
                     endpoint = endpoint,
-                    cause = "페이지 상한 도달(받은 ${received}건 / 총 ${totalCount}건)",
-                    paging = "page=${DataGoKrApiSpec.MAX_PAGES}",
+                    cause = "resultCode=$code",
+                    paging = "page=$pageNo",
                 ),
             )
             return null
         }
-        return points
+        val rows: List<JsonNode> = extractItems(response.body.items)
+        val points: ArrayList<DataGoKrPoint> = ArrayList()
+        rows.mapNotNullTo(points) { it.toPoint(fields) }
+        return FetchedPage.of(points, pageNo, rows.size, DataGoKrApiSpec.STANDARD_PAGE_SIZE, response.body.totalCount)
     }
 
-    // 전량 수집은 페이지가 수천 건이라 한 페이지의 일시 장애로 전체를 버리면 갱신이 성립하지 않는다.
-    private fun fetchPage(endpoint: String, pageNo: Int, municipalityCode: String?): DataGoKrEnvelope? {
+    // 원천이 간헐 503(SERVICETIMEOUT)을 내, 같은 쪽을 정해진 횟수까지만 다시 묻는다.
+    private fun requestPage(endpoint: String, pageNo: Int, municipalityCode: String?): DataGoKrEnvelope? {
         var attempt: Int = 1
         while (true) {
             try {

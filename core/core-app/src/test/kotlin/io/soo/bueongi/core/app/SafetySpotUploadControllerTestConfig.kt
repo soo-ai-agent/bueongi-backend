@@ -3,6 +3,7 @@ package io.soo.bueongi.core.app
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.service.SafetySpotCsvReader
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.service.SafetySpotUploadService
 import io.soo.bueongi.storage.db.safetyspot.store.FakeSafetySpotSource
+import io.soo.bueongi.storage.db.safetyspot.store.FakeSafetySpotWriter
 import io.soo.bueongi.storage.db.safetyspot.store.RegionCodeFinder
 import io.soo.bueongi.storage.db.safetyspot.store.SafetySpotRefreshStatusStore
 import io.soo.bueongi.storage.db.safetyspot.store.SafetySpotUploadStore

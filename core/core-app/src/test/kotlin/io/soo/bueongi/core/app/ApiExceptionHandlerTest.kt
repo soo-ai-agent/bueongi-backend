@@ -2,7 +2,6 @@ package io.soo.bueongi.core.app
 
 import io.soo.bueongi.client.tmap.TmapRouteClient
 import io.soo.bueongi.core.common.error.ApiControllerAdvice
-import io.soo.bueongi.core.common.route.RoutePlannedHandler
 import io.soo.bueongi.core.route.api.controller.RouteOptionController
 import io.soo.bueongi.core.route.domain.marker.service.RouteMarkerBuilder
 import io.soo.bueongi.core.route.domain.safety.service.SafetyScorer
@@ -48,9 +47,6 @@ class ApiExceptionHandlerTest(
 ) {
     @MockitoBean
     private lateinit var tmapRouteClient: TmapRouteClient
-
-    @MockitoBean
-    private lateinit var routePlannedHandler: RoutePlannedHandler
 
     @Test
     fun `위경도 범위 초과는 400 과 표준 errors 배열을 반환`() {

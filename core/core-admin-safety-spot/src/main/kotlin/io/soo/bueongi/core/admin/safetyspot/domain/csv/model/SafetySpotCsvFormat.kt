@@ -109,7 +109,7 @@ abstract class SafetySpotCsvFormat(
         }
     }
 
-    // 지역 코드 칸이 없거나 빈 행은 좌표로 찾아 채운다 — 업로드한 지역을 외부 API 로 다시 받지 않게 하려는 것이다.
+    // 지역 코드 칸이 없거나 빈 행은 좌표로 찾아 채운다 — 업로드가 그 지역의 외부 API 조각을 지우고, 지역별 현황에 잡히게 하려는 것이다.
     private fun readRegionCode(
         row: List<String>,
         columns: CsvColumns,

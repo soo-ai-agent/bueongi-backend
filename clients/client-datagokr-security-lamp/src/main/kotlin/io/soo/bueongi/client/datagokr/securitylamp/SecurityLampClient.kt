@@ -3,6 +3,7 @@ package io.soo.bueongi.client.datagokr.securitylamp
 import io.soo.bueongi.client.datagokr.DataGoKrPagedFetcher
 import io.soo.bueongi.client.datagokr.DataGoKrPoint
 import io.soo.bueongi.client.datagokr.query.DataGoKrFieldNames
+import io.soo.bueongi.support.util.FetchedPage
 import org.springframework.stereotype.Component
 
 // 전국 보안등(표준데이터): https://www.data.go.kr/data/15149415/openapi.do
@@ -13,7 +14,10 @@ class SecurityLampClient(
     val isEnabled: Boolean
         get() = fetcher.isEnabled
 
-    fun fetch(municipalityCode: String? = null): List<DataGoKrPoint>? = fetcher.fetchAll(ENDPOINT, FIELDS, municipalityCode)
+    // municipalityCode 가 null 이면 전국을 쪽 번호 순서로 받는다.
+    fun fetchPage(pageNo: Int, municipalityCode: String?): FetchedPage<DataGoKrPoint>? {
+        return fetcher.fetchPage(ENDPOINT, FIELDS, pageNo, municipalityCode)
+    }
 
     private companion object {
         const val ENDPOINT: String = "https://api.data.go.kr/openapi/tn_pubr_public_scrty_lmp_api"

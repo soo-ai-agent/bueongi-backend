@@ -4,6 +4,7 @@ plugins {
 
 dependencies {
     implementation(project(":support:logging"))
+    implementation(project(":support:util"))
 
     implementation("org.springframework:spring-web")
     implementation("org.springframework:spring-context")

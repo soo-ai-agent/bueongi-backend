@@ -2,71 +2,49 @@ package io.soo.bueongi.core.safetyspot.domain.securitylamp
 
 import io.soo.bueongi.client.datagokr.DataGoKrPoint
 import io.soo.bueongi.client.datagokr.securitylamp.SecurityLampClient
-import io.soo.bueongi.core.enums.SafetySpotType
+import io.soo.bueongi.core.safetyspot.domain.fill.model.FillPage
+import io.soo.bueongi.core.safetyspot.domain.fill.service.NATIONWIDE
 import io.soo.bueongi.core.safetyspot.domain.securitylamp.service.SecurityLampFillService
-import io.soo.bueongi.storage.db.safetyspot.model.SafetySpotPoint
-import io.soo.bueongi.storage.db.safetyspot.store.FakeSafetySpotSource
-import io.soo.bueongi.storage.db.safetyspot.store.SafetySpotRegionCache
-import io.soo.bueongi.storage.db.safetyspot.store.SafetySpotSource
-import io.soo.bueongi.storage.db.safetyspot.store.SafetySpotWriter
+import io.soo.bueongi.storage.db.safetyspot.store.FakeSafetySpotWriter
+import io.soo.bueongi.support.util.FetchedPage
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.io.TempDir
-import org.mockito.kotlin.any
 import org.mockito.kotlin.mock
-import org.mockito.kotlin.never
-import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
-import java.nio.file.Path
-import java.time.Clock
 
 class SecurityLampFillServiceTest {
+    private val client: SecurityLampClient = mock()
+    private val safetySpotWriter = FakeSafetySpotWriter()
+    private val service = SecurityLampFillService(client, safetySpotWriter)
+
     @Test
-    fun `CSV 로 이미 적재된 자치단체는 API 를 부르지 않는다`(
-        @TempDir dir: Path,
-    ) {
-        val client: SecurityLampClient = mock()
+    fun `자치단체를 주면 그 자치단체의 한 쪽만 받아 넣는다`() {
         whenever(client.isEnabled).thenReturn(true)
+        val point = DataGoKrPoint(lat = 37.52, lng = 126.81, name = "원종동 292-4", sigungu = BUCHEON)
+        whenever(client.fetchPage(2, BUCHEON)).thenReturn(FetchedPage(listOf(point), totalPages = 10, last = false))
 
-        val added: Int = service(dir, client, FakeSafetySpotWriter(), alreadyLoaded = CHANGNYEONG).fill(CHANGNYEONG)
+        val page: FillPage = service.fillPage(BUCHEON, 2)
 
-        assertThat(added).isZero()
-        verify(client, never()).fetch(any())
+        assertThat(safetySpotWriter.appendedByScope.getValue(BUCHEON).single().name).isEqualTo("원종동 292-4")
+        assertThat(page).isEqualTo(FillPage(received = 1, saved = 1, totalPages = 10, last = false))
     }
 
     @Test
-    fun `없는 자치단체는 받아서 인덱스에 더한다`(
-        @TempDir dir: Path,
-    ) {
-        val client: SecurityLampClient = mock()
+    fun `전국으로 받은 보안등은 자치단체별 조각으로 나눠 넣는다`() {
         whenever(client.isEnabled).thenReturn(true)
-        whenever(client.fetch(any())).thenReturn(
-            listOf(DataGoKrPoint(lat = 37.52, lng = 126.81, name = "원종동 292-4", sigungu = BUCHEON)),
-        )
-        val safetySpotWriter = FakeSafetySpotWriter()
+        val points: List<DataGoKrPoint> =
+            listOf(
+                DataGoKrPoint(lat = 37.52, lng = 126.81, sigungu = BUCHEON),
+                DataGoKrPoint(lat = 35.54, lng = 128.49, sigungu = CHANGNYEONG),
+                DataGoKrPoint(lat = 35.55, lng = 128.50, sigungu = CHANGNYEONG),
+            )
+        whenever(client.fetchPage(1, null)).thenReturn(FetchedPage(points, totalPages = null, last = true))
 
-        val added: Int = service(dir, client, safetySpotWriter, alreadyLoaded = CHANGNYEONG).fill(BUCHEON)
+        val page: FillPage = service.fillPage(NATIONWIDE, 1)
 
-        assertThat(added).isEqualTo(1)
-        assertThat(safetySpotWriter.appended.single().type).isEqualTo(SafetySpotType.SECURITY_LAMP)
-        verify(client).fetch(any<String>())
-    }
-
-    private fun service(
-        dir: Path,
-        client: SecurityLampClient,
-        safetySpotWriter: SafetySpotWriter,
-        alreadyLoaded: String,
-    ): SecurityLampFillService {
-        val loaded = SafetySpotPoint.of(SafetySpotType.SECURITY_LAMP, 35.54, 128.49, regionCode = alreadyLoaded)
-        val source: SafetySpotSource =
-            FakeSafetySpotSource(mapOf(SafetySpotType.SECURITY_LAMP to listOf(loaded)))
-        return SecurityLampFillService(
-            client = client,
-            cache = SafetySpotRegionCache(safetySpotWriter, 90L, Clock.systemUTC()),
-            safetySpotWriter = safetySpotWriter,
-            safetySpots = source,
-        )
+        assertThat(safetySpotWriter.appendedByScope.getValue(BUCHEON)).hasSize(1)
+        assertThat(safetySpotWriter.appendedByScope.getValue(CHANGNYEONG)).hasSize(2)
+        assertThat(page.received).isEqualTo(3)
     }
 
     private companion object {

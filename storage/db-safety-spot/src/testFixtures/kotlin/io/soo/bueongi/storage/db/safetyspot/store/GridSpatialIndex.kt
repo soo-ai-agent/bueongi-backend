@@ -18,8 +18,6 @@ class GridSpatialIndex(
 
     val all: List<SafetySpotPoint> = distinct
 
-    val regions: Set<String> = distinct.mapNotNullTo(HashSet()) { it.regionCodeOrNull() }
-
     fun withinRadius(center: GeoPoint, radiusM: Double): List<SafetySpotPoint> {
         if (radiusM <= 0) {
             return emptyList()

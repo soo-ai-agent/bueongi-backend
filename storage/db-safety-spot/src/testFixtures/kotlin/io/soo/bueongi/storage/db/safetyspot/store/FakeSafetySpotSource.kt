@@ -70,10 +70,6 @@ class FakeSafetySpotSource(
         return nearest
     }
 
-    override fun existsInRegion(type: SafetySpotType, regionCode: String): Boolean {
-        return index(type).regions.contains(regionCode)
-    }
-
     override fun countByOrigin(type: SafetySpotType): SafetySpotOriginCount {
         var apiCount: Int = 0
         for (point in index(type).all) {

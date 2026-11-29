@@ -3,64 +3,33 @@ package io.soo.bueongi.core.safetyspot.domain.streetlamp.service
 import io.soo.bueongi.client.safetydata.streetlamp.StreetLampClient
 import io.soo.bueongi.client.safetydata.streetlamp.StreetLampPoint
 import io.soo.bueongi.core.enums.SafetySpotType
-import io.soo.bueongi.core.safetyspot.domain.fill.model.FillFailureCooldown
+import io.soo.bueongi.core.safetyspot.domain.fill.error.FillFailedException
+import io.soo.bueongi.core.safetyspot.domain.fill.error.FillSourceDisabledException
+import io.soo.bueongi.core.safetyspot.domain.fill.model.FillPage
 import io.soo.bueongi.core.safetyspot.domain.fill.service.NATIONWIDE
 import io.soo.bueongi.storage.db.safetyspot.model.SafetySpotPoint
-import io.soo.bueongi.storage.db.safetyspot.store.SafetySpotRegionCache
 import io.soo.bueongi.storage.db.safetyspot.store.SafetySpotWriter
 import io.soo.bueongi.storage.db.safetyspot.streetlamp.StreetLampSpot
-import org.slf4j.Logger
-import org.slf4j.LoggerFactory
+import io.soo.bueongi.support.util.FetchedPage
 import org.springframework.stereotype.Service
-import java.util.concurrent.atomic.AtomicBoolean
 
 @Service
 class StreetLampFillService(
     private val client: StreetLampClient,
-    private val cache: SafetySpotRegionCache,
     private val safetySpotWriter: SafetySpotWriter,
-    private val retryGate: FillFailureCooldown = FillFailureCooldown(),
 ) {
-    private val log: Logger = LoggerFactory.getLogger(StreetLampFillService::class.java)
+    val isEnabled: Boolean
+        get() = client.isEnabled
 
-    private val inFlight: AtomicBoolean = AtomicBoolean(false)
-
-    fun fill(): Int {
+    fun fillPage(pageNo: Int): FillPage {
         if (!client.isEnabled) {
-            return 0
+            throw FillSourceDisabledException(SafetySpotType.STREET_LAMP)
         }
-        if (retryGate.isCoolingDown(NATIONWIDE)) {
-            return 0
-        }
-        if (cache.isCached(SafetySpotType.STREET_LAMP, NATIONWIDE)) {
-            return 0
-        }
-        if (!inFlight.compareAndSet(false, true)) {
-            return 0
-        }
-        return try {
-            fetchAndStore()
-        } finally {
-            inFlight.set(false)
-        }
-    }
-
-    private fun fetchAndStore(): Int {
-        val fetched: List<StreetLampPoint>? = client.fetch()
-        if (fetched == null) {
-            retryGate.record(NATIONWIDE)
-            log.warn("{} 수집 실패 — 기존 데이터 유지, 쉬는 시간 뒤 다시 시도 (범위={})", SafetySpotType.STREET_LAMP.label, NATIONWIDE)
-            return 0
-        }
-        val points: List<SafetySpotPoint> = toSafetySpots(fetched)
-        // 좌표를 하나도 못 받았어도 기록해 재수집 주기 동안 다시 받지 않게 한다.
-        safetySpotWriter.replaceRegion(SafetySpotType.STREET_LAMP, NATIONWIDE, points)
-        if (points.isEmpty()) {
-            log.warn("{} {}건을 받았으나 좌표가 없어 적재 0건 (범위={})", SafetySpotType.STREET_LAMP.label, fetched.size, NATIONWIDE)
-            return 0
-        }
-        log.info("가로등 채움: 받은={}, 좌표있음={}", fetched.size, points.size)
-        return points.size
+        val fetched: FetchedPage<StreetLampPoint> =
+            client.fetchPage(pageNo) ?: throw FillFailedException(SafetySpotType.STREET_LAMP, NATIONWIDE)
+        val points: List<SafetySpotPoint> = toSafetySpots(fetched.items)
+        val saved: Int = safetySpotWriter.appendNew(SafetySpotType.STREET_LAMP, NATIONWIDE, points)
+        return FillPage(received = points.size, saved = saved, totalPages = fetched.totalPages, last = fetched.last)
     }
 
     private fun toSafetySpots(fetched: List<StreetLampPoint>): List<SafetySpotPoint> {

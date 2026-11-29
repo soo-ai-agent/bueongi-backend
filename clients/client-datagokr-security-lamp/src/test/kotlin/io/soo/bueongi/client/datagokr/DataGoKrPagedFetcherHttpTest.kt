@@ -1,6 +1,7 @@
 package io.soo.bueongi.client.datagokr
 
 import io.soo.bueongi.client.datagokr.query.DataGoKrFieldNames
+import io.soo.bueongi.support.util.FetchedPage
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.hamcrest.Matchers.containsString
@@ -35,7 +36,7 @@ class DataGoKrPagedFetcherHttpTest {
             .andExpect(requestTo(containsString("pageNo=1&numOfRows=1000&type=json")))
             .andRespond(withSuccess(envelope(item(), 1), MediaType.APPLICATION_JSON))
 
-        val points: List<DataGoKrPoint>? = fetcher.fetchAll(endpoint, fields)
+        val points: List<DataGoKrPoint>? = fetcher.fetchPage(endpoint, fields, 1, null)?.items
 
         assertThat(points).hasSize(1)
         assertThat(points!![0].lat).isEqualTo(37.5)
@@ -51,28 +52,35 @@ class DataGoKrPagedFetcherHttpTest {
         server.expect(requestTo(containsString("serviceKey=$TEST_SERVICE_KEY")))
             .andRespond(withSuccess(envelope(item(), 1), MediaType.APPLICATION_JSON))
 
-        assertThat(fetcher.fetchAll(endpoint, fields)).hasSize(1)
+        assertThat(fetcher.fetchPage(endpoint, fields, 1, null)?.items).hasSize(1)
         server.verify()
     }
 
     @Test
-    fun `정상 - 가득 찬 페이지는 다음 페이지로 순회하고 마지막 페이지에서 멈춘다`() {
+    fun `정상 - 한 번 부르면 한 쪽만 받고 뒤에 쪽이 더 있음을 알린다`() {
         val (fetcher, server) = bindFetcher()
         val fullPage: String = (1..DataGoKrApiSpec.STANDARD_PAGE_SIZE).joinToString(",") { item(name = "기관$it") }
         val totalCount: Int = DataGoKrApiSpec.STANDARD_PAGE_SIZE + 2
-        server.expect(requestTo(containsString("pageNo=1")))
+        server.expect(ExpectedCount.once(), requestTo(containsString("pageNo=1")))
             .andRespond(withSuccess(envelope(fullPage, totalCount), MediaType.APPLICATION_JSON))
-        server.expect(requestTo(containsString("pageNo=2")))
-            .andRespond(
-                withSuccess(
-                    envelope("${item(name = "기관A")},${item(name = "기관B")}", totalCount),
-                    MediaType.APPLICATION_JSON,
-                ),
-            )
 
-        val points: List<DataGoKrPoint>? = fetcher.fetchAll(endpoint, fields)
+        val page: FetchedPage<DataGoKrPoint>? = fetcher.fetchPage(endpoint, fields, 1, null)
 
-        assertThat(points).hasSize(DataGoKrApiSpec.STANDARD_PAGE_SIZE + 2)
+        assertThat(page!!.items).hasSize(DataGoKrApiSpec.STANDARD_PAGE_SIZE)
+        assertThat(page.totalPages).isEqualTo(2)
+        assertThat(page.last).isFalse()
+        server.verify()
+    }
+
+    @Test
+    fun `정상 - 자치단체 코드를 주면 그 코드로 걸러 묻는다`() {
+        val (fetcher, server) = bindFetcher()
+        server.expect(requestTo(containsString("pageNo=3&numOfRows=1000&type=json&insttCode=3860000")))
+            .andRespond(withSuccess(envelope(item(), 2001), MediaType.APPLICATION_JSON))
+
+        val page: FetchedPage<DataGoKrPoint>? = fetcher.fetchPage(endpoint, fields, 3, "3860000")
+
+        assertThat(page!!.last).isTrue()
         server.verify()
     }
 
@@ -90,7 +98,7 @@ class DataGoKrPagedFetcherHttpTest {
         server.expect(requestTo(containsString(endpoint)))
             .andRespond(withSuccess(body, MediaType.APPLICATION_JSON))
 
-        val points: List<DataGoKrPoint>? = fetcher.fetchAll(endpoint, fields)
+        val points: List<DataGoKrPoint>? = fetcher.fetchPage(endpoint, fields, 1, null)?.items
 
         assertThat(points).hasSize(1)
         assertThat(points!![0].name).isEqualTo("강남구청")
@@ -107,7 +115,7 @@ class DataGoKrPagedFetcherHttpTest {
                 ),
             )
 
-        assertThat(fetcher.fetchAll(endpoint, fields)).isNull()
+        assertThat(fetcher.fetchPage(endpoint, fields, 1, null)?.items).isNull()
     }
 
     @Test
@@ -118,7 +126,7 @@ class DataGoKrPagedFetcherHttpTest {
             requestTo(containsString(endpoint)),
         ).andRespond(withServerError())
 
-        assertThat(fetcher.fetchAll(endpoint, fields)).isNull()
+        assertThat(fetcher.fetchPage(endpoint, fields, 1, null)?.items).isNull()
         server.verify()
     }
 
@@ -130,7 +138,7 @@ class DataGoKrPagedFetcherHttpTest {
         server.expect(ExpectedCount.once(), requestTo(containsString(endpoint)))
             .andRespond(withSuccess(envelope(item(), 1), MediaType.APPLICATION_JSON))
 
-        val points: List<DataGoKrPoint>? = fetcher.fetchAll(endpoint, fields)
+        val points: List<DataGoKrPoint>? = fetcher.fetchPage(endpoint, fields, 1, null)?.items
 
         assertThat(points).hasSize(1)
         server.verify()
@@ -142,7 +150,7 @@ class DataGoKrPagedFetcherHttpTest {
         server.expect(ExpectedCount.once(), requestTo(containsString(endpoint)))
             .andRespond(withStatus(HttpStatus.UNAUTHORIZED))
 
-        assertThat(fetcher.fetchAll(endpoint, fields)).isNull()
+        assertThat(fetcher.fetchPage(endpoint, fields, 1, null)?.items).isNull()
         server.verify()
     }
 
@@ -151,6 +159,6 @@ class DataGoKrPagedFetcherHttpTest {
         val (fetcher, _) = bindFetcher(key = " ")
 
         assertThat(fetcher.isEnabled).isFalse()
-        assertThatThrownBy { fetcher.fetchAll(endpoint, fields) }.isInstanceOf(IllegalStateException::class.java)
+        assertThatThrownBy { fetcher.fetchPage(endpoint, fields, 1, null) }.isInstanceOf(IllegalStateException::class.java)
     }
 }

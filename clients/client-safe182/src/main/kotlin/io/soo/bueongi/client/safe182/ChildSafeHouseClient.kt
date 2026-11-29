@@ -3,6 +3,7 @@ package io.soo.bueongi.client.safe182
 import com.fasterxml.jackson.databind.ObjectMapper
 import io.soo.bueongi.client.safe182.response.Safe182Response
 import io.soo.bueongi.client.safe182.response.Safe182Row
+import io.soo.bueongi.support.util.FetchedPage
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
@@ -12,7 +13,7 @@ import org.springframework.util.LinkedMultiValueMap
 import org.springframework.util.MultiValueMap
 import org.springframework.web.client.RestClient
 
-// 일일 조회 한도(result=80)가 있어 전량 대신 사각 범위를 주고 부른다. 자료 출처 표기(경찰청)가 약관상 의무다.
+// 일일 조회 한도(result=80)가 있어 한 번에 한 쪽씩만 받는다. 자료 출처 표기(경찰청)가 약관상 의무다.
 @Component
 class ChildSafeHouseClient(
     @Value("\${bueongi.safe182.esntl-id:}") esntlId: String,
@@ -31,33 +32,22 @@ class ChildSafeHouseClient(
     val isEnabled: Boolean
         get() = esntlId.isNotEmpty() && authKey.isNotEmpty()
 
-    // null = 수집 실패, 빈 목록과 다르다 — 호출자는 기존 데이터를 유지한다.
-    fun fetchWithin(bounds: MapBounds): List<ChildSafeHousePoint>? {
+    // 한 번 부르면 외부 API 를 한 번만 부른다. null = 수집 실패, 빈 쪽과 다르다 — 호출자는 기존 데이터를 유지한다.
+    // bounds 가 null 이면 범위 없이 전국을 쪽 번호 순서로 받는다.
+    fun fetchPage(pageIndex: Int, bounds: MapBounds?): FetchedPage<ChildSafeHousePoint>? {
         check(isEnabled) { "안전Dream 자격증명 미설정 — isEnabled 확인 후 호출해야 한다." }
-        val points: ArrayList<ChildSafeHousePoint> = ArrayList()
-        var received: Long = 0L
-        var totalCount: Long? = null
-
-        for (pageIndex in 1..MAX_PAGES) {
-            val response: Safe182Response = fetchPage(pageIndex, bounds) ?: return null
-            if (!isSuccess(response)) {
-                return null
-            }
-            val rows: List<Safe182Row> = response.list
-            if (response.totalCount != null) {
-                totalCount = response.totalCount
-            }
-            received += rows.size
-            addPoints(rows, points)
-            if (isLastPage(rows.size, received, totalCount)) {
-                break
-            }
+        val response: Safe182Response = requestPage(pageIndex, bounds) ?: return null
+        if (!isSuccess(response)) {
+            return null
         }
-        return points
+        val rows: List<Safe182Row> = response.list
+        val points: ArrayList<ChildSafeHousePoint> = ArrayList()
+        addPoints(rows, points)
+        return FetchedPage.of(points, pageIndex, rows.size, PAGE_SIZE, response.totalCount)
     }
 
     // 원천이 비표준 `application/x-json` 으로 응답해 컨버터가 못 받는다 — 문자열로 받아 직접 파싱한다.
-    private fun fetchPage(pageIndex: Int, bounds: MapBounds): Safe182Response? {
+    private fun requestPage(pageIndex: Int, bounds: MapBounds?): Safe182Response? {
         return try {
             val body: String =
                 restClient.post()
@@ -74,17 +64,19 @@ class ChildSafeHouseClient(
         }
     }
 
-    private fun formOf(pageIndex: Int, bounds: MapBounds): MultiValueMap<String, String> {
+    private fun formOf(pageIndex: Int, bounds: MapBounds?): MultiValueMap<String, String> {
         val form: LinkedMultiValueMap<String, String> = LinkedMultiValueMap()
         form.add("esntlId", esntlId)
         form.add("authKey", authKey)
         form.add("pageIndex", pageIndex.toString())
         form.add("pageUnit", PAGE_SIZE.toString())
         form.add("clArray", CHILD_SAFE_HOUSE_CODE)
-        form.add("minY", bounds.minLat.toString())
-        form.add("minX", bounds.minLng.toString())
-        form.add("maxY", bounds.maxLat.toString())
-        form.add("maxX", bounds.maxLng.toString())
+        if (bounds != null) {
+            form.add("minY", bounds.minLat.toString())
+            form.add("minX", bounds.minLng.toString())
+            form.add("maxY", bounds.maxLat.toString())
+            form.add("maxX", bounds.maxLng.toString())
+        }
         return form
     }
 
@@ -131,17 +123,6 @@ class ChildSafeHouseClient(
         }
     }
 
-    // 서버가 pageUnit 보다 적게 줄 수 있어 건수만으로 끊지 않는다(실측).
-    private fun isLastPage(rowCount: Int, received: Long, totalCount: Long?): Boolean {
-        if (rowCount == 0) {
-            return true
-        }
-        if (totalCount != null) {
-            return received >= totalCount
-        }
-        return rowCount < PAGE_SIZE
-    }
-
     private fun failureLine(cause: String, pageIndex: Int, action: String = STOPPED_ACTION): String {
         val paging: String = if (pageIndex > 0) "page=$pageIndex" else ""
         return "$PROVIDER 수집 실패 | $PATH | $paging | 원인=$cause | 조치=$action"
@@ -159,8 +140,6 @@ class ChildSafeHouseClient(
 
         // 원천이 정한 상한 — 더 크게 줘도 100 으로 자른다(실측).
         const val PAGE_SIZE: Int = 100
-
-        const val MAX_PAGES: Int = 50
 
         const val SUCCESS_CODE: String = "00"
         const val QUOTA_EXCEEDED_CODE: String = "80"

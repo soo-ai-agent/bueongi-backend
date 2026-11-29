@@ -2,64 +2,52 @@ package io.soo.bueongi.core.safetyspot.domain.safehouse.service
 
 import io.soo.bueongi.client.safe182.ChildSafeHouseClient
 import io.soo.bueongi.client.safe182.ChildSafeHousePoint
+import io.soo.bueongi.client.safe182.MapBounds
 import io.soo.bueongi.core.enums.SafetySpotType
-import io.soo.bueongi.core.safetyspot.domain.fill.model.FillFailureCooldown
-import io.soo.bueongi.core.safetyspot.domain.safehouse.model.MapTile
+import io.soo.bueongi.core.safetyspot.domain.fill.error.FillFailedException
+import io.soo.bueongi.core.safetyspot.domain.fill.error.FillRegionNotFoundException
+import io.soo.bueongi.core.safetyspot.domain.fill.error.FillSourceDisabledException
+import io.soo.bueongi.core.safetyspot.domain.fill.model.FillPage
+import io.soo.bueongi.core.safetyspot.domain.fill.service.NATIONWIDE
+import io.soo.bueongi.core.safetyspot.domain.safehouse.model.toBounds
 import io.soo.bueongi.storage.db.safetyspot.model.SafetySpotPoint
 import io.soo.bueongi.storage.db.safetyspot.safehouse.SafeHouseSpot
-import io.soo.bueongi.storage.db.safetyspot.store.SafetySpotRegionCache
+import io.soo.bueongi.storage.db.safetyspot.store.SafetySpotSource
 import io.soo.bueongi.storage.db.safetyspot.store.SafetySpotWriter
-import org.slf4j.Logger
-import org.slf4j.LoggerFactory
+import io.soo.bueongi.support.util.FetchedPage
 import org.springframework.stereotype.Service
-import java.util.concurrent.ConcurrentHashMap
 
 @Service
 class ChildSafeHouseFillService(
     private val client: ChildSafeHouseClient,
-    private val cache: SafetySpotRegionCache,
     private val safetySpotWriter: SafetySpotWriter,
-    private val retryGate: FillFailureCooldown = FillFailureCooldown(),
+    private val safetySpots: SafetySpotSource,
 ) {
-    private val log: Logger = LoggerFactory.getLogger(ChildSafeHouseFillService::class.java)
+    val isEnabled: Boolean
+        get() = client.isEnabled
 
-    private val inFlight: ConcurrentHashMap<String, Boolean> = ConcurrentHashMap()
-
-    fun fill(tile: MapTile): Int {
+    fun fillPage(scope: String, pageNo: Int): FillPage {
         if (!client.isEnabled) {
-            return 0
+            throw FillSourceDisabledException(SafetySpotType.SAFEHOUSE)
         }
-        if (retryGate.isCoolingDown(tile.code)) {
-            return 0
-        }
-        if (cache.isCached(SafetySpotType.SAFEHOUSE, tile.code)) {
-            return 0
-        }
-        if (inFlight.putIfAbsent(tile.code, true) != null) {
-            return 0
-        }
-        return try {
-            fetchAndStore(tile)
-        } finally {
-            inFlight.remove(tile.code)
-        }
+        val fetched: FetchedPage<ChildSafeHousePoint> =
+            client.fetchPage(pageNo, boundsOf(scope)) ?: throw FillFailedException(SafetySpotType.SAFEHOUSE, scope)
+        val points: List<SafetySpotPoint> = toSafetySpots(fetched.items)
+        val saved: Int = safetySpotWriter.appendNew(SafetySpotType.SAFEHOUSE, scope, points)
+        return FillPage(received = points.size, saved = saved, totalPages = fetched.totalPages, last = fetched.last)
     }
 
-    private fun fetchAndStore(tile: MapTile): Int {
-        val fetched: List<ChildSafeHousePoint>? = client.fetchWithin(tile.toBounds())
-        if (fetched == null) {
-            retryGate.record(tile.code)
-            log.warn("{} 수집 실패 — 기존 데이터 유지, 쉬는 시간 뒤 다시 시도 (범위={})", SafetySpotType.SAFEHOUSE.label, tile.code)
-            return 0
+    // 원천은 지역 코드를 안 받고 사각 범위만 받는다. 전국은 범위 없이(null) 받고, 자치단체는 그 자치단체 CCTV 들이
+    // 놓인 범위로 잡는다(CCTV 는 전국에 고르게 많고 원천이 개방자치단체코드를 준다 — RegionCodeFinder 와 같은 기준).
+    private fun boundsOf(scope: String): MapBounds? {
+        if (scope == NATIONWIDE) {
+            return null
         }
-        val points: List<SafetySpotPoint> = toSafetySpots(fetched)
-        // 바다·산처럼 시설이 없는 칸도 있다 — 빈 결과도 기록해 재수집 주기 동안 다시 받지 않게 한다.
-        safetySpotWriter.replaceRegion(SafetySpotType.SAFEHOUSE, tile.code, points)
-        if (points.isEmpty()) {
-            return 0
+        val cctvList: List<SafetySpotPoint> = safetySpots.findByRegion(SafetySpotType.CCTV, scope)
+        if (cctvList.isEmpty()) {
+            throw FillRegionNotFoundException(scope)
         }
-        log.info("아동안전지킴이집 격자 채움: tile={}, 받은={}", tile.code, points.size)
-        return points.size
+        return cctvList.toBounds()
     }
 
     private fun toSafetySpots(fetched: List<ChildSafeHousePoint>): List<SafetySpotPoint> {

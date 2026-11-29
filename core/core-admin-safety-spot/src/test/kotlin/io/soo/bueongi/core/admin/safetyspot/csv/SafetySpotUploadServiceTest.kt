@@ -7,6 +7,7 @@ import io.soo.bueongi.core.admin.safetyspot.domain.csv.service.SafetySpotUploadS
 import io.soo.bueongi.core.admin.safetyspot.domain.error.EmptySafetySpotUploadException
 import io.soo.bueongi.core.enums.SafetySpotType
 import io.soo.bueongi.storage.db.safetyspot.store.FakeSafetySpotSource
+import io.soo.bueongi.storage.db.safetyspot.store.FakeSafetySpotWriter
 import io.soo.bueongi.storage.db.safetyspot.store.RegionCodeFinder
 import io.soo.bueongi.storage.db.safetyspot.store.SafetySpotRefreshStatusStore
 import io.soo.bueongi.storage.db.safetyspot.store.SafetySpotUploadStore

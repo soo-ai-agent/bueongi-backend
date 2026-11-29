@@ -1,7 +1,6 @@
 package io.soo.bueongi.core.app
 
 import io.soo.bueongi.client.tmap.TmapRouteClient
-import io.soo.bueongi.core.common.route.RoutePlannedHandler
 import io.soo.bueongi.core.route.api.controller.RouteOptionController
 import io.soo.bueongi.core.route.domain.marker.service.RouteMarkerBuilder
 import io.soo.bueongi.core.route.domain.safety.service.SafetyScorer
@@ -45,9 +44,6 @@ class RouteOptionControllerTest(
 ) {
     @MockitoBean
     private lateinit var tmapRouteClient: TmapRouteClient
-
-    @MockitoBean
-    private lateinit var routePlannedHandler: RoutePlannedHandler
 
     private val validBody: String =
         """

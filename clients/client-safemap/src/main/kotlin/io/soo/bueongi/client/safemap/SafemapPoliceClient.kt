@@ -3,6 +3,7 @@ package io.soo.bueongi.client.safemap
 import io.soo.bueongi.client.safemap.response.SafemapPoliceRow
 import io.soo.bueongi.client.safemap.response.SafemapResponse
 import io.soo.bueongi.client.safemap.response.SafemapResponseHeader
+import io.soo.bueongi.support.util.FetchedPage
 import io.soo.bueongi.support.util.Wgs84Point
 import io.soo.bueongi.support.util.resolveKoreanWgs84OrNull
 import org.slf4j.Logger
@@ -27,32 +28,20 @@ class SafemapPoliceClient(
     val isEnabled: Boolean
         get() = serviceKey.isNotEmpty()
 
-    // null = 수집 실패, 빈 목록과 다르다 — 호출자는 기존 데이터를 유지한다.
-    fun fetch(): List<SafemapPolicePoint>? {
+    // 한 번 부르면 외부 API 를 한 번만 부른다. null = 수집 실패, 빈 쪽과 다르다 — 호출자는 기존 데이터를 유지한다.
+    fun fetchPage(pageNo: Int): FetchedPage<SafemapPolicePoint>? {
         check(isEnabled) { "생활안전지도 인증키 미설정 — isEnabled 확인 후 호출해야 한다." }
-        val points: ArrayList<SafemapPolicePoint> = ArrayList()
-        var received: Long = 0L
-        var totalCount: Long? = null
-
-        for (pageNo in 1..MAX_PAGES) {
-            val response: SafemapResponse = fetchPage(pageNo) ?: return null
-            if (!isSuccess(response.header)) {
-                return null
-            }
-            val rows: List<SafemapPoliceRow> = response.body.items.item
-            if (response.body.totalCount != null) {
-                totalCount = response.body.totalCount
-            }
-            received += rows.size
-            addPoints(rows, points)
-            if (isLastPage(rows.size, received, totalCount)) {
-                break
-            }
+        val response: SafemapResponse = requestPage(pageNo) ?: return null
+        if (!isSuccess(response.header)) {
+            return null
         }
-        return points
+        val rows: List<SafemapPoliceRow> = response.body.items.item
+        val points: ArrayList<SafemapPolicePoint> = ArrayList()
+        addPoints(rows, points)
+        return FetchedPage.of(points, pageNo, rows.size, PAGE_SIZE, response.body.totalCount)
     }
 
-    private fun fetchPage(pageNo: Int): SafemapResponse? {
+    private fun requestPage(pageNo: Int): SafemapResponse? {
         val url: String =
             "$endpoint?serviceKey=$serviceKey" +
                 "&pageNo=$pageNo&numOfRows=$PAGE_SIZE&returnType=JSON"
@@ -100,17 +89,6 @@ class SafemapPoliceClient(
         }
     }
 
-    // 서버가 numOfRows 보다 적게 줄 수 있어 건수만으로 끊지 않는다(실측).
-    private fun isLastPage(rowCount: Int, received: Long, totalCount: Long?): Boolean {
-        if (rowCount == 0) {
-            return true
-        }
-        if (totalCount != null) {
-            return received >= totalCount
-        }
-        return rowCount < PAGE_SIZE
-    }
-
     private fun failureLine(cause: String, pageNo: Int): String {
         val paging: String = if (pageNo > 0) "page=$pageNo" else ""
         return "$PROVIDER 수집 실패 | $PATH | $paging | 원인=$cause | 조치=수집 중단(기존 데이터 유지)"
@@ -123,8 +101,6 @@ class SafemapPoliceClient(
         const val PROVIDER: String = "safemap"
 
         const val PAGE_SIZE: Int = 1000
-
-        const val MAX_PAGES: Int = 50
 
         val SUCCESS_CODES: Set<String> = setOf("0", "00")
     }

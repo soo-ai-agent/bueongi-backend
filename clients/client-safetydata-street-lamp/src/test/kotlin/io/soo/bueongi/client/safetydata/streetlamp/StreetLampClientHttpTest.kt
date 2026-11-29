@@ -39,7 +39,7 @@ class StreetLampClientHttpTest {
         server.expect(requestTo(containsString("$baseUrl/V2/api/DSSP-IF-00084?serviceKey=$serviceKey")))
             .andRespond(withSuccess(body, MediaType.APPLICATION_JSON))
 
-        val streetLamps: List<StreetLampPoint> = client.fetch().orEmpty()
+        val streetLamps: List<StreetLampPoint> = client.fetchPage(1)?.items.orEmpty()
 
         assertThat(streetLamps).hasSize(1)
         val lamp: StreetLampPoint = streetLamps.first()
@@ -62,7 +62,7 @@ class StreetLampClientHttpTest {
         server.expect(requestTo(containsString("/V2/api/DSSP-IF-00084")))
             .andRespond(withSuccess(body, MediaType.APPLICATION_JSON))
 
-        val streetLamps: List<StreetLampPoint> = client.fetch().orEmpty()
+        val streetLamps: List<StreetLampPoint> = client.fetchPage(1)?.items.orEmpty()
 
         assertThat(streetLamps).hasSize(1)
         assertThat(streetLamps.first().lat).isCloseTo(37.50, within(1e-9))
@@ -75,7 +75,7 @@ class StreetLampClientHttpTest {
         server.expect(requestTo(containsString("/V2/api/DSSP-IF-00084")))
             .andRespond(withServerError())
 
-        assertThat(client.fetch()).isNull()
+        assertThat(client.fetchPage(1)).isNull()
     }
 
     @Test
@@ -85,7 +85,7 @@ class StreetLampClientHttpTest {
         server.expect(requestTo(containsString("/V2/api/DSSP-IF-00084")))
             .andRespond(withSuccess(body, MediaType.APPLICATION_JSON))
 
-        assertThat(client.fetch()).isNull()
+        assertThat(client.fetchPage(1)).isNull()
     }
 
     @Test
@@ -93,6 +93,6 @@ class StreetLampClientHttpTest {
         val (client, _) = bind(key = "")
 
         assertThat(client.isEnabled).isFalse()
-        assertThatThrownBy { client.fetch() }.isInstanceOf(IllegalStateException::class.java)
+        assertThatThrownBy { client.fetchPage(1) }.isInstanceOf(IllegalStateException::class.java)
     }
 }

@@ -1,7 +1,5 @@
-package io.soo.bueongi.core.admin.safetyspot.domain.error
+package io.soo.bueongi.core.common.error
 
-import io.soo.bueongi.core.common.error.ApiException
-import io.soo.bueongi.core.common.error.ApiFieldError
 import io.soo.bueongi.core.enums.SafetySpotType
 import org.springframework.http.HttpStatus
 
@@ -9,7 +7,7 @@ class UnknownSafetySpotTypeException(rejectedType: String) : ApiException(
     status = HttpStatus.BAD_REQUEST,
     code = "UNKNOWN_SAFETY_SPOT_TYPE",
     title = "Unknown SafetySpot Type",
-    detail = "알 수 없는 시설 종류입니다. 허용된 종류로만 업로드할 수 있습니다.",
+    detail = "알 수 없는 시설 종류입니다. 허용된 종류만 쓸 수 있습니다.",
     fieldErrors =
         listOf(
             ApiFieldError(

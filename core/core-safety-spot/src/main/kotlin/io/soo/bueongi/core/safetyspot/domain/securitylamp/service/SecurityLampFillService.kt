@@ -3,78 +3,55 @@ package io.soo.bueongi.core.safetyspot.domain.securitylamp.service
 import io.soo.bueongi.client.datagokr.DataGoKrPoint
 import io.soo.bueongi.client.datagokr.securitylamp.SecurityLampClient
 import io.soo.bueongi.core.enums.SafetySpotType
-import io.soo.bueongi.core.safetyspot.domain.fill.model.FillFailureCooldown
+import io.soo.bueongi.core.safetyspot.domain.fill.error.FillFailedException
+import io.soo.bueongi.core.safetyspot.domain.fill.error.FillSourceDisabledException
+import io.soo.bueongi.core.safetyspot.domain.fill.model.FillPage
+import io.soo.bueongi.core.safetyspot.domain.fill.service.NATIONWIDE
 import io.soo.bueongi.storage.db.safetyspot.model.SafetySpotPoint
 import io.soo.bueongi.storage.db.safetyspot.securitylamp.SecurityLampSpot
-import io.soo.bueongi.storage.db.safetyspot.store.SafetySpotRegionCache
-import io.soo.bueongi.storage.db.safetyspot.store.SafetySpotSource
 import io.soo.bueongi.storage.db.safetyspot.store.SafetySpotWriter
-import org.slf4j.Logger
-import org.slf4j.LoggerFactory
+import io.soo.bueongi.support.util.FetchedPage
 import org.springframework.stereotype.Service
-import java.util.concurrent.ConcurrentHashMap
 
 @Service
 class SecurityLampFillService(
     private val client: SecurityLampClient,
-    private val cache: SafetySpotRegionCache,
     private val safetySpotWriter: SafetySpotWriter,
-    private val safetySpots: SafetySpotSource,
-    private val retryGate: FillFailureCooldown = FillFailureCooldown(),
 ) {
-    private val log: Logger = LoggerFactory.getLogger(SecurityLampFillService::class.java)
+    val isEnabled: Boolean
+        get() = client.isEnabled
 
-    private val inFlight: ConcurrentHashMap<String, Boolean> = ConcurrentHashMap()
-
-    private fun skipReason(regionCode: String): String? {
-        if (safetySpots.existsInRegion(SafetySpotType.SECURITY_LAMP, regionCode)) {
-            return "이미 적재됨(인덱스)"
-        }
-        if (cache.isCached(SafetySpotType.SECURITY_LAMP, regionCode)) {
-            return "이미 받아 둠(캐시)"
-        }
-        return null
-    }
-
-    fun fill(regionCode: String): Int {
+    fun fillPage(scope: String, pageNo: Int): FillPage {
         if (!client.isEnabled) {
-            log.info("보안등 수집 건너뜀: 인증키 미설정 (region={})", regionCode)
-            return 0
+            throw FillSourceDisabledException(SafetySpotType.SECURITY_LAMP)
         }
-        if (retryGate.isCoolingDown(regionCode)) {
-            return 0
-        }
-        val skip: String? = skipReason(regionCode)
-        if (skip != null) {
-            log.debug("보안등 수집 건너뜀: {} (region={})", skip, regionCode)
-            return 0
-        }
-        if (inFlight.putIfAbsent(regionCode, true) != null) {
-            return 0
-        }
-        return try {
-            fetchAndStore(regionCode)
-        } finally {
-            inFlight.remove(regionCode)
-        }
+        val fetched: FetchedPage<DataGoKrPoint> =
+            fetchPage(scope, pageNo) ?: throw FillFailedException(SafetySpotType.SECURITY_LAMP, scope)
+        val points: List<SafetySpotPoint> = toSafetySpots(fetched.items)
+        val saved: Int = appendByRegion(points)
+        return FillPage(received = points.size, saved = saved, totalPages = fetched.totalPages, last = fetched.last)
     }
 
-    private fun fetchAndStore(regionCode: String): Int {
-        val fetched: List<DataGoKrPoint>? = client.fetch(regionCode)
-        if (fetched == null) {
-            retryGate.record(regionCode)
-            log.warn("{} 수집 실패 — 기존 데이터 유지, 쉬는 시간 뒤 다시 시도 (범위={})", SafetySpotType.SECURITY_LAMP.label, regionCode)
-            return 0
+    private fun fetchPage(scope: String, pageNo: Int): FetchedPage<DataGoKrPoint>? {
+        if (scope == NATIONWIDE) {
+            return client.fetchPage(pageNo, municipalityCode = null)
         }
-        val points: List<SafetySpotPoint> = toSafetySpots(fetched)
-        // 좌표를 안 주는 지자체가 있다(마포·강남 등) — 빈 기록해 재수집 주기 동안 다시 받지 않게 한다.
-        safetySpotWriter.replaceRegion(SafetySpotType.SECURITY_LAMP, regionCode, points)
-        if (points.isEmpty()) {
-            log.warn("{} {}건을 받았으나 좌표가 없어 적재 0건 (범위={})", SafetySpotType.SECURITY_LAMP.label, fetched.size, regionCode)
-            return 0
+        return client.fetchPage(pageNo, municipalityCode = scope)
+    }
+
+    // 관리자 업로드는 업로드에 든 자치단체의 API 조각을 지운다(SafetySpotWriter.replaceUpload).
+    // 전국으로 받은 것도 그렇게 지워지도록 자치단체별 조각으로 나눠 넣는다.
+    private fun appendByRegion(points: List<SafetySpotPoint>): Int {
+        val pointsByRegion: LinkedHashMap<String, ArrayList<SafetySpotPoint>> = LinkedHashMap()
+        for (point in points) {
+            val region: String = point.regionCodeOrNull() ?: NATIONWIDE
+            pointsByRegion.getOrPut(region) { ArrayList() }.add(point)
         }
-        log.info("보안등 지역 채움: region={}, 받은={}, 좌표있음={}", regionCode, fetched.size, points.size)
-        return points.size
+        var saved: Int = 0
+        for ((region, regionPoints) in pointsByRegion) {
+            saved += safetySpotWriter.appendNew(SafetySpotType.SECURITY_LAMP, region, regionPoints)
+        }
+        return saved
     }
 
     private fun toSafetySpots(fetched: List<DataGoKrPoint>): List<SafetySpotPoint> {

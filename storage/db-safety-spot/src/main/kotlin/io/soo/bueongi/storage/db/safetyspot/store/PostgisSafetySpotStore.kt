@@ -21,7 +21,6 @@ import org.springframework.transaction.support.TransactionTemplate
 import java.sql.ResultSet
 import java.sql.Timestamp
 import java.time.Clock
-import java.time.Instant
 
 // 안심시설을 PostGIS 에 둔다. 거리 판정은 geography(구면, 미터)라 위도에 따라 칸 크기가 달라지는 문제가 없다.
 // 출처 조각 교체는 지우고 넣기를 한 트랜잭션으로 묶어, 다른 요청은 옛 조각이나 새 조각 하나만 본다.
@@ -81,15 +80,6 @@ class PostgisSafetySpotStore(
         return jdbc.query(FIND_NEAREST_WITH_REGION_SQL, params, pointMapper(type)).firstOrNull()
     }
 
-    override fun existsInRegion(type: SafetySpotType, regionCode: String): Boolean {
-        val params: MapSqlParameterSource =
-            MapSqlParameterSource()
-                .addValue("type", type.cdnType)
-                .addValue("regionCode", regionCode)
-        val exists: Boolean? = jdbc.queryForObject(EXISTS_IN_REGION_SQL, params, Boolean::class.java)
-        return exists == true
-    }
-
     override fun countByOrigin(type: SafetySpotType): SafetySpotOriginCount {
         val params: MapSqlParameterSource = MapSqlParameterSource().addValue("type", type.cdnType)
         val counts: List<SafetySpotOriginCount> =
@@ -141,37 +131,22 @@ class PostgisSafetySpotStore(
             // 업로드에 든 지역은 외부 API 조각을 쓰지 않는다 — 같은 시설을 좌표만 조금 달리 두 번 세지 않게.
             val params: MapSqlParameterSource = MapSqlParameterSource().addValue("type", type.cdnType)
             jdbc.update(DELETE_API_SLICES_COVERED_BY_UPLOAD_SQL, params)
-            jdbc.update(DELETE_API_SLICE_RECORDS_COVERED_BY_UPLOAD_SQL, params)
             saveSliceRecord(type, UPLOAD_SOURCE, points.size)
         }
         log.info("안심시설 업로드 교체: type={}, count={}", type.cdnType, points.size)
     }
 
-    override fun replaceRegion(type: SafetySpotType, regionCode: String, points: List<SafetySpotPoint>) {
-        val source: String = apiSource(regionCode)
-        if (points.isEmpty()) {
-            // 다시 받은 결과가 비어도 전에 받은 API 데이터는 지우지 않는다 — 저장 시각만 새로 해 곧바로 다시 받지 않게 한다.
-            updateSliceSavedAt(type, source)
-            return
-        }
+    override fun appendNew(type: SafetySpotType, scope: String, points: List<SafetySpotPoint>): Int {
+        val source: String = API_SOURCE_PREFIX + scope
+        var appended: Int = 0
         transactions.executeWithoutResult {
-            deleteSlice(type, source)
-            insertPoints(type, source, points)
-            saveSliceRecord(type, source, points.size)
-        }
-        log.info("안심시설 지역 교체: type={}, region={}, count={}", type.cdnType, regionCode, points.size)
-    }
-
-    override fun findSavedAt(type: SafetySpotType, regionCode: String): Instant? {
-        val params: MapSqlParameterSource =
-            MapSqlParameterSource()
-                .addValue("type", type.cdnType)
-                .addValue("source", apiSource(regionCode))
-        val savedAts: List<Instant> =
-            jdbc.query(SLICE_SAVED_AT_SQL, params) { rs: ResultSet, _: Int ->
-                rs.getTimestamp("saved_at").toInstant()
+            for (chunk in points.chunked(INSERT_BATCH_SIZE)) {
+                val batch: Array<MapSqlParameterSource> = Array(chunk.size) { i -> insertParams(type, source, chunk[i]) }
+                appended += jdbc.batchUpdate(INSERT_NEW_COORD_SQL, batch).sum()
             }
-        return savedAts.firstOrNull()
+        }
+        log.info("안심시설 API 추가: type={}, scope={}, received={}, appended={}", type.cdnType, scope, points.size, appended)
+        return appended
     }
 
     // 배포 CDN 파일은 그 종류에 업로드가 없을 때만 쓴다(업로드가 CDN 을 대신한다).
@@ -241,15 +216,6 @@ class PostgisSafetySpotStore(
         jdbc.update(SAVE_SLICE_SQL, params)
     }
 
-    private fun updateSliceSavedAt(type: SafetySpotType, source: String) {
-        val params: MapSqlParameterSource =
-            MapSqlParameterSource()
-                .addValue("type", type.cdnType)
-                .addValue("source", source)
-                .addValue("savedAt", Timestamp.from(clock.instant()))
-        jdbc.update(UPDATE_SLICE_SAVED_AT_SQL, params)
-    }
-
     private fun pointMapper(type: SafetySpotType): RowMapper<SafetySpotPoint> {
         return RowMapper { rs: ResultSet, _: Int ->
             SafetySpotPoint.of(
@@ -279,10 +245,6 @@ class PostgisSafetySpotStore(
                 return null
             }
             return value
-        }
-
-        fun apiSource(regionCode: String): String {
-            return API_SOURCE_PREFIX + regionCode
         }
 
         // WKT 는 PostGIS 가 읽는 좌표 글자 형식이다. 경도를 먼저 쓴다.
@@ -323,9 +285,6 @@ class PostgisSafetySpotStore(
             "SELECT $SPOT_COLUMNS FROM safety_spot WHERE type = :type AND region_code <> '' " +
                 "AND ST_DWithin(geog, ST_GeogFromText(:wkt), :meters) ORDER BY geog <-> ST_GeogFromText(:wkt) LIMIT 1"
 
-        const val EXISTS_IN_REGION_SQL: String =
-            "SELECT EXISTS (SELECT 1 FROM safety_spot WHERE type = :type AND region_code = :regionCode)"
-
         const val COUNT_BY_ORIGIN_SQL: String =
             "SELECT count(*) FILTER (WHERE NOT from_api) AS file_count, count(*) FILTER (WHERE from_api) AS api_count " +
                 "FROM (SELECT DISTINCT ON (lat_e5, lng_e5) from_api FROM safety_spot WHERE type = :type $ONE_PER_COORD_ORDER) d"
@@ -347,24 +306,21 @@ class PostgisSafetySpotStore(
             "INSERT INTO safety_spot (type, source, region_code, name, address, phone, purpose, camera_count, lat, lng) " +
                 "VALUES (:type, :source, :regionCode, :name, :address, :phone, :purpose, :cameraCount, :lat, :lng)"
 
+        // 앞선 줄이 넣은 좌표도 다음 줄의 NOT EXISTS 에 보여, 한 번에 받은 묶음 안의 중복도 함께 걸러진다.
+        // VALUES 꼴이 아니라서 드라이버(reWriteBatchedInserts)가 문장을 합치지 않고, 줄마다 넣은 행 수를 돌려준다.
+        const val INSERT_NEW_COORD_SQL: String =
+            "INSERT INTO safety_spot (type, source, region_code, name, address, phone, purpose, camera_count, lat, lng) " +
+                "SELECT :type, :source, :regionCode, :name, :address, :phone, :purpose, :cameraCount, :lat, :lng " +
+                "WHERE NOT EXISTS (SELECT 1 FROM safety_spot WHERE type = :type " +
+                "AND lat_e5 = round(:lat * 100000)::integer AND lng_e5 = round(:lng * 100000)::integer)"
+
         const val DELETE_API_SLICES_COVERED_BY_UPLOAD_SQL: String =
             "DELETE FROM safety_spot WHERE type = :type AND from_api AND substr(source, 5) IN " +
-                "(SELECT DISTINCT region_code FROM safety_spot WHERE type = :type AND source = 'upload' AND region_code IS NOT NULL)"
-
-        const val DELETE_API_SLICE_RECORDS_COVERED_BY_UPLOAD_SQL: String =
-            "DELETE FROM safety_spot_slice WHERE type = :type AND source LIKE 'api:%' AND substr(source, 5) IN " +
                 "(SELECT DISTINCT region_code FROM safety_spot WHERE type = :type AND source = 'upload' AND region_code IS NOT NULL)"
 
         const val SAVE_SLICE_SQL: String =
             "INSERT INTO safety_spot_slice (type, source, row_count, saved_at) VALUES (:type, :source, :rowCount, :savedAt) " +
                 "ON CONFLICT (type, source) DO UPDATE SET row_count = EXCLUDED.row_count, saved_at = EXCLUDED.saved_at"
-
-        const val UPDATE_SLICE_SAVED_AT_SQL: String =
-            "INSERT INTO safety_spot_slice (type, source, row_count, saved_at) VALUES (:type, :source, 0, :savedAt) " +
-                "ON CONFLICT (type, source) DO UPDATE SET saved_at = EXCLUDED.saved_at"
-
-        const val SLICE_SAVED_AT_SQL: String =
-            "SELECT saved_at FROM safety_spot_slice WHERE type = :type AND source = :source"
 
         const val EXISTS_SLICE_SQL: String =
             "SELECT EXISTS (SELECT 1 FROM safety_spot_slice WHERE type = :type AND source = :source)"

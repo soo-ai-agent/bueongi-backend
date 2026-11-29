@@ -1,6 +1,5 @@
 package io.soo.bueongi.core.route.domain.service
 
-import io.soo.bueongi.core.common.route.RoutePlannedHandler
 import io.soo.bueongi.core.route.api.request.RouteRequest
 import io.soo.bueongi.core.route.api.response.RouteOption
 import io.soo.bueongi.core.route.domain.error.RouteSearchUnavailableException
@@ -18,7 +17,6 @@ class RouteOptionService(
     private val candidateMerger: RouteCandidateMerger,
     private val typeAssigner: RouteTypeAssigner,
     private val assembler: RouteOptionAssembler,
-    private val routePlannedHandler: RoutePlannedHandler,
 ) {
     fun find(route: RouteRequest): List<RouteOption> {
         val baseRouteList: List<RouteCandidate> = routeFinder.find(route)
@@ -35,7 +33,6 @@ class RouteOptionService(
             routeList.addAll(routeFinder.findSafer(route, baseRouteList, waypointPlans))
         }
 
-        routePlannedHandler.onRoutePlanned(firstRoutePath)
         val candidates: List<RouteCandidate> = candidateMerger.merge(routeList)
         val scoredRoutes: List<ScoredRoute> = typeAssigner.assignOneRoutePerType(candidates)
         return assembler.assemble(scoredRoutes, route.origin, route.destination)

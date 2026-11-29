@@ -2,119 +2,52 @@ package io.soo.bueongi.core.safetyspot.domain.police
 
 import io.soo.bueongi.client.safemap.SafemapPoliceClient
 import io.soo.bueongi.client.safemap.SafemapPolicePoint
-import io.soo.bueongi.core.safetyspot.domain.fill.model.FillFailureCooldown
+import io.soo.bueongi.core.safetyspot.domain.fill.error.FillFailedException
+import io.soo.bueongi.core.safetyspot.domain.fill.error.FillSourceDisabledException
+import io.soo.bueongi.core.safetyspot.domain.fill.model.FillPage
+import io.soo.bueongi.core.safetyspot.domain.fill.service.NATIONWIDE
 import io.soo.bueongi.core.safetyspot.domain.police.service.PoliceFillService
 import io.soo.bueongi.storage.db.safetyspot.police.PoliceSpot
-import io.soo.bueongi.storage.db.safetyspot.store.SafetySpotRegionCache
-import io.soo.bueongi.storage.db.safetyspot.store.SafetySpotWriter
+import io.soo.bueongi.storage.db.safetyspot.store.FakeSafetySpotWriter
+import io.soo.bueongi.support.util.FetchedPage
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.io.TempDir
 import org.mockito.kotlin.mock
-import org.mockito.kotlin.never
-import org.mockito.kotlin.times
-import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
-import java.nio.file.Path
-import java.time.Clock
-import java.time.Duration
-import java.time.Instant
 
 class PoliceFillServiceTest {
-    @Test
-    fun `키가 없으면 외부 호출을 하지 않는다`(
-        @TempDir dir: Path,
-    ) {
-        val client: SafemapPoliceClient = mock()
-        whenever(client.isEnabled).thenReturn(false)
-        val safetySpotWriter = FakeSafetySpotWriter()
-
-        val added: Int = service(dir, client, safetySpotWriter).fill()
-
-        assertThat(added).isZero()
-        assertThat(safetySpotWriter.appended).isEmpty()
-        verify(client, never()).fetch()
-    }
+    private val client: SafemapPoliceClient = mock()
+    private val safetySpotWriter = FakeSafetySpotWriter()
+    private val service = PoliceFillService(client, safetySpotWriter)
 
     @Test
-    fun `받은 치안시설을 인덱스에 더하고 다시 받지 않는다`(
-        @TempDir dir: Path,
-    ) {
-        val client: SafemapPoliceClient = mock()
+    fun `받은 한 쪽의 치안시설을 전국 범위로 넣고 쪽 정보를 돌려준다`() {
         whenever(client.isEnabled).thenReturn(true)
-        whenever(client.fetch()).thenReturn(
-            listOf(
-                SafemapPolicePoint(
-                    lat = 37.4981,
-                    lng = 127.0276,
-                    name = "역삼지구대",
-                    address = "서울 강남구 테헤란로 1",
-                    phone = "02-000-0000",
-                    sigungu = "11680",
-                ),
-            ),
-        )
-        val safetySpotWriter = FakeSafetySpotWriter()
-        val service: PoliceFillService = service(dir, client, safetySpotWriter)
+        val point = SafemapPolicePoint(lat = 37.4981, lng = 127.0276, name = "역삼지구대", phone = "02-000-0000", sigungu = "11680")
+        whenever(client.fetchPage(2)).thenReturn(FetchedPage(listOf(point), totalPages = 4, last = false))
 
-        assertThat(service.fill()).isEqualTo(1)
-        val stored: PoliceSpot = safetySpotWriter.appended.single() as PoliceSpot
+        val page: FillPage = service.fillPage(2)
+
+        val stored: PoliceSpot = safetySpotWriter.appendedByScope.getValue(NATIONWIDE).single() as PoliceSpot
         assertThat(stored.name).isEqualTo("역삼지구대")
         assertThat(stored.phone).isEqualTo("02-000-0000")
-
-        assertThat(service.fill()).isZero()
-        verify(client).fetch()
+        assertThat(page).isEqualTo(FillPage(received = 1, saved = 1, totalPages = 4, last = false))
     }
 
     @Test
-    fun `수집이 실패하면 기존 데이터를 유지한다`(
-        @TempDir dir: Path,
-    ) {
-        val client: SafemapPoliceClient = mock()
-        whenever(client.isEnabled).thenReturn(true)
-        whenever(client.fetch()).thenReturn(null)
-        val safetySpotWriter = FakeSafetySpotWriter()
+    fun `인증키가 없으면 받지 않고 예외를 던진다`() {
+        whenever(client.isEnabled).thenReturn(false)
 
-        val added: Int = service(dir, client, safetySpotWriter).fill()
-
-        assertThat(added).isZero()
-        assertThat(safetySpotWriter.appended).isEmpty()
+        assertThatThrownBy { service.fillPage(1) }.isInstanceOf(FillSourceDisabledException::class.java)
     }
 
     @Test
-    fun `실패 직후에는 다시 외부를 부르지 않고 냉각이 지나면 다시 시도한다`(
-        @TempDir dir: Path,
-    ) {
-        val client: SafemapPoliceClient = mock()
+    fun `수집이 실패하면 아무것도 넣지 않고 예외를 던진다`() {
         whenever(client.isEnabled).thenReturn(true)
-        whenever(client.fetch()).thenReturn(null)
-        val now: Instant = Instant.parse("2026-08-19T00:00:00Z")
-        val ticking = TickingClock(now)
-        val service: PoliceFillService =
-            PoliceFillService(
-                client = client,
-                cache = SafetySpotRegionCache(FakeSafetySpotWriter(), 90L, Clock.systemUTC()),
-                safetySpotWriter = FakeSafetySpotWriter(),
-                retryGate = FillFailureCooldown(cooldown = Duration.ofMinutes(10), clock = ticking),
-            )
+        whenever(client.fetchPage(1)).thenReturn(null)
 
-        service.fill()
-        service.fill()
-        verify(client, times(1)).fetch()
-
-        ticking.now = now.plus(Duration.ofMinutes(11))
-        service.fill()
-        verify(client, times(2)).fetch()
+        assertThatThrownBy { service.fillPage(1) }.isInstanceOf(FillFailedException::class.java)
+        assertThat(safetySpotWriter.appendedByScope).isEmpty()
     }
-
-    private fun service(
-        dir: Path,
-        client: SafemapPoliceClient,
-        safetySpotWriter: SafetySpotWriter,
-    ): PoliceFillService =
-        PoliceFillService(
-            client = client,
-            cache = SafetySpotRegionCache(safetySpotWriter, 90L, Clock.systemUTC()),
-            safetySpotWriter = safetySpotWriter,
-        )
 }

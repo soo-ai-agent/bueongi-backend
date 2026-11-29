@@ -79,7 +79,6 @@ class RouteOptionServiceTest {
         candidateMerger = RouteCandidateMerger(),
         typeAssigner = RouteTypeAssigner(scorer),
         assembler = RouteOptionAssembler(RouteMarkerBuilder(source), source, RouteTypeCatalog()),
-        routePlannedHandler = mock(),
     )
 
     @Test

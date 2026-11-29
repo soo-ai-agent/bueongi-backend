@@ -69,7 +69,6 @@ class RerouteCallBudgetTest {
             candidateMerger = RouteCandidateMerger(),
             typeAssigner = RouteTypeAssigner(nightScorer(source)),
             assembler = RouteOptionAssembler(RouteMarkerBuilder(source), source, RouteTypeCatalog()),
-            routePlannedHandler = mock(),
         )
 
     @Test
