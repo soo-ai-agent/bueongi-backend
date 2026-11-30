@@ -1,10 +1,10 @@
 package io.soo.bueongi.core.admin.safetyspot.api.response
 
-import io.soo.bueongi.storage.db.core.safetyspot.file.model.CsvRow
-import io.soo.bueongi.storage.db.core.safetyspot.file.model.CsvRowLoaded
-import io.soo.bueongi.storage.db.core.safetyspot.file.model.CsvRowResult
-import io.soo.bueongi.storage.db.core.safetyspot.file.model.CsvRowSkipped
-import io.soo.bueongi.storage.db.core.safetyspot.file.model.CsvSkipReason
+import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvRow
+import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvRowLoaded
+import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvRowResult
+import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvRowSkipped
+import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvSkipReason
 
 data class SafetySpotCsvRowResponse(
     val rowNumber: Int,

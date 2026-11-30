@@ -10,10 +10,6 @@ import io.soo.bueongi.core.admin.safetyspot.domain.csv.safehouse.SafeHouseCsvFor
 import io.soo.bueongi.core.enums.SafetySpotType
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.GeoPoint
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
-import io.soo.bueongi.storage.db.core.safetyspot.file.model.CsvRowLoaded
-import io.soo.bueongi.storage.db.core.safetyspot.file.model.CsvRowResult
-import io.soo.bueongi.storage.db.core.safetyspot.file.model.CsvRowSkipped
-import io.soo.bueongi.storage.db.core.safetyspot.file.model.CsvSkipReason
 import io.soo.bueongi.support.util.Epsg5174
 import io.soo.bueongi.support.util.Epsg5179
 import io.soo.bueongi.support.util.Wgs84Point

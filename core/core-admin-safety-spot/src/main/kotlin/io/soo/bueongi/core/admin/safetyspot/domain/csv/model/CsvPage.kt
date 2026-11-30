@@ -1,4 +1,4 @@
-package io.soo.bueongi.storage.db.core.safetyspot.file.model
+package io.soo.bueongi.core.admin.safetyspot.domain.csv.model
 
 data class CsvPage(
     val header: List<String>,

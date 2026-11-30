@@ -2,12 +2,12 @@ package io.soo.bueongi.core.admin.safetyspot.csv
 
 import io.soo.bueongi.core.admin.safetyspot.api.response.CsvRowStatus
 import io.soo.bueongi.core.admin.safetyspot.api.response.SafetySpotCsvPageResponse
+import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvSkipReason
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.service.SafetySpotCsvFileService
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.service.SafetySpotCsvReader
 import io.soo.bueongi.core.admin.safetyspot.domain.error.InvalidCsvPageException
 import io.soo.bueongi.core.admin.safetyspot.domain.error.SafetySpotCsvFileNotFoundException
 import io.soo.bueongi.core.enums.SafetySpotType
-import io.soo.bueongi.storage.db.core.safetyspot.file.model.CsvSkipReason
 import io.soo.bueongi.storage.db.core.safetyspot.file.model.SafetySpotCsvOrigin
 import io.soo.bueongi.storage.db.core.safetyspot.file.store.SafetySpotCsvFileStore
 import io.soo.bueongi.storage.db.core.safetyspot.file.store.SafetySpotUploadStore

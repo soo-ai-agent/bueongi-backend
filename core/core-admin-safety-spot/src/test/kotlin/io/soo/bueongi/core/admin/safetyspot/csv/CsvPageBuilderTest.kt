@@ -1,12 +1,13 @@
-package io.soo.bueongi.storage.db.core.safetyspot.file.store
+package io.soo.bueongi.core.admin.safetyspot.csv
 
+import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvPage
+import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvRowLoaded
+import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvRowResult
+import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvRowSkipped
+import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvSkipReason
+import io.soo.bueongi.core.admin.safetyspot.domain.csv.service.CsvPageBuilder
 import io.soo.bueongi.core.enums.SafetySpotType
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
-import io.soo.bueongi.storage.db.core.safetyspot.file.model.CsvPage
-import io.soo.bueongi.storage.db.core.safetyspot.file.model.CsvRowLoaded
-import io.soo.bueongi.storage.db.core.safetyspot.file.model.CsvRowResult
-import io.soo.bueongi.storage.db.core.safetyspot.file.model.CsvRowSkipped
-import io.soo.bueongi.storage.db.core.safetyspot.file.model.CsvSkipReason
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 

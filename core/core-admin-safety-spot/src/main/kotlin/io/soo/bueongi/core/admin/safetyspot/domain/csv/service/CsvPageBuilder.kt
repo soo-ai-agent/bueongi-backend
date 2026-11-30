@@ -1,10 +1,10 @@
-package io.soo.bueongi.storage.db.core.safetyspot.file.store
+package io.soo.bueongi.core.admin.safetyspot.domain.csv.service
 
-import io.soo.bueongi.storage.db.core.safetyspot.file.model.CsvPage
-import io.soo.bueongi.storage.db.core.safetyspot.file.model.CsvRow
-import io.soo.bueongi.storage.db.core.safetyspot.file.model.CsvRowLoaded
-import io.soo.bueongi.storage.db.core.safetyspot.file.model.CsvRowResult
-import io.soo.bueongi.storage.db.core.safetyspot.file.model.CsvRowSkipped
+import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvPage
+import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvRow
+import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvRowLoaded
+import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvRowResult
+import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvRowSkipped
 
 // 행을 하나씩 받아, 요청한 쪽에 드는 행만 담는다. CCTV 원본은 수십만 행이라 전부 담지 않는다.
 class CsvPageBuilder(
