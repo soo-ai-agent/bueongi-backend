@@ -8,7 +8,7 @@
 ## 결론
 
 안심시설(CCTV, 보안등, 비상벨 등)은 **PostgreSQL + PostGIS**(공간 질의를 하는 확장)에 둔다. 테이블은 셋이다. 시설 한 곳이
-`safety_spot` 한 행이고, 종류별 마지막 업로드의 줄 수와 저장 시각이 `safety_spot_slice`에, 외부 API 받기의 진행 위치가
+`safety_spot` 한 행이고, 종류별 마지막 업로드의 줄 수와 시각이 `safety_spot_upload`에, 외부 API 받기의 진행 위치가
 `safety_spot_fill`에 남는다.
 
 경로 검색 같은 조회는 DB에 공간 질의를 보낸다. 서버 메모리에는 시설을 두지 않는다. 그래서 업로드 결과가 재배포 때 사라지지 않고, 서버를 여러 대로 늘려도 모두 같은 데이터를 본다.
@@ -16,7 +16,7 @@
 위치 공유 세션은 **Redis**(만료 시각이 되면 스스로 지워지는 키-값 저장소)에만 둔다. 메모리 대체 저장소는 없다. Redis 가 내려가 있으면 위치 공유 API 만 503 을 돌려주고 다른 API 는
 영향이 없다.
 
-외부 API 로 받은 시설 데이터는 재시작으로 지워지지 않는다. 관리자 CSV 업로드는 업로드에 든 지역의 API 조각만 지운다.
+외부 API 로 받은 시설 데이터는 재시작으로 지워지지 않는다. 관리자 CSV 업로드는 업로드에 든 지역의 API 행만 지운다.
 
 ## 안심시설별 문서
 
@@ -35,14 +35,14 @@
 
 ### 이 저장 방식은 적절한가
 
-**구조는 적절하다.** 공공 시설 데이터는 읽기만 하고, 새 판이 통째로 나오거나 지역 단위로 조회된다. 그래서 "출처/지역 조각 단위로 통째로 바꾸고, 조회는 공간 인덱스로" 구조가 데이터 성격과 맞는다.
+**구조는 적절하다.** 공공 시설 데이터는 읽기만 하고, 새 판이 통째로 나오거나 지역 단위로 조회된다. 그래서 "출처/지역 단위로 통째로 바꾸고, 조회는 공간 인덱스로" 구조가 데이터 성격과 맞는다.
 
 **문제는 구조보다 데이터 쪽에 있다.**
 
 1. **외부 API 데이터는 관리자가 받기를 실행한 범위에만 있다.** 경로 요청은 외부 API 를 부르지 않는다. 서버 안에 대신할 전국 파일이 없는 지킴이집이 가장 영향을 받는다.
 2. **가로등은 새 DB 에 자동으로 들어오지 않는다.** 2026-11-27 CDN 파일을 지워, 원본 CSV 두 개를 합쳐 업로드해야 들어온다. CSV 는 2026-10-11 관리자 업로드로 일원화해 교체
    시각이 화면에 남는다.
-3. **데이터가 없는 종류가 둘 있다.** 보행신호등과 범죄주의구간이다. 안심귀갓길도 0건이라 안전 점수에서 그 축이 빠진다.
+3. **데이터가 없는 종류가 둘 있다.** 보행신호등과 범죄주의구간이다. 안심귀갓길은 자료가 없어 2026-11-30 점수 항목에서 지웠다.
 
 샘플 원천으로 만든 CDN 파일(CCTV, 보안등, 비상벨, 지킴이집, 치안시설, 보행신호등, 안심귀갓길, 모두 17곳)과 그 실행의 `manifest.json`은 2026-10-11 에 지웠다. 실제 시설처럼
 마커로 나가고 있었다.
@@ -53,7 +53,7 @@
 `safety_spot`의 한 행과 같은 모양의 JPA 엔티티이고, 종류는 `type` 필드가 말한다. 2026-11-29 까지는 종류마다 타입이 따로 있었다(`CctvSpot` 등 8개).
 
 폴더는 저장 매체로 가른다. `SafetySpotPoint`, 좌표, 조회와 쓰기 창구, 지역 코드 찾기(`RegionCodeFinder`)는 `common/`이고, DB 저장과
-조회(`PostgisSafetySpotStore`, `SafetySpotRepository`)는 `postgis/`, CDN 파일과 CSV 원본 읽기(`SafetySpotCdnFiles`,
+조회(`PostgisSafetySpotStore`, `SafetySpotRepository`)는 `postgis/`, CSV 원본 보관과 읽기(`SafetySpotUploadStore`,
 `SafetySpotCsvFileStore`)는 `file/`이다. 테이블은
 `src/main/resources/db/migration/V202611251400__create_safety_spot.sql`(Flyway)이 만든다.
 
@@ -73,8 +73,8 @@ flowchart LR
     API["외부 API<br/>관리자가 실행"]
 
     subgraph DB["PostgreSQL + PostGIS"]
-        SPOT["safety_spot<br/>source = cdn, upload, api:지역"]
-        SLICE["safety_spot_slice<br/>종류별 마지막 업로드의 줄 수, 저장 시각"]
+        SPOT["safety_spot<br/>origin = upload 또는 api"]
+        SLICE["safety_spot_upload<br/>종류별 마지막 업로드의 줄 수, 시각"]
         FILL["safety_spot_fill<br/>외부 API 받기의 진행 위치"]
     end
 
@@ -86,15 +86,14 @@ flowchart LR
     CSV -. "원본 보관(미리보기용)" .-> ORIG["data/facility-uploads/originals/{종류}.csv"]
 ```
 
-출처 조각 하나는 `(type, source)` 쌍이다. 보안등이면 "업로드 조각 1개 + 자치단체마다 API 조각 1개"가 같은 테이블에 있다.
+행마다 어디서 왔는지가 `origin`에, 외부 API 로 받은 행은 받은 범위가 `api_scope`에 있다.
 
-| `source`        | 넣는 곳                | 바뀌는 때                                                      |
-|-----------------|------------------------|----------------------------------------------------------------|
-| `cdn`           | 지금은 넣는 곳이 없다  | 2026-11-27 까지 기동 때 넣던 행이 운영 DB 에 남아 있을 수 있다 |
-| `upload`        | 관리자 CSV 업로드      | 업로드할 때. 그 종류의 `cdn` 행도 지운다                       |
-| `api:<지역 키>` | 외부 API 채우기 서비스 | 관리자가 받기를 실행할 때. 추가만 한다                         |
+| `origin` | `api_scope` | 넣는 곳           | 바뀌는 때                                        |
+|----------|-------------|-------------------|--------------------------------------------------|
+| `upload` | NULL        | 관리자 CSV 업로드 | 업로드할 때. 그 종류의 업로드 행을 통째로 바꾼다 |
+| `api`    | 받은 범위   | 외부 API 받기     | 관리자가 받기를 실행할 때. 추가만 한다           |
 
-지역 키는 종류마다 다르다. 보안등은 시설마다의 개방자치단체코드, 가로등과 치안시설은 전국 한 덩이 `nationwide`, 지킴이집은 받기를 실행한 범위(`nationwide` 또는 자치단체 코드)다.
+받은 범위는 종류마다 다르다. 보안등은 시설마다의 개방자치단체코드, 가로등과 치안시설은 전국 한 덩이 `nationwide`, 지킴이집은 받기를 실행한 범위(`nationwide` 또는 자치단체 코드)다.
 
 ## 2. 테이블
 
@@ -102,19 +101,22 @@ flowchart LR
 
 | 컬럼                                                  | 내용                                                            |
 |-------------------------------------------------------|-----------------------------------------------------------------|
-| `type`, `source`                                      | 시설 종류(`cctv`, `security_lamp` 등)와 출처 조각               |
+| `type`                                                | 시설 종류(`cctv`, `security_lamp` 등)                           |
+| `origin`, `api_scope`                                 | 출처(`upload`, `api`)와 외부 API 로 받은 범위                   |
 | `region_code`                                         | 지역 코드. 없을 수 있다                                         |
 | `name`, `address`, `phone`, `purpose`, `camera_count` | 마커와 화면에 보이는 값                                         |
 | `lat`, `lng`                                          | 위경도                                                          |
 | `geog`                                                | `GEOGRAPHY(Point, 4326)` 생성 컬럼. GIST 인덱스로 공간 질의     |
 | `lat_e5`, `lng_e5`                                    | 좌표 소수 5자리(약 1.1m) 생성 컬럼. 같은 지점을 가리는 기준이다 |
-| `from_api`                                            | `source`가 `api:`로 시작하는지. 생성 컬럼                       |
 
-인덱스는 `geog`의 GIST 하나와 `(type, source)`, `(type, region_code)`, `(type, lat_e5, lng_e5)` B-tree 셋이다. 마지막 것은 유일
+인덱스는 `geog`의 GIST 하나와 `(type, origin, api_scope)`, `(type, region_code)`, `(type, lat_e5, lng_e5)` B-tree 셋이다. 마지막 것은 유일
 인덱스다. 같은 종류의 같은 좌표는 한 행만 들어가고, 넣는 문장은 겹치면 넣지 않는다(`ON CONFLICT ... DO NOTHING`).
 
-`safety_spot_slice`는 종류마다 마지막 업로드를 한 행으로 담는다. 키는 `(type, source)`이고 `row_count`(파일에서 읽어 넘긴 줄 수),
-`saved_at`을 담는다. 관리자 시설 현황의 "마지막 갱신"이 이 표를 읽는다. 외부 API 조각은 여기에 기록하지 않는다.
+`safety_spot_upload`는 종류마다 마지막 업로드를 한 행으로 담는다. 키는 `type`이고 `row_count`(파일에서 읽어 넘긴 줄 수),
+`uploaded_at`을 담는다. 관리자 시설 현황의 "마지막 갱신"이 이 표를 읽는다. 외부 API 받기는 여기에 기록하지 않는다.
+
+2026-11-30 마이그레이션 전에는 출처와 받은 범위를 `source` 칸 하나에 `api:3860000`처럼 붙여 적었고, 업로드 기록 표 이름이
+`safety_spot_slice`였다. 옛 `source`, `from_api` 칸과 `safety_spot_slice` 표는 코드가 쓰지 않으며 다음 배포에서 지운다.
 
 ### 종류별 뷰
 
@@ -132,7 +134,7 @@ DB 를 직접 볼 때 종류를 나눠 보려고 `safety_spot` 위에 종류별 
 | `safety_spot_pedestrian_signal` | `pedestrian_signal` | 없음                          |
 | `safety_spot_crime_prone_area`  | `crime_prone_area`  | 없음                          |
 
-- 공통 칸은 `id`, `source`, `region_code`, `name`, `address`, `lat`, `lng`, `created_at`이다. 그 종류에 값이 들어오지 않는 칸은
+- 공통 칸은 `id`, `origin`, `api_scope`, `region_code`, `name`, `address`, `lat`, `lng`, `created_at`이다. 그 종류에 값이 들어오지 않는 칸은
   뷰에서 뺐다.
 - `safety_spot`의 칸을 바꾸거나 지우는 마이그레이션은 이 뷰들도 다시 만들어야 한다. 뷰가 쓰는 칸은 PostgreSQL 이 지우지 못하게 막는다.
 
@@ -147,12 +149,10 @@ SELECT name, address, purpose, camera_count FROM safety_spot_cctv WHERE region_c
 
 1. Flyway 가 마이그레이션을 적용한다. 처음이면 `postgis` 확장과 세 표를 만든다.
 2. Hibernate 가 엔티티(`SafetySpotPoint`)와 테이블이 맞는지 확인한다(`ddl-auto: validate`). 다르면 뜨지 않는다.
-3. `SafetySpotCdnFiles`가 `cdn/`(`BUEONGI_FACILITY_DATA_DIR`)에서 안심귀갓길(`safepath/`)과 신선도(`manifest.json`)를 읽어 메모리에
-   둔다. 지금은 이 디렉터리가 없어 건너뛴다. 시설은 CDN 에서 읽지 않는다.
 
-업로드분과 API 조각은 DB 에 이미 있으므로 기동 때 다시 읽을 것이 없다.
+시설은 DB 에 이미 있으므로 기동 때 다시 읽을 파일이 없다.
 
-**확정**: 새 DB 에 bootJar 를 띄워 Flyway 적용과 CDN 가로등 32,005건 반영을 확인했다(2026-11-25, CDN 파일을 지우기 전). 기동 로그 ERROR 0.
+**확정**: 원본 CSV 를 올려 둔 로컬 DB 에 bootJar 를 띄워 2026-11-30 마이그레이션 적용과 기동 로그 ERROR 0 을 확인했다.
 
 ## 4. 실행 중에 바뀌는 두 경우
 
@@ -192,7 +192,7 @@ sequenceDiagram
 | `call_count`, `received_count`, `saved_count` | 1쪽부터 받기 시작한 뒤의 누적                    |
 | `completed`                                   | 마지막 쪽까지 받았는지. true 면 더 부르지 않는다 |
 
-중복 판정은 **같은 종류에 좌표 소수 5자리(약 1.1m)가 같은 행이 이미 있는가**다. CDN, 업로드, 전에 받은 API 데이터를 모두 본다. 한 번에 받은 묶음 안에서 좌표가 같은 것도 하나만 들어간다. 위
+중복 판정은 **같은 종류에 좌표 소수 5자리(약 1.1m)가 같은 행이 이미 있는가**다. 업로드와 전에 받은 API 데이터를 모두 본다. 한 번에 받은 묶음 안에서 좌표가 같은 것도 하나만 들어간다. 위
 숫자는 2026-11-28 빈 DB 에 부천시를 받은 실측이고, 10쪽을 다 받으면 9,539건 가운데 7,407건이 들어간다. 다 받은 뒤 처음부터 다시 받으면 전부 중복이라 0건이 들어간다.
 
 전에 받은 API 데이터는 지우지 않는다. 그래서 원천에서 없어진 시설은 DB 에 남고, 같은 좌표의 주소나 전화가 바뀌어도 옛 값이 남는다. 바로잡으려면 CSV 를 올린다(4-2).
@@ -219,11 +219,11 @@ sequenceDiagram
     Admin->>Upload: 보안등 CSV 업로드
     Upload->>Upload: 헤더 해석, 좌표 변환, 빠진 지역 코드 채우기
     Upload->>Disk: facility-uploads/originals/security_lamp.csv (원본)
-    Upload->>DB: 파일 출처 행 교체 + 업로드에 든 지역의 API 조각 삭제 (replaceUpload)
+    Upload->>DB: 업로드 행 교체 + 업로드에 든 지역의 API 행 삭제 (replaceUpload)
 ```
 
-업로드는 그 종류의 **파일 출처 행(`upload`, `cdn`)을 대신한다.** 업로드에 든 지역 코드와 같은 API 조각은 지운다. 같은 시설을 좌표만 조금 달리 두 번
-세지 않기 위해서다. 다른 지역의 API 조각은 남는다. 남은 API 행과 좌표(소수 5자리)가 같은 줄, 파일 안에서 좌표가 겹치는 줄은 넣지 않는다. 그래서
+업로드는 그 종류의 **업로드 행(`origin = upload`)을 대신한다.** 업로드에 든 지역 코드와 `api_scope`가 같은 API 행은 지운다. 같은 시설을 좌표만 조금 달리 두 번
+세지 않기 위해서다. 다른 지역의 API 행은 남는다. 남은 API 행과 좌표(소수 5자리)가 같은 줄, 파일 안에서 좌표가 겹치는 줄은 넣지 않는다. 그래서
 응답의 `saved`(넘긴 줄 수)보다 실제 행 수가 적을 수 있다. 실측(2026-11-29): CCTV 는 319,164줄을 넘겨 212,936행이 들어간다.
 
 지역 코드가 빈 행은 `RegionCodeFinder`로 채운다. 20km 안에서 지역 코드가 있는 가장 가까운 CCTV 를 KNN(`<->`)으로 찾는다. 업로드는
@@ -362,10 +362,9 @@ flowchart LR
 
 ## 7. 재시작하면 남는 것과 사라지는 것
 
-| 데이터                                   | 저장 위치                                  | 재시작 후                                   |
-|------------------------------------------|--------------------------------------------|---------------------------------------------|
-| 안심시설(CDN, 업로드, API)               | PostgreSQL(운영 compose 의 `db-data` 볼륨) | 남음                                        |
-| 위치 공유 세션                           | Redis                                      | 남음(만료 전까지)                           |
-| 업로드 원본 CSV(미리보기용)              | 디스크 `data/facility-uploads/originals/`  | 남음. 컨테이너를 새로 만들면 사라짐         |
-| 안심귀갓길, 신선도                       | 메모리(`SafetySpotCdnFiles`)               | 기동 때 CDN 파일에서 다시 읽음(지금은 없음) |
-| 시설 교체 기록(마지막 업로드 시각, 건수) | PostgreSQL(`safety_spot_slice`)            | 남음                                        |
+| 데이터                                   | 저장 위치                                  | 재시작 후                           |
+|------------------------------------------|--------------------------------------------|-------------------------------------|
+| 안심시설(업로드, API)                    | PostgreSQL(운영 compose 의 `db-data` 볼륨) | 남음                                |
+| 위치 공유 세션                           | Redis                                      | 남음(만료 전까지)                   |
+| 업로드 원본 CSV(미리보기용)              | 디스크 `data/facility-uploads/originals/`  | 남음. 컨테이너를 새로 만들면 사라짐 |
+| 시설 교체 기록(마지막 업로드 시각, 건수) | PostgreSQL(`safety_spot_upload`)           | 남음                                |

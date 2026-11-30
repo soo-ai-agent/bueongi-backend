@@ -48,8 +48,8 @@ flowchart LR
         A2["관리자 CSV 업로드<br/>좌표가 있는 파일만"]
     end
     subgraph 저장
-        B1["DB safety_spot<br/>source=api:nationwide"]
-        B2["DB safety_spot<br/>source=upload"]
+        B1["DB safety_spot<br/>origin=api, api_scope=nationwide"]
+        B2["DB safety_spot<br/>origin=upload"]
         C["공간 질의<br/>PostGIS"]
     end
     subgraph 표시
@@ -68,8 +68,8 @@ flowchart LR
     C --> E4
 ```
 
-- 외부 API는 관리자가 받기를 실행할 때만 부른다(`POST /api/admin/safety-spots/police/fill`). 전국을 받아 DB의 `api:nationwide` 조각에 없는 좌표만 추가한다.
-  같은 좌표(소수 5자리)의 치안시설이 이미 있으면 넣지 않는다.
+- 외부 API는 관리자가 받기를 실행할 때만 부른다(`POST /api/admin/safety-spots/police/fill`). 전국을 받아 DB에 없는 좌표만
+  `origin=api`, `api_scope=nationwide`로 추가한다. 같은 좌표(소수 5자리)의 치안시설이 이미 있으면 넣지 않는다.
 - 경로 마커에 전화번호가 함께 나간다(`SafetySpotPoi.phone`). 다른 시설은 전화번호가 빈 문자열이다.
 
 ## 읽는 규칙

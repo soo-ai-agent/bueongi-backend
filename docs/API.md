@@ -12,7 +12,7 @@
 - 포트: 기본 `application.yml`의 `server.port`는 `8080`이고, `local` 프로파일(`application-local.yml`)이 `8119`로 둔다. `SERVER_PORT`를
   주면 그 값이 우선한다.
 - CORS: `/api/**`와 `/share/**`는 `BUEONGI_CORS_ORIGINS`(쉼표 구분, 기본 `https://localhost:3619,http://localhost:3619`)만 허용하고,
-  메서드는 `GET`, `POST`, `OPTIONS`만 허용한다. `/cdn/**`는 모든 origin의 `GET`을 허용한다. 출처: `core-common/.../config/WebCorsConfig.kt`.
+  메서드는 `GET`, `POST`, `OPTIONS`만 허용한다. 출처: `core-common/.../config/WebCorsConfig.kt`.
 - 위치 공유(`/share`)를 뺀 앱 API는 상태를 저장하지 않는다. 경로 응답은 routeId가 아니라 좌표 기반이라 새로고침이나 직접 진입에도 끊기지 않는다.
 - 외부 API에 의존하는 엔드포인트(장소 검색, 경로)는 외부 호출이 실패하면 근사 결과를 지어내지 않고 503으로 알린다.
 - 좌표 규약: 위도 `lat` -90~90, 경도 `lng` -180~180.
@@ -206,11 +206,12 @@ Tmap 키가 없거나 후보 호출이 전부 실패하면 503 `ROUTE_SEARCH_UNA
 - `time`: Tmap 소요 시간을 분으로 반올림한 값(최소 1분), 예 `"12분"`.
 - `dist`: 1000m 미만은 10m 단위 `"820m"`, 이상은 소수 한 자리 `"1.2km"`.
 - `score`: 0~100. 주변에 어떤 안심시설 자료도 없으면 키가 빠진다(0점이 아니라 "없음"). 응답은 null 값 키를 싣지 않는다(`@JsonInclude(NON_NULL)`).
-- `scoreDetail.scoredItems`, `unscoredItems`: `cctv`, `lamp`, `bell`, `safehouse`, `police`, `safePath`. 자료가 없는 항목은 빼고
-  남은 항목의 가중치로 다시 나눈다. `scoredItemRatio`는 자료가 있는 항목의 가중치 합(0~1)이다.
+- `scoreDetail.scoredItems`, `unscoredItems`: `cctv`, `lamp`, `bell`, `safehouse`, `police`. 자료가 없는 항목은 빼고
+  남은 항목의 가중치로 다시 나눈다. `scoredItemRatio`는 자료가 있는 항목의 가중치 합(0~1)이고, 다섯 항목 자료가 다 있으면 1 이다.
+- `scoreDetail.safePathOverlap`: 안심귀갓길 자료가 없어 늘 `0`이다. 앱이 읽는 칸이라 남겨 둔다.
 - `steps[].distanceMeters`, `timeSeconds`: 길안내 단계마다 다음 단계까지의 거리(m)와 시간(초).
-- `source`: 점수에 쓴 안심시설 자료의 출처다. `kind`는 `"live"`, `origin`은 출처 이름, `basedOn`은 자료 기준 연월(`YYYY.MM`)이고
-  기준일을 모르면 빈 문자열이다.
+- `source`: 점수에 쓴 안심시설 자료의 출처다. `kind`는 `"live"`, `origin`은 출처 이름, `basedOn`은 자료 기준 연월(`YYYY.MM`)인데
+  지금은 알 수 없어 늘 빈 문자열이다. 앱이 읽는 칸이라 남겨 둔다.
 
 ## `GET /api/safety-spots/nearby`: 주변 안심시설
 

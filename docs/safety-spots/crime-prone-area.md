@@ -36,7 +36,7 @@ flowchart LR
         A["관리자 CSV 업로드"]
     end
     subgraph 저장
-        B["DB safety_spot<br/>source=upload"]
+        B["DB safety_spot<br/>origin=upload"]
     end
     subgraph 표시
         E["안전 점수 감점<br/>경로 100m 안 구간 수"]

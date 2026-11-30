@@ -78,7 +78,7 @@ storage 는 **저장 기술마다 모듈 하나**다 — `storage:db-core`(Postg
 storage/db-core/…/storage/db/core/<도메인>/
   common/   store/ · model/     매체에 묶이지 않는 것 — core 가 보는 창구 인터페이스와 값 타입
   postgis/  store/ · model/     DB 를 읽고 쓰는 것
-  file/     store/ · model/     디스크 파일을 읽고 쓰는 것(CSV 원본·CDN JSON)
+  file/     store/ · model/     디스크 파일을 읽고 쓰는 것(CSV 원본)
 storage/redis-core/…/storage/redis/core/<도메인>/
   store/ · model/               매체가 Redis 하나라 매체 폴더를 두지 않는다
 ```

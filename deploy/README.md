@@ -13,7 +13,7 @@ Actions 이미지 발행, 서버 배포 절차와 배포 때 주의할 점을 �
                                 ├─ /admin/*         admin.html     관리자 SPA
                                 ├─ /share/{token}   guardian.html  보호자 지도 뷰어
                                 ├─ /api/*           ─▶ [backend]   장소 검색, 경로, 헬스
-                                ├─ /cdn/*           ─▶ [backend]   안심시설 정적 JSON(지금은 파일 없음)
+                                ├─ /cdn/*           ─▶ [backend]   쓰지 않음(백엔드가 404, nginx 규칙만 남음)
                                 └─ /share/create, /share/{token}/(location|end|watching|route)
                                                     ─▶ [backend]   위치 공유 API
                                 [backend] ──▶ [db]     안심시설(PostGIS, db-data 볼륨)

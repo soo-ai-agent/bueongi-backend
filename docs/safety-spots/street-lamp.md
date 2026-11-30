@@ -43,8 +43,8 @@ flowchart LR
         A2["관리자가 외부 API 받기 실행<br/>전국"]
     end
     subgraph 저장
-        B1["DB safety_spot<br/>source=upload"]
-        B2["DB safety_spot<br/>source=api:nationwide"]
+        B1["DB safety_spot<br/>origin=upload"]
+        B2["DB safety_spot<br/>origin=api, api_scope=nationwide"]
         C["공간 질의<br/>PostGIS"]
     end
     subgraph 표시
@@ -61,9 +61,9 @@ flowchart LR
     C --> E3
 ```
 
-- 외부 API는 관리자가 받기를 실행할 때만 부른다(`POST /api/admin/safety-spots/lamp/fill`). 전국을 받아 `api:nationwide` 조각에 없는 좌표만 추가한다. 같은
-  좌표(소수 5자리)의 가로등이 이미 있으면 넣지 않는다.
-- API 조각은 전국 하나라, 업로드가 있어도 지워지지 않고 함께 조회된다(지역 단위로 겹침을 가리지 않는다).
+- 외부 API는 관리자가 받기를 실행할 때만 부른다(`POST /api/admin/safety-spots/lamp/fill`). 전국을 받아 DB에 없는 좌표만
+  `origin=api`, `api_scope=nationwide`로 추가한다. 같은 좌표(소수 5자리)의 가로등이 이미 있으면 넣지 않는다.
+- API 행은 받은 범위가 전국 하나라, 업로드가 있어도 지워지지 않고 함께 조회된다(지역 단위로 겹침을 가리지 않는다).
 
 ## 읽는 규칙
 
@@ -88,13 +88,13 @@ flowchart LR
 
 2. 합친 파일을 관리자 화면에서 가로등으로 업로드한다.
 3. 받은 원본을 `data/source/street-lamp/`에 `.gz`로 보관한다.
-4. 외부 API 조각은 관리자가 외부 API 받기를 다시 실행해 새 시설을 더한다.
+4. 외부 API 로 받은 행은 관리자가 외부 API 받기를 다시 실행해 새 시설을 더한다.
 
 2026-11-27 저장소의 원본 두 개를 이 방법으로 합쳐 32,030행(좌표가 유효한 행 32,005)을 확인했다. 합친 파일의 실제 업로드는 실행하지 않았다.
 
 ## 알아둘 점
 
-- 새 DB에는 가로등이 없다. 업로드하기 전까지는 외부 API 조각만 쓴다. 키(`SAFETYDATA_SERVICE_KEY`)도 없으면 0건이다.
-- 2026-11-27까지는 서버가 켜질 때 `cdn/lamp/`의 JSON(위 두 CSV와 같은 데이터)을 DB의 `cdn` 조각으로 옮겼다. 그 파일은 지웠다. 이미 운영 중인 DB에 들어 있는 `cdn`
-  조각(32,005건)은 지워지지 않고, 가로등을 업로드하면 업로드분이 대신한다.
-- 업로드분과 API 조각은 DB(운영 compose의 `db-data` 볼륨)에 남아 배포하거나 재시작해도 유지된다.
+- 새 DB에는 가로등이 없다. 업로드하기 전까지는 외부 API 로 받은 행만 쓴다. 키(`SAFETYDATA_SERVICE_KEY`)도 없으면 0건이다.
+- 2026-11-27까지는 서버가 켜질 때 `cdn/lamp/`의 JSON(위 두 CSV와 같은 데이터)을 DB로 옮겼다. 그 파일은 지웠다. 이미 운영 중인 DB에
+  들어 있던 그 행(32,005건)은 2026-11-30 마이그레이션에서 업로드 행(`origin=upload`)이 되었고, 가로등을 다시 올리면 새 업로드가 대신한다.
+- 업로드분과 API 로 받은 행은 DB(운영 compose의 `db-data` 볼륨)에 남아 배포하거나 재시작해도 유지된다.

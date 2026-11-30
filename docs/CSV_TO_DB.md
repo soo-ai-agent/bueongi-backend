@@ -87,15 +87,15 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    A["트랜잭션 시작"] --> B["그 종류의 파일 출처 행을 지운다<br/>upload 와 예전 cdn"]
+    A["트랜잭션 시작"] --> B["그 종류의 업로드 행을 지운다<br/>origin = upload"]
     B --> C{"넘길 행에 지역 코드가 있는가"}
-    C -- "예" --> D["그 지역의 API 행을 지운다<br/>source = api:지역 코드"]
-    C -- "아니오" --> E["1,000행씩 묶어 넣는다<br/>source = upload"]
+    C -- "예" --> D["그 지역의 API 행을 지운다<br/>origin = api, api_scope = 지역 코드"]
+    C -- "아니오" --> E["1,000행씩 묶어 넣는다<br/>origin = upload"]
     D --> E
     E --> F{"같은 종류에 같은 좌표가<br/>이미 있는가"}
     F -- "예" --> G["그 줄은 넣지 않는다"]
     F -- "아니오" --> H["safety_spot 한 행이 된다"]
-    G --> I["safety_spot_slice 에<br/>넘긴 줄 수와 시각을 적는다"]
+    G --> I["safety_spot_upload 에<br/>넘긴 줄 수와 시각을 적는다"]
     H --> I
     I --> J["트랜잭션 끝"]
 ```
@@ -110,7 +110,8 @@ flowchart TD
 | `safety_spot` 열           | 넣는 값                                               |
 |----------------------------|-------------------------------------------------------|
 | `type`                     | 올린 경로의 `{type}`                                  |
-| `source`                   | `upload`                                              |
+| `origin`                   | `upload`                                              |
+| `api_scope`                | NULL(외부 API 로 받은 행만 받은 범위를 담는다)        |
 | `lat`, `lng`               | 위도, 경도 칸. 없으면 X좌표, Y좌표를 바꾼 값          |
 | `name`                     | 종류별 이름 칸. 없으면 NULL                           |
 | `address`                  | 종류별 주소 칸. 없으면 NULL                           |
@@ -119,7 +120,6 @@ flowchart TD
 | `camera_count`             | CCTV 의 `카메라대수`. 0 이하이거나 숫자가 아니면 NULL |
 | `region_code`              | 지역 코드 칸. 없으면 좌표로 찾은 값                   |
 | `geog`, `lat_e5`, `lng_e5` | DB 가 `lat`, `lng`에서 만든다(생성 열)                |
-| `from_api`                 | DB 가 `source`에서 만든다. 업로드는 `false`           |
 | `id`, `created_at`         | DB 가 붙인다                                          |
 
 칸의 값은 앞뒤 공백을 떼고 넣는다. 빈 칸은 NULL 이다.

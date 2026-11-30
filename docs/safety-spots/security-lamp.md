@@ -56,8 +56,8 @@ flowchart LR
         A2["관리자가 외부 API 받기 실행<br/>전국 또는 자치단체 하나"]
     end
     subgraph 저장
-        B1["DB safety_spot<br/>source=upload"]
-        B2["DB safety_spot<br/>source=api:자치단체 코드"]
+        B1["DB safety_spot<br/>origin=upload"]
+        B2["DB safety_spot<br/>origin=api, api_scope=자치단체 코드"]
         C["공간 질의<br/>PostGIS"]
     end
     subgraph 표시
@@ -76,9 +76,9 @@ flowchart LR
 
 - 외부 API는 관리자가 받기를 실행할 때만 부른다(`POST /api/admin/safety-spots/security_lamp/fill`). `scope`를 생략하면 전국을, 개방자치단체코드를 주면 그
   자치단체만 받는다.
-- 받은 보안등은 시설마다의 자치단체 코드로 `api:<자치단체 코드>` 조각에 넣는다. 같은 좌표(소수 5자리)의 보안등이 이미 있으면 넣지 않는다. 업로드로 들어온 것과 좌표가 같으면 걸러지고, 좌표가 조금
-  다르면 함께 남는다.
-- 업로드할 때 업로드에 든 자치단체의 API 조각을 DB에서 지운다.
+- 받은 보안등은 `origin=api`로 넣고, 시설마다의 자치단체 코드를 `api_scope`에 남긴다. 같은 좌표(소수 5자리)의 보안등이 이미
+  있으면 넣지 않는다. 업로드로 들어온 것과 좌표가 같으면 걸러지고, 좌표가 조금 다르면 함께 남는다.
+- 업로드할 때 업로드에 든 자치단체와 `api_scope`가 같은 API 행을 DB에서 지운다.
 - 2026-11-28 빈 DB 에 부천시(3860000)를 받아 9,539건 가운데 7,407건이 들어갔다. 2,132건은 좌표가 같은 중복이었다.
 - 2026-11-25 원본 3개를 합친 업로드에서 55,458행이 2.6초에 들어갔고, 전원 지역 코드가 채워졌다.
 
@@ -102,5 +102,5 @@ flowchart LR
 - 자치단체 파일 두 개처럼 지역 코드 칸이 없는 CSV는 업로드할 때 좌표로 자치단체를 찾아 붙인다(20km 안에서 가장 가까운 CCTV의 `개방자치단체코드`, 약 1km 칸마다 한 번). CCTV가 먼저 올라가
   있어야 찾을 수 있다.
 - API 키(`DATA_GO_KR_SERVICE_KEY`)가 없으면 API 채우기는 꺼지고 업로드분만 쓴다.
-- 업로드분과 API 지역 조각은 DB(운영 compose의 `db-data` 볼륨)에 남는다. 관리자 미리보기용 원본 CSV
+- 업로드분과 API 로 받은 행은 DB(운영 compose의 `db-data` 볼륨)에 남는다. 관리자 미리보기용 원본 CSV
   (`data/facility-uploads/originals/security_lamp.csv`)만 컨테이너 안 파일이라 컨테이너를 새로 만들면 사라진다.

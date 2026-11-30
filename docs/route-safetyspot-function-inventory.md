@@ -18,8 +18,7 @@ CRUD처럼 함수 하나가 한 유형만 갖는 것을 목표로 한다. 이 �
 | 계산 | 입력으로부터 수치나 판정 결과를 만든다                              | `score`, `isNight`           |
 | 변환 | 한 형태의 데이터를 다른 형태로 바꾼다(내용은 그대로)                | `toGeoPoints`                |
 | 조립 | 여러 재료를 모아 응답이나 모델 하나로 만든다                        | `assemble`, `build`          |
-| 저장 | 상태를 바꾼다(파일 쓰기, DB 조각 교체)                              | `save`, `appendNew`          |
-| 적재 | 부팅 때 디스크의 파일을 읽어 메모리에 둔다                          | `load`, `readSafePaths`      |
+| 저장 | 상태를 바꾼다(파일 쓰기, DB 행 교체)                                | `save`, `appendNew`          |
 | 흐름 | 다른 컴포넌트를 순서대로 불러 유스케이스를 완성한다(자기 판단 없음) | `RouteOptionService.find`    |
 
 한 함수에 두 유형이 겹쳐 있으면 쪼갤 후보다. 한 클래스의 공개 함수들이 서로 다른 유형이면 클래스를 나눌 후보다.
@@ -81,11 +80,14 @@ Tmap에서 경로를 받아 오는 조회 창구.
 
 Tmap이 중복해서 주는 비슷한 경로를 하나로 뭉친다.
 
-| 함수               | 공개 | 유형 | 역할                                                              |
-|--------------------|------|------|-------------------------------------------------------------------|
-| `merge(routeList)` | 공개 | 선별 | 같은 경로(`identityKey`)와 거의 같은 경로(90% 이상 겹침)를 버린다 |
+| 함수                                    | 공개   | 유형 | 역할                                                              |
+|-----------------------------------------|--------|------|-------------------------------------------------------------------|
+| `merge(routeList)`                      | 공개   | 선별 | 같은 경로(`identityKey`)와 거의 같은 경로(90% 이상 겹침)를 버린다 |
+| `isNearDuplicateOfAny(candidate, kept)` | 비공개 | 계산 | 이미 남긴 경로 중 하나라도 거의 같은지                            |
+| `isNearDuplicate(first, second)`        | 비공개 | 계산 | 두 경로가 15m 안으로 붙어 가는 길이가 짧은 쪽의 90% 이상인지      |
 
-두 단계 중복 제거가 `merge` 한 함수에 들어 있다. 예전의 `mergeNearDuplicates`, `isNearDuplicate`는 지금 없다.
+`merge` 본문의 중첩 반복 안에 있던 겹침 판정을 2026-11-30 `isNearDuplicateOfAny`, `isNearDuplicate`로 꺼냈다. 한쪽 기준으로만 재면 짧은
+경로가 긴 경로 안에 포함될 때를 놓쳐서 양쪽으로 재어 큰 값을 쓴다.
 
 `merge`는 원래 이름이 `toCandidates`(변환)였는데 실제는 두 단계 중복 제거가 주제라, 클래스 이름과 같은 `merge`로 바꿨다(2026-09-26). 후보 모델 변환은 `RouteFinder`로
 옮겼다.
@@ -94,16 +96,15 @@ Tmap이 중복해서 주는 비슷한 경로를 하나로 뭉친다.
 
 후보마다 안전 점수를 매기고 앱 표시 유형(안심, 빠름, 기본)마다 경로 하나씩 고른다.
 
-| 함수                                 | 공개     | 유형        | 역할                                                          |
-|--------------------------------------|----------|-------------|---------------------------------------------------------------|
-| `assignOneRoutePerType(candidates)`  | internal | 계산 + 선별 | 점수 계산(`SafetyScorer` 호출) 후 고르기를 아래 함수에 맡긴다 |
-| `pickIndexPerType(scoredCandidates)` | 비공개   | 선별        | 유형마다 후보 하나를 고른다                                   |
+| 함수                                         | 공개     | 유형        | 역할                                                          |
+|----------------------------------------------|----------|-------------|---------------------------------------------------------------|
+| `assignOneRoutePerType(candidates)`          | internal | 계산 + 선별 | 점수 계산(`SafetyScorer` 호출) 후 고르기를 아래 함수에 맡긴다 |
+| `pickIndexPerType(candidates)`               | 비공개   | 선별        | 아래 셋을 순서대로 불러 유형마다 후보 하나를 고른다           |
+| `pickSafe(candidates)`                       | 비공개   | 선별        | 안심: 점수 최고                                               |
+| `pickFast(candidates, safeIndex)`            | 비공개   | 선별        | 빠름: 안심을 뺀 나머지 중 시간 최단                           |
+| `pickMain(candidates, safeIndex, fastIndex)` | 비공개   | 선별        | 일반: 앞의 둘과 우회 후보를 뺀 나머지 중 점수 최고            |
 
-`pickIndexPerType`의 고르는 규칙은 다음과 같다. 동점이면 앞선 후보가 이긴다.
-
-- 안심: 점수 최고
-- 빠름: 남은 것 중 시간 최단
-- 기본: 남은 비우회 후보 중 점수 최고
+동점이면 앞선 후보가 이긴다. 2026-11-30 한 함수(38줄)에서 셋을 한꺼번에 고르던 것을 유형마다 이름 있는 함수로 나눴다.
 
 계산은 `SafetyScorer`에 맡기고 있어서 실질은 선별이다. "점수 매기기"와 "유형별 고르기"가 한 본문에 있어 고르기를 `pickIndexPerType`으로 분리했다(2026-09-26).
 
@@ -179,11 +180,9 @@ Tmap이 중복해서 주는 비슷한 경로를 하나로 뭉친다.
 | `coverageOf(paths)`                                | 공개   | 계산 | 경로 표본점 주변에 축별 자료가 있는지 판정한다                  |
 | `score(path)`                                      | 공개   | 계산 | 커버리지를 스스로 구해 아래 `score`를 부른다(편의 오버로드)     |
 | `score(path, coverage)`                            | 공개   | 계산 | 시설 수, 축별 충족도, 가중 평균, 위험 감점 순으로 점수를 낸다   |
-| `hasDataNear(item, scorePoints, spotTypesNear)`    | 비공개 | 계산 | 한 축의 자료가 표본점 주변 1km 안에 있는지                      |
-| `hasSafePathNear(scorePoints)`                     | 비공개 | 계산 | 안심귀갓길 자료가 주변에 있는지                                 |
+| `hasDataNear(item, spotTypesNear)`                 | 비공개 | 계산 | 한 축의 자료가 표본점 주변 1km 안에 있는지                      |
 | `countNearby(path)`                                | 비공개 | 조회 | 경로 30m 안의 종류별 시설 수와 100m 안의 범죄주의구간 수를 센다 |
-| `safePathOverlapRatio(path, lengthMeters)`         | 비공개 | 계산 | 안심귀갓길과 겹치는 비율(가장 많이 겹치는 한 길 기준)           |
-| `fillsOf(counts, km, safePathOverlap)`             | 비공개 | 계산 | 개수와 밀도로 축별 충족도(0~1)를 만든다                         |
+| `fillsOf(counts, km)`                              | 비공개 | 계산 | 개수와 밀도로 축별 충족도(0~1)를 만든다                         |
 | `densityAndCountFill(count, km, halfDensityPerKm)` | 비공개 | 계산 | 밀도 충족도와 개수 충족도를 반씩 섞는다                         |
 | `normalizedScore(fills, weights, coverage)`        | 비공개 | 계산 | 자료 있는 축만 가중 평균                                        |
 | `coveredWeight(weights, coverage)`                 | 비공개 | 계산 | 자료 있는 축의 가중치 합                                        |
@@ -193,9 +192,10 @@ Tmap이 중복해서 주는 비슷한 경로를 하나로 뭉친다.
 | `round2(value)`                                    | 비공개 | 계산 | 소수 둘째 자리 반올림                                           |
 | `round3(value)`                                    | 비공개 | 계산 | 소수 셋째 자리 반올림                                           |
 
-한 번만 쓰이던 비공개 `spotTypesOf(axis)`는 `SPOT_TYPES_BY_ITEM.getValue(item)`으로 합쳤다.
+한 번만 쓰이던 비공개 `spotTypesOf(axis)`는 `SPOT_TYPES_BY_ITEM.getValue(item)`으로 합쳤다. 안심귀갓길 항목과 그 함수 둘
+(`hasSafePathNear`, `safePathOverlapRatio`)은 자료가 없어 2026-11-30 지웠다.
 
-공개 함수는 계산으로 통일되어 있다. 다만 비공개 13개가 공개 3개보다 많고, 점수 공식(`fill`, `saturate`, `round` 계열), 자료 존재 판정(`hasDataNear` 계열), 시설
+공개 함수는 계산으로 통일되어 있다. 다만 비공개 11개가 공개 3개보다 많고, 점수 공식(`fill`, `saturate`, `round` 계열), 자료 존재 판정(`hasDataNear` 계열), 시설
 세기(`countNearby`)라는 세 묶음이 한 클래스에 있다.
 
 ### SafetyWeightsCatalog (`domain/safety/service/SafetyWeightsCatalog.kt`)
@@ -238,27 +238,25 @@ Tmap이 중복해서 주는 비슷한 경로를 하나로 뭉친다.
 
 읽기 창구 인터페이스. route 모듈이 보는 것은 이 인터페이스뿐이다. 같은 종류의 같은 좌표(소수 5자리)는 넣을 때 한 행만 남는다.
 
-| 멤버                                             | 유형 | 역할                                              |
-|--------------------------------------------------|------|---------------------------------------------------|
-| `findWithinRadius(types, center, radiusMeters)`  | 선별 | 중심에서 반경 안 시설(여러 종류를 한 번에)        |
-| `findTypesNear(points, radiusMeters)`            | 계산 | 여러 지점 중 어디서든 반경 안에 시설이 있는 종류  |
-| `findAlongPath(types, path, withinMeters)`       | 선별 | 경로 양옆 띠 안 시설(여러 종류를 한 번에)         |
-| `findByRegion(type, regionCode)`                 | 조회 | 한 지역의 시설                                    |
-| `findNearestWithRegion(type, center, maxMeters)` | 선별 | 지역 코드가 있는 가장 가까운 시설(없으면 null)    |
-| `countByOrigin(type)`                            | 계산 | 출처별 건수                                       |
-| `countByRegion()`                                | 계산 | 지역과 종류별 건수                                |
-| `findLastUpload(type)`                           | 조회 | 마지막 업로드 시각과 줄 수(없으면 null)           |
-| `safePaths`                                      | 조회 | 안심귀갓길 목록                                   |
-| `freshness`                                      | 조회 | 자료 생성 시점과 버전(CDN manifest가 없으면 null) |
+| 멤버                                             | 유형 | 역할                                             |
+|--------------------------------------------------|------|--------------------------------------------------|
+| `findWithinRadius(types, center, radiusMeters)`  | 선별 | 중심에서 반경 안 시설(여러 종류를 한 번에)       |
+| `findTypesNear(points, radiusMeters)`            | 계산 | 여러 지점 중 어디서든 반경 안에 시설이 있는 종류 |
+| `findAlongPath(types, path, withinMeters)`       | 선별 | 경로 양옆 띠 안 시설(여러 종류를 한 번에)        |
+| `findByRegion(type, regionCode)`                 | 조회 | 한 지역의 시설                                   |
+| `findNearestWithRegion(type, center, maxMeters)` | 선별 | 지역 코드가 있는 가장 가까운 시설(없으면 null)   |
+| `countByOrigin(type)`                            | 계산 | 출처별 건수                                      |
+| `countByRegion()`                                | 계산 | 지역과 종류별 건수                               |
+| `findLastUpload(type)`                           | 조회 | 마지막 업로드 시각과 줄 수(없으면 null)          |
 
 ### SafetySpotWriter (`common/store/SafetySpotWriter.kt`)
 
 쓰기 창구 인터페이스.
 
-| 멤버                             | 유형 | 역할                                                                  |
-|----------------------------------|------|-----------------------------------------------------------------------|
-| `replaceUpload(type, points)`    | 저장 | 그 종류의 파일 출처 행을 바꾸고, 업로드에 든 지역의 API 조각을 지운다 |
-| `appendNew(type, scope, points)` | 저장 | API로 받은 시설 중 없는 좌표만 넣고, 새로 넣은 수를 돌려준다          |
+| 멤버                             | 유형 | 역할                                                             |
+|----------------------------------|------|------------------------------------------------------------------|
+| `replaceUpload(type, points)`    | 저장 | 그 종류의 업로드 행을 바꾸고, 업로드에 든 지역의 API 행을 지운다 |
+| `appendNew(type, scope, points)` | 저장 | API로 받은 시설 중 없는 좌표만 넣고, 새로 넣은 수를 돌려준다     |
 
 쓰는 곳은 둘이다.
 
@@ -270,22 +268,21 @@ Tmap이 중복해서 주는 비슷한 경로를 하나로 뭉친다.
 두 인터페이스의 구현체. 시설 읽기는 `SafetySpotRepository`에 맡기고, 엔티티로 다루지 않는 일(묶음 넣기, 지역별 집계, 업로드 기록)만 JDBC SQL 로
 직접 한다. 업로드 교체는 지우고 넣기를 한 트랜잭션으로 묶는다.
 
-| 함수                                    | 공개           | 유형 | 역할                                                    |
-|-----------------------------------------|----------------|------|---------------------------------------------------------|
-| `findWithinRadius`, `findAlongPath`     | 공개(override) | 선별 | 좌표를 WKT로 바꿔 `findNear`에 넘긴다                   |
-| `findTypesNear`                         | 공개(override) | 계산 | 지점들을 MULTIPOINT 로 묶어 근처에 있는 종류를 묻는다   |
-| `findByRegion`, `findNearestWithRegion` | 공개(override) | 조회 | 지역 질의, 가장 가까운 시설 질의                        |
-| `countByOrigin`, `countByRegion`        | 공개(override) | 계산 | 출처별, 지역별 건수 질의                                |
-| `findLastUpload(type)`                  | 공개(override) | 조회 | `safety_spot_slice`의 업로드 기록                       |
-| `replaceUpload(type, points)`           | 공개(override) | 저장 | 파일 출처 행 교체                                       |
-| `appendNew(type, scope, points)`        | 공개(override) | 저장 | `api:<scope>` 조각에 새 좌표만 추가                     |
-| `findNear(types, wkt, meters)`          | 비공개         | 선별 | 도형에서 거리 안 시설 질의. 요청한 종류 순으로 돌려준다 |
-| `insertPoints(type, source, points)`    | 비공개         | 저장 | 묶음으로 넣는다. 겹치는 좌표는 DB 가 거른다             |
-| `insertParams(type, source, point)`     | 비공개         | 변환 | 시설 하나를 SQL 파라미터로                              |
-| `saveUploadRecord(type, rowCount)`      | 비공개         | 저장 | 업로드 시각과 줄 수 기록                                |
-| `pointWkt`, `pathWkt`                   | companion      | 변환 | 좌표와 경로를 WKT로                                     |
+| 함수                                           | 공개           | 유형 | 역할                                                    |
+|------------------------------------------------|----------------|------|---------------------------------------------------------|
+| `findWithinRadius`, `findAlongPath`            | 공개(override) | 선별 | 좌표를 WKT로 바꿔 `findNear`에 넘긴다                   |
+| `findTypesNear`                                | 공개(override) | 계산 | 지점들을 MULTIPOINT 로 묶어 근처에 있는 종류를 묻는다   |
+| `findByRegion`, `findNearestWithRegion`        | 공개(override) | 조회 | 지역 질의, 가장 가까운 시설 질의                        |
+| `countByOrigin`, `countByRegion`               | 공개(override) | 계산 | 출처별, 지역별 건수 질의                                |
+| `findLastUpload(type)`                         | 공개(override) | 조회 | `safety_spot_upload`의 업로드 기록                      |
+| `replaceUpload(type, points)`                  | 공개(override) | 저장 | 업로드 행(`origin = upload`) 교체                       |
+| `appendNew(type, scope, points)`               | 공개(override) | 저장 | 새 좌표만 `origin = api`, `api_scope = scope`로 추가    |
+| `findNear(types, wkt, meters)`                 | 비공개         | 선별 | 도형에서 거리 안 시설 질의. 요청한 종류 순으로 돌려준다 |
+| `insertPoints(type, origin, apiScope, points)` | 비공개         | 저장 | 묶음으로 넣는다. 겹치는 좌표는 DB 가 거른다             |
+| `insertParams(type, origin, apiScope, point)`  | 비공개         | 변환 | 시설 하나를 SQL 파라미터로                              |
+| `saveUploadRecord(type, rowCount)`             | 비공개         | 저장 | 업로드 시각과 줄 수 기록                                |
+| `pointWkt`, `pathWkt`                          | companion      | 변환 | 좌표와 경로를 WKT로                                     |
 
-`safePaths`와 `freshness`는 `SafetySpotCdnFiles`의 값을 그대로 내준다.
 
 ### SafetySpotRepository (`postgis/store/SafetySpotRepository.kt`)
 
@@ -297,7 +294,7 @@ Tmap이 중복해서 주는 비슷한 경로를 하나로 뭉친다.
 | `findTypesNear(wkt, meters)`               | 계산 | 도형에서 거리 안에 시설이 있는 종류 |
 | `findByRegion(type, regionCode)`           | 조회 | 한 지역의 시설                      |
 | `findNearestWithRegion(type, wkt, meters)` | 선별 | 지역 코드가 있는 가장 가까운 시설   |
-| `countByOrigin(type, fromApi)`             | 계산 | 파일 출처 또는 API 출처 행 수       |
+| `countByOrigin(type, origin)`              | 계산 | 업로드 행 또는 API 행 수            |
 | `countByType(type)`                        | 계산 | 한 종류의 행 수                     |
 
 종류 칸의 와이어 값(`emergency_bell` 등)과 enum 사이 변환은 `SafetySpotTypeConverter`가 한다.
@@ -314,20 +311,6 @@ Tmap이 중복해서 주는 비슷한 경로를 하나로 뭉친다.
 | `fillMapper(type)`  | 비공개 | 변환 | 결과 행을 `SafetySpotFill`로              |
 
 다음 쪽으로 넘기는 계산은 모델(`postgis/model/SafetySpotFill.kt`의 `start`, `afterPage`)이 갖는다.
-
-### SafetySpotCdnFiles (`file/store/SafetySpotCdnFiles.kt`)
-
-CDN 디렉터리가 있으면 그 파일을 읽어 메모리에 둔다. 저장소와 이미지에는 지금 그 디렉터리가 없다.
-
-| 함수                    | 공개                 | 유형 | 역할                                              |
-|-------------------------|----------------------|------|---------------------------------------------------|
-| `load()`                | 공개(@PostConstruct) | 적재 | 디렉터리를 찾아 시설, 안심귀갓길, 신선도를 읽는다 |
-| `readSafePaths(dir)`    | 비공개               | 적재 | 안심귀갓길 JSON을 읽는다                          |
-| `readFreshness(dir)`    | 비공개               | 적재 | `manifest.json`에서 신선도를 읽는다               |
-| `resolveDataDir()`      | 비공개               | 조회 | 후보 경로 중 실제 존재하는 디렉터리 찾기          |
-| `parseCollection(file)` | 비공개               | 변환 | JSON 파일을 DTO로(실패 시 null)                   |
-
-읽은 값은 `safePaths`, `freshness` 프로퍼티로 내준다.
 
 ### SafetySpotUploadStore (`file/store/SafetySpotUploadStore.kt`)
 
@@ -383,14 +366,15 @@ CDN 디렉터리가 있으면 그 파일을 읽어 메모리에 둔다. 저장�
 판정마다 근거는 다음과 같다.
 
 - `RouteFinder.findSafer`: 한도 계산은 비공개 `maxDetourDistanceMeters`로 분리했다. 한도 거르기 자체는 "쓸 만한 우회 경로 조회"라는 주제의 일부라 함수는 유지한다.
-- `RouteCandidateMerger.merge`: `toCandidates`를 `merge`로 바꿔 클래스 이름(Merger)이 말하는 주제와 맞췄다.
-- `RouteTypeAssigner.assignOneRoutePerType`: 유형별 고르기를 비공개 `pickIndexPerType`으로 분리했다.
+- `RouteCandidateMerger.merge`: `toCandidates`를 `merge`로 바꿔 클래스 이름(Merger)이 말하는 주제와 맞췄다. 겹침 판정은 비공개
+  `isNearDuplicate`로 꺼냈다.
+- `RouteTypeAssigner.assignOneRoutePerType`: 유형별 고르기를 비공개 `pickIndexPerType`으로 분리하고, 그 안을 `pickSafe`, `pickFast`,
+  `pickMain`으로 다시 나눴다.
 - `SafetySpotWaypointPlanner.cluster`: `clusterSafetySpots`를 거쳐 `cluster`로 바꿨다. 클래스도 `SafeWaypointFinder`에서
   `SafetySpotWaypointPlanner`로 바꿨다.
 - `SafetySpotWaypointPlanner.pick`: 비공개 `filterMiddleClusters`와 `buildPlans`로 분리했다. combo 낱말은 plan으로 통일했다.
 - `SafetyScorer`: 공개 함수 유형은 계산 하나로 통일돼 있고, 나눠도 쓰는 곳이 이 클래스뿐이라 지금은 얻는 게 없다. 세기(`countNearby`)를 다른 곳이 또 쓰게 되면 그때 분리한다.
-- `PostgisSafetySpotStore`: 읽기와 쓰기 두 창구를 한 클래스가 구현한다. 둘 다 같은 테이블과 조각 규칙을 써서 나누면 SQL과 좌표 중복 규칙이 두 파일로 갈린다. CDN 파일 읽기는
-  `SafetySpotCdnFiles`로 빠져 있다.
+- `PostgisSafetySpotStore`: 읽기와 쓰기 두 창구를 한 클래스가 구현한다. 둘 다 같은 테이블과 출처 규칙을 써서 나누면 SQL과 좌표 중복 규칙이 두 파일로 갈린다.
 - `SafetyWeightsCatalog.isNight`: 일출, 일몰 경계 판정 자체가 테스트로 검증할 규칙이라 공개로 둔다. 비공개로 내리고 `weightsAt` 결과로 우회 검증하면 테스트가 더 흐려진다.
 
 반대로 유형이 하나로 깔끔한 것은 다음과 같다.
@@ -400,4 +384,3 @@ CDN 디렉터리가 있으면 그 파일을 읽어 메모리에 둔다. 저장�
 - `RouteOptionAssembler`(조립)
 - `RouteMarkerBuilder`(조립)
 - `SafetySpotUploadStore`, `SafetySpotFillStore`(저장과 조회 짝)
-- `SafetySpotCdnFiles`(적재)

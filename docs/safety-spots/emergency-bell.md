@@ -55,7 +55,7 @@ flowchart LR
         A["관리자가 CSV 업로드<br/>.gz 그대로 가능"]
     end
     subgraph 저장
-        B["업로드 규격으로 행 판정"] --> D["DB safety_spot<br/>source=upload"]
+        B["업로드 규격으로 행 판정"] --> D["DB safety_spot<br/>origin=upload"]
     end
     subgraph 표시
         E1["안전 점수<br/>경로 30m 안 비상벨 수"]
@@ -70,7 +70,7 @@ flowchart LR
     D --> E4
 ```
 
-- 업로드하면 DB의 비상벨 `upload` 조각을 한 트랜잭션으로 바로 바꾼다. 재시작해도 DB에 남는다.
+- 업로드하면 DB의 비상벨 업로드 행(`origin=upload`)을 한 트랜잭션으로 바로 바꾼다. 재시작해도 DB에 남는다.
 - 2026-11-25 실제 원본 업로드에서 88,621행이 3.6초에 들어갔다.
 
 ## 읽는 규칙
