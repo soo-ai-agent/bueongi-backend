@@ -17,7 +17,7 @@ class RouteTypeAssigner(
         if (candidates.isEmpty()) {
             return emptyList()
         }
-        val coverage: SafetyDataCoverage = scorer.coverageOf(candidates.map { it.path })
+        val coverage: SafetyDataCoverage = scorer.findCoverage(candidates.map { it.path })
         val scoredCandidates: List<ScoredCandidate> = candidates.map { ScoredCandidate(it, scorer.score(it.path, coverage)) }
 
         val picks: Map<Int, RouteType> = pickIndexPerType(scoredCandidates)

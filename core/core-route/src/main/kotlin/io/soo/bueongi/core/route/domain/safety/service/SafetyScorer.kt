@@ -1,4 +1,5 @@
 package io.soo.bueongi.core.route.domain.safety.service
+
 import io.soo.bueongi.core.enums.SafetySpotType
 import io.soo.bueongi.core.route.domain.safety.model.SafetyDataCoverage
 import io.soo.bueongi.core.route.domain.safety.model.SafetyItem
@@ -14,20 +15,25 @@ import io.soo.bueongi.storage.db.core.safetyspot.common.store.SafetySpotSource
 import io.soo.bueongi.support.util.zonedAt
 import org.springframework.stereotype.Component
 import java.time.Clock
-import kotlin.math.max
-import kotlin.math.min
-import kotlin.math.roundToInt
 
+// 경로의 안전 점수를 매긴다. 경로 근처 시설을 시설 저장소에서 읽어 세고, 점수 계산은 SafetyScoreCalculator 에 맡긴다.
 @Component
 class SafetyScorer(
     private val safetySpots: SafetySpotSource,
     private val weightsCatalog: SafetyWeightsCatalog = SafetyWeightsCatalog(),
     private val clock: Clock = Clock.systemUTC(),
 ) {
-    fun coverageOf(paths: List<List<GeoPoint>>): SafetyDataCoverage {
-        val scorePoints: List<GeoPoint> = paths.flatMap { it.pickPointsAlong(SCORE_POINT_SPACING_METERS, MAX_SCORE_POINTS) }
+    private val calculator: SafetyScoreCalculator = SafetyScoreCalculator()
+
+    // 경로들 주변에 자료가 실린 점수 항목. 자료가 아예 없는 항목은 점수에서 빼야 0점으로 깎이지 않는다.
+    // 후보 경로를 같은 기준으로 비교하려고 후보 전체에 대해 한 번 구한다.
+    fun findCoverage(paths: List<List<GeoPoint>>): SafetyDataCoverage {
+        val scorePoints: ArrayList<GeoPoint> = ArrayList()
+        for (path in paths) {
+            scorePoints.addAll(path.pickPointsAlong(SCORE_POINT_SPACING_METERS, MAX_SCORE_POINTS))
+        }
         val spotTypesNear: Set<SafetySpotType> = safetySpots.findTypesNear(scorePoints, DATA_PRESENCE_RADIUS_METERS)
-        val covered: MutableSet<SafetyItem> = LinkedHashSet()
+        val covered: LinkedHashSet<SafetyItem> = LinkedHashSet()
         for (item in SafetyItem.entries) {
             if (hasDataNear(item, spotTypesNear)) {
                 covered.add(item)
@@ -37,44 +43,19 @@ class SafetyScorer(
     }
 
     fun score(path: List<GeoPoint>): SafetyScore {
-        val coverage: SafetyDataCoverage = coverageOf(listOf(path))
+        val coverage: SafetyDataCoverage = findCoverage(listOf(path))
         return score(path, coverage)
     }
 
     fun score(path: List<GeoPoint>, coverage: SafetyDataCoverage): SafetyScore {
-        val lengthMeters: Double = path.pathLengthMeters()
-        val routeKm: Double = lengthMeters / 1000.0
-        var km: Double = MIN_DIVISOR_KM
-        if (routeKm > 0) {
-            km = routeKm
-        }
-
-        val counts: SafetySpotCounts = countNearby(path)
+        val routeKm: Double = path.pathLengthMeters() / 1000.0
+        val km: Double = divisorKm(routeKm)
+        val counts: SafetySpotCounts = countAlong(path)
         val weights: SafetyWeights = weightsCatalog.weightsAt(zonedAt(clock.millis()))
-        val fills: Map<SafetyItem, Double> = fillsOf(counts, km)
-        val normalized: Double? = normalizedScore(fills, weights, coverage)
-        var score: Int? = null
-        if (normalized != null) {
-            val penalized: Double = applyRiskPenalty(normalized, counts.crimeProneArea, km)
-            score = (penalized * 100).roundToInt()
-        }
 
-        return SafetyScore(
-            score = score,
-            scoreDetail =
-                SafetyScoreDetail(
-                    routeKm = round3(routeKm),
-                    cctvDensity = round2(counts.cctv / km),
-                    lampDensity = round2(counts.lamp / km),
-                    bellDensity = round2(counts.bell / km),
-                    safehouseCount = counts.safehouse,
-                    policeCount = counts.police,
-                    crimeProneAreaCount = counts.crimeProneArea,
-                    scoredItems = coverage.covered.map { it.wireName },
-                    unscoredItems = coverage.missing.map { it.wireName },
-                    scoredItemRatio = round3(coveredWeight(weights, coverage)),
-                ),
-        )
+        val score: Int? = calculator.calculate(counts, km, weights, coverage)
+        val detail: SafetyScoreDetail = SafetyScoreDetail.from(routeKm, km, counts, coverage, weights)
+        return SafetyScore(score = score, scoreDetail = detail)
     }
 
     private fun hasDataNear(item: SafetyItem, spotTypesNear: Set<SafetySpotType>): Boolean {
@@ -86,18 +67,21 @@ class SafetyScorer(
         return false
     }
 
-    private fun countNearby(path: List<GeoPoint>): SafetySpotCounts {
+    // 범죄주의구간은 구간이라 다른 시설보다 넓게(100m) 본다.
+    private fun countAlong(path: List<GeoPoint>): SafetySpotCounts {
         val spots: List<SafetySpotPoint> = safetySpots.findAlongPath(COUNTED_SPOT_TYPES, path, DEFAULT_CORRIDOR_METERS)
-        val countByType: Map<SafetySpotType, Int> = spots.groupingBy { it.type }.eachCount()
-        val riskSpots: List<SafetySpotPoint> =
-            safetySpots.findAlongPath(
-                listOf(SafetySpotType.CRIME_PRONE_AREA),
-                path,
-                RISK_CORRIDOR_METERS,
-            )
+        val riskTypes: List<SafetySpotType> = listOf(SafetySpotType.CRIME_PRONE_AREA)
+        val riskSpots: List<SafetySpotPoint> = safetySpots.findAlongPath(riskTypes, path, RISK_CORRIDOR_METERS)
+
+        val countByType: HashMap<SafetySpotType, Int> = HashMap()
+        for (spot in spots) {
+            countByType[spot.type] = (countByType[spot.type] ?: 0) + 1
+        }
+        val streetLamps: Int = countByType[SafetySpotType.STREET_LAMP] ?: 0
+        val securityLamps: Int = countByType[SafetySpotType.SECURITY_LAMP] ?: 0
         return SafetySpotCounts(
             cctv = countByType[SafetySpotType.CCTV] ?: 0,
-            lamp = (countByType[SafetySpotType.STREET_LAMP] ?: 0) + (countByType[SafetySpotType.SECURITY_LAMP] ?: 0),
+            lamp = streetLamps + securityLamps,
             bell = countByType[SafetySpotType.BELL] ?: 0,
             safehouse = countByType[SafetySpotType.SAFEHOUSE] ?: 0,
             police = countByType[SafetySpotType.POLICE] ?: 0,
@@ -105,76 +89,12 @@ class SafetyScorer(
         )
     }
 
-    private fun fillsOf(counts: SafetySpotCounts, km: Double): Map<SafetyItem, Double> {
-        return mapOf(
-            SafetyItem.CCTV to densityAndCountFill(counts.cctv, km, HALF_CCTV_PER_KM),
-            SafetyItem.LAMP to densityAndCountFill(counts.lamp, km, HALF_LAMP_PER_KM),
-            SafetyItem.BELL to densityAndCountFill(counts.bell, km, HALF_BELL_PER_KM),
-            SafetyItem.SAFEHOUSE to fill(counts.safehouse.toDouble(), HALF_SAFEHOUSE_COUNT),
-            SafetyItem.POLICE to fill(counts.police.toDouble(), HALF_POLICE_COUNT),
-        )
-    }
-
-    // 밀도만 보면 시설을 더 많이 지나는 긴 경로가 밀도 희석으로 점수를 못 받는다 — 밀도 채움과 개수 채움을 반씩 섞는다.
-    private fun densityAndCountFill(count: Int, km: Double, halfDensityPerKm: Double): Double {
-        val densityFill: Double = fill(count / km, halfDensityPerKm)
-        val countFill: Double = fill(count.toDouble(), halfDensityPerKm * HALF_COUNT_ROUTE_KM)
-        return (densityFill + countFill) / 2
-    }
-
-    private fun normalizedScore(fills: Map<SafetyItem, Double>, weights: SafetyWeights, coverage: SafetyDataCoverage): Double? {
-        val totalWeight: Double = coveredWeight(weights, coverage)
-        if (totalWeight <= 0) {
-            return null
+    // 출발지와 도착지가 같아 길이가 0 인 경로도 밀도를 나눌 수 있게 아주 작은 길이로 나눈다.
+    private fun divisorKm(routeKm: Double): Double {
+        if (routeKm > 0) {
+            return routeKm
         }
-        var weighted: Double = 0.0
-        for (item in SafetyItem.entries) {
-            if (!coverage.has(item)) {
-                continue
-            }
-            weighted += weights.byItem.getValue(item) * fills.getValue(item)
-        }
-        return weighted / totalWeight
-    }
-
-    private fun coveredWeight(weights: SafetyWeights, coverage: SafetyDataCoverage): Double {
-        var total: Double = 0.0
-        for (item in SafetyItem.entries) {
-            if (coverage.has(item)) {
-                total += weights.byItem.getValue(item)
-            }
-        }
-        return total
-    }
-
-    private fun applyRiskPenalty(normalized: Double, riskCount: Int, km: Double): Double {
-        if (riskCount <= 0) {
-            return normalized
-        }
-        val penalty: Double = MAX_RISK_PENALTY * saturate(riskCount / km, SAT_RISK_PER_KM)
-        return max(0.0, normalized - penalty)
-    }
-
-    private fun fill(value: Double, halfPoint: Double): Double {
-        if (value <= 0 || halfPoint <= 0) {
-            return 0.0
-        }
-        return value / (value + halfPoint)
-    }
-
-    private fun saturate(value: Double, saturationCeiling: Double): Double {
-        if (saturationCeiling <= 0) {
-            return 0.0
-        }
-        return max(0.0, min(1.0, value / saturationCeiling))
-    }
-
-    private fun round2(value: Double): Double {
-        return (value * 100).roundToInt() / 100.0
-    }
-
-    private fun round3(value: Double): Double {
-        return (value * 1000).roundToInt() / 1000.0
+        return MIN_DIVISOR_KM
     }
 
     companion object {
@@ -187,27 +107,9 @@ class SafetyScorer(
 
         const val MAX_SCORE_POINTS: Int = 40
 
-        private const val MIN_DIVISOR_KM: Double = 0.001
-
-        // 아래 세 값은 실측(2026-08-24, 전국 무작위 1.5km 구간 300개) 비영 밀도 중앙값이다.
-        const val HALF_CCTV_PER_KM: Double = 2.7
-
-        const val HALF_LAMP_PER_KM: Double = 6.0
-
-        const val HALF_BELL_PER_KM: Double = 1.3
-
-        // 개수 반포화점 = 밀도 반포화점 × 실측 구간 길이 — 밀도와 같은 실측(1.5km 구간 300개)에서 파생한 값이다.
-        const val HALF_COUNT_ROUTE_KM: Double = 1.5
-
-        const val HALF_SAFEHOUSE_COUNT: Double = 1.0
-
-        const val HALF_POLICE_COUNT: Double = 1.0
-
         const val RISK_CORRIDOR_METERS: Double = 100.0
 
-        const val SAT_RISK_PER_KM: Double = 2.0
-
-        const val MAX_RISK_PENALTY: Double = 0.20
+        private const val MIN_DIVISOR_KM: Double = 0.001
 
         private val COUNTED_SPOT_TYPES: List<SafetySpotType> =
             listOf(

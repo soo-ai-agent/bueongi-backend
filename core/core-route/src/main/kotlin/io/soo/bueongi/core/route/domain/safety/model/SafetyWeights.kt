@@ -18,4 +18,15 @@ data class SafetyWeights(
 
     val sum: Double
         get() = byItem.values.sum()
+
+    // 자료가 있어 점수에 넣는 항목의 가중치 합. 항목 순서대로 더해 계산 결과가 늘 같다.
+    fun coveredSum(coverage: SafetyDataCoverage): Double {
+        var total: Double = 0.0
+        for (item in SafetyItem.entries) {
+            if (coverage.has(item)) {
+                total += byItem.getValue(item)
+            }
+        }
+        return total
+    }
 }

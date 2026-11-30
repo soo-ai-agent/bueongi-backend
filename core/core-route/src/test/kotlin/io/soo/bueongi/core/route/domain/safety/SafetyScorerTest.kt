@@ -3,6 +3,7 @@ package io.soo.bueongi.core.route.domain.safety
 import io.soo.bueongi.core.enums.SafetySpotType
 import io.soo.bueongi.core.route.domain.safety.model.SafetyDataCoverage
 import io.soo.bueongi.core.route.domain.safety.model.SafetyItem
+import io.soo.bueongi.core.route.domain.safety.service.SafetyScoreCalculator
 import io.soo.bueongi.core.route.domain.safety.service.SafetyScorer
 import io.soo.bueongi.core.route.domain.safety.service.SafetyWeightsCatalog
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.GeoPoint
@@ -200,8 +201,8 @@ class SafetyScorerTest {
         val source = fullyCovered(SafetySpotType.CCTV to denseSpots())
         val farAway = listOf(GeoPoint(36.0, 128.0), GeoPoint(36.0, 128.01))
 
-        val together: SafetyDataCoverage = scorer(source, NIGHT).coverageOf(listOf(path, farAway))
-        val alone: SafetyDataCoverage = scorer(source, NIGHT).coverageOf(listOf(farAway))
+        val together: SafetyDataCoverage = scorer(source, NIGHT).findCoverage(listOf(path, farAway))
+        val alone: SafetyDataCoverage = scorer(source, NIGHT).findCoverage(listOf(farAway))
 
         assertThat(together.covered).describedAs("한 후보라도 닿으면 자료 있음").isNotEmpty()
         assertThat(alone.covered).describedAs("혼자였다면 자료 없음이 됐을 후보").isEmpty()
@@ -328,7 +329,7 @@ class SafetyScorerTest {
 
         const val PATH_LNG_SPAN: Double = 0.01
 
-        // 경도 0.017도 ≈ 1.5km (위도 37.5 기준) — SafetyScorer.HALF_COUNT_ROUTE_KM 과 같은 길이.
+        // 경도 0.017도 ≈ 1.5km (위도 37.5 기준) — SafetyScoreCalculator.HALF_COUNT_ROUTE_KM 과 같은 길이.
         const val HALF_PATH_LNG_SPAN: Double = 0.017
         const val HALF_PATH_KM: Double = 1.5
 
@@ -339,8 +340,8 @@ class SafetyScorerTest {
 
         const val NIGHT_CCTV_WEIGHT: Double = 14.0 / 72
 
-        const val HALF_CCTV_PER_KM: Double = SafetyScorer.HALF_CCTV_PER_KM
-        const val HALF_LAMP_PER_KM: Double = SafetyScorer.HALF_LAMP_PER_KM
+        const val HALF_CCTV_PER_KM: Double = SafetyScoreCalculator.HALF_CCTV_PER_KM
+        const val HALF_LAMP_PER_KM: Double = SafetyScoreCalculator.HALF_LAMP_PER_KM
 
         val WEIGHTED_TYPES: List<SafetySpotType> =
             listOf(

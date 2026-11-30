@@ -173,30 +173,37 @@ Tmap이 중복해서 주는 비슷한 경로를 하나로 뭉친다.
 
 ### SafetyScorer (`domain/safety/service/SafetyScorer.kt`)
 
-경로 하나의 안전 점수를 계산한다. 이 모듈에서 가장 큰 클래스(비공개 함수 15개)다.
+경로 하나의 안전 점수를 매긴다. 경로 근처 시설을 시설 저장소에서 읽어 세고, 계산은 `SafetyScoreCalculator`에, 응답 칸 조립은
+`SafetyScoreDetail.from`에 맡긴다.
 
-| 함수                                               | 공개   | 유형 | 역할                                                            |
-|----------------------------------------------------|--------|------|-----------------------------------------------------------------|
-| `coverageOf(paths)`                                | 공개   | 계산 | 경로 표본점 주변에 축별 자료가 있는지 판정한다                  |
-| `score(path)`                                      | 공개   | 계산 | 커버리지를 스스로 구해 아래 `score`를 부른다(편의 오버로드)     |
-| `score(path, coverage)`                            | 공개   | 계산 | 시설 수, 축별 충족도, 가중 평균, 위험 감점 순으로 점수를 낸다   |
-| `hasDataNear(item, spotTypesNear)`                 | 비공개 | 계산 | 한 축의 자료가 표본점 주변 1km 안에 있는지                      |
-| `countNearby(path)`                                | 비공개 | 조회 | 경로 30m 안의 종류별 시설 수와 100m 안의 범죄주의구간 수를 센다 |
-| `fillsOf(counts, km)`                              | 비공개 | 계산 | 개수와 밀도로 축별 충족도(0~1)를 만든다                         |
-| `densityAndCountFill(count, km, halfDensityPerKm)` | 비공개 | 계산 | 밀도 충족도와 개수 충족도를 반씩 섞는다                         |
-| `normalizedScore(fills, weights, coverage)`        | 비공개 | 계산 | 자료 있는 축만 가중 평균                                        |
-| `coveredWeight(weights, coverage)`                 | 비공개 | 계산 | 자료 있는 축의 가중치 합                                        |
-| `applyRiskPenalty(normalized, riskCount, km)`      | 비공개 | 계산 | 범죄주의구간 밀도만큼 감점(최대 0.20)                           |
-| `fill(value, halfPoint)`                           | 비공개 | 계산 | 포화 곡선 `v/(v+half)`                                          |
-| `saturate(value, saturationCeiling)`               | 비공개 | 계산 | 0~1로 자르는 비율                                               |
-| `round2(value)`                                    | 비공개 | 계산 | 소수 둘째 자리 반올림                                           |
-| `round3(value)`                                    | 비공개 | 계산 | 소수 셋째 자리 반올림                                           |
+| 함수                               | 공개   | 유형 | 역할                                                            |
+|------------------------------------|--------|------|-----------------------------------------------------------------|
+| `findCoverage(paths)`              | 공개   | 조회 | 경로 표본점 주변 1km 에 자료가 실린 점수 항목                   |
+| `score(path)`                      | 공개   | 계산 | 커버리지를 스스로 구해 아래 `score`를 부른다(편의 오버로드)     |
+| `score(path, coverage)`            | 공개   | 계산 | 시설 세기, 가중치 고르기, 계산, 응답 칸 조립을 차례로 부른다    |
+| `hasDataNear(item, spotTypesNear)` | 비공개 | 계산 | 한 항목의 자료가 표본점 주변에 있는지                           |
+| `countAlong(path)`                 | 비공개 | 조회 | 경로 30m 안의 종류별 시설 수와 100m 안의 범죄주의구간 수를 센다 |
+| `divisorKm(routeKm)`               | 비공개 | 계산 | 길이 0 인 경로도 밀도를 나눌 수 있는 길이                       |
 
-한 번만 쓰이던 비공개 `spotTypesOf(axis)`는 `SPOT_TYPES_BY_ITEM.getValue(item)`으로 합쳤다. 안심귀갓길 항목과 그 함수 둘
-(`hasSafePathNear`, `safePathOverlapRatio`)은 자료가 없어 2026-11-30 지웠다.
+### SafetyScoreCalculator (`domain/safety/service/SafetyScoreCalculator.kt`)
 
-공개 함수는 계산으로 통일되어 있다. 다만 비공개 11개가 공개 3개보다 많고, 점수 공식(`fill`, `saturate`, `round` 계열), 자료 존재 판정(`hasDataNear` 계열), 시설
-세기(`countNearby`)라는 세 묶음이 한 클래스에 있다.
+시설 수로 점수(0~100)를 계산하는 순수 계산이다. 시설 저장소를 모른다. 반포화점과 감점 상수도 여기 있다.
+
+| 함수                                               | 공개   | 유형 | 역할                                               |
+|----------------------------------------------------|--------|------|----------------------------------------------------|
+| `calculate(counts, km, weights, coverage)`         | 공개   | 계산 | 가중 평균 후 위험 감점. 점수 낼 항목이 없으면 null |
+| `fillsOf(counts, km)`                              | 비공개 | 계산 | 개수와 밀도로 항목별 채움 정도(0~1)                |
+| `densityAndCountFill(count, km, halfDensityPerKm)` | 비공개 | 계산 | 밀도 채움과 개수 채움을 반씩 섞는다                |
+| `weightedSum(fills, weights, coverage)`            | 비공개 | 계산 | 자료 있는 항목의 가중합                            |
+| `applyRiskPenalty(normalized, riskCount, km)`      | 비공개 | 계산 | 범죄주의구간 밀도만큼 감점(최대 0.20)              |
+| `fill(value, halfPoint)`                           | 비공개 | 계산 | 포화 곡선 `v/(v+half)`                             |
+| `saturate(value, saturationCeiling)`               | 비공개 | 계산 | 0~1로 자르는 비율                                  |
+
+자료 있는 항목의 가중치 합은 `SafetyWeights.coveredSum(coverage)`가, 소수 반올림과 항목 이름 목록은 `SafetyScoreDetail.from`이 갖는다.
+
+2026-11-30 에 셋으로 나눴다. 전에는 한 클래스(231줄)에 시설 조회, 점수 공식, 반올림과 응답 조립이 함께 있었고 비공개 11개 중 9개가
+시설 저장소를 쓰지 않는 계산이었다. 한 번만 쓰이던 비공개 `spotTypesOf(axis)`는 `SPOT_TYPES_BY_ITEM.getValue(item)`으로 합쳤다.
+안심귀갓길 항목과 그 함수 둘(`hasSafePathNear`, `safePathOverlapRatio`)은 자료가 없어 2026-11-30 지웠다.
 
 ### SafetyWeightsCatalog (`domain/safety/service/SafetyWeightsCatalog.kt`)
 
