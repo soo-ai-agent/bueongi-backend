@@ -11,7 +11,7 @@ import io.soo.bueongi.core.safetyspot.domain.safehouse.service.ChildSafeHouseFil
 import io.soo.bueongi.core.safetyspot.domain.securitylamp.service.SecurityLampFillService
 import io.soo.bueongi.core.safetyspot.domain.streetlamp.service.StreetLampFillService
 import io.soo.bueongi.storage.db.core.safetyspot.postgis.model.SafetySpotFill
-import io.soo.bueongi.storage.db.core.safetyspot.postgis.store.SafetySpotFillStore
+import io.soo.bueongi.storage.db.core.safetyspot.postgis.store.SafetySpotFillRepository
 import org.springframework.stereotype.Service
 import java.time.Clock
 
@@ -21,7 +21,7 @@ class SafetySpotFillService(
     private val policeFill: PoliceFillService,
     private val securityLampFill: SecurityLampFillService,
     private val childSafeHouseFill: ChildSafeHouseFillService,
-    private val fillStore: SafetySpotFillStore,
+    private val fills: SafetySpotFillRepository,
     private val clock: Clock,
 ) {
     // 외부 API 를 maxCalls 번까지만 부른다. 한 쪽을 받을 때마다 위치를 저장해, 도중에 실패해도 다음 실행이 그다음 쪽부터 잇는다.
@@ -39,7 +39,7 @@ class SafetySpotFillService(
             received += page.received
             saved += page.saved
             fill = fill.afterPage(page.received, page.saved, page.totalPages, page.last, clock.instant())
-            fillStore.save(fill)
+            fills.save(fill)
         }
         return SafetySpotFillResponse.from(fill, calls, received, saved)
     }
@@ -57,7 +57,7 @@ class SafetySpotFillService(
         if (restart) {
             return SafetySpotFill.start(type, scope, clock.instant())
         }
-        return fillStore.find(type, scope) ?: SafetySpotFill.start(type, scope, clock.instant())
+        return fills.findByTypeCodeAndScope(type.code, scope) ?: SafetySpotFill.start(type, scope, clock.instant())
     }
 
     private fun fillPage(type: SafetySpotType, scope: String, pageNo: Int): FillPage {
@@ -78,7 +78,8 @@ class SafetySpotFillService(
     }
 
     private fun statusOf(type: SafetySpotType, enabled: Boolean): SafetySpotFillStatusResponse {
-        return SafetySpotFillStatusResponse.from(type, enabled, type in NATIONWIDE_ONLY, fillStore.findByType(type))
+        val typeFills: List<SafetySpotFill> = fills.findByTypeCodeOrderByUpdatedAtDesc(type.code)
+        return SafetySpotFillStatusResponse.from(type, enabled, type in NATIONWIDE_ONLY, typeFills)
     }
 
     private companion object {

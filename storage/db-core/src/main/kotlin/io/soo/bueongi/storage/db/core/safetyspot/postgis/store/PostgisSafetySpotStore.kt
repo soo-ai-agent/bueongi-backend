@@ -3,32 +3,33 @@ package io.soo.bueongi.storage.db.core.safetyspot.postgis.store
 import io.soo.bueongi.core.enums.SafetySpotType
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.GeoPoint
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.RegionTypeCount
+import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotOrigin
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotOriginCount
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotRefreshRecord
 import io.soo.bueongi.storage.db.core.safetyspot.common.store.SafetySpotSource
 import io.soo.bueongi.storage.db.core.safetyspot.common.store.SafetySpotWriter
+import io.soo.bueongi.storage.db.core.safetyspot.postgis.model.SafetySpotCoordKey
+import io.soo.bueongi.storage.db.core.safetyspot.postgis.model.SafetySpotUploadRecord
 import io.soo.bueongi.support.util.KOREA_MAX_LAT
 import io.soo.bueongi.support.util.KOREA_MAX_LNG
 import io.soo.bueongi.support.util.KOREA_MIN_LAT
 import io.soo.bueongi.support.util.KOREA_MIN_LNG
+import jakarta.persistence.EntityManager
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
-import org.springframework.jdbc.core.namedparam.MapSqlParameterSource
-import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate
 import org.springframework.stereotype.Repository
 import org.springframework.transaction.support.TransactionTemplate
-import java.sql.ResultSet
-import java.sql.Timestamp
 import java.time.Clock
+import java.util.Optional
 
 // 안심시설을 PostGIS 에 둔다. 거리 판정은 geography(구면, 미터)라 위도에 따라 칸 크기가 달라지는 문제가 없다.
-// 시설 읽기는 SafetySpotRepository(JPA)가 한다. 여기 남은 SQL 은 엔티티로 다루지 않는 것이다 —
-// 수십만 줄 묶음 넣기(겹치는 좌표는 DB 가 거른다), 지역별 집계, 업로드 기록.
+// 읽기와 쓰기는 JPA 로 한다. 공간 조회만 PostGIS 함수가 필요해 SafetySpotRepository 의 네이티브 SQL 이다.
 @Repository
 class PostgisSafetySpotStore(
     private val repository: SafetySpotRepository,
-    private val jdbc: NamedParameterJdbcTemplate,
+    private val uploadRecords: SafetySpotUploadRecordRepository,
+    private val entityManager: EntityManager,
     private val transactions: TransactionTemplate,
     private val clock: Clock,
 ) : SafetySpotSource, SafetySpotWriter {
@@ -59,7 +60,7 @@ class PostgisSafetySpotStore(
     }
 
     override fun findByRegion(type: SafetySpotType, regionCode: String): List<SafetySpotPoint> {
-        return repository.findByRegion(type.code, regionCode)
+        return repository.findByRegion(type, regionCode)
     }
 
     override fun findNearestWithRegion(type: SafetySpotType, center: GeoPoint, maxMeters: Double): SafetySpotPoint? {
@@ -68,46 +69,23 @@ class PostgisSafetySpotStore(
 
     override fun countByOrigin(type: SafetySpotType): SafetySpotOriginCount {
         return SafetySpotOriginCount(
-            fileCount = repository.countByOrigin(type.code, ORIGIN_UPLOAD),
-            apiCount = repository.countByOrigin(type.code, ORIGIN_API),
+            fileCount = repository.countByTypeAndOrigin(type, SafetySpotOrigin.UPLOAD),
+            apiCount = repository.countByTypeAndOrigin(type, SafetySpotOrigin.API),
         )
     }
 
     override fun countByRegion(): List<RegionTypeCount> {
-        val params: MapSqlParameterSource =
-            MapSqlParameterSource()
-                .addValue("minLat", KOREA_MIN_LAT)
-                .addValue("maxLat", KOREA_MAX_LAT)
-                .addValue("minLng", KOREA_MIN_LNG)
-                .addValue("maxLng", KOREA_MAX_LNG)
-        // 지금 코드가 모르는 종류의 줄(옛 데이터)은 null 로 받아 뺀다.
-        val rows: List<RegionTypeCount?> =
-            jdbc.query(COUNT_BY_REGION_SQL, params) { rs: ResultSet, _: Int ->
-                val type: SafetySpotType? = SafetySpotType.ofCode(rs.getString("type"))
-                if (type == null) {
-                    null
-                } else {
-                    RegionTypeCount(
-                        regionCode = rs.getString("region_code"),
-                        type = type,
-                        total = rs.getInt("total"),
-                        apiCount = rs.getInt("api_count"),
-                        latSum = rs.getDouble("lat_sum"),
-                        lngSum = rs.getDouble("lng_sum"),
-                        locatedCount = rs.getInt("located_count"),
-                    )
-                }
-            }
-        return rows.filterNotNull()
+        return repository.countByRegion(SafetySpotOrigin.API, KOREA_MIN_LAT, KOREA_MAX_LAT, KOREA_MIN_LNG, KOREA_MAX_LNG)
     }
 
+    // 한 번도 업로드하지 않은 종류는 null 이다.
     override fun findLastUpload(type: SafetySpotType): SafetySpotRefreshRecord? {
-        val params: MapSqlParameterSource = MapSqlParameterSource().addValue("type", type.code)
-        val records: List<SafetySpotRefreshRecord> =
-            jdbc.query(FIND_LAST_UPLOAD_SQL, params) { rs: ResultSet, _: Int ->
-                SafetySpotRefreshRecord(savedAtMs = rs.getTimestamp("uploaded_at").time, replacedCount = rs.getInt("row_count"))
-            }
-        return records.firstOrNull()
+        val found: Optional<SafetySpotUploadRecord> = uploadRecords.findById(type.code)
+        if (found.isEmpty) {
+            return null
+        }
+        val record: SafetySpotUploadRecord = found.get()
+        return SafetySpotRefreshRecord(savedAtMs = record.uploadedAt.toEpochMilli(), replacedCount = record.rowCount)
     }
 
     override fun replaceUpload(type: SafetySpotType, points: List<SafetySpotPoint>) {
@@ -118,14 +96,13 @@ class PostgisSafetySpotStore(
             }
         }
         transactions.executeWithoutResult {
-            val params: MapSqlParameterSource = MapSqlParameterSource().addValue("type", type.code)
-            jdbc.update(DELETE_UPLOAD_ROWS_SQL, params)
+            repository.deleteByTypeAndOrigin(type, SafetySpotOrigin.UPLOAD)
             // 업로드에 든 지역은 외부 API 로 받은 행을 쓰지 않는다 — 같은 시설을 좌표만 조금 달리 두 번 세지 않게.
             if (regionCodes.isNotEmpty()) {
-                jdbc.update(DELETE_API_ROWS_IN_REGIONS_SQL, params.addValue("regionCodes", regionCodes))
+                repository.deleteByTypeAndOriginAndApiScopeIn(type, SafetySpotOrigin.API, regionCodes)
             }
-            insertPoints(type, ORIGIN_UPLOAD, apiScope = null, points)
-            saveUploadRecord(type, points.size)
+            insertNew(type, points, SafetySpotOrigin.UPLOAD, apiScope = null)
+            uploadRecords.save(SafetySpotUploadRecord(typeCode = type.code, rowCount = points.size, uploadedAt = clock.instant()))
         }
         log.info("안심시설 업로드 교체: type={}, count={}", type.code, points.size)
     }
@@ -133,10 +110,7 @@ class PostgisSafetySpotStore(
     override fun appendNew(type: SafetySpotType, scope: String, points: List<SafetySpotPoint>): Int {
         var appended: Int = 0
         transactions.executeWithoutResult {
-            // ponytail: 넣은 수를 앞뒤 행 수의 차로 센다. 같은 종류를 동시에 받으면 수가 섞인다 — 받기는 관리자가 하나씩 실행한다.
-            val before: Int = repository.countByType(type)
-            insertPoints(type, ORIGIN_API, apiScope = scope, points)
-            appended = repository.countByType(type) - before
+            appended = insertNew(type, points, SafetySpotOrigin.API, apiScope = scope)
         }
         log.info("안심시설 API 추가: type={}, scope={}, received={}, appended={}", type.code, scope, points.size, appended)
         return appended
@@ -151,42 +125,44 @@ class PostgisSafetySpotStore(
         return found.sortedBy { types.indexOf(it.type) }
     }
 
+    // 같은 종류에 같은 좌표(소수 5자리)가 이미 있으면 넣지 않는다. 넣은 수를 돌려준다.
     // apiScope 는 외부 API 로 받은 범위다. 업로드 행은 null 이다.
-    private fun insertPoints(type: SafetySpotType, origin: String, apiScope: String?, points: List<SafetySpotPoint>) {
+    // 1,000개마다 DB 로 보내고 JPA 가 쥔 엔티티를 비운다. 수십만 개를 쥐고 있으면 메모리와 변경 검사 비용이 커진다.
+    private fun insertNew(type: SafetySpotType, points: List<SafetySpotPoint>, origin: SafetySpotOrigin, apiScope: String?): Int {
+        var inserted: Int = 0
         for (chunk in points.chunked(INSERT_BATCH_SIZE)) {
-            val batch: Array<MapSqlParameterSource> = Array(chunk.size) { i -> insertParams(type, origin, apiScope, chunk[i]) }
-            jdbc.batchUpdate(INSERT_SQL, batch)
+            val newPoints: List<SafetySpotPoint> = withoutTakenCoords(type, chunk)
+            for (point in newPoints) {
+                entityManager.persist(point.copy(origin = origin, apiScope = apiScope))
+            }
+            entityManager.flush()
+            entityManager.clear()
+            inserted += newPoints.size
         }
+        return inserted
     }
 
-    private fun insertParams(type: SafetySpotType, origin: String, apiScope: String?, point: SafetySpotPoint): MapSqlParameterSource {
-        return MapSqlParameterSource()
-            .addValue("type", type.code)
-            .addValue("origin", origin)
-            .addValue("apiScope", apiScope)
-            .addValue("regionCode", point.regionCode)
-            .addValue("name", point.name)
-            .addValue("address", point.address)
-            .addValue("phone", point.phone)
-            .addValue("purpose", point.purpose)
-            .addValue("cameraCount", point.cameraCount)
-            .addValue("lat", point.lat)
-            .addValue("lng", point.lng)
-    }
+    // DB 에 이미 있는 좌표와, 묶음 안에서 앞 시설과 겹치는 좌표를 뺀다.
+    // 앞 묶음은 이미 DB 로 보냈으므로(flush) 묶음 사이의 겹침도 DB 조회에서 걸린다.
+    private fun withoutTakenCoords(type: SafetySpotType, chunk: List<SafetySpotPoint>): List<SafetySpotPoint> {
+        val latE5s: HashSet<Int> = HashSet()
+        for (point in chunk) {
+            latE5s.add(SafetySpotCoordKey.of(point).latE5)
+        }
+        val takenCoords: HashSet<SafetySpotCoordKey> = HashSet(repository.findCoordKeys(type, latE5s))
 
-    private fun saveUploadRecord(type: SafetySpotType, rowCount: Int) {
-        val params: MapSqlParameterSource =
-            MapSqlParameterSource()
-                .addValue("type", type.code)
-                .addValue("rowCount", rowCount)
-                .addValue("uploadedAt", Timestamp.from(clock.instant()))
-        jdbc.update(SAVE_UPLOAD_RECORD_SQL, params)
+        val newPoints: ArrayList<SafetySpotPoint> = ArrayList()
+        for (point in chunk) {
+            val isNewCoord: Boolean = takenCoords.add(SafetySpotCoordKey.of(point))
+            if (isNewCoord) {
+                newPoints.add(point)
+            }
+        }
+        return newPoints
     }
 
     private companion object {
-        // safety_spot.origin 의 값이다.
-        const val ORIGIN_UPLOAD: String = "upload"
-        const val ORIGIN_API: String = "api"
+        // SafetySpotPoint 의 시퀀스 allocationSize, db-core.yml 의 hibernate.jdbc.batch_size 와 같다.
         const val INSERT_BATCH_SIZE: Int = 1_000
 
         // WKT 는 PostGIS 가 읽는 좌표 글자 형식이다. 경도를 먼저 쓴다.
@@ -207,31 +183,5 @@ class PostgisSafetySpotStore(
             }
             return "SRID=4326;LINESTRING($coords)"
         }
-
-        const val COUNT_BY_REGION_SQL: String =
-            "SELECT coalesce(region_code, '') AS region_code, type, count(*) AS total, " +
-                "count(*) FILTER (WHERE origin = 'api') AS api_count, " +
-                "coalesce(sum(lat) FILTER (WHERE lat BETWEEN :minLat AND :maxLat AND lng BETWEEN :minLng AND :maxLng), 0) AS lat_sum, " +
-                "coalesce(sum(lng) FILTER (WHERE lat BETWEEN :minLat AND :maxLat AND lng BETWEEN :minLng AND :maxLng), 0) AS lng_sum, " +
-                "count(*) FILTER (WHERE lat BETWEEN :minLat AND :maxLat AND lng BETWEEN :minLng AND :maxLng) AS located_count " +
-                "FROM safety_spot GROUP BY 1, 2 ORDER BY 1, 2"
-
-        const val DELETE_UPLOAD_ROWS_SQL: String = "DELETE FROM safety_spot WHERE type = :type AND origin = 'upload'"
-
-        const val DELETE_API_ROWS_IN_REGIONS_SQL: String =
-            "DELETE FROM safety_spot WHERE type = :type AND origin = 'api' AND api_scope IN (:regionCodes)"
-
-        // 같은 종류의 같은 좌표(소수 5자리)가 이미 있으면 넣지 않는다.
-        const val INSERT_SQL: String =
-            "INSERT INTO safety_spot (type, origin, api_scope, region_code, name, address, phone, purpose, camera_count, lat, lng) " +
-                "VALUES (:type, :origin, :apiScope, :regionCode, :name, :address, :phone, :purpose, :cameraCount, :lat, :lng) " +
-                "ON CONFLICT (type, lat_e5, lng_e5) DO NOTHING"
-
-        const val SAVE_UPLOAD_RECORD_SQL: String =
-            "INSERT INTO safety_spot_upload (type, row_count, uploaded_at) VALUES (:type, :rowCount, :uploadedAt) " +
-                "ON CONFLICT (type) DO UPDATE SET row_count = EXCLUDED.row_count, uploaded_at = EXCLUDED.uploaded_at"
-
-        const val FIND_LAST_UPLOAD_SQL: String =
-            "SELECT uploaded_at, row_count FROM safety_spot_upload WHERE type = :type"
     }
 }

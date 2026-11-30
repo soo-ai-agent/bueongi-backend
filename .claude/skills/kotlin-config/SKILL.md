@@ -76,7 +76,7 @@ spring:
 ```
 
 - 접속 주소·사용자는 로컬 기본값을 줘도 된다. **비밀번호는 기본값 없이** 환경변수(로컬은 `.env.local`)로만 받는다.
-- `reWriteBatchedInserts=true` 는 대량 적재의 `batchUpdate` 를 한 문장으로 묶는다(**kotlin-repository**).
+- `reWriteBatchedInserts=true` 는 대량 적재의 배치 INSERT(JPA `hibernate.jdbc.batch_size`)를 한 문장으로 묶는다(**kotlin-repository**).
 - Docker 가 없는 환경(일부 CI·원격 세션)은 로컬에 설치한 PostgreSQL + PostGIS 를 같은 URL 로 띄운다. `context` 테스트도 같은 DB 를 본다(**kotlin-test**).
 - Redis 는 지금처럼 `docker run -d -p 6379:6379 redis:7-alpine` 또는 같은 compose 에 둔다.
 

@@ -43,7 +43,7 @@ Kotlin 1.9.25 + Spring Boot 3.4.0 + Java 21, Gradle 멀티모듈 백엔드의 �
 |----:|---------------------------------------------------------|--------------------------------------------------------------------------------------------------------|
 |   1 | [kotlin-entity](kotlin-entity/SKILL.md)                 | 테이블, 상태 변경: `@Entity`, `protected set` + 행위 메서드, 애그리게이트 (JPA 를 쓰는 storage 모듈만) |
 |   2 | [kotlin-migration](kotlin-migration/SKILL.md)           | **테이블을 바꾸면 반드시 함께**: PostgreSQL/PostGIS Flyway 파일 이름, 자리, 무중단 배포 순서           |
-|   3 | [kotlin-repository](kotlin-repository/SKILL.md)         | 쿼리 추가, 공간 쿼리, 대량 적재: Store 인터페이스, 페이징, N+1, `batchUpdate`                          |
+|   3 | [kotlin-repository](kotlin-repository/SKILL.md)         | 쿼리 추가, 공간 쿼리, 대량 적재: Store 인터페이스, 페이징, N+1, 시퀀스 키 배치                        |
 |   4 | [kotlin-implement](kotlin-implement/SKILL.md)           | 조회, 저장 상세: `Finder`, `Appender` 재사용 단위, 저장 모델과 도메인 사이 변환                        |
 |   5 | [kotlin-domain-service](kotlin-domain-service/SKILL.md) | 업무 흐름: 유스케이스 조립, `@Transactional` 경계                                                      |
 |   6 | [kotlin-dto](kotlin-dto/SKILL.md)                       | 요청, 응답 형태: `Request`, `Response` 이름 규약, 검증 애너테이션                                      |

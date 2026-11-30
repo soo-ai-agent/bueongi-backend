@@ -23,7 +23,8 @@ class PostgisSafetySpotStoreTest {
         store =
             PostgisSafetySpotStore(
                 repository = db.repository(SafetySpotRepository::class.java),
-                jdbc = db.jdbc,
+                uploadRecords = db.repository(SafetySpotUploadRecordRepository::class.java),
+                entityManager = db.entityManager,
                 transactions = db.transactions,
                 clock = Clock.fixed(Instant.parse("2026-11-29T00:00:00Z"), ZoneOffset.UTC),
             )

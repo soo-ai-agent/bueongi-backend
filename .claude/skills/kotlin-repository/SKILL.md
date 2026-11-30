@@ -2,7 +2,7 @@
 paths:
   - "storage/**"
 name: kotlin-repository
-description: 저장소 접근 작성과 리뷰 규칙. storage/db-core·redis-core 의 Store 인터페이스(질의형 메서드·불변 저장 모델)와 그 뒤의 PostGIS 구현(JdbcTemplate·네이티브 SQL), JpaRepository 쿼리 메서드 이름, 페이징, N+1, 대량 적재(batchUpdate·COPY, 종류·출처 조각 교체)를 다룰 때 사용한다. "조회 쿼리 추가", "공간 쿼리", "반경 조회", "CSV 적재", "쿼리가 느리다", "N+1" 요청에도 사용할 것.
+description: 저장소 접근 작성과 리뷰 규칙. storage/db-core·redis-core 의 Store 인터페이스(질의형 메서드·불변 저장 모델)와 그 뒤의 PostGIS 구현(JpaRepository 네이티브 @Query·JPQL), JpaRepository 쿼리 메서드 이름, 페이징, N+1, 대량 적재(시퀀스 키 JPA 배치, 조각 교체)를 다룰 때 사용한다. "조회 쿼리 추가", "공간 쿼리", "반경 조회", "CSV 적재", "쿼리가 느리다", "N+1" 요청에도 사용할 것.
 ---
 
 # Repository · Store
@@ -64,62 +64,60 @@ storage/redis-core/…/share/store/
 
 ## 공간 쿼리 — PostGIS 구현 쪽 규칙
 
-```kotlin
-@Repository
-internal class PostgisSafetySpotSpatialSource(
-    private val jdbcTemplate: NamedParameterJdbcTemplate,
-) : SafetySpotSource {
-    override fun findNear(type: SafetySpotType, center: GeoPoint, radiusMeters: Int): List<SafetySpot> {
-        val params: MapSqlParameterSource = MapSqlParameterSource()
-            .addValue("type", type.name)
-            .addValue("lng", center.lng)
-            .addValue("lat", center.lat)
-            .addValue("radius", radiusMeters)
-        return jdbcTemplate.query(FIND_NEAR_SQL, params, SafetySpotRowMapper)
-    }
+공간 조회도 JpaRepository 의 네이티브 `@Query` 로 둔다. JdbcTemplate 과 결과 매퍼를 따로 만들지 않는다 —
+결과 행이 엔티티 그대로다.
 
-    companion object {
-        // geography 로 바꿔야 반경이 미터다. location 의 GIST 인덱스를 타도록 ST_DWithin 을 쓴다
-        private const val FIND_NEAR_SQL: String = """
-            SELECT id, type, name, ST_Y(location) AS lat, ST_X(location) AS lng
-            FROM safety_spot
-            WHERE type = :type
-              AND ST_DWithin(location::geography, ST_SetSRID(ST_MakePoint(:lng, :lat), 4326)::geography, :radius)
-            LIMIT 500
-        """
-    }
+```kotlin
+interface SafetySpotRepository : JpaRepository<SafetySpotPoint, Long> {
+    // 네이티브 SQL 에는 변환기가 걸리지 않아 종류를 와이어 값(code)으로 받는다.
+    // 도형을 서브쿼리로 감싼다. 그냥 넘기면 계획이 도형을 모르는 쪽으로 굳어 40ms 가 1.1초가 된다(2026-11-29 실측).
+    @Query(
+        value =
+            "SELECT * FROM safety_spot WHERE type IN (:types) " +
+                "AND ST_DWithin(geog, (SELECT ST_GeogFromText(:wkt)), :meters) ORDER BY lat_e5, lng_e5",
+        nativeQuery = true,
+    )
+    fun findNear(types: List<String>, wkt: String, meters: Double): List<SafetySpotPoint>
 }
 ```
+
+공간이 아닌 조회와 쓰기는 메서드 이름 쿼리나 JPQL 로 한다. 네이티브 SQL 은 PostGIS 함수가 필요한 곳에만 쓴다.
 
 - 거리 조건은 `ST_DWithin` 으로 건다. `ST_Distance(...) < r` 은 인덱스를 못 탄다.
 - 미터 단위는 `::geography`, 좌표 순서는 **경도(x), 위도(y)** 다(`ST_MakePoint(lng, lat)`). 순서를 바꾸면 조용히 엉뚱한 곳이 나온다.
 - 경로를 따라 찾을 때는 경로를 `LINESTRING` 하나로 넘겨 한 쿼리로 묻는다. 좌표마다 쿼리를 돌리지 않는다(N+1).
 - 결과 수에 상한(`LIMIT`)을 둔다.
 
-## 대량 적재 — 한 트랜잭션에서 조각을 지우고 다시 넣는다
+## 대량 적재 — 한 트랜잭션에서 조각을 지우고 JPA 로 묶어 넣는다
 
-CSV 업로드처럼 수십만 행을 넣을 때는 **JPA `saveAll` 을 쓰지 않는다.** `IDENTITY` 키는 INSERT 마다 키를 받아 와야 해서
-Hibernate 가 JDBC 배치를 끈다 — 수십만 번 왕복이 된다.
+CSV 업로드처럼 수십만 행도 JPA `persist` 로 넣는다. 묶어 보내려면 세 가지가 필요하다.
+
+1. **키는 시퀀스로 받는다.** `IDENTITY` 키는 INSERT 마다 키를 받아 와야 해서 Hibernate 가 JDBC 배치를 끈다.
+   `@SequenceGenerator(allocationSize = 1000)` 와 `CREATE SEQUENCE ... INCREMENT BY 1000` 의 수를 맞춘다.
+2. **`hibernate.jdbc.batch_size` 를 같은 수로 둔다**(storage 모듈 yml, `spring.jpa.properties`).
+3. **묶음마다 `flush` 와 `clear` 를 한다.** 수십만 엔티티를 영속성 문맥에 쥐고 있으면 메모리와 변경 검사 비용이 커진다.
 
 ```kotlin
-@Transactional
-override fun replace(type: SafetySpotType, source: String, rows: List<SafetySpotRow>) {
-    val sliceParams: MapSqlParameterSource = MapSqlParameterSource()
-        .addValue("type", type.name)
-        .addValue("source", source)
-    jdbcTemplate.update(DELETE_SLICE_SQL, sliceParams)
-
-    val batch: Array<MapSqlParameterSource> = toBatchParams(type, source, rows)
-    jdbcTemplate.batchUpdate(INSERT_SQL, batch)
+// replaceUpload 안, transactions.executeWithoutResult { ... }
+repository.deleteByTypeAndOrigin(type, SafetySpotOrigin.UPLOAD)   // @Modifying JPQL, 한 문장으로 지운다
+for (chunk in points.chunked(INSERT_BATCH_SIZE)) {
+    val newPoints: List<SafetySpotPoint> = withoutTakenCoords(type, chunk)   // 이미 있는 좌표를 뺀다
+    for (point in newPoints) {
+        entityManager.persist(point.copy(origin = origin, apiScope = apiScope))
+    }
+    entityManager.flush()
+    entityManager.clear()
 }
 ```
 
-- **(종류, 출처) 조각 단위로 지우고 넣는다** — 한 출처를 새로 받는 일이 다른 출처를 건드리지 않는다.
+- **조각 단위로 지우고 넣는다** — 한 출처를 새로 받는 일이 다른 출처를 건드리지 않는다.
 - **지우기와 넣기는 한 트랜잭션이다.** 넣다가 실패하면 지운 것도 되돌아가 기존 데이터가 남는다(0건·실패가 기존 데이터를 지우지 않는다 — **kotlin-client**).
-- `batchUpdate` 로 충분하지 않을 만큼 크면 PostgreSQL `COPY`(`CopyManager`)를 쓴다. 어느 쪽이든 Store 구현 안에서 끝난다.
+- 지우기는 `@Modifying` JPQL 로 쓴다. 이름으로 만드는 `deleteBy...` 는 행을 다 읽은 뒤 한 행씩 지운다.
+- 유일 제약이 있으면 넣기 전에 겹치는 키를 앱이 걸러야 한다. JPA 에는 `ON CONFLICT DO NOTHING` 이 없어 겹치면 트랜잭션 전체가 실패한다.
+  안심시설은 묶음의 위도 목록으로 이미 있는 좌표를 JPQL 로 읽고(`findCoordKeys`), 앱의 반올림이 DB 생성 열과 같은지(`Math.rint`) 맞춘다.
 - PostgreSQL JDBC URL 에 `reWriteBatchedInserts=true` 를 두면 배치 INSERT 가 한 문장으로 묶인다(**kotlin-config**).
 - 이 트랜잭션은 저장 전용이다 — 안에서 외부 API 를 부르지 않는다.
-- 엔티티가 있다면 **읽기 매핑용**이다. 적재 경로는 엔티티를 거치지 않는다.
+- 실측(2026-11-30): CCTV 319,164줄 -> 212,936행 11초. JdbcTemplate `batchUpdate` + `ON CONFLICT` 때(9.6초)와 행 수가 같다.
 
 ## JpaRepository 를 쓸 때
 
@@ -166,7 +164,8 @@ interface TodoRepository : JpaRepository<TodoEntity, Long> {
 | Store 인터페이스 시그니처에 JTS·Hibernate·`ResultSet`·인덱스 자료구조 | 저장 기술이 core 로 샘         | Critical  |
 | 조각 교체의 삭제와 삽입이 다른 트랜잭션                               | 실패 시 기존 데이터가 사라진다 | Critical  |
 | 벌크 `@Modifying` 에 컨텍스트 정리 없음                               | 낡은 엔티티 사용               | Critical  |
-| 수십만 행 적재를 JPA `saveAll`(IDENTITY)로                            | 배치가 꺼져 왕복 폭증          | Important |
+| 수십만 행 적재를 IDENTITY 키 엔티티로                                 | 배치가 꺼져 왕복 폭증          | Important |
+| 대량 `persist` 에 묶음마다 `flush`·`clear` 없음                       | 메모리·변경 검사 폭증          | Important |
 | `ST_Distance(...) < r` 로 거리 조건                                   | 인덱스를 못 탐                 | Important |
 | 경로 좌표마다 공간 쿼리                                               | N+1                            | Important |
 | 상한 없는 `findAll`·전체 메모리 적재 후 거르기                        | 메모리·응답 폭증               | Important |
@@ -184,7 +183,7 @@ interface TodoRepository : JpaRepository<TodoEntity, Long> {
 
 - [ ] 공간 조건이 `ST_DWithin` + GIST 인덱스를 타는가 (경도·위도 순서 확인)
 
-- [ ] 대량 적재가 한 트랜잭션 안의 조각 삭제 + `batchUpdate`/`COPY` 인가
+- [ ] 대량 적재가 한 트랜잭션 안의 조각 삭제 + 시퀀스 키 `persist`(묶음마다 `flush`·`clear`)인가
 
 - [ ] 연관관계 조회가 N+1 을 만들지 않는가
 

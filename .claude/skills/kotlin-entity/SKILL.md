@@ -13,10 +13,13 @@ description: JPA 엔티티 작성과 리뷰 규칙. storage/db-core 의 @Entity 
 
 이 저장소의 DB 는 **PostgreSQL 16 + PostGIS** 다. JPA 엔티티는 **읽기 매핑이 편할 때만** 둔다.
 
-- 안심시설(`safety_spot`)은 읽기 전용 엔티티 `SafetySpotPoint` 로 읽는다(2026-11-29). 공간 조회(경로 30m 안, 반경 500m)는 리포지토리의 네이티브 `@Query` 다.
-  필드가 전부 `val` 이고 저장을 엔티티로 하지 않아, 창구(`SafetySpotSource`)의 반환 타입으로 core 까지 올라간다 —
+- 안심시설(`safety_spot`)은 엔티티 `SafetySpotPoint` 로 읽고 넣는다(2026-11-30). 공간 조회(경로 30m 안, 반경 500m)만 리포지토리의 네이티브 `@Query` 다.
+  필드가 전부 `val` 이고 바꾸지 않고 지우고 다시 넣기만 해서, 창구(`SafetySpotSource`)의 반환 타입으로 core 까지 올라간다 —
   **kotlin-module-layout** 의 "엔티티는 구현 레이어 위로 올리지 않는다"의 예외다.
-- 수십만 건 적재는 JPA `saveAll` 로 하지 않는다 — `IDENTITY` 키는 JDBC 배치를 끈다. `batchUpdate`·`COPY` 를 쓴다(**kotlin-repository** 「대량 적재」).
+- 수십만 건을 넣는 엔티티는 키를 `IDENTITY` 가 아니라 시퀀스(`allocationSize` = `hibernate.jdbc.batch_size`)로 받는다 —
+  `IDENTITY` 는 JDBC 배치를 끈다(**kotlin-repository** 「대량 적재」).
+- `@Id` 에는 `AttributeConverter` 가 걸리지 않는다(JPA 규격, `autoApply` 도 마찬가지). enum 키는 와이어 값 문자열로 두고
+  enum 은 계산 프로퍼티로 읽는다(`SafetySpotFill.typeCode` -> `type`).
 - 상태가 바뀌고 불변식이 있는 행(관리자 설정, 세션 등)에 엔티티가 값을 한다. 아래 규칙은 엔티티를 두기로 했을 때의 규칙이다.
 
 ## 빌드 설정 — 엔티티를 소유한 storage 모듈에서
@@ -143,21 +146,22 @@ fun addItem(product: Long, quantity: Int) {
 
 ## 적발 신호
 
-| 신호 | 문제 | 심각도 |
-|---|---|---|
-| 공개 세터(`var` 에 `protected set` 없음) | 예측 불가능한 상태 변경 | Critical |
-| 생성자 파라미터에 붙인 `private set`·`protected set` | 문법 오류 — 컴파일되지 않는다 | Critical |
-| 엔티티 프로퍼티에 `private set` | `open` 프로퍼티라 금지된다 — `protected set` 을 쓴다 | Critical |
-| 밖에서 프로퍼티 직접 대입 | 불변식 우회 | Critical |
-| 자식 엔티티를 루트 밖에서 변경 | 애그리게이트 경계 붕괴 | Critical |
-| `MutableList` 를 그대로 노출 | 내부 컬렉션 변형 | Critical |
-| `@Enumerated` 기본값(ORDINAL) | 값 추가 시 데이터 파손 | Critical |
-| `@ManyToOne` 에 LAZY 미지정 | 불필요한 조회·N+1 | Important |
-| JTS `Geometry`·엔티티가 storage 밖 시그니처에 등장 | 저장 기술이 core 로 샘 | Critical |
-| `plugin.jpa`·`allOpen` 없이 `@Entity` 추가 | 기본 생성자·프록시가 없어 런타임 실패 | Critical |
-| 대량 적재를 엔티티 `saveAll` 로 | IDENTITY 키라 배치가 꺼져 수십만 번 왕복 | Important |
-| `nullable`·`length` 미지정 | DB 제약 부재 | Important |
-| 검증 없이 대입만 하는 변경 메서드 | 세터와 동일 | Important |
+| 신호                                                 | 문제                                                 | 심각도    |
+|------------------------------------------------------|------------------------------------------------------|-----------|
+| 공개 세터(`var` 에 `protected set` 없음)             | 예측 불가능한 상태 변경                              | Critical  |
+| 생성자 파라미터에 붙인 `private set`·`protected set` | 문법 오류 — 컴파일되지 않는다                        | Critical  |
+| 엔티티 프로퍼티에 `private set`                      | `open` 프로퍼티라 금지된다 — `protected set` 을 쓴다 | Critical  |
+| 밖에서 프로퍼티 직접 대입                            | 불변식 우회                                          | Critical  |
+| 자식 엔티티를 루트 밖에서 변경                       | 애그리게이트 경계 붕괴                               | Critical  |
+| `MutableList` 를 그대로 노출                         | 내부 컬렉션 변형                                     | Critical  |
+| `@Enumerated` 기본값(ORDINAL)                        | 값 추가 시 데이터 파손                               | Critical  |
+| `@ManyToOne` 에 LAZY 미지정                          | 불필요한 조회·N+1                                    | Important |
+| JTS `Geometry`·엔티티가 storage 밖 시그니처에 등장   | 저장 기술이 core 로 샘                               | Critical  |
+| `plugin.jpa`·`allOpen` 없이 `@Entity` 추가           | 기본 생성자·프록시가 없어 런타임 실패                | Critical  |
+| 대량 적재 엔티티의 키가 IDENTITY                     | 배치가 꺼져 수십만 번 왕복                           | Important |
+| `@Id` 에 `@Convert`                                  | 변환기가 무시돼 enum 이 숫자로 비교된다              | Critical  |
+| `nullable`·`length` 미지정                           | DB 제약 부재                                         | Important |
+| 검증 없이 대입만 하는 변경 메서드                    | 세터와 동일                                          | Important |
 
 ## 체크리스트
 

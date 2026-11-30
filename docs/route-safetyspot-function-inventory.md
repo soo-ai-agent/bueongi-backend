@@ -268,25 +268,25 @@ Tmap이 중복해서 주는 비슷한 경로를 하나로 뭉친다.
 두 인터페이스의 구현체. 시설 읽기는 `SafetySpotRepository`에 맡기고, 엔티티로 다루지 않는 일(묶음 넣기, 지역별 집계, 업로드 기록)만 JDBC SQL 로
 직접 한다. 업로드 교체는 지우고 넣기를 한 트랜잭션으로 묶는다.
 
-| 함수                                           | 공개           | 유형 | 역할                                                    |
-|------------------------------------------------|----------------|------|---------------------------------------------------------|
-| `findWithinRadius`, `findAlongPath`            | 공개(override) | 선별 | 좌표를 WKT로 바꿔 `findNear`에 넘긴다                   |
-| `findTypesNear`                                | 공개(override) | 계산 | 지점들을 MULTIPOINT 로 묶어 근처에 있는 종류를 묻는다   |
-| `findByRegion`, `findNearestWithRegion`        | 공개(override) | 조회 | 지역 질의, 가장 가까운 시설 질의                        |
-| `countByOrigin`, `countByRegion`               | 공개(override) | 계산 | 출처별, 지역별 건수 질의                                |
-| `findLastUpload(type)`                         | 공개(override) | 조회 | `safety_spot_upload`의 업로드 기록                      |
-| `replaceUpload(type, points)`                  | 공개(override) | 저장 | 업로드 행(`origin = upload`) 교체                       |
-| `appendNew(type, scope, points)`               | 공개(override) | 저장 | 새 좌표만 `origin = api`, `api_scope = scope`로 추가    |
-| `findNear(types, wkt, meters)`                 | 비공개         | 선별 | 도형에서 거리 안 시설 질의. 요청한 종류 순으로 돌려준다 |
-| `insertPoints(type, origin, apiScope, points)` | 비공개         | 저장 | 묶음으로 넣는다. 겹치는 좌표는 DB 가 거른다             |
-| `insertParams(type, origin, apiScope, point)`  | 비공개         | 변환 | 시설 하나를 SQL 파라미터로                              |
-| `saveUploadRecord(type, rowCount)`             | 비공개         | 저장 | 업로드 시각과 줄 수 기록                                |
-| `pointWkt`, `pathWkt`                          | companion      | 변환 | 좌표와 경로를 WKT로                                     |
+| 함수                                        | 공개           | 유형 | 역할                                                        |
+|---------------------------------------------|----------------|------|-------------------------------------------------------------|
+| `findWithinRadius`, `findAlongPath`         | 공개(override) | 선별 | 좌표를 WKT로 바꿔 `findNear`에 넘긴다                       |
+| `findTypesNear`                             | 공개(override) | 계산 | 지점들을 MULTIPOINT 로 묶어 근처에 있는 종류를 묻는다       |
+| `findByRegion`, `findNearestWithRegion`     | 공개(override) | 조회 | 지역 질의, 가장 가까운 시설 질의                            |
+| `countByOrigin`, `countByRegion`            | 공개(override) | 계산 | 출처별, 지역별 건수 질의                                    |
+| `findLastUpload(type)`                      | 공개(override) | 조회 | `safety_spot_upload`의 업로드 기록                          |
+| `replaceUpload(type, points)`               | 공개(override) | 저장 | 업로드 행(`origin = upload`) 교체                           |
+| `appendNew(type, scope, points)`            | 공개(override) | 저장 | 새 좌표만 `origin = api`, `api_scope = scope`로 추가        |
+| `findNear(types, wkt, meters)`              | 비공개         | 선별 | 도형에서 거리 안 시설 질의. 요청한 종류 순으로 돌려준다     |
+| `insertNew(type, points, origin, apiScope)` | 비공개         | 저장 | 1,000개씩 `persist` 후 `flush`, `clear`. 넣은 수를 돌려준다 |
+| `withoutTakenCoords(type, chunk)`           | 비공개         | 선별 | DB 와 묶음 안에서 이미 있는 좌표를 뺀다                     |
+| `pointWkt`, `pathWkt`                       | companion      | 변환 | 좌표와 경로를 WKT로                                         |
 
 
 ### SafetySpotRepository (`postgis/store/SafetySpotRepository.kt`)
 
-`SafetySpotPoint` 엔티티의 JPA 리포지토리. 거리 조건이 PostGIS 함수라 조회는 네이티브 SQL 이다.
+`SafetySpotPoint` 엔티티의 JPA 리포지토리. 공간 조회 셋은 거리 조건이 PostGIS 함수라 네이티브 SQL 이고, 나머지는
+메서드 이름 쿼리나 JPQL 이다.
 
 | 함수                                       | 유형 | 역할                                |
 |--------------------------------------------|------|-------------------------------------|
@@ -294,21 +294,29 @@ Tmap이 중복해서 주는 비슷한 경로를 하나로 뭉친다.
 | `findTypesNear(wkt, meters)`               | 계산 | 도형에서 거리 안에 시설이 있는 종류 |
 | `findByRegion(type, regionCode)`           | 조회 | 한 지역의 시설                      |
 | `findNearestWithRegion(type, wkt, meters)` | 선별 | 지역 코드가 있는 가장 가까운 시설   |
-| `countByOrigin(type, origin)`              | 계산 | 업로드 행 또는 API 행 수            |
-| `countByType(type)`                        | 계산 | 한 종류의 행 수                     |
+| `countByTypeAndOrigin(type, origin)`       | 계산 | 업로드 행 또는 API 행 수            |
+| `findCoordKeys(type, latE5s)`              | 조회 | 그 위도들에 있는 좌표 키            |
+| `countByRegion(api, minLat, ...)`          | 계산 | 지역, 종류별 건수와 중심점 합계     |
+| `deleteByTypeAndOrigin(type, origin)`      | 저장 | 한 출처의 행을 한 문장으로 지운다   |
+| `deleteByTypeAndOriginAndApiScopeIn(...)`  | 저장 | 그 지역들에서 받은 API 행을 지운다  |
 
-종류 칸의 와이어 값(`emergency_bell` 등)과 enum 사이 변환은 `SafetySpotTypeConverter`가 한다.
+종류 칸의 와이어 값(`emergency_bell` 등)과 enum 사이 변환은 `SafetySpotTypeConverter`가, 출처 칸(`upload`, `api`)은
+`SafetySpotOriginConverter`가 한다.
 
-### SafetySpotFillStore (`postgis/store/SafetySpotFillStore.kt`)
+### SafetySpotUploadRecordRepository (`postgis/store/SafetySpotUploadRecordRepository.kt`)
 
-외부 API 받기가 어디까지 갔는지(`safety_spot_fill` 테이블)의 저장과 조회.
+종류마다 마지막 업로드(`safety_spot_upload` 테이블)의 JPA 리포지토리다. 키는 종류의 와이어 값이다. 따로 적은 함수 없이
+`findById`, `save`만 쓴다.
 
-| 함수                | 공개   | 유형 | 역할                                      |
-|---------------------|--------|------|-------------------------------------------|
-| `find(type, scope)` | 공개   | 조회 | 한 종류, 한 범위의 진행 위치(없으면 null) |
-| `findByType(type)`  | 공개   | 조회 | 한 종류의 모든 범위 진행 위치             |
-| `save(fill)`        | 공개   | 저장 | 진행 위치를 넣거나 바꾼다                 |
-| `fillMapper(type)`  | 비공개 | 변환 | 결과 행을 `SafetySpotFill`로              |
+### SafetySpotFillRepository (`postgis/store/SafetySpotFillRepository.kt`)
+
+외부 API 받기가 어디까지 갔는지(`safety_spot_fill` 테이블)의 JPA 리포지토리. 키는 (종류 와이어 값, 범위)다.
+
+| 함수                                           | 유형 | 역할                                      |
+|------------------------------------------------|------|-------------------------------------------|
+| `findByTypeCodeAndScope(typeCode, scope)`      | 조회 | 한 종류, 한 범위의 진행 위치(없으면 null) |
+| `findByTypeCodeOrderByUpdatedAtDesc(typeCode)` | 조회 | 한 종류의 모든 범위 진행 위치             |
+| `save(fill)`                                   | 저장 | 진행 위치를 넣거나 바꾼다(JPA 기본)       |
 
 다음 쪽으로 넘기는 계산은 모델(`postgis/model/SafetySpotFill.kt`의 `start`, `afterPage`)이 갖는다.
 
@@ -383,4 +391,4 @@ Tmap이 중복해서 주는 비슷한 경로를 하나로 뭉친다.
 - `RouteTypeCatalog`(조회)
 - `RouteOptionAssembler`(조립)
 - `RouteMarkerBuilder`(조립)
-- `SafetySpotUploadStore`, `SafetySpotFillStore`(저장과 조회 짝)
+- `SafetySpotUploadStore`(저장과 조회 짝)

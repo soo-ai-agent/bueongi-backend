@@ -110,7 +110,10 @@ flowchart LR
 | `lat_e5`, `lng_e5`                                    | 좌표 소수 5자리(약 1.1m) 생성 컬럼. 같은 지점을 가리는 기준이다 |
 
 인덱스는 `geog`의 GIST 하나와 `(type, origin, api_scope)`, `(type, region_code)`, `(type, lat_e5, lng_e5)` B-tree 셋이다. 마지막 것은 유일
-인덱스다. 같은 종류의 같은 좌표는 한 행만 들어가고, 넣는 문장은 겹치면 넣지 않는다(`ON CONFLICT ... DO NOTHING`).
+인덱스다. 같은 종류의 같은 좌표는 한 행만 들어간다. 넣기 전에 앱이 1,000개 묶음마다 이미 있는 좌표를 읽어 겹치는 것을 뺀다.
+
+`id`는 시퀀스 `safety_spot_id_seq`(한 번에 1,000씩 증가)에서 받는다. JPA 가 키를 1,000개씩 미리 받아 두어야 INSERT 를
+묶어 보낼 수 있다(`hibernate.jdbc.batch_size: 1000`). 자동 증가(IDENTITY) 키는 행마다 키를 받아 와야 해서 묶이지 않는다.
 
 `safety_spot_upload`는 종류마다 마지막 업로드를 한 행으로 담는다. 키는 `type`이고 `row_count`(파일에서 읽어 넘긴 줄 수),
 `uploaded_at`을 담는다. 관리자 시설 현황의 "마지막 갱신"이 이 표를 읽는다. 외부 API 받기는 여기에 기록하지 않는다.
@@ -156,7 +159,8 @@ SELECT name, address, purpose, camera_count FROM safety_spot_cctv WHERE region_c
 
 ## 4. 실행 중에 바뀌는 두 경우
 
-실행 중에 데이터가 바뀌는 길은 둘뿐이고, 둘 다 관리자가 실행한다. 한 번의 쓰기는 한 트랜잭션이다 (`JdbcTemplate.batchUpdate`, 1,000행씩, `reWriteBatchedInserts`).
+실행 중에 데이터가 바뀌는 길은 둘뿐이고, 둘 다 관리자가 실행한다. 한 번의 쓰기는 한 트랜잭션이다
+(JPA `persist`, 1,000행마다 `flush`와 `clear`, `reWriteBatchedInserts`).
 읽는 쪽은 바뀌기 전이나 바뀐 뒤 둘 중 하나만 본다.
 
 ### 4-1. 관리자가 외부 API 받기를 실행할 때

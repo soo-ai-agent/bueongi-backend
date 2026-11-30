@@ -1,6 +1,8 @@
 package io.soo.bueongi.storage.db.core.safetyspot.postgis.store
 
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
+import io.soo.bueongi.storage.db.core.safetyspot.postgis.model.SafetySpotFill
+import io.soo.bueongi.storage.db.core.safetyspot.postgis.model.SafetySpotUploadRecord
 import jakarta.persistence.EntityManager
 import jakarta.persistence.EntityManagerFactory
 import org.flywaydb.core.Flyway
@@ -23,7 +25,7 @@ import java.sql.SQLException
 class PostgisTestDb {
     val jdbc: NamedParameterJdbcTemplate
     val transactions: TransactionTemplate
-    private val entityManager: EntityManager
+    val entityManager: EntityManager
 
     init {
         val url: String = System.getenv("BUEONGI_DB_URL") ?: "jdbc:postgresql://localhost:5432/bueongi"
@@ -41,12 +43,21 @@ class PostgisTestDb {
         val managedClassNames: List<String> =
             listOf(
                 SafetySpotPoint::class.java.name,
+                SafetySpotUploadRecord::class.java.name,
+                SafetySpotFill::class.java.name,
                 SafetySpotTypeConverter::class.java.name,
+                SafetySpotOriginConverter::class.java.name,
             )
         factoryBean.setManagedTypes(PersistenceManagedTypes.of(managedClassNames, emptyList()))
         factoryBean.jpaVendorAdapter = HibernateJpaVendorAdapter()
         // 스프링 부트의 기본값과 같게 — regionCode 를 region_code 칸으로 읽는다.
-        factoryBean.setJpaPropertyMap(mapOf("hibernate.physical_naming_strategy" to CamelCaseToUnderscoresNamingStrategy::class.java.name))
+        // 묶어 넣기는 운영 설정(db-core.yml)과 같게 1,000행씩.
+        factoryBean.setJpaPropertyMap(
+            mapOf(
+                "hibernate.physical_naming_strategy" to CamelCaseToUnderscoresNamingStrategy::class.java.name,
+                "hibernate.jdbc.batch_size" to "1000",
+            ),
+        )
         factoryBean.afterPropertiesSet()
         val entityManagerFactory: EntityManagerFactory = checkNotNull(factoryBean.`object`)
         transactions = TransactionTemplate(JpaTransactionManager(entityManagerFactory))

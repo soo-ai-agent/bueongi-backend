@@ -12,6 +12,9 @@ spring:
       ddl-auto: validate
     # 요청이 끝날 때까지 DB 연결을 쥐고 있지 않게 끈다 — 경로 요청은 중간에 외부 API(Tmap)를 기다린다.
     open-in-view: false
+    properties:
+      # 시설을 1,000행씩 묶어 넣는다(PostgisSafetySpotStore.insertNew). id 가 시퀀스라 묶을 수 있다.
+      hibernate.jdbc.batch_size: 1000
   flyway:
     # 마이그레이션 버전이 시각(YYYYMMDDHHmm)이라 병렬 브랜치의 더 이른 버전이 나중에 머지될 수 있다.
     out-of-order: true

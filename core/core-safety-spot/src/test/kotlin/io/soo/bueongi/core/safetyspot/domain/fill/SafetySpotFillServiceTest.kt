@@ -10,7 +10,7 @@ import io.soo.bueongi.core.safetyspot.domain.fill.service.NATIONWIDE
 import io.soo.bueongi.core.safetyspot.domain.fill.service.SafetySpotFillService
 import io.soo.bueongi.core.safetyspot.domain.police.service.PoliceFillService
 import io.soo.bueongi.storage.db.core.safetyspot.postgis.model.SafetySpotFill
-import io.soo.bueongi.storage.db.core.safetyspot.postgis.store.SafetySpotFillStore
+import io.soo.bueongi.storage.db.core.safetyspot.postgis.store.SafetySpotFillRepository
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
@@ -27,10 +27,10 @@ import java.time.ZoneOffset
 
 class SafetySpotFillServiceTest {
     private val policeFill: PoliceFillService = mock()
-    private val fillStore: SafetySpotFillStore = mock()
+    private val fills: SafetySpotFillRepository = mock()
     private val now: Instant = Instant.parse("2026-11-28T03:00:00Z")
     private val service =
-        SafetySpotFillService(mock(), policeFill, mock(), mock(), fillStore, Clock.fixed(now, ZoneOffset.UTC))
+        SafetySpotFillService(mock(), policeFill, mock(), mock(), fills, Clock.fixed(now, ZoneOffset.UTC))
 
     @Test
     fun `정한 횟수만큼만 부르고 다음에 받을 쪽을 남긴다`() {
@@ -50,7 +50,8 @@ class SafetySpotFillServiceTest {
 
     @Test
     fun `전에 받은 곳 다음 쪽부터 이어 받는다`() {
-        whenever(fillStore.find(SafetySpotType.POLICE, NATIONWIDE)).thenReturn(policeFillAt(nextPage = 3, completed = false))
+        val policeCode: String = SafetySpotType.POLICE.code
+        whenever(fills.findByTypeCodeAndScope(policeCode, NATIONWIDE)).thenReturn(policeFillAt(nextPage = 3, completed = false))
         whenever(policeFill.fillPage(3)).thenReturn(FillPage(received = 10, saved = 10, totalPages = 3, last = true))
 
         val response: SafetySpotFillResponse = service.fill(SafetySpotType.POLICE, NATIONWIDE, maxCalls = 5, restart = false)
@@ -61,7 +62,8 @@ class SafetySpotFillServiceTest {
 
     @Test
     fun `다 받은 범위는 외부 API 를 부르지 않는다`() {
-        whenever(fillStore.find(SafetySpotType.POLICE, NATIONWIDE)).thenReturn(policeFillAt(nextPage = 5, completed = true))
+        val policeCode: String = SafetySpotType.POLICE.code
+        whenever(fills.findByTypeCodeAndScope(policeCode, NATIONWIDE)).thenReturn(policeFillAt(nextPage = 5, completed = true))
 
         val response: SafetySpotFillResponse = service.fill(SafetySpotType.POLICE, NATIONWIDE, maxCalls = 5, restart = false)
 
@@ -71,7 +73,8 @@ class SafetySpotFillServiceTest {
 
     @Test
     fun `처음부터 다시 받으면 1쪽부터 부른다`() {
-        whenever(fillStore.find(SafetySpotType.POLICE, NATIONWIDE)).thenReturn(policeFillAt(nextPage = 5, completed = true))
+        val policeCode: String = SafetySpotType.POLICE.code
+        whenever(fills.findByTypeCodeAndScope(policeCode, NATIONWIDE)).thenReturn(policeFillAt(nextPage = 5, completed = true))
         whenever(policeFill.fillPage(1)).thenReturn(FillPage(received = 10, saved = 0, totalPages = 4, last = false))
 
         service.fill(SafetySpotType.POLICE, NATIONWIDE, maxCalls = 1, restart = true)
@@ -88,7 +91,7 @@ class SafetySpotFillServiceTest {
             .isInstanceOf(FillFailedException::class.java)
 
         val saved = argumentCaptor<SafetySpotFill>()
-        verify(fillStore, times(1)).save(saved.capture())
+        verify(fills, times(1)).save(saved.capture())
         assertThat(saved.firstValue.nextPage).isEqualTo(2)
         assertThat(saved.firstValue.callCount).isEqualTo(1)
     }
