@@ -41,8 +41,9 @@ interface SafetySpotRepository : JpaRepository<SafetySpotPoint, Long> {
     )
     fun findNearestWithRegion(type: String, wkt: String, meters: Double): SafetySpotPoint?
 
-    @Query(value = "SELECT count(*) FROM safety_spot WHERE type = :type AND from_api = :fromApi", nativeQuery = true)
-    fun countByOrigin(type: String, fromApi: Boolean): Int
+    // origin 은 'upload' 또는 'api' 다.
+    @Query(value = "SELECT count(*) FROM safety_spot WHERE type = :type AND origin = :origin", nativeQuery = true)
+    fun countByOrigin(type: String, origin: String): Int
 
     fun countByType(type: SafetySpotType): Int
 }

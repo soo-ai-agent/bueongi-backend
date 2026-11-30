@@ -7,7 +7,7 @@ import java.io.File
 import java.nio.file.Files
 
 // 올린 CSV 원본을 `{uploadDir}/originals/{code}.csv` 에 종류마다 최신 하나만 둔다(관리자 CSV 보기용).
-// 시설 자체는 DB(safety_spot, source='upload')에 있다.
+// 시설 자체는 DB(safety_spot, origin='upload')에 있다.
 @Component
 class SafetySpotUploadStore(
     @param:Value("\${bueongi.facility.upload-dir:./data/facility-uploads}") private val uploadDir: String,

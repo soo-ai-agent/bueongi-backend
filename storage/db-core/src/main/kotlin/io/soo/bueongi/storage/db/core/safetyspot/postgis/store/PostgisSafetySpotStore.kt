@@ -68,8 +68,8 @@ class PostgisSafetySpotStore(
 
     override fun countByOrigin(type: SafetySpotType): SafetySpotOriginCount {
         return SafetySpotOriginCount(
-            fileCount = repository.countByOrigin(type.code, fromApi = false),
-            apiCount = repository.countByOrigin(type.code, fromApi = true),
+            fileCount = repository.countByOrigin(type.code, ORIGIN_UPLOAD),
+            apiCount = repository.countByOrigin(type.code, ORIGIN_API),
         )
     }
 
@@ -105,7 +105,7 @@ class PostgisSafetySpotStore(
         val params: MapSqlParameterSource = MapSqlParameterSource().addValue("type", type.code)
         val records: List<SafetySpotRefreshRecord> =
             jdbc.query(FIND_LAST_UPLOAD_SQL, params) { rs: ResultSet, _: Int ->
-                SafetySpotRefreshRecord(savedAtMs = rs.getTimestamp("saved_at").time, replacedCount = rs.getInt("row_count"))
+                SafetySpotRefreshRecord(savedAtMs = rs.getTimestamp("uploaded_at").time, replacedCount = rs.getInt("row_count"))
             }
         return records.firstOrNull()
     }
@@ -119,12 +119,12 @@ class PostgisSafetySpotStore(
         }
         transactions.executeWithoutResult {
             val params: MapSqlParameterSource = MapSqlParameterSource().addValue("type", type.code)
-            jdbc.update(DELETE_FILE_ROWS_SQL, params)
-            // 업로드에 든 지역은 외부 API 조각을 쓰지 않는다 — 같은 시설을 좌표만 조금 달리 두 번 세지 않게.
+            jdbc.update(DELETE_UPLOAD_ROWS_SQL, params)
+            // 업로드에 든 지역은 외부 API 로 받은 행을 쓰지 않는다 — 같은 시설을 좌표만 조금 달리 두 번 세지 않게.
             if (regionCodes.isNotEmpty()) {
-                jdbc.update(DELETE_API_SLICES_SQL, params.addValue("regionCodes", regionCodes))
+                jdbc.update(DELETE_API_ROWS_IN_REGIONS_SQL, params.addValue("regionCodes", regionCodes))
             }
-            insertPoints(type, UPLOAD_SOURCE, points)
+            insertPoints(type, ORIGIN_UPLOAD, apiScope = null, points)
             saveUploadRecord(type, points.size)
         }
         log.info("안심시설 업로드 교체: type={}, count={}", type.code, points.size)
@@ -135,7 +135,7 @@ class PostgisSafetySpotStore(
         transactions.executeWithoutResult {
             // ponytail: 넣은 수를 앞뒤 행 수의 차로 센다. 같은 종류를 동시에 받으면 수가 섞인다 — 받기는 관리자가 하나씩 실행한다.
             val before: Int = repository.countByType(type)
-            insertPoints(type, API_SOURCE_PREFIX + scope, points)
+            insertPoints(type, ORIGIN_API, apiScope = scope, points)
             appended = repository.countByType(type) - before
         }
         log.info("안심시설 API 추가: type={}, scope={}, received={}, appended={}", type.code, scope, points.size, appended)
@@ -151,17 +151,19 @@ class PostgisSafetySpotStore(
         return found.sortedBy { types.indexOf(it.type) }
     }
 
-    private fun insertPoints(type: SafetySpotType, source: String, points: List<SafetySpotPoint>) {
+    // apiScope 는 외부 API 로 받은 범위다. 업로드 행은 null 이다.
+    private fun insertPoints(type: SafetySpotType, origin: String, apiScope: String?, points: List<SafetySpotPoint>) {
         for (chunk in points.chunked(INSERT_BATCH_SIZE)) {
-            val batch: Array<MapSqlParameterSource> = Array(chunk.size) { i -> insertParams(type, source, chunk[i]) }
+            val batch: Array<MapSqlParameterSource> = Array(chunk.size) { i -> insertParams(type, origin, apiScope, chunk[i]) }
             jdbc.batchUpdate(INSERT_SQL, batch)
         }
     }
 
-    private fun insertParams(type: SafetySpotType, source: String, point: SafetySpotPoint): MapSqlParameterSource {
+    private fun insertParams(type: SafetySpotType, origin: String, apiScope: String?, point: SafetySpotPoint): MapSqlParameterSource {
         return MapSqlParameterSource()
             .addValue("type", type.code)
-            .addValue("source", source)
+            .addValue("origin", origin)
+            .addValue("apiScope", apiScope)
             .addValue("regionCode", point.regionCode)
             .addValue("name", point.name)
             .addValue("address", point.address)
@@ -177,13 +179,14 @@ class PostgisSafetySpotStore(
             MapSqlParameterSource()
                 .addValue("type", type.code)
                 .addValue("rowCount", rowCount)
-                .addValue("savedAt", Timestamp.from(clock.instant()))
+                .addValue("uploadedAt", Timestamp.from(clock.instant()))
         jdbc.update(SAVE_UPLOAD_RECORD_SQL, params)
     }
 
     private companion object {
-        const val UPLOAD_SOURCE: String = "upload"
-        const val API_SOURCE_PREFIX: String = "api:"
+        // safety_spot.origin 의 값이다.
+        const val ORIGIN_UPLOAD: String = "upload"
+        const val ORIGIN_API: String = "api"
         const val INSERT_BATCH_SIZE: Int = 1_000
 
         // WKT 는 PostGIS 가 읽는 좌표 글자 형식이다. 경도를 먼저 쓴다.
@@ -207,30 +210,28 @@ class PostgisSafetySpotStore(
 
         const val COUNT_BY_REGION_SQL: String =
             "SELECT coalesce(region_code, '') AS region_code, type, count(*) AS total, " +
-                "count(*) FILTER (WHERE from_api) AS api_count, " +
+                "count(*) FILTER (WHERE origin = 'api') AS api_count, " +
                 "coalesce(sum(lat) FILTER (WHERE lat BETWEEN :minLat AND :maxLat AND lng BETWEEN :minLng AND :maxLng), 0) AS lat_sum, " +
                 "coalesce(sum(lng) FILTER (WHERE lat BETWEEN :minLat AND :maxLat AND lng BETWEEN :minLng AND :maxLng), 0) AS lng_sum, " +
                 "count(*) FILTER (WHERE lat BETWEEN :minLat AND :maxLat AND lng BETWEEN :minLng AND :maxLng) AS located_count " +
                 "FROM safety_spot GROUP BY 1, 2 ORDER BY 1, 2"
 
-        // 파일 출처(업로드, 예전 배포 CDN) 행.
-        const val DELETE_FILE_ROWS_SQL: String = "DELETE FROM safety_spot WHERE type = :type AND NOT from_api"
+        const val DELETE_UPLOAD_ROWS_SQL: String = "DELETE FROM safety_spot WHERE type = :type AND origin = 'upload'"
 
-        // API 조각의 source 는 'api:<지역>' 이다.
-        const val DELETE_API_SLICES_SQL: String =
-            "DELETE FROM safety_spot WHERE type = :type AND from_api AND substr(source, 5) IN (:regionCodes)"
+        const val DELETE_API_ROWS_IN_REGIONS_SQL: String =
+            "DELETE FROM safety_spot WHERE type = :type AND origin = 'api' AND api_scope IN (:regionCodes)"
 
         // 같은 종류의 같은 좌표(소수 5자리)가 이미 있으면 넣지 않는다.
         const val INSERT_SQL: String =
-            "INSERT INTO safety_spot (type, source, region_code, name, address, phone, purpose, camera_count, lat, lng) " +
-                "VALUES (:type, :source, :regionCode, :name, :address, :phone, :purpose, :cameraCount, :lat, :lng) " +
+            "INSERT INTO safety_spot (type, origin, api_scope, region_code, name, address, phone, purpose, camera_count, lat, lng) " +
+                "VALUES (:type, :origin, :apiScope, :regionCode, :name, :address, :phone, :purpose, :cameraCount, :lat, :lng) " +
                 "ON CONFLICT (type, lat_e5, lng_e5) DO NOTHING"
 
         const val SAVE_UPLOAD_RECORD_SQL: String =
-            "INSERT INTO safety_spot_slice (type, source, row_count, saved_at) VALUES (:type, 'upload', :rowCount, :savedAt) " +
-                "ON CONFLICT (type, source) DO UPDATE SET row_count = EXCLUDED.row_count, saved_at = EXCLUDED.saved_at"
+            "INSERT INTO safety_spot_upload (type, row_count, uploaded_at) VALUES (:type, :rowCount, :uploadedAt) " +
+                "ON CONFLICT (type) DO UPDATE SET row_count = EXCLUDED.row_count, uploaded_at = EXCLUDED.uploaded_at"
 
         const val FIND_LAST_UPLOAD_SQL: String =
-            "SELECT saved_at, row_count FROM safety_spot_slice WHERE type = :type AND source = 'upload'"
+            "SELECT uploaded_at, row_count FROM safety_spot_upload WHERE type = :type"
     }
 }

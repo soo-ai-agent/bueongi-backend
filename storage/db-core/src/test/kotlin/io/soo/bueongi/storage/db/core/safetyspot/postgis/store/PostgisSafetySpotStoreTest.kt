@@ -19,7 +19,7 @@ class PostgisSafetySpotStoreTest {
     @BeforeEach
     fun setUp() {
         val db = PostgisTestDb()
-        db.jdbc.jdbcTemplate.execute("DELETE FROM safety_spot; DELETE FROM safety_spot_slice;")
+        db.jdbc.jdbcTemplate.execute("DELETE FROM safety_spot; DELETE FROM safety_spot_upload;")
         store =
             PostgisSafetySpotStore(
                 repository = db.repository(SafetySpotRepository::class.java),
