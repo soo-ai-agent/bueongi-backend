@@ -89,12 +89,7 @@ class PostgisSafetySpotStore(
     }
 
     override fun replaceUpload(type: SafetySpotType, points: List<SafetySpotPoint>) {
-        val regionCodes: LinkedHashSet<String> = LinkedHashSet()
-        for (point in points) {
-            if (point.regionCode != null) {
-                regionCodes.add(point.regionCode)
-            }
-        }
+        val regionCodes: Set<String> = regionCodesOf(points)
         transactions.executeWithoutResult {
             repository.deleteByTypeAndOrigin(type, SafetySpotOrigin.UPLOAD)
             // 업로드에 든 지역은 외부 API 로 받은 행을 쓰지 않는다 — 같은 시설을 좌표만 조금 달리 두 번 세지 않게.
@@ -114,6 +109,16 @@ class PostgisSafetySpotStore(
         }
         log.info("안심시설 API 추가: type={}, scope={}, received={}, appended={}", type.code, scope, points.size, appended)
         return appended
+    }
+
+    private fun regionCodesOf(points: List<SafetySpotPoint>): Set<String> {
+        val regionCodes: LinkedHashSet<String> = LinkedHashSet()
+        for (point in points) {
+            if (point.regionCode != null) {
+                regionCodes.add(point.regionCode)
+            }
+        }
+        return regionCodes
     }
 
     private fun findNear(types: List<SafetySpotType>, wkt: String, meters: Double): List<SafetySpotPoint> {

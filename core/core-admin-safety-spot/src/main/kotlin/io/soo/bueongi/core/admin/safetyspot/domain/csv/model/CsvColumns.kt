@@ -8,7 +8,8 @@ import io.soo.bueongi.support.util.Wgs84Point
 // 한 CSV 에서 시설의 각 값이 몇 번째 칸에 있는지. 칸 번호(Index)가 null 이면 이 CSV 에 그 머리글이 없다.
 // 읽기 함수는 머리글이 없거나, 칸이 비었거나, 값을 읽을 수 없으면 null 을 돌려준다.
 class CsvColumns(
-    val coordSystem: SafetySpotCoordSystem,
+    // 위도·경도 칸이 없을 때 X·Y 칸을 읽는 좌표계다.
+    private val xyCoordSystem: SafetySpotCoordSystem,
     private val latIndex: Int?,
     private val lngIndex: Int?,
     private val xIndex: Int?,
@@ -20,10 +21,18 @@ class CsvColumns(
     private val phoneIndex: Int?,
     private val regionCodeIndex: Int?,
 ) {
-    // 위도·경도 칸이 있으면 그대로, 없으면 X·Y 칸을 이 CSV 의 좌표계에서 위경도로 바꿔 읽는다.
-    // 좌표가 없거나 한국 밖 엉뚱한 값이면 null 이다.
+    // 이 CSV 의 좌표를 실제로 읽는 좌표계다. 위도·경도 칸이 있으면 종류와 상관없이 WGS84 다.
+    val coordSystem: SafetySpotCoordSystem
+        get() {
+            if (hasLatLng()) {
+                return SafetySpotCoordSystem.WGS84
+            }
+            return xyCoordSystem
+        }
+
+    // 좌표가 없거나 위경도 범위 밖이면 null 이다.
     fun location(row: List<String>): GeoPoint? {
-        if (latIndex != null && lngIndex != null) {
+        if (hasLatLng()) {
             return GeoPoint.orNull(numberAt(row, latIndex), numberAt(row, lngIndex))
         }
         val x: Double = numberAt(row, xIndex) ?: return null
@@ -62,9 +71,13 @@ class CsvColumns(
         return count
     }
 
-    // 위도·경도 칸이 있는 CSV 는 location 이 이 함수를 부르지 않는다(coordSystem 도 WGS84 다).
+    private fun hasLatLng(): Boolean {
+        return latIndex != null && lngIndex != null
+    }
+
+    // 위도·경도 칸이 있으면 location 이 이 함수를 부르지 않으므로, 여기서 WGS84 는 바꿀 X·Y 가 없다는 뜻이다.
     private fun toLatLng(x: Double, y: Double): Wgs84Point? {
-        return when (coordSystem) {
+        return when (xyCoordSystem) {
             SafetySpotCoordSystem.EPSG5179 -> Epsg5179.toWgs84(x, y)
             SafetySpotCoordSystem.EPSG5174 -> Epsg5174.toWgs84(x, y)
             SafetySpotCoordSystem.WGS84 -> null

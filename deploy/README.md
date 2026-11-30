@@ -17,6 +17,7 @@ Actions 이미지 발행, 서버 배포 절차와 배포 때 주의할 점을 �
                                 └─ /share/create, /share/{token}/(location|end|watching|route)
                                                     ─▶ [backend]   위치 공유 API
                                 [backend] ──▶ [db]     안심시설(PostGIS, db-data 볼륨)
+                                [backend] ──▶ facility-uploads 볼륨  업로드한 CSV 원본
                                 [backend] ──▶ [redis]  위치 공유 세션(1~3시간 상한)
 ```
 
@@ -130,8 +131,9 @@ GitHub Actions 워크플로는 다음과 같습니다.
    `PLACE_SEARCH_UNAVAILABLE`을 돌려줍니다. 지어낸 경로나 검색 결과는 내보내지 않습니다. 공공데이터 키가 없으면 해당 시설은 관리자 업로드분만 씁니다.
 4. **DB 필수**: 안심시설 저장소(PostgreSQL + PostGIS)이며 compose가 함께 띄웁니다. 닿지 않으면 백엔드가 뜨지 않습니다.
 5. **Redis 필수**: 위치 공유 세션 저장소이며 compose가 함께 띄웁니다. 연결이 끊기면 위치 공유 API만 오류를 냅니다.
-6. **데이터 영속**: 관리자 CSV 업로드분과 외부 API로 받은 지역 데이터는 DB(`db-data` 볼륨)에 있어 컨테이너를 다시 만들어도 남습니다. `docker compose down -v`는 볼륨까지
-   지우므로 쓰지 않습니다. 관리자 CSV 보기 화면의 원본 미리보기 파일(`./data/facility-uploads/originals`)만 백엔드 컨테이너 안에 있어 다시 만들면 사라집니다.
+6. **데이터 영속**: 관리자 CSV 업로드분과 외부 API로 받은 지역 데이터는 DB(`db-data` 볼륨)에 있습니다. 관리자 CSV 보기 화면의 원본
+   파일(`/app/data/facility-uploads/originals`)은 `facility-uploads` 볼륨에 있습니다. 둘 다 컨테이너를 다시 만들어도 남습니다.
+   `docker compose down -v`는 볼륨까지 지우므로 쓰지 않습니다.
 7. **API 요청 제한**: nginx가 `/api/*`, `/cdn/*`와 위치 공유 API에 IP당 10r/s(burst 20)를 걸고 초과분은 429로 끊습니다(외부 API 쿼터 소진 공격 방어). 규칙은
    프론트 이미지의 `deploy/nginx.default.conf.template`에 있습니다.
 

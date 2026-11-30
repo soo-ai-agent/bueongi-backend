@@ -16,7 +16,7 @@ import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
 abstract class SafetySpotCsvFormat(
     val type: SafetySpotType,
     // 위도·경도 칸이 없을 때 X·Y 칸을 읽는 좌표계다.
-    val coordSystem: SafetySpotCoordSystem,
+    private val coordSystem: SafetySpotCoordSystem,
     private val latHeaders: List<String> = listOf("위도"),
     private val lngHeaders: List<String> = listOf("경도"),
     private val xHeaders: List<String> = listOf("X좌표"),
@@ -31,20 +31,10 @@ abstract class SafetySpotCsvFormat(
     private val regionCodeHeaders: List<String> = listOf("개방자치단체코드", "제공기관코드"),
 ) {
     fun findColumns(table: CsvTable): CsvColumns {
-        val latIndex: Int? = table.findColumn(latHeaders)
-        val lngIndex: Int? = table.findColumn(lngHeaders)
-        val hasLatLng: Boolean = latIndex != null && lngIndex != null
-
-        // 위도·경도 칸이 있으면 이 종류의 좌표계가 무엇이든 위경도(WGS84)로 읽는다.
-        var usedCoordSystem: SafetySpotCoordSystem = coordSystem
-        if (hasLatLng) {
-            usedCoordSystem = SafetySpotCoordSystem.WGS84
-        }
-
         return CsvColumns(
-            coordSystem = usedCoordSystem,
-            latIndex = latIndex,
-            lngIndex = lngIndex,
+            xyCoordSystem = coordSystem,
+            latIndex = table.findColumn(latHeaders),
+            lngIndex = table.findColumn(lngHeaders),
             xIndex = table.findColumn(xHeaders),
             yIndex = table.findColumn(yHeaders),
             nameIndex = table.findColumn(nameHeaders),

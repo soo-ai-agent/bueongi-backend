@@ -3,7 +3,6 @@ package io.soo.bueongi.core.admin.safetyspot.domain.csv.service
 import io.soo.bueongi.core.admin.safetyspot.api.response.SafetySpotCsvFileResponse
 import io.soo.bueongi.core.admin.safetyspot.api.response.SafetySpotCsvPageResponse
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvPage
-import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCsvFormat
 import io.soo.bueongi.core.admin.safetyspot.domain.error.InvalidCsvPageException
 import io.soo.bueongi.core.admin.safetyspot.domain.error.SafetySpotCsvFileNotFoundException
 import io.soo.bueongi.storage.db.core.safetyspot.file.model.SafetySpotCsvFile
@@ -33,9 +32,8 @@ class SafetySpotCsvFileService(
             throw InvalidCsvPageException(page, size, MAX_PAGE_SIZE)
         }
         val file: SafetySpotCsvFile = getListedFile(origin, name)
-        val bytes: ByteArray = fileStore.readBytes(file)
-        val format: SafetySpotCsvFormat = SafetySpotCsvFormat.forType(file.type)
-        val csvPage: CsvPage = reader.readPage(bytes, format, page, size, skippedOnly, keyword)
+        val bytes: ByteArray = fileStore.read(file)
+        val csvPage: CsvPage = reader.readPage(bytes, file.type, page, size, skippedOnly, keyword)
         return SafetySpotCsvPageResponse.from(csvPage)
     }
 

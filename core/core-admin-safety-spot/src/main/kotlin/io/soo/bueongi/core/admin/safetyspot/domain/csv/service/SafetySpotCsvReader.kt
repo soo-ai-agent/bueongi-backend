@@ -7,16 +7,15 @@ import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvRowResult
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvTable
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCsvFormat
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCsvReadResult
+import io.soo.bueongi.core.enums.SafetySpotType
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
 import org.springframework.stereotype.Component
 
-// CSV 파일을 시설 목록(업로드)이나 한 쪽 분량의 줄(관리자 CSV 보기)로 읽는다.
+// CSV 파일을 시설 목록(업로드)이나 한 쪽 분량의 줄(관리자 CSV 보기)로 읽는다. 둘은 같은 행 판정을 쓴다.
 @Component
 class SafetySpotCsvReader {
-    fun readPoints(
-        bytes: ByteArray,
-        format: SafetySpotCsvFormat,
-    ): SafetySpotCsvReadResult {
+    fun read(bytes: ByteArray, type: SafetySpotType): SafetySpotCsvReadResult {
+        val format: SafetySpotCsvFormat = SafetySpotCsvFormat.forType(type)
         val table: CsvTable = CsvTable.read(bytes)
         val columns: CsvColumns = format.findColumns(table)
 
@@ -32,12 +31,13 @@ class SafetySpotCsvReader {
 
     fun readPage(
         bytes: ByteArray,
-        format: SafetySpotCsvFormat,
+        type: SafetySpotType,
         page: Int,
         size: Int,
         skippedOnly: Boolean,
         keyword: String,
     ): CsvPage {
+        val format: SafetySpotCsvFormat = SafetySpotCsvFormat.forType(type)
         val table: CsvTable = CsvTable.read(bytes)
         val columns: CsvColumns = format.findColumns(table)
 

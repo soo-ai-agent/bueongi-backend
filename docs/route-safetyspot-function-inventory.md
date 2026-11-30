@@ -327,21 +327,20 @@ Tmap이 중복해서 주는 비슷한 경로를 하나로 뭉친다.
 | 함수                        | 공개 | 유형 | 역할                                      |
 |-----------------------------|------|------|-------------------------------------------|
 | `saveOriginal(type, bytes)` | 공개 | 저장 | 올린 CSV 원본을 종류마다 최신 하나만 둔다 |
-| `originalFiles()`           | 공개 | 조회 | 보관된 CSV 원본 목록                      |
+| `listOriginals()`           | 공개 | 조회 | 보관된 CSV 원본 목록                      |
 | `hasUpload(type)`           | 공개 | 조회 | 그 종류의 업로드 원본이 있는지            |
 
 ### SafetySpotCsvFileStore (`file/store/SafetySpotCsvFileStore.kt`)
 
-보관된 원본 CSV와 업로드 원본을 찾아 목록과 바이트로 내준다. 행 판정은 `core-admin-safety-spot`의 `domain/csv/<시설>/XxxCsvFormat`와
-`domain/csv/service/SafetySpotCsvReader`가 한다.
+`data/source/` 아래 종류 폴더(`cctv`, `bell`, `lamp`, `street-lamp`, `police`)의 원본 CSV와 업로드 원본을 목록과 바이트로 내준다.
+폴더 위치는 `BUEONGI_FACILITY_SOURCE_DIR`(기본 `data/source`)다. 행 판정은 `core-admin-safety-spot`의
+`domain/csv/<시설>/XxxCsvFormat`와 `domain/csv/service/SafetySpotCsvReader`가 한다.
 
-| 함수                                                            | 공개   | 유형 | 역할                                    |
-|-----------------------------------------------------------------|--------|------|-----------------------------------------|
-| `list()`                                                        | 공개   | 조회 | 원본 폴더와 업로드 원본의 CSV 파일 목록 |
-| `readBytes(file)`                                               | 공개   | 조회 | 파일 하나의 바이트                      |
-| `addSourceDir(files, dir, type)`                                | 비공개 | 조회 | 폴더 하나의 CSV를 목록에 더한다         |
-| `sourceFile(file, type)`, `uploadFile(file, type)`              | 비공개 | 변환 | 파일을 `SafetySpotCsvFile`로            |
-| `resolveCctv(configured)`, `resolveCsvDir(configured, default)` | 비공개 | 조회 | 후보 경로 중 실제 존재하는 것 찾기      |
+| 함수                                                   | 공개   | 유형 | 역할                                    |
+|--------------------------------------------------------|--------|------|-----------------------------------------|
+| `list()`                                               | 공개   | 조회 | 원본 폴더와 업로드 원본의 CSV 파일 목록 |
+| `read(file)`                                           | 공개   | 조회 | 파일 하나의 바이트                      |
+| `toSourceFile(file, type)`, `toUploadFile(file, type)` | 비공개 | 변환 | 파일을 `SafetySpotCsvFile`로            |
 
 ### RegionCodeFinder (`common/store/RegionCodeFinder.kt`)
 

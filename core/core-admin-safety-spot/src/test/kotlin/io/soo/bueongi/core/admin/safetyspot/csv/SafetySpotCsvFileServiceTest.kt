@@ -29,11 +29,11 @@ class SafetySpotCsvFileServiceTest {
                 "37.5,127.0,\"종로구청(본관, 1층)\",생활방범\n37.5,127.0,교통과,교통단속\n"
         val buffer = ByteArrayOutputStream()
         GZIPOutputStream(buffer).use { stream -> stream.write(csv.toByteArray()) }
-        val gz = File(tmp, "CCTV정보.csv.gz")
-        gz.writeBytes(buffer.toByteArray())
+        val cctvDir = File(tmp, "source/cctv")
+        cctvDir.mkdirs()
+        File(cctvDir, "CCTV정보.csv.gz").writeBytes(buffer.toByteArray())
         val uploadStore = SafetySpotUploadStore(File(tmp, "uploads").path)
-        val none: String = File(tmp, "none").path
-        val fileStore = SafetySpotCsvFileStore(uploadStore, gz.path, none, none, none)
+        val fileStore = SafetySpotCsvFileStore(uploadStore, File(tmp, "source").path)
         val service = SafetySpotCsvFileService(fileStore, SafetySpotCsvReader())
 
         val page: SafetySpotCsvPageResponse = service.readPage(SafetySpotCsvOrigin.SOURCE, "CCTV정보.csv.gz", 0, 50, false, "")
@@ -91,8 +91,7 @@ class SafetySpotCsvFileServiceTest {
         tmp: File,
         uploadStore: SafetySpotUploadStore = SafetySpotUploadStore(File(tmp, "uploads").path),
     ): SafetySpotCsvFileService {
-        val none: String = File(tmp, "none").path
-        val fileStore = SafetySpotCsvFileStore(uploadStore, "", none, none, none)
+        val fileStore = SafetySpotCsvFileStore(uploadStore, File(tmp, "none").path)
         return SafetySpotCsvFileService(fileStore, SafetySpotCsvReader())
     }
 }

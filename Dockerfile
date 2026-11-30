@@ -53,7 +53,9 @@ ENV LANG=C.UTF-8 LC_ALL=C.UTF-8 TZ=Asia/Seoul
 # 헬스체크용 curl (temurin JRE 이미지에는 없음).
 RUN apt-get update && apt-get install -y --no-install-recommends curl \
     && rm -rf /var/lib/apt/lists/* \
-    && useradd --system --home /app bueongi
+    && useradd --system --home /app bueongi \
+    && mkdir -p /app/data/facility-uploads \
+    && chown -R bueongi /app/data
 WORKDIR /app
 
 COPY --from=build /workspace/core/core-app/build/libs/*.jar app.jar

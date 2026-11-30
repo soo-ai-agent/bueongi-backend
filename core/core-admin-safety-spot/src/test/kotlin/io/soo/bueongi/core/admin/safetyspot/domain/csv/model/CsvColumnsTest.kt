@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test
 class CsvColumnsTest {
     private val columns =
         CsvColumns(
-            coordSystem = SafetySpotCoordSystem.WGS84,
+            xyCoordSystem = SafetySpotCoordSystem.WGS84,
             latIndex = 0,
             lngIndex = 1,
             xIndex = null,

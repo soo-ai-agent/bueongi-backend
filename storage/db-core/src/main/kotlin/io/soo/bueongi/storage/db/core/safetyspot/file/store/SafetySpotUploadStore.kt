@@ -19,7 +19,7 @@ class SafetySpotUploadStore(
         target.writeBytesSafely(bytes)
     }
 
-    fun originalFiles(): List<File> {
+    fun listOriginals(): List<File> {
         val dir: File = File(uploadDir, ORIGINALS_DIR)
         return dir.listCsvFiles()
     }

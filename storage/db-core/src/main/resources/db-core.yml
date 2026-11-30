@@ -21,7 +21,7 @@ spring:
 
 bueongi:
   facility:
-    # 전국 CCTV 원본 CSV 의 위치 — 관리자 CSV 화면의 목록·미리보기에만 쓴다.
-    cctv-csv: ${BUEONGI_FACILITY_CCTV_CSV:CCTV정보.csv}
+    # 공공데이터 원본 CSV 폴더(종류마다 하위 폴더) — 관리자 CSV 화면의 목록·미리보기에만 쓴다.
+    source-dir: ${BUEONGI_FACILITY_SOURCE_DIR:data/source}
     # 관리자가 올린 CSV 원본 보관 디렉터리(미리보기용). 시설 자체는 DB 에 있다.
     upload-dir: ${BUEONGI_FACILITY_UPLOAD_DIR:./data/facility-uploads}

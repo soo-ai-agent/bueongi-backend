@@ -1,7 +1,6 @@
 package io.soo.bueongi.core.admin.safetyspot.domain.csv.service
 
 import io.soo.bueongi.core.admin.safetyspot.api.response.SafetySpotUploadResponse
-import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCsvFormat
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCsvReadResult
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.unzipIfNeeded
 import io.soo.bueongi.core.admin.safetyspot.domain.error.EmptySafetySpotUploadException
@@ -24,22 +23,17 @@ class SafetySpotUploadService(
 ) {
     private val log: Logger = LoggerFactory.getLogger(SafetySpotUploadService::class.java)
 
+    // 원본은 DB 를 바꾼 뒤에 저장한다. DB 교체가 실패하면 원본도 올리기 전 그대로라, CSV 보기 화면이 DB 와 어긋나지 않는다.
     fun upload(type: SafetySpotType, bytes: ByteArray): SafetySpotUploadResponse {
-        // 1. CSV 를 시설 목록으로 읽는다
         val csvBytes: ByteArray = unzipIfNeeded(bytes)
-        val format: SafetySpotCsvFormat = SafetySpotCsvFormat.forType(type)
-        val result: SafetySpotCsvReadResult = reader.readPoints(csvBytes, format)
+        val result: SafetySpotCsvReadResult = reader.read(csvBytes, type)
         if (result.points.isEmpty()) {
             throw EmptySafetySpotUploadException(received = result.received)
         }
+        val regionCodeFiller = RegionCodeFiller(regionCodeFinder)
+        val points: List<SafetySpotPoint> = regionCodeFiller.fill(result.points)
 
-        // 2. 지역 코드가 빈 시설은 좌표로 채운다
-        val points: List<SafetySpotPoint> = CellRegionCodeFinder(regionCodeFinder).fillMissing(result.points)
-
-        // 3. DB 를 바꾼다. 실패하면 DB 도 원본 파일도 올리기 전 그대로 남는다
         safetySpotWriter.replaceUpload(type, points)
-
-        // 4. 관리자 CSV 보기에 쓸 원본을 남긴다. DB 를 바꾼 뒤에 두어야 보기 화면이 DB 와 어긋나지 않는다
         uploadStore.saveOriginal(type, csvBytes)
 
         log.info(

@@ -362,13 +362,13 @@ flowchart TD
 |-----------------------------|--------------------------------------------|
 | 요청 받기, 종류 확인        | `SafetySpotUploadController`               |
 | 순서 전체                   | `SafetySpotUploadService.upload`           |
-| gzip 풀기                   | `unzipIfNeeded`                            |
-| 글자로 읽기, 줄과 칸 나누기 | `CsvTable.read`                            |
-| 행마다 판정해 시설 목록으로 | `SafetySpotCsvReader.readPoints`           |
+| gzip 풀기, 글자로 바꾸기    | `CsvText.kt`(`unzipIfNeeded`, `toCsvText`) |
+| 줄과 칸 나누기, 빈 줄 빼기  | `CsvTable.read`, `CsvRowSplitter`          |
+| 행마다 판정해 시설 목록으로 | `SafetySpotCsvReader.read`                 |
 | 종류별 머리글과 거르는 규칙 | `domain/csv/<시설명>/XxxCsvFormat`         |
 | 행 하나 판정                | `SafetySpotCsvFormat.readRow`              |
 | 좌표 읽기, 평면좌표 바꾸기  | `CsvColumns.location`                      |
-| 좌표로 지역 코드 채우기     | `CellRegionCodeFinder`, `RegionCodeFinder` |
+| 좌표로 지역 코드 채우기     | `RegionCodeFiller`, `RegionCodeFinder`     |
 | 원본 CSV 보관               | `SafetySpotUploadStore.saveOriginal`       |
 | DB 에 넣기                  | `PostgisSafetySpotStore.replaceUpload`     |
 

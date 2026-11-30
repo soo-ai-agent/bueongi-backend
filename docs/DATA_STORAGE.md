@@ -231,7 +231,7 @@ sequenceDiagram
 응답의 `saved`(넘긴 줄 수)보다 실제 행 수가 적을 수 있다. 실측(2026-11-29): CCTV 는 319,164줄을 넘겨 212,936행이 들어간다.
 
 지역 코드가 빈 행은 `RegionCodeFinder`로 채운다. 20km 안에서 지역 코드가 있는 가장 가까운 CCTV 를 KNN(`<->`)으로 찾는다. 업로드는
-`CellRegionCodeFinder`(`core-admin-safety-spot`)를 거쳐 약 1km 칸(0.01도)마다 한 번만 묻는다. CCTV 가
+`RegionCodeFiller`(`core-admin-safety-spot`)를 거쳐 약 1km 칸(0.01도)마다 한 번만 묻는다. CCTV 가
 먼저 올라가 있어야 찾을 수 있다.
 
 `.gz`로 올려도 되고(한도 128MB, `BUEONGI_FACILITY_UPLOAD_MAX_SIZE`), CCTV 원본은 압축 그대로 올린다. 원본 CSV 는 관리자 CSV 보기 화면용으로

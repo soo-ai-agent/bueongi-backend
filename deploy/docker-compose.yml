@@ -32,6 +32,10 @@ services:
       BUEONGI_DB_URL: ${BUEONGI_DB_URL:-jdbc:postgresql://db:5432/bueongi?reWriteBatchedInserts=true}
       BUEONGI_DB_USERNAME: ${BUEONGI_DB_USERNAME:-bueongi}
       BUEONGI_DB_PASSWORD: ${BUEONGI_DB_PASSWORD:?BUEONGI_DB_PASSWORD 를 .env 에 넣어야 합니다}
+      # 관리자가 올린 CSV 원본(관리자 CSV 보기 화면용). 컨테이너를 다시 만들어도 남도록 볼륨에 둔다.
+      BUEONGI_FACILITY_UPLOAD_DIR: /app/data/facility-uploads
+    volumes:
+      - facility-uploads:/app/data/facility-uploads
     depends_on:
       redis:
         condition: service_started
@@ -99,6 +103,7 @@ services:
 
 volumes:
   db-data:
+  facility-uploads:
   redis-data:
   caddy-data:
   caddy-config:

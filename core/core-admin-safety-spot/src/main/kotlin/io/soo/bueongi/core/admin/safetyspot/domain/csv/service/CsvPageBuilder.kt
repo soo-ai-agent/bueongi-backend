@@ -21,20 +21,13 @@ class CsvPageBuilder(
 
     // 전체, 적재, 빠짐 수는 파일 전체로 센다. '빠진 행만'과 검색어는 쪽에 담을 행을 고를 때만 쓴다.
     fun add(rowNumber: Int, cells: List<String>, result: CsvRowResult) {
-        totalRows++
-        when (result) {
-            is CsvRowLoaded -> loadedRows++
-            is CsvRowSkipped -> skippedRows++
-        }
+        count(result)
         if (!isMatched(cells, result)) {
             return
         }
         val matchedIndex: Int = matchedRows
         matchedRows++
-
-        val firstOnPage: Int = page * size
-        val isOnPage: Boolean = matchedIndex >= firstOnPage && matchedIndex < firstOnPage + size
-        if (isOnPage) {
+        if (isOnPage(matchedIndex)) {
             rows.add(CsvRow(rowNumber, cells, result))
         }
     }
@@ -50,6 +43,19 @@ class CsvPageBuilder(
             page = page,
             size = size,
         )
+    }
+
+    private fun count(result: CsvRowResult) {
+        totalRows++
+        when (result) {
+            is CsvRowLoaded -> loadedRows++
+            is CsvRowSkipped -> skippedRows++
+        }
+    }
+
+    private fun isOnPage(matchedIndex: Int): Boolean {
+        val firstOnPage: Int = page * size
+        return matchedIndex >= firstOnPage && matchedIndex < firstOnPage + size
     }
 
     private fun isMatched(cells: List<String>, result: CsvRowResult): Boolean {
