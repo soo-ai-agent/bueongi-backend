@@ -116,6 +116,30 @@ flowchart LR
 `safety_spot_slice`는 종류마다 마지막 업로드를 한 행으로 담는다. 키는 `(type, source)`이고 `row_count`(파일에서 읽어 넘긴 줄 수),
 `saved_at`을 담는다. 관리자 시설 현황의 "마지막 갱신"이 이 표를 읽는다. 외부 API 조각은 여기에 기록하지 않는다.
 
+### 종류별 뷰
+
+DB 를 직접 볼 때 종류를 나눠 보려고 `safety_spot` 위에 종류별 뷰 8개를 둔다
+(`V202611301200__create_safety_spot_type_views.sql`). 앱 코드는 뷰를 쓰지 않고 `safety_spot`만 읽고 쓴다.
+
+| 뷰                              | `type`              | 테이블 공통 칸 외에 보이는 칸 |
+|---------------------------------|---------------------|-------------------------------|
+| `safety_spot_cctv`              | `cctv`              | `purpose`, `camera_count`     |
+| `safety_spot_bell`              | `emergency_bell`    | 없음                          |
+| `safety_spot_security_lamp`     | `security_lamp`     | `phone`                       |
+| `safety_spot_street_lamp`       | `lamp`              | 없음                          |
+| `safety_spot_police`            | `police`            | `phone`                       |
+| `safety_spot_safehouse`         | `safehouse`         | `phone`                       |
+| `safety_spot_pedestrian_signal` | `pedestrian_signal` | 없음                          |
+| `safety_spot_crime_prone_area`  | `crime_prone_area`  | 없음                          |
+
+- 공통 칸은 `id`, `source`, `region_code`, `name`, `address`, `lat`, `lng`, `created_at`이다. 그 종류에 값이 들어오지 않는 칸은
+  뷰에서 뺐다.
+- `safety_spot`의 칸을 바꾸거나 지우는 마이그레이션은 이 뷰들도 다시 만들어야 한다. 뷰가 쓰는 칸은 PostgreSQL 이 지우지 못하게 막는다.
+
+```sql
+SELECT name, address, purpose, camera_count FROM safety_spot_cctv WHERE region_code = '3000000';
+```
+
 접속 설정은 `db-core.yml`이 `BUEONGI_DB_URL`, `BUEONGI_DB_USERNAME`, `BUEONGI_DB_PASSWORD`로 받는다. 비밀번호는 기본값이 없고, `local` 프로파일만
 개발용 값 `bueongi`를 준다. 마이그레이션 버전이 시각이라 `spring.flyway.out-of-order: true`로 둔다.
 
