@@ -6,6 +6,7 @@ import io.soo.bueongi.core.admin.safetyspot.domain.csv.service.SafetySpotCsvRead
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.service.SafetySpotUploadService
 import io.soo.bueongi.core.admin.safetyspot.domain.error.EmptySafetySpotUploadException
 import io.soo.bueongi.core.enums.SafetySpotType
+import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
 import io.soo.bueongi.storage.db.core.safetyspot.common.store.FakeSafetySpotSource
 import io.soo.bueongi.storage.db.core.safetyspot.common.store.FakeSafetySpotWriter
 import io.soo.bueongi.storage.db.core.safetyspot.common.store.RegionCodeFinder
@@ -84,5 +85,30 @@ class SafetySpotUploadServiceTest {
 
         assertThat(safetySpotWriter.lastPoints).isNull()
         assertThat(File(tmp.toFile(), "police.json")).doesNotExist()
+    }
+
+    @Test
+    fun `DB 교체가 실패하면 원본 파일을 남기지 않는다`(
+        @TempDir tmp: Path,
+    ) {
+        val csv = "위도,경도,관리기관명,설치목적구분\n37.5,127.0,종로구청,생활방범\n"
+
+        assertThatThrownBy {
+            service(tmp, FailingSafetySpotWriter()).upload(SafetySpotType.CCTV, csv.toByteArray())
+        }
+            .isInstanceOf(IllegalStateException::class.java)
+
+        assertThat(File(tmp.toFile(), "originals/cctv.csv")).doesNotExist()
+    }
+
+    // DB 교체가 실패하는 상황을 흉내 낸다.
+    private class FailingSafetySpotWriter : SafetySpotWriter {
+        override fun replaceUpload(type: SafetySpotType, points: List<SafetySpotPoint>) {
+            throw IllegalStateException("DB 교체 실패")
+        }
+
+        override fun appendNew(type: SafetySpotType, scope: String, points: List<SafetySpotPoint>): Int {
+            return 0
+        }
     }
 }

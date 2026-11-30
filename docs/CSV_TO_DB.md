@@ -45,9 +45,10 @@ flowchart TD
     F --> G["행마다 넘길지 뺄지 정한다"]
     G --> H{"넘길 행이 하나라도 있는가"}
     H -- "아니오" --> X2["400 VALIDATION_FAILED<br/>DB 는 바뀌지 않는다"]
-    H -- "예" --> I["원본 CSV 를 디스크에 둔다<br/>originals/{type}.csv"]
+    H -- "예" --> I["지역 코드가 빈 행은<br/>좌표로 찾아 채운다"]
     I --> J["DB 에 넣는다<br/>한 트랜잭션"]
-    J --> K["200 응답<br/>received, saved, skipped"]
+    J --> L["원본 CSV 를 디스크에 둔다<br/>originals/{type}.csv"]
+    L --> K["200 응답<br/>received, saved, skipped"]
 ```
 
 - 파일은 `.csv`와 `.csv.gz`를 모두 받는다. 앞 두 바이트가 gzip 표시(`1f 8b`)면 풀어서 읽는다.
@@ -55,6 +56,9 @@ flowchart TD
 - 따옴표로 감싼 칸 안의 쉼표와 줄바꿈은 칸을 나누지 않는다.
 - 머리글 이름은 종류마다 후보가 정해져 있고, 앞의 후보부터 찾아 처음 있는 칸을 쓴다.
 - 디스크에 두는 원본은 관리자 CSV 보기 화면용이다. 종류마다 최신 하나만 남는다.
+- 원본은 DB 를 바꾼 뒤에 둔다. DB 에 넣다가 실패하면 원본도 올리기 전 그대로라, 보기 화면이 DB 와 어긋나지 않는다.
+- 좌표로 찾는 지역 코드는 20km 안에서 가장 가까운 CCTV 의 `개방자치단체코드`다. 약 1km 칸(위경도 소수 2자리)마다 한 번만 찾는다.
+  CCTV 가 먼저 올라가 있어야 찾을 수 있고, 못 찾으면 지역 코드는 빈 채로 들어간다.
 
 ### 행 하나를 넘길지 정하는 순서
 
@@ -68,20 +72,15 @@ flowchart TD
     E -- "아니오" --> S1["뺀다: NO_COORDINATE"]
     E -- "예" --> F{"종류별 규칙에 걸리는가"}
     F -- "예" --> S2["뺀다: NOT_SECURITY_PURPOSE"]
-    F -- "아니오" --> G{"지역 코드 칸에 값이 있는가"}
-    G -- "예" --> H["그 값을 지역 코드로 쓴다"]
-    G -- "아니오" --> I["좌표로 지역 코드를 찾는다"]
-    H --> J["넘길 행"]
-    I --> J
+    F -- "아니오" --> J["넘길 행<br/>지역 코드 칸의 값을 그대로 담는다"]
 ```
 
 - 좌표 범위는 위도 -90~90, 경도 -180~180 이다. 칸이 비었거나 숫자가 아니어도 뺀다.
 - X좌표, Y좌표는 종류에 정해진 평면좌표계로 읽는다. 비상벨은 EPSG:5174, 치안시설은 EPSG:5179 다. 위도, 경도 칸이 있으면 그쪽을
   먼저 쓴다.
 - 종류별 규칙은 CCTV 하나뿐이다. `설치목적구분`이 생활방범, 다목적, 어린이보호, 차량방범이 아니면 뺀다.
-- 지역 코드 칸은 `개방자치단체코드`, 없으면 `제공기관코드`다.
-- 좌표로 찾는 지역 코드는 20km 안에서 가장 가까운 CCTV 의 `개방자치단체코드`다. 약 1km 칸(위경도 소수 2자리)마다 한 번만 찾는다.
-  CCTV 가 먼저 올라가 있어야 찾을 수 있고, 못 찾으면 지역 코드는 빈 채로 들어간다.
+- 지역 코드 칸은 `개방자치단체코드`, 없으면 `제공기관코드`다. 칸이 비면 행 판정은 빈 채로 두고, 업로드가 좌표로 채운다(위 순서).
+- 관리자 CSV 보기 화면도 같은 판정을 쓴다. 보기에서는 지역 코드를 채우지 않는다.
 
 ### DB 에 넣는 순서
 
@@ -364,11 +363,13 @@ flowchart TD
 | 요청 받기, 종류 확인        | `SafetySpotUploadController`               |
 | 순서 전체                   | `SafetySpotUploadService.upload`           |
 | gzip 풀기                   | `unzipIfNeeded`                            |
-| 글자로 읽기, 줄과 칸 나누기 | `SafetySpotCsvReader`                      |
+| 글자로 읽기, 줄과 칸 나누기 | `CsvTable.read`                            |
+| 행마다 판정해 시설 목록으로 | `SafetySpotCsvReader.readPoints`           |
 | 종류별 머리글과 거르는 규칙 | `domain/csv/<시설명>/XxxCsvFormat`         |
 | 행 하나 판정                | `SafetySpotCsvFormat.readRow`              |
-| 좌표로 지역 코드 찾기       | `CellRegionCodeFinder`, `RegionCodeFinder` |
+| 좌표 읽기, 평면좌표 바꾸기  | `CsvColumns.location`                      |
+| 좌표로 지역 코드 채우기     | `CellRegionCodeFinder`, `RegionCodeFinder` |
 | 원본 CSV 보관               | `SafetySpotUploadStore.saveOriginal`       |
 | DB 에 넣기                  | `PostgisSafetySpotStore.replaceUpload`     |
 
-앞의 일곱은 `core/core-admin-safety-spot`에, `RegionCodeFinder`와 아래 둘은 `storage/db-core`에 있다.
+앞의 아홉은 `core/core-admin-safety-spot`에, `RegionCodeFinder`와 아래 둘은 `storage/db-core`에 있다.

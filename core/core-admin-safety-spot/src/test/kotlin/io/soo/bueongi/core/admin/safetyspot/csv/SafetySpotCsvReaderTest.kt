@@ -1,8 +1,8 @@
 package io.soo.bueongi.core.admin.safetyspot.csv
 
-import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CellRegionCodeFinder
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCoordSystem
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCsvFormat
+import io.soo.bueongi.core.admin.safetyspot.domain.csv.service.CellRegionCodeFinder
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.service.SafetySpotCsvReader
 import io.soo.bueongi.core.enums.SafetySpotType
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
@@ -151,9 +151,10 @@ class SafetySpotCsvReaderTest {
         val source = FakeSafetySpotSource(mapOf(SafetySpotType.CCTV to listOf(nearbyCctv)))
         val cellRegionCodeFinder = CellRegionCodeFinder(RegionCodeFinder(source))
 
-        val result = reader.readPoints(bytes(csv), SafetySpotCsvFormat.forType(SafetySpotType.SECURITY_LAMP), cellRegionCodeFinder)
+        val result = reader.readPoints(bytes(csv), SafetySpotCsvFormat.forType(SafetySpotType.SECURITY_LAMP))
+        val points: List<SafetySpotPoint> = cellRegionCodeFinder.fillMissing(result.points)
 
-        assertThat(result.points.single().regionCode).isEqualTo("5340000")
+        assertThat(points.single().regionCode).isEqualTo("5340000")
     }
 
     @Test

@@ -1,12 +1,12 @@
 package io.soo.bueongi.core.admin.safetyspot.domain.csv.model
 
+import io.soo.bueongi.storage.db.core.safetyspot.common.model.GeoPoint
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 class CsvColumnsTest {
     private val columns =
         CsvColumns(
-            hasLatLng = true,
             coordSystem = SafetySpotCoordSystem.WGS84,
             latIndex = 0,
             lngIndex = 1,
@@ -24,8 +24,7 @@ class CsvColumnsTest {
     fun `정상 행은 값을 그대로 읽는다`() {
         val row = listOf("37.5", "127.0", "종로구청", "4")
 
-        assertThat(columns.latitude(row)).isEqualTo(37.5)
-        assertThat(columns.longitude(row)).isEqualTo(127.0)
+        assertThat(columns.location(row)).isEqualTo(GeoPoint(37.5, 127.0))
         assertThat(columns.name(row)).isEqualTo("종로구청")
         assertThat(columns.cameraCount(row)).isEqualTo(4)
     }
@@ -50,7 +49,7 @@ class CsvColumnsTest {
 
         assertThat(columns.name(short)).isNull()
         assertThat(columns.cameraCount(short)).isNull()
-        assertThat(columns.longitude(short)).isEqualTo(127.0)
+        assertThat(columns.location(short)).isEqualTo(GeoPoint(37.5, 127.0))
     }
 
     @Test
@@ -59,12 +58,11 @@ class CsvColumnsTest {
 
         assertThat(columns.address(row)).isNull()
         assertThat(columns.phone(row)).isNull()
-        assertThat(columns.x(row)).isNull()
     }
 
     @Test
     fun `숫자가 아닌 값은 없음으로 본다`() {
-        assertThat(columns.latitude(listOf("없음", "127.0", "가", "1"))).isNull()
+        assertThat(columns.location(listOf("없음", "127.0", "가", "1"))).isNull()
         assertThat(columns.cameraCount(listOf("37.5", "127.0", "가", "네대"))).isNull()
     }
 }

@@ -1,4 +1,4 @@
-package io.soo.bueongi.core.admin.safetyspot.domain.csv.service
+package io.soo.bueongi.core.admin.safetyspot.domain.csv.model
 
 import java.util.zip.GZIPInputStream
 
