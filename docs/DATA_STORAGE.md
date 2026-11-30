@@ -3,7 +3,7 @@
 부엉이 백엔드가 데이터를 어디에, 어떤 모양으로 저장하고, 서버가 켜질 때와 실행 중에 그 데이터가 어떻게 움직이는지 정리한다.
 
 관련 문서: [API.md](API.md), [EXTERNAL_SERVICES.md](EXTERNAL_SERVICES.md),
-[LOCATION_SHARING_DESIGN.md](LOCATION_SHARING_DESIGN.md)
+[LOCATION_SHARING_DESIGN.md](LOCATION_SHARING_DESIGN.md), [CSV_TO_DB.md](CSV_TO_DB.md)
 
 ## 결론
 
@@ -182,6 +182,8 @@ sequenceDiagram
 | 아동안전지킴이집 | 전국(범위 없이 쪽 번호 순서) 또는 자치단체 하나(그 자치단체 CCTV 들의 범위) |
 
 ### 4-2. 관리자가 CSV 를 올릴 때
+
+행 하나를 넘길지 정하는 순서와 원본 CSV 파일별 순서도, 건수는 [CSV_TO_DB.md](CSV_TO_DB.md)에 있다.
 
 ```mermaid
 sequenceDiagram
