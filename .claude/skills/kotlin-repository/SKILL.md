@@ -43,7 +43,8 @@ interface SafetySpotSource {
 storage/db-core/…/safetyspot/common/store/
   SafetySpotSource.kt          인터페이스 — core 가 아는 유일한 이름
 storage/db-core/…/safetyspot/postgis/store/
-  PostgisSafetySpotSpatialSource.kt   구현 — JdbcTemplate + 네이티브 SQL (internal 이어도 된다)
+  PostgisSafetySpotStore.kt    구현 — 읽기는 SafetySpotRepository(JPA, 네이티브 SQL), 묶음 넣기는 JDBC
+  SafetySpotRepository.kt      JPA 리포지토리 — 공간 조건은 네이티브 SQL
 storage/redis-core/…/share/store/
   ShareSessionStore.kt                인터페이스
   RedisShareSessionStore.kt           구현

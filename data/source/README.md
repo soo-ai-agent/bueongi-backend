@@ -48,8 +48,8 @@
 - 결손 목록은 bueongi-service 저장소의 `docs/lamp-missing-districts.md`에 있습니다. 전국 195개 중 188개에 보안등이 없습니다(서울은 24개 자치구 전부).
 - `제공기관코드`가 곧 API의 `insttCode`입니다(창녕군 10,041건 일치). 지역 단위 수집이 가능합니다.
 
-업로드할 때 좌표 없는 행은 건너뜁니다. 업로드에 없는 자치단체는 경로 요청 때 보안등 API로 자치단체 단위 지연 적재를
-합니다([`docs/EXTERNAL_SERVICES.md`](../../docs/EXTERNAL_SERVICES.md)). 주소를 지오코딩해 채우는 방식은 구현되지 않았습니다.
+업로드할 때 좌표 없는 행은 건너뜁니다. 업로드에 없는 자치단체는 관리자가 외부 API 받기를 실행해 자치단체 단위로
+채웁니다([`docs/EXTERNAL_SERVICES.md`](../../docs/EXTERNAL_SERVICES.md)). 주소를 지오코딩해 채우는 방식은 구현되지 않았습니다.
 
 ### 지자체 개별 보안등 CSV
 

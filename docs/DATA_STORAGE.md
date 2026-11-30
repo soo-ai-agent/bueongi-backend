@@ -7,8 +7,9 @@
 
 ## 결론
 
-안심시설(CCTV, 보안등, 비상벨 등)은 **PostgreSQL + PostGIS**(공간 질의를 하는 확장)에 둔다. 테이블은 둘이다. 시설 한 곳이 `safety_spot` 한 행이고, 파일 출처 조각(CDN,
-업로드)의 건수와 저장 시각이 `safety_spot_slice`에 남는다.
+안심시설(CCTV, 보안등, 비상벨 등)은 **PostgreSQL + PostGIS**(공간 질의를 하는 확장)에 둔다. 테이블은 셋이다. 시설 한 곳이
+`safety_spot` 한 행이고, 종류별 마지막 업로드의 줄 수와 저장 시각이 `safety_spot_slice`에, 외부 API 받기의 진행 위치가
+`safety_spot_fill`에 남는다.
 
 경로 검색 같은 조회는 DB에 공간 질의를 보낸다. 서버 메모리에는 시설을 두지 않는다. 그래서 업로드 결과가 재배포 때 사라지지 않고, 서버를 여러 대로 늘려도 모두 같은 데이터를 본다.
 
@@ -27,7 +28,7 @@
 | [가로등](safety-spots/street-lamp.md)            | 업로드(통합 CSV) + API 전국     |  33,245 | 맞음                                                     |
 | [보안등](safety-spots/security-lamp.md)          | 업로드(통합 CSV) + API 지자체별 |  97,713 | 맞음. 전국 CSV 잘림 의심, 출처 간 중복 확인 필요         |
 | [비상벨](safety-spots/emergency-bell.md)         | 관리자 업로드(원본 CSV)         |  75,056 | 맞음. 2026-11-25 업로드 규격 수정 뒤                     |
-| [아동안전지킴이집](safety-spots/safehouse.md)    | API 지도 칸별                   |   1,236 | 맞음. 첫 요청에 데이터 없음 영향이 가장 큼               |
+| [아동안전지킴이집](safety-spots/safehouse.md)    | API 전국 또는 자치단체          |   1,236 | 맞음. 관리자가 받기를 실행하기 전에는 데이터가 없음      |
 | [치안시설](safety-spots/police.md)               | API 전국                        |   2,875 | 맞음                                                     |
 | [보행신호등](safety-spots/pedestrian-signal.md)  | 없음(업로드 전용)               |       0 | 저장 방식은 문제없음. 데이터가 없음                      |
 | [범죄주의구간](safety-spots/crime-prone-area.md) | 없음(업로드 전용)               |       0 | 저장 방식은 문제없음. 데이터가 없어 감점이 작동하지 않음 |
@@ -68,29 +69,30 @@ CSV 를 해석하는 코드는 storage 가 아니라 core 의 시설별 형식�
 
 ```mermaid
 flowchart LR
-    CDN["cdn/{종류}/*.json<br/>있을 때만, 지금은 없음"]
     CSV["관리자 CSV 업로드"]
     API["외부 API<br/>관리자가 실행"]
 
     subgraph DB["PostgreSQL + PostGIS"]
         SPOT["safety_spot<br/>source = cdn, upload, api:지역"]
-        SLICE["safety_spot_slice<br/>cdn, upload 조각의 건수, 저장 시각"]
+        SLICE["safety_spot_slice<br/>종류별 마지막 업로드의 줄 수, 저장 시각"]
+        FILL["safety_spot_fill<br/>외부 API 받기의 진행 위치"]
     end
 
-    CDN -- "서버 기동 시<br/>업로드가 없는 종류만" --> SPOT
     CSV -- "바로 반영" --> SPOT
     API -- "없는 좌표만 추가" --> SPOT
+    API -. "쪽마다 기록" .-> FILL
+    CSV -. "업로드 기록" .-> SLICE
     SPOT --> QUERY["공간 질의<br/>반경, 경로 주변 시설 찾기"]
     CSV -. "원본 보관(미리보기용)" .-> ORIG["data/facility-uploads/originals/{종류}.csv"]
 ```
 
 출처 조각 하나는 `(type, source)` 쌍이다. 보안등이면 "업로드 조각 1개 + 자치단체마다 API 조각 1개"가 같은 테이블에 있다.
 
-| `source`        | 넣는 곳                   | 바뀌는 때                                  |
-|-----------------|---------------------------|--------------------------------------------|
-| `cdn`           | 지금은 넣는 곳이 없다     | 2026-11-27 까지 기동 때 넣던 행이 운영 DB 에 남아 있을 수 있다 |
-| `upload`        | 관리자 CSV 업로드         | 업로드할 때. 그 종류의 `cdn` 행도 지운다   |
-| `api:<지역 키>` | 외부 API 채우기 서비스    | 관리자가 받기를 실행할 때. 추가만 한다     |
+| `source`        | 넣는 곳                | 바뀌는 때                                                      |
+|-----------------|------------------------|----------------------------------------------------------------|
+| `cdn`           | 지금은 넣는 곳이 없다  | 2026-11-27 까지 기동 때 넣던 행이 운영 DB 에 남아 있을 수 있다 |
+| `upload`        | 관리자 CSV 업로드      | 업로드할 때. 그 종류의 `cdn` 행도 지운다                       |
+| `api:<지역 키>` | 외부 API 채우기 서비스 | 관리자가 받기를 실행할 때. 추가만 한다                         |
 
 지역 키는 종류마다 다르다. 보안등은 시설마다의 개방자치단체코드, 가로등과 치안시설은 전국 한 덩이 `nationwide`, 지킴이집은 받기를 실행한 범위(`nationwide` 또는 자치단체 코드)다.
 
@@ -98,15 +100,15 @@ flowchart LR
 
 `safety_spot`은 시설 한 곳이 한 행이다.
 
-| 컬럼                                                  | 내용                                                           |
-|-------------------------------------------------------|----------------------------------------------------------------|
-| `type`, `source`                                      | 시설 종류(`cctv`, `security_lamp` 등)와 출처 조각              |
-| `region_code`                                         | 지역 코드. 없을 수 있다                                        |
-| `name`, `address`, `phone`, `purpose`, `camera_count` | 마커와 화면에 보이는 값                                        |
-| `lat`, `lng`                                          | 위경도                                                         |
-| `geog`                                                | `GEOGRAPHY(Point, 4326)` 생성 컬럼. GIST 인덱스로 공간 질의    |
+| 컬럼                                                  | 내용                                                            |
+|-------------------------------------------------------|-----------------------------------------------------------------|
+| `type`, `source`                                      | 시설 종류(`cctv`, `security_lamp` 등)와 출처 조각               |
+| `region_code`                                         | 지역 코드. 없을 수 있다                                         |
+| `name`, `address`, `phone`, `purpose`, `camera_count` | 마커와 화면에 보이는 값                                         |
+| `lat`, `lng`                                          | 위경도                                                          |
+| `geog`                                                | `GEOGRAPHY(Point, 4326)` 생성 컬럼. GIST 인덱스로 공간 질의     |
 | `lat_e5`, `lng_e5`                                    | 좌표 소수 5자리(약 1.1m) 생성 컬럼. 같은 지점을 가리는 기준이다 |
-| `from_api`                                            | `source`가 `api:`로 시작하는지. 생성 컬럼                      |
+| `from_api`                                            | `source`가 `api:`로 시작하는지. 생성 컬럼                       |
 
 인덱스는 `geog`의 GIST 하나와 `(type, source)`, `(type, region_code)`, `(type, lat_e5, lng_e5)` B-tree 셋이다. 마지막 것은 유일
 인덱스다. 같은 종류의 같은 좌표는 한 행만 들어가고, 넣는 문장은 겹치면 넣지 않는다(`ON CONFLICT ... DO NOTHING`).
@@ -119,7 +121,7 @@ flowchart LR
 
 ## 3. 서버가 켜질 때
 
-1. Flyway 가 마이그레이션을 적용한다. 처음이면 `postgis` 확장과 두 표를 만든다.
+1. Flyway 가 마이그레이션을 적용한다. 처음이면 `postgis` 확장과 세 표를 만든다.
 2. Hibernate 가 엔티티(`SafetySpotPoint`)와 테이블이 맞는지 확인한다(`ddl-auto: validate`). 다르면 뜨지 않는다.
 3. `SafetySpotCdnFiles`가 `cdn/`(`BUEONGI_FACILITY_DATA_DIR`)에서 안심귀갓길(`safepath/`)과 신선도(`manifest.json`)를 읽어 메모리에
    둔다. 지금은 이 디렉터리가 없어 건너뛴다. 시설은 CDN 에서 읽지 않는다.
@@ -198,7 +200,8 @@ sequenceDiagram
 세지 않기 위해서다. 다른 지역의 API 조각은 남는다. 남은 API 행과 좌표(소수 5자리)가 같은 줄, 파일 안에서 좌표가 겹치는 줄은 넣지 않는다. 그래서
 응답의 `saved`(넘긴 줄 수)보다 실제 행 수가 적을 수 있다. 실측(2026-11-29): CCTV 는 319,164줄을 넘겨 212,936행이 들어간다.
 
-지역 코드가 빈 행은 `RegionCodeFinder`로 채운다. 20km 안에서 지역 코드가 있는 가장 가까운 CCTV 를 KNN(`<->`)으로 찾고, 약 1km 칸(0.01도)마다 한 번만 묻는다. CCTV 가
+지역 코드가 빈 행은 `RegionCodeFinder`로 채운다. 20km 안에서 지역 코드가 있는 가장 가까운 CCTV 를 KNN(`<->`)으로 찾는다. 업로드는
+`CellRegionCodeFinder`(`core-admin-safety-spot`)를 거쳐 약 1km 칸(0.01도)마다 한 번만 묻는다. CCTV 가
 먼저 올라가 있어야 찾을 수 있다.
 
 `.gz`로 올려도 되고(한도 128MB, `BUEONGI_FACILITY_UPLOAD_MAX_SIZE`), CCTV 원본은 압축 그대로 올린다. 원본 CSV 는 관리자 CSV 보기 화면용으로
@@ -270,11 +273,11 @@ core 는 `SafetySpotSource`의 질의 메서드만 부른다. 구현은 `Postgis
 
 **실측(2026-11-29, 시설 4종 약 34만 행)**: 요청 하나가 보내는 SQL 수와 시간.
 
-| 요청                      | 바꾸기 전         | 바꾼 뒤         |
-|---------------------------|-------------------|-----------------|
-| 주변 안심시설(서울시청)   | 10번, 8ms         | 2번, 5ms        |
-| 경로(강남역-서울시청 10km) | 181번, 12.8초     | 10번, 0.33초    |
-| 경로(시청-종로3가)        | 89번, 0.11초      | 13번, 0.03초    |
+| 요청                       | 바꾸기 전     | 바꾼 뒤      |
+|----------------------------|---------------|--------------|
+| 주변 안심시설(서울시청)    | 10번, 8ms     | 2번, 5ms     |
+| 경로(강남역-서울시청 10km) | 181번, 12.8초 | 10번, 0.33초 |
+| 경로(시청-종로3가)         | 89번, 0.11초  | 13번, 0.03초 |
 
 10km 경로의 12.8초는 같은 조회 문장이 여섯 번째 실행부터 도형을 모르는 실행 계획으로 굳어 한 번에 1.1초씩 걸린 것이다. 도형을 서브쿼리로 감싸 풀었다
 (`SafetySpotRepository.findNear`의 주석).
@@ -293,7 +296,7 @@ core 는 `SafetySpotSource`의 질의 메서드만 부른다. 구현은 `Postgis
 | `viewer:{토큰}`   | 보호자가 보고 있는지                                |
 
 ```kotlin
-// RedisShareSessionStore.kt:196-212 - 키 이름
+// RedisShareSessionStore.kt:214-230 - 키 이름
 const val SESSION_KEY_PREFIX: String = "share:"
 
 fun shareKey(token: String): String {
@@ -312,8 +315,8 @@ fun viewerKey(token: String): String {
     return "viewer:$token"
 }
 
-// RedisShareSessionStore.kt:43 - 만료 시각에 Redis 가 키를 지운다
-redis.expire(shareKey, ttl)
+// RedisShareSessionStore.kt:51 - 만료 시각에 Redis 가 키를 지운다
+redis.expire(key, timeLeft)
 ```
 
 세션은 최대 3시간 뒤 사라진다. 이름, 전화번호 같은 개인정보는 저장하지 않는다.
@@ -333,10 +336,10 @@ flowchart LR
 
 ## 7. 재시작하면 남는 것과 사라지는 것
 
-| 데이터                                   | 저장 위치                                      | 재시작 후                                   |
-|------------------------------------------|------------------------------------------------|---------------------------------------------|
-| 안심시설(CDN, 업로드, API)               | PostgreSQL(운영 compose 의 `db-data` 볼륨)     | 남음                                        |
-| 위치 공유 세션                           | Redis                                          | 남음(만료 전까지)                           |
-| 업로드 원본 CSV(미리보기용)              | 디스크 `data/facility-uploads/originals/`      | 남음. 컨테이너를 새로 만들면 사라짐         |
-| 안심귀갓길, 신선도                       | 메모리(`SafetySpotCdnFiles`)                   | 기동 때 CDN 파일에서 다시 읽음(지금은 없음) |
-| 시설 교체 기록(마지막 업로드 시각, 건수) | PostgreSQL(`safety_spot_slice`)                | 남음                                        |
+| 데이터                                   | 저장 위치                                  | 재시작 후                                   |
+|------------------------------------------|--------------------------------------------|---------------------------------------------|
+| 안심시설(CDN, 업로드, API)               | PostgreSQL(운영 compose 의 `db-data` 볼륨) | 남음                                        |
+| 위치 공유 세션                           | Redis                                      | 남음(만료 전까지)                           |
+| 업로드 원본 CSV(미리보기용)              | 디스크 `data/facility-uploads/originals/`  | 남음. 컨테이너를 새로 만들면 사라짐         |
+| 안심귀갓길, 신선도                       | 메모리(`SafetySpotCdnFiles`)               | 기동 때 CDN 파일에서 다시 읽음(지금은 없음) |
+| 시설 교체 기록(마지막 업로드 시각, 건수) | PostgreSQL(`safety_spot_slice`)            | 남음                                        |

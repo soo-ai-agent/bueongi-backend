@@ -209,6 +209,8 @@ Tmap 키가 없거나 후보 호출이 전부 실패하면 503 `ROUTE_SEARCH_UNA
 - `scoreDetail.scoredItems`, `unscoredItems`: `cctv`, `lamp`, `bell`, `safehouse`, `police`, `safePath`. 자료가 없는 항목은 빼고
   남은 항목의 가중치로 다시 나눈다. `scoredItemRatio`는 자료가 있는 항목의 가중치 합(0~1)이다.
 - `steps[].distanceMeters`, `timeSeconds`: 길안내 단계마다 다음 단계까지의 거리(m)와 시간(초).
+- `source`: 점수에 쓴 안심시설 자료의 출처다. `kind`는 `"live"`, `origin`은 출처 이름, `basedOn`은 자료 기준 연월(`YYYY.MM`)이고
+  기준일을 모르면 빈 문자열이다.
 
 ## `GET /api/safety-spots/nearby`: 주변 안심시설
 

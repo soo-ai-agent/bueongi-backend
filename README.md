@@ -119,31 +119,31 @@ java -jar core/core-app/build/libs/core-app-0.0.1-SNAPSHOT.jar
 
 ### 선택
 
-| 환경변수                              | 기본값                                                                | 설명                                                               |
-|---------------------------------------|-----------------------------------------------------------------------|--------------------------------------------------------------------|
-| `BUEONGI_DB_URL`                      | `jdbc:postgresql://localhost:5432/bueongi?reWriteBatchedInserts=true` | 안심시설 DB(PostgreSQL + PostGIS)                                  |
-| `BUEONGI_DB_USERNAME`                 | `bueongi`                                                             | 안심시설 DB 사용자                                                 |
-| `BUEONGI_REDIS_URL`                   | `redis://localhost:6379`                                              | 위치 공유 Redis. 비밀번호가 있으면 `redis://:비밀번호@호스트:6379` |
-| `BUEONGI_SHARE_BASE_URL`              | `http://localhost:8119`                                               | 공유 링크(`share_url`)의 앞부분. 운영은 보호자가 여는 공개 도메인  |
-| `BUEONGI_CORS_ORIGINS`                | `https://localhost:3619,http://localhost:3619`                        | `/api/**`, `/share/**`에 허용할 origin(쉼표 구분)                  |
-| `BUEONGI_ADMIN_EMAIL`                 | (빈 값)                                                               | 로그인 응답에 표시할 관리자 이메일                                 |
-| `BUEONGI_APP_MIN_SUPPORTED_VERSION`   | (빈 값)                                                               | 이 버전 미만의 앱은 강제 업데이트. 빈 값이면 판정 없음             |
-| `BUEONGI_APP_LATEST_VERSION`          | (빈 값)                                                               | 이 버전 미만의 앱에 업데이트 권장. 빈 값이면 판정 없음             |
-| `TMAP_APP_KEY`                        | (빈 값)                                                               | Tmap 경로와 장소 검색                                              |
-| `DATA_GO_KR_SERVICE_KEY`              | (빈 값)                                                               | 공공데이터포털(보안등 받기)                                        |
-| `SAFEMAP_SERVICE_KEY`                 | (빈 값)                                                               | 생활안전지도(치안시설 받기)                                        |
-| `SAFETYDATA_SERVICE_KEY`              | (빈 값)                                                               | 재난안전데이터(가로등 받기)                                        |
-| `SAFE182_ESNTL_ID`                    | (빈 값)                                                               | 안전Dream(아동안전지킴이집 받기) 발급 ID. 인증키와 둘 다 있어야 함 |
-| `SAFE182_AUTH_KEY`                    | (빈 값)                                                               | 안전Dream(아동안전지킴이집 받기) 인증키                            |
-| `BUEONGI_FACILITY_DATA_DIR`           | `cdn`                                                                 | 안심귀갓길과 신선도 파일 디렉터리(선택). 시설은 읽지 않음         |
-| `BUEONGI_FACILITY_CCTV_CSV`           | `data/source/cctv/CCTV정보.csv`                                       | 관리자 CSV 화면에 보여 줄 CCTV 원본(적재는 업로드로). `.gz`도 읽음 |
-| `BUEONGI_FACILITY_UPLOAD_DIR`         | `./data/facility-uploads`                                             | 관리자가 올린 CSV 원본 보관 디렉터리(미리보기용)                   |
-| `BUEONGI_FACILITY_UPLOAD_MAX_SIZE`    | `128MB`                                                               | 관리자 CSV 업로드 한 번의 크기 한도                                |
-| `JWT_ISSUER`                          | `bueongi`                                                             | 관리자 JWT 의 발급자(`iss`)                                        |
-| `BUEONGI_ADMIN_ACCESS_TOKEN_SECONDS`  | `900`                                                                 | 관리자 access token 수명(초)                                       |
-| `BUEONGI_ADMIN_REFRESH_TOKEN_SECONDS` | `604800`                                                              | 관리자 refresh token 수명(초)                                      |
-| `BUEONGI_HTTP_CONNECT_TIMEOUT`        | `3s`                                                                  | 외부 API 연결 타임아웃                                             |
-| `BUEONGI_HTTP_READ_TIMEOUT`           | `10s`                                                                 | 외부 API 응답 타임아웃                                             |
+| 환경변수                              | 기본값                                                                | 설명                                                                                   |
+|---------------------------------------|-----------------------------------------------------------------------|----------------------------------------------------------------------------------------|
+| `BUEONGI_DB_URL`                      | `jdbc:postgresql://localhost:5432/bueongi?reWriteBatchedInserts=true` | 안심시설 DB(PostgreSQL + PostGIS)                                                      |
+| `BUEONGI_DB_USERNAME`                 | `bueongi`                                                             | 안심시설 DB 사용자                                                                     |
+| `BUEONGI_REDIS_URL`                   | `redis://localhost:6379`                                              | 위치 공유 Redis. 비밀번호가 있으면 `redis://:비밀번호@호스트:6379`                     |
+| `BUEONGI_SHARE_BASE_URL`              | `http://localhost:8119`                                               | 공유 링크(`share_url`)의 앞부분. 운영은 보호자가 여는 공개 도메인                      |
+| `BUEONGI_CORS_ORIGINS`                | `https://localhost:3619,http://localhost:3619`                        | `/api/**`, `/share/**`에 허용할 origin(쉼표 구분)                                      |
+| `BUEONGI_ADMIN_EMAIL`                 | (빈 값)                                                               | 로그인 응답에 표시할 관리자 이메일                                                     |
+| `BUEONGI_APP_MIN_SUPPORTED_VERSION`   | (빈 값)                                                               | 이 버전 미만의 앱은 강제 업데이트. 빈 값이면 판정 없음                                 |
+| `BUEONGI_APP_LATEST_VERSION`          | (빈 값)                                                               | 이 버전 미만의 앱에 업데이트 권장. 빈 값이면 판정 없음                                 |
+| `TMAP_APP_KEY`                        | (빈 값)                                                               | Tmap 경로와 장소 검색                                                                  |
+| `DATA_GO_KR_SERVICE_KEY`              | (빈 값)                                                               | 공공데이터포털(보안등 받기)                                                            |
+| `SAFEMAP_SERVICE_KEY`                 | (빈 값)                                                               | 생활안전지도(치안시설 받기)                                                            |
+| `SAFETYDATA_SERVICE_KEY`              | (빈 값)                                                               | 재난안전데이터(가로등 받기)                                                            |
+| `SAFE182_ESNTL_ID`                    | (빈 값)                                                               | 안전Dream(아동안전지킴이집 받기) 발급 ID. 인증키와 둘 다 있어야 함                     |
+| `SAFE182_AUTH_KEY`                    | (빈 값)                                                               | 안전Dream(아동안전지킴이집 받기) 인증키                                                |
+| `BUEONGI_FACILITY_DATA_DIR`           | `cdn`                                                                 | 안심귀갓길과 신선도 파일 디렉터리(선택). 시설은 읽지 않음                              |
+| `BUEONGI_FACILITY_CCTV_CSV`           | `CCTV정보.csv`                                                        | 관리자 CSV 화면에 보여 줄 CCTV 원본. 없으면 `data/source/cctv/`에서 찾음. `.gz`도 읽음 |
+| `BUEONGI_FACILITY_UPLOAD_DIR`         | `./data/facility-uploads`                                             | 관리자가 올린 CSV 원본 보관 디렉터리(미리보기용)                                       |
+| `BUEONGI_FACILITY_UPLOAD_MAX_SIZE`    | `128MB`                                                               | 관리자 CSV 업로드 한 번의 크기 한도                                                    |
+| `JWT_ISSUER`                          | `bueongi`                                                             | 관리자 JWT 의 발급자(`iss`)                                                            |
+| `BUEONGI_ADMIN_ACCESS_TOKEN_SECONDS`  | `900`                                                                 | 관리자 access token 수명(초)                                                           |
+| `BUEONGI_ADMIN_REFRESH_TOKEN_SECONDS` | `604800`                                                              | 관리자 refresh token 수명(초)                                                          |
+| `BUEONGI_HTTP_CONNECT_TIMEOUT`        | `3s`                                                                  | 외부 API 연결 타임아웃                                                                 |
+| `BUEONGI_HTTP_READ_TIMEOUT`           | `10s`                                                                 | 외부 API 응답 타임아웃                                                                 |
 
 - 공공데이터 키 네 종류는 관리자가 외부 API 받기를 실행할 때만 쓰입니다. 비어 있으면 그 종류의 받기가 503 `FILL_SOURCE_DISABLED`를 돌려줍니다.
 - `BUEONGI_FACILITY_DATA_DIR`이 가리키는 `cdn/` 디렉터리는 지금 저장소와 이미지에 없어 기동 때 건너뜁니다.
@@ -232,7 +232,7 @@ core/
 ├── core-common/             # 둘 이상의 도메인이 쓰는 것, 앱 전역 웹 설정(advice, CORS, 필터)
 └── core-enum/               # 여러 계층이 함께 쓰는 enum
 storage/
-├── db-core/                 # PostgreSQL + PostGIS(Flyway). 안심시설, 받기 진행 위치, CSV 원본 보관, CDN 파일 반영
+├── db-core/                 # PostgreSQL + PostGIS(Flyway). 안심시설, 받기 진행 위치, CSV 원본 보관, 안심귀갓길 파일 읽기
 └── redis-core/              # Redis. 위치 공유 세션
 clients/                     # 외부 API 어댑터: core, storage를 참조하지 않음
 ├── client-place/            # 장소 검색 계약(외부 호출 없음)
