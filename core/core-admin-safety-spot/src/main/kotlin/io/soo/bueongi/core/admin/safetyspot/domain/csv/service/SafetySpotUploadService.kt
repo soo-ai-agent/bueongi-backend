@@ -37,7 +37,7 @@ class SafetySpotUploadService(
         val saved: Int = result.points.size
         log.info(
             "시설 업로드 반영: type={}, coordSystem={}, received={}, saved={}, skipped={}",
-            type.cdnType,
+            type.code,
             result.coordSystem.wireName,
             result.received,
             saved,

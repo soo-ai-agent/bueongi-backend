@@ -22,7 +22,7 @@ class SafetySpotUploadController(
         @PathVariable type: String,
         @RequestParam("file") file: MultipartFile,
     ): SafetySpotUploadResponse {
-        val safetySpotType: SafetySpotType = SafetySpotType.ofCdnType(type) ?: throw UnknownSafetySpotTypeException(type)
+        val safetySpotType: SafetySpotType = SafetySpotType.ofCode(type) ?: throw UnknownSafetySpotTypeException(type)
         return uploadService.upload(safetySpotType, file.bytes)
     }
 }

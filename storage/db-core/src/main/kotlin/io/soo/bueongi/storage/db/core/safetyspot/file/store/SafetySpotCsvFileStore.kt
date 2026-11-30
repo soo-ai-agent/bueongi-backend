@@ -27,8 +27,8 @@ class SafetySpotCsvFileStore(
         addSourceDir(files, resolveCsvDir(bellCsvDir, bellCsvDir), SafetySpotType.BELL)
         addSourceDir(files, resolveCsvDir(policeCsvDir, policeCsvDir), SafetySpotType.POLICE)
         for (original in uploadStore.originalFiles()) {
-            val cdnType: String = original.name.removeSuffix(".csv")
-            val type: SafetySpotType = SafetySpotType.ofCdnType(cdnType) ?: continue
+            val code: String = original.name.removeSuffix(".csv")
+            val type: SafetySpotType = SafetySpotType.ofCode(code) ?: continue
             files.add(uploadFile(original, type))
         }
         return files

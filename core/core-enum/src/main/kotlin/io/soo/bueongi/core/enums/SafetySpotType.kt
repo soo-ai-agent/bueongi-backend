@@ -2,10 +2,10 @@ package io.soo.bueongi.core.enums
 
 import com.fasterxml.jackson.annotation.JsonValue
 
-// cdnType 이 와이어 계약(JsonValue) — cctv|lamp|security_lamp|emergency_bell|safehouse|police|pedestrian_signal|crime_prone_area.
+// code 가 와이어 계약(JsonValue)이고 DB 의 type 칸 값이다 — cctv|lamp|security_lamp|emergency_bell|safehouse|police|pedestrian_signal|crime_prone_area.
 // markerWire 는 지도에 나가는 응답(경로 마커·주변 집계)의 type 문자열 — core-route SafetySpotPoiType·모바일 MapMarkerType 과 글자 그대로 맞춘다.
 enum class SafetySpotType(
-    @get:JsonValue val cdnType: String,
+    @get:JsonValue val code: String,
     val label: String,
     // 지도 마커로 내보내지 않는 종류는 null 이 가능함.
     val markerWire: String?,
@@ -27,9 +27,9 @@ enum class SafetySpotType(
     ;
 
     companion object {
-        fun ofCdnType(cdnType: String): SafetySpotType? {
+        fun ofCode(code: String): SafetySpotType? {
             for (type in entries) {
-                if (type.cdnType == cdnType) {
+                if (type.code == code) {
                     return type
                 }
             }

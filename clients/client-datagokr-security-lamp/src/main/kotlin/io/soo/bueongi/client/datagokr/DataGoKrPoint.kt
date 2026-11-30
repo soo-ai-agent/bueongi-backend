@@ -6,6 +6,6 @@ data class DataGoKrPoint(
     val lng: Double,
     val name: String? = null,
     val address: String? = null,
-    val sigungu: String? = null,
+    val regionCode: String? = null,
     val phone: String? = null,
 )

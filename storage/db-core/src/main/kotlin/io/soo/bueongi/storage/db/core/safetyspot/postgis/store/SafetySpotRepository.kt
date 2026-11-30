@@ -5,7 +5,7 @@ import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 
-// 거리 조건(ST_DWithin)은 PostGIS 함수라 네이티브 SQL 이다. 네이티브 SQL 에는 변환기가 걸리지 않아 종류를 와이어 값(cdnType)으로 받는다.
+// 거리 조건(ST_DWithin)은 PostGIS 함수라 네이티브 SQL 이다. 네이티브 SQL 에는 변환기가 걸리지 않아 종류를 와이어 값(code)으로 받는다.
 interface SafetySpotRepository : JpaRepository<SafetySpotPoint, Long> {
     // 도형을 서브쿼리로 감싼다. 그냥 넘기면 같은 문장이 여섯 번째 실행부터 도형을 모르는 계획으로 굳어
     // 10km 경로 조회가 40ms 에서 1.1초가 된다(2026-11-29 실측).

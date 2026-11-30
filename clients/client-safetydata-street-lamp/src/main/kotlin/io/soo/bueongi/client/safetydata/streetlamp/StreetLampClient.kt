@@ -80,7 +80,7 @@ class StreetLampClient(
                     lat = point.lat,
                     lng = point.lng,
                     address = row.roadAddress ?: row.lotAddress,
-                    sigungu = row.sigungu,
+                    regionCode = row.sigungu,
                 ),
             )
         }

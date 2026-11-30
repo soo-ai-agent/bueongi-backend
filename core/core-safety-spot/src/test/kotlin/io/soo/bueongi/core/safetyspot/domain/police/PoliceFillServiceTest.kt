@@ -24,7 +24,7 @@ class PoliceFillServiceTest {
     @Test
     fun `받은 한 쪽의 치안시설을 전국 범위로 넣고 쪽 정보를 돌려준다`() {
         whenever(client.isEnabled).thenReturn(true)
-        val point = SafemapPolicePoint(lat = 37.4981, lng = 127.0276, name = "역삼지구대", phone = "02-000-0000", sigungu = "11680")
+        val point = SafemapPolicePoint(lat = 37.4981, lng = 127.0276, name = "역삼지구대", phone = "02-000-0000", regionCode = "11680")
         whenever(client.fetchPage(2)).thenReturn(FetchedPage(listOf(point), totalPages = 4, last = false))
 
         val page: FillPage = service.fillPage(2)

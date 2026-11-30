@@ -5,5 +5,5 @@ data class StreetLampPoint(
     val lat: Double,
     val lng: Double,
     val address: String? = null,
-    val sigungu: String? = null,
+    val regionCode: String? = null,
 )

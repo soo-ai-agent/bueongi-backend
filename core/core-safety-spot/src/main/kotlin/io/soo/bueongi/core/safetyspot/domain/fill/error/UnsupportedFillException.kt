@@ -12,5 +12,5 @@ class UnsupportedFillException(
         code = "FILL_NOT_SUPPORTED",
         title = "Fill Not Supported",
         detail = "이 종류·범위는 외부 API 로 받을 수 없습니다. 가로등·치안시설은 전국만, 보안등·아동안전지킴이집은 전국 또는 자치단체로 받습니다.",
-        message = "외부 API 수집을 지원하지 않는 종류·범위입니다: type=${type.cdnType}, scope=$scope",
+        message = "외부 API 수집을 지원하지 않는 종류·범위입니다: type=${type.code}, scope=$scope",
     )

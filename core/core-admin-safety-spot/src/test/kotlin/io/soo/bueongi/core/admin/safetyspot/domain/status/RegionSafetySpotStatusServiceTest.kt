@@ -37,8 +37,8 @@ class RegionSafetySpotStatusServiceTest {
         assertThat(summary.map { it.code }).containsExactly(MAPO, CHANGNYEONG)
         val mapo: RegionSafetySpotResponse = summary.first()
         assertThat(mapo.total).isEqualTo(3)
-        assertThat(mapo.counts[SafetySpotType.CCTV.cdnType]).isEqualTo(2)
-        assertThat(mapo.counts[SafetySpotType.BELL.cdnType]).isEqualTo(1)
+        assertThat(mapo.counts[SafetySpotType.CCTV.code]).isEqualTo(2)
+        assertThat(mapo.counts[SafetySpotType.BELL.code]).isEqualTo(1)
     }
 
     @Test

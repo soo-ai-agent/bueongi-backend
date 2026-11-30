@@ -46,7 +46,7 @@ class StreetLampClientHttpTest {
         assertThat(lamp.lat).isCloseTo(37.4981, within(1e-6))
         assertThat(lamp.lng).isCloseTo(127.0276, within(1e-6))
         assertThat(lamp.address).isEqualTo("서울 강남구 테헤란로 1")
-        assertThat(lamp.sigungu).isEqualTo("11680")
+        assertThat(lamp.regionCode).isEqualTo("11680")
         server.verify()
     }
 

@@ -6,7 +6,7 @@ import org.springframework.stereotype.Component
 import java.io.File
 import java.nio.file.Files
 
-// 올린 CSV 원본을 `{uploadDir}/originals/{cdnType}.csv` 에 종류마다 최신 하나만 둔다(관리자 CSV 보기용).
+// 올린 CSV 원본을 `{uploadDir}/originals/{code}.csv` 에 종류마다 최신 하나만 둔다(관리자 CSV 보기용).
 // 시설 자체는 DB(safety_spot, source='upload')에 있다.
 @Component
 class SafetySpotUploadStore(
@@ -15,7 +15,7 @@ class SafetySpotUploadStore(
     fun saveOriginal(type: SafetySpotType, bytes: ByteArray) {
         val dir: File = File(uploadDir, ORIGINALS_DIR)
         Files.createDirectories(dir.toPath())
-        val target: File = File(dir, "${type.cdnType}.csv")
+        val target: File = File(dir, "${type.code}.csv")
         target.writeBytesSafely(bytes)
     }
 
@@ -25,7 +25,7 @@ class SafetySpotUploadStore(
     }
 
     fun hasUpload(type: SafetySpotType): Boolean {
-        return File(File(uploadDir, ORIGINALS_DIR), "${type.cdnType}.csv").isFile
+        return File(File(uploadDir, ORIGINALS_DIR), "${type.code}.csv").isFile
     }
 
     private companion object {

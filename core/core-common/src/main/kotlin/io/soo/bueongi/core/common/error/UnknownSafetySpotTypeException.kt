@@ -19,6 +19,6 @@ class UnknownSafetySpotTypeException(rejectedType: String) : ApiException(
     message = "알 수 없는 시설 종류입니다: $rejectedType (허용: $KNOWN_TYPES)",
 ) {
     private companion object {
-        val KNOWN_TYPES: String = SafetySpotType.entries.joinToString(", ") { it.cdnType }
+        val KNOWN_TYPES: String = SafetySpotType.entries.joinToString(", ") { it.code }
     }
 }

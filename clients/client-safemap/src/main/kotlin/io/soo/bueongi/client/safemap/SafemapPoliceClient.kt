@@ -83,7 +83,7 @@ class SafemapPoliceClient(
                     name = row.name.valueOrNull(),
                     address = row.roadAddress.valueOrNull(),
                     phone = row.phone.valueOrNull(),
-                    sigungu = row.sigungu.valueOrNull(),
+                    regionCode = row.sigungu.valueOrNull(),
                 ),
             )
         }

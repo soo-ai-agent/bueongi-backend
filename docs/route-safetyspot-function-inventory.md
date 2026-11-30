@@ -331,7 +331,7 @@ CDN 디렉터리가 있으면 그 파일을 읽어 메모리에 둔다. 저장�
 
 ### SafetySpotUploadStore (`file/store/SafetySpotUploadStore.kt`)
 
-관리자가 올린 CSV 원본을 `{uploadDir}/originals/{cdnType}.csv`에 종류마다 최신 하나만 둔다. 시설 자체는 DB에 있다.
+관리자가 올린 CSV 원본을 `{uploadDir}/originals/{code}.csv`에 종류마다 최신 하나만 둔다. 시설 자체는 DB에 있다.
 
 | 함수                        | 공개 | 유형 | 역할                                      |
 |-----------------------------|------|------|-------------------------------------------|

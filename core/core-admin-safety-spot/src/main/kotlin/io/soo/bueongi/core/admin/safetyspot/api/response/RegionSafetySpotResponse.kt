@@ -17,7 +17,7 @@ data class RegionSafetySpotResponse(
         fun from(count: RegionSafetySpotCount): RegionSafetySpotResponse {
             val counts: LinkedHashMap<String, Int> = LinkedHashMap()
             for ((type, typeCount) in count.countsByType) {
-                counts[type.cdnType] = typeCount
+                counts[type.code] = typeCount
             }
             val center: GeoPoint? = count.center
             var centerResponse: RegionCenterResponse? = null

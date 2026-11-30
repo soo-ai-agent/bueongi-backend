@@ -40,7 +40,7 @@ class PoliceFillService(
                     lat = row.lat,
                     lng = row.lng,
                     name = row.name,
-                    regionCode = row.sigungu,
+                    regionCode = row.regionCode,
                     address = row.address,
                     phone = row.phone,
                 ),

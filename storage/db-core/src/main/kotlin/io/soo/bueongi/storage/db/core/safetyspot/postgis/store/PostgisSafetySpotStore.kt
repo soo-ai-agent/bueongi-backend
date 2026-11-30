@@ -56,9 +56,9 @@ class PostgisSafetySpotStore(
             return emptySet()
         }
         val coords: String = points.joinToString(",") { "(${it.lng} ${it.lat})" }
-        val cdnTypes: List<String> = repository.findTypesNear("SRID=4326;MULTIPOINT($coords)", radiusMeters)
+        val typeCodes: List<String> = repository.findTypesNear("SRID=4326;MULTIPOINT($coords)", radiusMeters)
         // 지금 코드가 모르는 종류(옛 데이터)는 뺀다.
-        return cdnTypes.mapNotNull { SafetySpotType.ofCdnType(it) }.toSet()
+        return typeCodes.mapNotNull { SafetySpotType.ofCode(it) }.toSet()
     }
 
     override fun findAlongPath(types: List<SafetySpotType>, path: List<GeoPoint>, withinMeters: Double): List<SafetySpotPoint> {
@@ -69,17 +69,17 @@ class PostgisSafetySpotStore(
     }
 
     override fun findByRegion(type: SafetySpotType, regionCode: String): List<SafetySpotPoint> {
-        return repository.findByRegion(type.cdnType, regionCode)
+        return repository.findByRegion(type.code, regionCode)
     }
 
     override fun findNearestWithRegion(type: SafetySpotType, center: GeoPoint, maxMeters: Double): SafetySpotPoint? {
-        return repository.findNearestWithRegion(type.cdnType, pointWkt(center), maxMeters)
+        return repository.findNearestWithRegion(type.code, pointWkt(center), maxMeters)
     }
 
     override fun countByOrigin(type: SafetySpotType): SafetySpotOriginCount {
         return SafetySpotOriginCount(
-            fileCount = repository.countByOrigin(type.cdnType, fromApi = false),
-            apiCount = repository.countByOrigin(type.cdnType, fromApi = true),
+            fileCount = repository.countByOrigin(type.code, fromApi = false),
+            apiCount = repository.countByOrigin(type.code, fromApi = true),
         )
     }
 
@@ -93,7 +93,7 @@ class PostgisSafetySpotStore(
         // 지금 코드가 모르는 종류의 줄(옛 데이터)은 null 로 받아 뺀다.
         val rows: List<RegionTypeCount?> =
             jdbc.query(COUNT_BY_REGION_SQL, params) { rs: ResultSet, _: Int ->
-                val type: SafetySpotType? = SafetySpotType.ofCdnType(rs.getString("type"))
+                val type: SafetySpotType? = SafetySpotType.ofCode(rs.getString("type"))
                 if (type == null) {
                     null
                 } else {
@@ -112,7 +112,7 @@ class PostgisSafetySpotStore(
     }
 
     override fun findLastUpload(type: SafetySpotType): SafetySpotRefreshRecord? {
-        val params: MapSqlParameterSource = MapSqlParameterSource().addValue("type", type.cdnType)
+        val params: MapSqlParameterSource = MapSqlParameterSource().addValue("type", type.code)
         val records: List<SafetySpotRefreshRecord> =
             jdbc.query(FIND_LAST_UPLOAD_SQL, params) { rs: ResultSet, _: Int ->
                 SafetySpotRefreshRecord(savedAtMs = rs.getTimestamp("saved_at").time, replacedCount = rs.getInt("row_count"))
@@ -128,7 +128,7 @@ class PostgisSafetySpotStore(
             }
         }
         transactions.executeWithoutResult {
-            val params: MapSqlParameterSource = MapSqlParameterSource().addValue("type", type.cdnType)
+            val params: MapSqlParameterSource = MapSqlParameterSource().addValue("type", type.code)
             jdbc.update(DELETE_FILE_ROWS_SQL, params)
             // 업로드에 든 지역은 외부 API 조각을 쓰지 않는다 — 같은 시설을 좌표만 조금 달리 두 번 세지 않게.
             if (regionCodes.isNotEmpty()) {
@@ -137,7 +137,7 @@ class PostgisSafetySpotStore(
             insertPoints(type, UPLOAD_SOURCE, points)
             saveUploadRecord(type, points.size)
         }
-        log.info("안심시설 업로드 교체: type={}, count={}", type.cdnType, points.size)
+        log.info("안심시설 업로드 교체: type={}, count={}", type.code, points.size)
     }
 
     override fun appendNew(type: SafetySpotType, scope: String, points: List<SafetySpotPoint>): Int {
@@ -148,7 +148,7 @@ class PostgisSafetySpotStore(
             insertPoints(type, API_SOURCE_PREFIX + scope, points)
             appended = repository.countByType(type) - before
         }
-        log.info("안심시설 API 추가: type={}, scope={}, received={}, appended={}", type.cdnType, scope, points.size, appended)
+        log.info("안심시설 API 추가: type={}, scope={}, received={}, appended={}", type.code, scope, points.size, appended)
         return appended
     }
 
@@ -156,8 +156,8 @@ class PostgisSafetySpotStore(
         if (types.isEmpty()) {
             return emptyList()
         }
-        val cdnTypes: List<String> = types.map { it.cdnType }
-        val found: List<SafetySpotPoint> = repository.findNear(cdnTypes, wkt, meters)
+        val typeCodes: List<String> = types.map { it.code }
+        val found: List<SafetySpotPoint> = repository.findNear(typeCodes, wkt, meters)
         return found.sortedBy { types.indexOf(it.type) }
     }
 
@@ -170,7 +170,7 @@ class PostgisSafetySpotStore(
 
     private fun insertParams(type: SafetySpotType, source: String, point: SafetySpotPoint): MapSqlParameterSource {
         return MapSqlParameterSource()
-            .addValue("type", type.cdnType)
+            .addValue("type", type.code)
             .addValue("source", source)
             .addValue("regionCode", point.regionCode)
             .addValue("name", point.name)
@@ -185,7 +185,7 @@ class PostgisSafetySpotStore(
     private fun saveUploadRecord(type: SafetySpotType, rowCount: Int) {
         val params: MapSqlParameterSource =
             MapSqlParameterSource()
-                .addValue("type", type.cdnType)
+                .addValue("type", type.code)
                 .addValue("rowCount", rowCount)
                 .addValue("savedAt", Timestamp.from(clock.instant()))
         jdbc.update(SAVE_UPLOAD_RECORD_SQL, params)

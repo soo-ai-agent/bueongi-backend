@@ -16,20 +16,20 @@ class SafetySpotFillStore(
     fun find(type: SafetySpotType, scope: String): SafetySpotFill? {
         val params: MapSqlParameterSource =
             MapSqlParameterSource()
-                .addValue("type", type.cdnType)
+                .addValue("type", type.code)
                 .addValue("scope", scope)
         return jdbc.query(FIND_SQL, params, fillMapper(type)).firstOrNull()
     }
 
     fun findByType(type: SafetySpotType): List<SafetySpotFill> {
-        val params: MapSqlParameterSource = MapSqlParameterSource().addValue("type", type.cdnType)
+        val params: MapSqlParameterSource = MapSqlParameterSource().addValue("type", type.code)
         return jdbc.query(FIND_BY_TYPE_SQL, params, fillMapper(type))
     }
 
     fun save(fill: SafetySpotFill) {
         val params: MapSqlParameterSource =
             MapSqlParameterSource()
-                .addValue("type", fill.type.cdnType)
+                .addValue("type", fill.type.code)
                 .addValue("scope", fill.scope)
                 .addValue("nextPage", fill.nextPage)
                 .addValue("totalPages", fill.totalPages)

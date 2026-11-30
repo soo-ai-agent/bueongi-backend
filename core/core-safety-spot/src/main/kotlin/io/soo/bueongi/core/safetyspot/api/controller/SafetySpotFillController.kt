@@ -28,7 +28,7 @@ class SafetySpotFillController(
         @RequestParam(defaultValue = "1") maxCalls: Int,
         @RequestParam(defaultValue = "false") restart: Boolean,
     ): SafetySpotFillResponse {
-        val safetySpotType: SafetySpotType = SafetySpotType.ofCdnType(type) ?: throw UnknownSafetySpotTypeException(type)
+        val safetySpotType: SafetySpotType = SafetySpotType.ofCode(type) ?: throw UnknownSafetySpotTypeException(type)
         return fillService.fill(safetySpotType, scope, maxCalls, restart)
     }
 }

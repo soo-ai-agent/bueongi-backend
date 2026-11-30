@@ -20,7 +20,7 @@ class SecurityLampFillServiceTest {
     @Test
     fun `자치단체를 주면 그 자치단체의 한 쪽만 받아 넣는다`() {
         whenever(client.isEnabled).thenReturn(true)
-        val point = DataGoKrPoint(lat = 37.52, lng = 126.81, name = "원종동 292-4", sigungu = BUCHEON)
+        val point = DataGoKrPoint(lat = 37.52, lng = 126.81, name = "원종동 292-4", regionCode = BUCHEON)
         whenever(client.fetchPage(2, BUCHEON)).thenReturn(FetchedPage(listOf(point), totalPages = 10, last = false))
 
         val page: FillPage = service.fillPage(BUCHEON, 2)
@@ -34,9 +34,9 @@ class SecurityLampFillServiceTest {
         whenever(client.isEnabled).thenReturn(true)
         val points: List<DataGoKrPoint> =
             listOf(
-                DataGoKrPoint(lat = 37.52, lng = 126.81, sigungu = BUCHEON),
-                DataGoKrPoint(lat = 35.54, lng = 128.49, sigungu = CHANGNYEONG),
-                DataGoKrPoint(lat = 35.55, lng = 128.50, sigungu = CHANGNYEONG),
+                DataGoKrPoint(lat = 37.52, lng = 126.81, regionCode = BUCHEON),
+                DataGoKrPoint(lat = 35.54, lng = 128.49, regionCode = CHANGNYEONG),
+                DataGoKrPoint(lat = 35.55, lng = 128.50, regionCode = CHANGNYEONG),
             )
         whenever(client.fetchPage(1, null)).thenReturn(FetchedPage(points, totalPages = null, last = true))
 

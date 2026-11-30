@@ -39,7 +39,7 @@ class StreetLampFillService(
                     type = SafetySpotType.STREET_LAMP,
                     lat = row.lat,
                     lng = row.lng,
-                    regionCode = row.sigungu,
+                    regionCode = row.regionCode,
                     address = row.address,
                 ),
             )

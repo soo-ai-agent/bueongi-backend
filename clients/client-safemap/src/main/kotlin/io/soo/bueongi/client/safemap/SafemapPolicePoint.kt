@@ -7,5 +7,5 @@ data class SafemapPolicePoint(
     val name: String? = null,
     val address: String? = null,
     val phone: String? = null,
-    val sigungu: String? = null,
+    val regionCode: String? = null,
 )

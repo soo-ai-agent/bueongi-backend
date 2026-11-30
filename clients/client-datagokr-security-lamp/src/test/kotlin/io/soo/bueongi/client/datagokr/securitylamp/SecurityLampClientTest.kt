@@ -33,7 +33,7 @@ class SecurityLampClientTest {
         assertThat(points).hasSize(1)
         assertThat(points!![0].name).isEqualTo("역삼동 골목 보안등")
         assertThat(points[0].lat).isEqualTo(37.5008)
-        assertThat(points[0].sigungu).isEqualTo("3210000")
+        assertThat(points[0].regionCode).isEqualTo("3210000")
     }
 
     @Test
@@ -55,7 +55,7 @@ class SecurityLampClientTest {
         assertThat(points).hasSize(1)
         assertThat(points!![0].name).isEqualTo("대청동 보안등")
         assertThat(points[0].lng).isEqualTo(129.032)
-        assertThat(points[0].sigungu).isEqualTo("26110")
+        assertThat(points[0].regionCode).isEqualTo("26110")
     }
 
     @Test

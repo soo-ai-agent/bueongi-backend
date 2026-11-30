@@ -27,7 +27,7 @@ class StreetLampFillServiceTest {
         whenever(client.isEnabled).thenReturn(true)
         val points: List<StreetLampPoint> =
             listOf(
-                StreetLampPoint(lat = 37.4979, lng = 127.0276, address = "역삼동", sigungu = "11680"),
+                StreetLampPoint(lat = 37.4979, lng = 127.0276, address = "역삼동", regionCode = "11680"),
                 StreetLampPoint(lat = 37.4988, lng = 127.0301),
             )
         whenever(client.fetchPage(1)).thenReturn(FetchedPage(points, totalPages = 1, last = true))

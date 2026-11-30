@@ -49,7 +49,7 @@ class SafemapPoliceClientHttpTest {
         assertThat(police.name).isEqualTo("역삼지구대")
         assertThat(police.address).isEqualTo("서울 강남구 테헤란로 1")
         assertThat(police.phone).isEqualTo("02-000-0000")
-        assertThat(police.sigungu).isEqualTo("11680")
+        assertThat(police.regionCode).isEqualTo("11680")
         server.verify()
     }
 
@@ -90,7 +90,7 @@ class SafemapPoliceClientHttpTest {
         val police: SafemapPolicePoint = client.fetchPage(1)?.items.orEmpty().single()
 
         assertThat(police.phone).isNull()
-        assertThat(police.sigungu).isNull()
+        assertThat(police.regionCode).isNull()
         assertThat(police.name).isEqualTo("무인치안센터")
     }
 
