@@ -3,14 +3,11 @@ package io.soo.bueongi.storage.db.core.safetyspot.postgis.store
 import io.soo.bueongi.core.enums.SafetySpotType
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.GeoPoint
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.RegionTypeCount
-import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafePath
-import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotFreshness
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotOriginCount
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotRefreshRecord
 import io.soo.bueongi.storage.db.core.safetyspot.common.store.SafetySpotSource
 import io.soo.bueongi.storage.db.core.safetyspot.common.store.SafetySpotWriter
-import io.soo.bueongi.storage.db.core.safetyspot.file.store.SafetySpotCdnFiles
 import io.soo.bueongi.support.util.KOREA_MAX_LAT
 import io.soo.bueongi.support.util.KOREA_MAX_LNG
 import io.soo.bueongi.support.util.KOREA_MIN_LAT
@@ -33,16 +30,9 @@ class PostgisSafetySpotStore(
     private val repository: SafetySpotRepository,
     private val jdbc: NamedParameterJdbcTemplate,
     private val transactions: TransactionTemplate,
-    private val cdnFiles: SafetySpotCdnFiles,
     private val clock: Clock,
 ) : SafetySpotSource, SafetySpotWriter {
     private val log: Logger = LoggerFactory.getLogger(PostgisSafetySpotStore::class.java)
-
-    override val safePaths: List<SafePath>
-        get() = cdnFiles.safePaths
-
-    override val freshness: SafetySpotFreshness?
-        get() = cdnFiles.freshness
 
     override fun findWithinRadius(types: List<SafetySpotType>, center: GeoPoint, radiusMeters: Double): List<SafetySpotPoint> {
         if (radiusMeters <= 0) {

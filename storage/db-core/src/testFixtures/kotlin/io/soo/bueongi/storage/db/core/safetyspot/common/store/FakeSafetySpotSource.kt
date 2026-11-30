@@ -3,8 +3,6 @@ package io.soo.bueongi.storage.db.core.safetyspot.common.store
 import io.soo.bueongi.core.enums.SafetySpotType
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.GeoPoint
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.RegionTypeCount
-import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafePath
-import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotFreshness
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotOriginCount
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotRefreshRecord
@@ -15,10 +13,8 @@ import java.util.IdentityHashMap
 // PostGIS 저장소와 같은 규칙(같은 종류의 같은 좌표는 한 곳, 겹치면 API 출처가 남음)을 메모리 격자 색인으로 흉내 내는 테스트 대역.
 class FakeSafetySpotSource(
     points: Map<SafetySpotType, List<SafetySpotPoint>> = emptyMap(),
-    override val safePaths: List<SafePath> = emptyList(),
     // API 지역 수집 출처로 칠 점들. 색인에는 points 와 합쳐 들어간다 — 실구현처럼 API 점이 앞이다.
     apiPoints: Map<SafetySpotType, List<SafetySpotPoint>> = emptyMap(),
-    override val freshness: SafetySpotFreshness? = null,
     private val lastUploads: Map<SafetySpotType, SafetySpotRefreshRecord> = emptyMap(),
 ) : SafetySpotSource {
     private val indexByType: Map<SafetySpotType, GridSpatialIndex>

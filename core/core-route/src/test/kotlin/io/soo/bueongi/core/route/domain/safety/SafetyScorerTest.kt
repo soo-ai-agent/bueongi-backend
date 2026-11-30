@@ -6,7 +6,6 @@ import io.soo.bueongi.core.route.domain.safety.model.SafetyItem
 import io.soo.bueongi.core.route.domain.safety.service.SafetyScorer
 import io.soo.bueongi.core.route.domain.safety.service.SafetyWeightsCatalog
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.GeoPoint
-import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafePath
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
 import io.soo.bueongi.storage.db.core.safetyspot.common.store.FakeSafetySpotSource
 import org.assertj.core.api.Assertions.assertThat
@@ -20,21 +19,23 @@ class SafetyScorerTest {
 
     @Test
     fun `밤에는 종류별 밤 가중치가 점수에 그대로 실린다`() {
-        assertThat(scoreWithDense(SafetySpotType.CCTV, NIGHT)).isEqualTo(14)
-        assertThat(scoreWithDense(SafetySpotType.STREET_LAMP, NIGHT)).isEqualTo(25)
-        assertThat(scoreWithDense(SafetySpotType.SECURITY_LAMP, NIGHT)).isEqualTo(25)
-        assertThat(scoreWithDense(SafetySpotType.BELL, NIGHT)).isEqualTo(23)
-        assertThat(scoreWithDense(SafetySpotType.POLICE, NIGHT)).isEqualTo(7)
-        assertThat(scoreWithDense(SafetySpotType.SAFEHOUSE, NIGHT)).isEqualTo(3)
+        // 밤 비율 CCTV 14, 조명 25, 비상벨 23, 치안시설 7, 지킴이집 3 을 합 72 로 나눈 백분율이다(조명은 다 채우지 못해 1 낮다).
+        assertThat(scoreWithDense(SafetySpotType.CCTV, NIGHT)).isEqualTo(19)
+        assertThat(scoreWithDense(SafetySpotType.STREET_LAMP, NIGHT)).isEqualTo(34)
+        assertThat(scoreWithDense(SafetySpotType.SECURITY_LAMP, NIGHT)).isEqualTo(34)
+        assertThat(scoreWithDense(SafetySpotType.BELL, NIGHT)).isEqualTo(32)
+        assertThat(scoreWithDense(SafetySpotType.POLICE, NIGHT)).isEqualTo(10)
+        assertThat(scoreWithDense(SafetySpotType.SAFEHOUSE, NIGHT)).isEqualTo(4)
     }
 
     @Test
     fun `낮에는 종류별 낮 가중치가 점수에 그대로 실린다`() {
-        assertThat(scoreWithDense(SafetySpotType.STREET_LAMP, DAY)).isEqualTo(7)
-        assertThat(scoreWithDense(SafetySpotType.CCTV, DAY)).isEqualTo(25)
-        assertThat(scoreWithDense(SafetySpotType.BELL, DAY)).isEqualTo(18)
-        assertThat(scoreWithDense(SafetySpotType.POLICE, DAY)).isEqualTo(12)
-        assertThat(scoreWithDense(SafetySpotType.SAFEHOUSE, DAY)).isEqualTo(8)
+        // 낮 비율 조명 7, CCTV 25, 비상벨 18, 치안시설 12, 지킴이집 8 을 합 70 으로 나눈 백분율이다.
+        assertThat(scoreWithDense(SafetySpotType.STREET_LAMP, DAY)).isEqualTo(10)
+        assertThat(scoreWithDense(SafetySpotType.CCTV, DAY)).isEqualTo(36)
+        assertThat(scoreWithDense(SafetySpotType.BELL, DAY)).isEqualTo(26)
+        assertThat(scoreWithDense(SafetySpotType.POLICE, DAY)).isEqualTo(17)
+        assertThat(scoreWithDense(SafetySpotType.SAFEHOUSE, DAY)).isEqualTo(11)
     }
 
     @Test
@@ -72,12 +73,12 @@ class SafetyScorerTest {
     }
 
     @Test
-    fun `가중치 합이 1이라 모두 가득 차면 밤낮 모두 100점`() {
+    fun `모든 항목이 가득 차면 밤낮 모두 100점`() {
         val byType: MutableMap<SafetySpotType, List<SafetySpotPoint>> = LinkedHashMap()
         for (type in WEIGHTED_TYPES) {
             byType[type] = denseSpots().map { SafetySpotPoint(type, it.lat, it.lng) }
         }
-        val source = FakeSafetySpotSource(byType, listOf(SafePath(coords = path)))
+        val source = FakeSafetySpotSource(byType)
 
         assertThat(scorer(source, NIGHT).score(path).score).isEqualTo(100)
         assertThat(scorer(source, DAY).score(path).score).isEqualTo(100)
@@ -179,8 +180,9 @@ class SafetyScorerTest {
         assertThat(result.score).isEqualTo(100)
         assertThat(result.scoreDetail.scoredItems).containsExactly("cctv")
         assertThat(result.scoreDetail.unscoredItems)
-            .containsExactly("lamp", "bell", "safehouse", "police", "safePath")
-        assertThat(result.scoreDetail.scoredItemRatio).isEqualTo(NIGHT_CCTV_WEIGHT)
+            .containsExactly("lamp", "bell", "safehouse", "police")
+        // 밤 CCTV 비율 14 / 72 를 소수 셋째 자리로 반올림한 값이다.
+        assertThat(result.scoreDetail.scoredItemRatio).isEqualTo(0.194)
     }
 
     @Test
@@ -291,14 +293,6 @@ class SafetyScorerTest {
     }
 
     @Test
-    fun `안심귀갓길 겹침은 밤 safePath 가중치(28점)만큼 기여`() {
-        val source = fullyCovered(safePaths = listOf(SafePath(path)))
-        val result = scorer(source, NIGHT).score(path)
-        assertThat(result.scoreDetail.safePathOverlap).isGreaterThan(0.9)
-        assertThat(result.score).isEqualTo(28)
-    }
-
-    @Test
     fun `결정론 - 같은 경로와 데이터는 같은 점수`() {
         val source = fullyCovered(SafetySpotType.BELL to listOf(GeoPoint(37.5, 127.005)))
         val scored = scorer(source, NIGHT)
@@ -315,7 +309,6 @@ class SafetyScorerTest {
 
     private fun fullyCovered(
         vararg spots: Pair<SafetySpotType, List<GeoPoint>>,
-        safePaths: List<SafePath> = listOf(SafePath(listOf(COVERAGE_ANCHOR, COVERAGE_ANCHOR_END))),
     ): FakeSafetySpotSource {
         val byType: LinkedHashMap<SafetySpotType, MutableList<SafetySpotPoint>> = LinkedHashMap()
         for (type in SafetySpotType.entries) {
@@ -324,7 +317,7 @@ class SafetyScorerTest {
         for ((type, points) in spots) {
             byType.getValue(type).addAll(points.map { SafetySpotPoint(type, it.lat, it.lng) })
         }
-        return FakeSafetySpotSource(byType, safePaths)
+        return FakeSafetySpotSource(byType)
     }
 
     private fun scorer(source: FakeSafetySpotSource, clock: Clock): SafetyScorer = SafetyScorer(source, SafetyWeightsCatalog(), clock)
@@ -340,12 +333,11 @@ class SafetyScorerTest {
         const val HALF_PATH_KM: Double = 1.5
 
         val COVERAGE_ANCHOR: GeoPoint = GeoPoint(37.5045, 127.005)
-        val COVERAGE_ANCHOR_END: GeoPoint = GeoPoint(37.5045, 127.006)
 
         // 좌표 5자리(약 1.1m)에서 같은 지점으로 합쳐지지 않는 가장 촘촘한 간격(약 1.3m).
         const val DENSE_SPOT_STEP_DEG: Double = 0.000015
 
-        const val NIGHT_CCTV_WEIGHT: Double = 0.14
+        const val NIGHT_CCTV_WEIGHT: Double = 14.0 / 72
 
         const val HALF_CCTV_PER_KM: Double = SafetyScorer.HALF_CCTV_PER_KM
         const val HALF_LAMP_PER_KM: Double = SafetyScorer.HALF_LAMP_PER_KM

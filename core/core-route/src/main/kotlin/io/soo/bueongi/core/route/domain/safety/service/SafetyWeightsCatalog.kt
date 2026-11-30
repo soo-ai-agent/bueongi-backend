@@ -23,8 +23,13 @@ class SafetyWeightsCatalog {
     }
 
     private companion object {
-        val NIGHT: SafetyWeights = SafetyWeights(cctv = 0.14, lamp = 0.25, bell = 0.23, safehouse = 0.03, police = 0.07, safePath = 0.28)
-        val DAY: SafetyWeights = SafetyWeights(cctv = 0.25, lamp = 0.07, bell = 0.18, safehouse = 0.08, police = 0.12, safePath = 0.30)
+        // 밤과 낮의 항목별 비율이다. 합이 1 이 되도록 합(밤 72, 낮 70)으로 나눈다.
+        // 2026-11-30 안심귀갓길 항목(밤 28, 낮 30)을 자료가 없어 지우면서 남은 다섯 항목의 비율은 그대로 두고 다시 나눴다.
+        // 점수는 자료가 있는 항목의 가중치 합으로 나눠 매기므로, 비율이 같으면 점수도 같다.
+        val NIGHT: SafetyWeights =
+            SafetyWeights(cctv = 14.0 / 72, lamp = 25.0 / 72, bell = 23.0 / 72, safehouse = 3.0 / 72, police = 7.0 / 72)
+        val DAY: SafetyWeights =
+            SafetyWeights(cctv = 25.0 / 70, lamp = 7.0 / 70, bell = 18.0 / 70, safehouse = 8.0 / 70, police = 12.0 / 70)
 
         // 서울 기준 월 중순 실측 일출 시각(KST, 오차 ±15분).
         val SUNRISE_BY_MONTH: List<LocalTime> =

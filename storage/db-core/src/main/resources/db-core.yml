@@ -1,4 +1,4 @@
-# storage:db-core 소유 설정 — 안심시설 저장소(PostgreSQL + PostGIS)와 배포 CDN 파일.
+# storage:db-core 소유 설정 — 안심시설 저장소(PostgreSQL + PostGIS)와 CSV 원본 보관 위치.
 spring:
   datasource:
     # 대량 적재가 배치 INSERT 를 한 문장으로 다시 써서 보내게 reWriteBatchedInserts 를 켠다.
@@ -18,8 +18,6 @@ spring:
 
 bueongi:
   facility:
-    # 배포 CDN 디렉터리. 기동할 때 시설은 DB 로 옮기고 안심귀갓길·신선도는 메모리에 둔다.
-    data-dir: ${BUEONGI_FACILITY_DATA_DIR:cdn}
     # 전국 CCTV 원본 CSV 의 위치 — 관리자 CSV 화면의 목록·미리보기에만 쓴다.
     cctv-csv: ${BUEONGI_FACILITY_CCTV_CSV:CCTV정보.csv}
     # 관리자가 올린 CSV 원본 보관 디렉터리(미리보기용). 시설 자체는 DB 에 있다.

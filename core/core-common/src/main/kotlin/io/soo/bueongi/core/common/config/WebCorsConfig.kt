@@ -24,8 +24,5 @@ class WebCorsConfig(
         registry.addMapping("/share/**")
             .allowedOrigins(*origins.toTypedArray())
             .allowedMethods("GET", "POST", "OPTIONS")
-        registry.addMapping("/cdn/**")
-            .allowedOrigins("*")
-            .allowedMethods("GET")
     }
 }

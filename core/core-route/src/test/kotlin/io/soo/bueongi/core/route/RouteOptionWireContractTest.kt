@@ -46,7 +46,7 @@ class RouteOptionWireContractTest {
                 SafetyScoreDetail(
                     routeKm = 0.7, cctvDensity = 4.5, lampDensity = 0.0, bellDensity = 0.0, safehouseCount = 0,
                     policeCount = 0, safePathOverlap = 0.0, crimeProneAreaCount = 0,
-                    scoredItems = listOf("cctv", "bell"), unscoredItems = listOf("lamp", "safehouse", "police", "safePath"),
+                    scoredItems = listOf("cctv", "bell"), unscoredItems = listOf("lamp", "safehouse", "police"),
                     scoredItemRatio = 0.45,
                 ),
             source = DataSource(kind = "live", basedOn = "2026.06", origin = "공공데이터포털"),

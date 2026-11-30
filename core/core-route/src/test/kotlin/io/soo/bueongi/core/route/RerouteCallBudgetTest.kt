@@ -68,7 +68,7 @@ class RerouteCallBudgetTest {
             waypointPlanner = SafetySpotWaypointPlanner(source),
             candidateMerger = RouteCandidateMerger(),
             typeAssigner = RouteTypeAssigner(nightScorer(source)),
-            assembler = RouteOptionAssembler(RouteMarkerBuilder(source), source, RouteTypeCatalog()),
+            assembler = RouteOptionAssembler(RouteMarkerBuilder(source), RouteTypeCatalog()),
         )
 
     @Test

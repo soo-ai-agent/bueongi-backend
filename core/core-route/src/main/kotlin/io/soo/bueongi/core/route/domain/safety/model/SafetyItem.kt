@@ -8,5 +8,4 @@ enum class SafetyItem(
     BELL("bell"),
     SAFEHOUSE("safehouse"),
     POLICE("police"),
-    SAFE_PATH("safePath"),
 }

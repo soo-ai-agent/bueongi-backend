@@ -1,11 +1,9 @@
 package io.soo.bueongi.storage.db.core.safetyspot.postgis.store
 
-import com.fasterxml.jackson.databind.ObjectMapper
 import io.soo.bueongi.core.enums.SafetySpotType
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.GeoPoint
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotRefreshRecord
-import io.soo.bueongi.storage.db.core.safetyspot.file.store.SafetySpotCdnFiles
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Tag
@@ -27,7 +25,6 @@ class PostgisSafetySpotStoreTest {
                 repository = db.repository(SafetySpotRepository::class.java),
                 jdbc = db.jdbc,
                 transactions = db.transactions,
-                cdnFiles = SafetySpotCdnFiles("no-such-dir", ObjectMapper()),
                 clock = Clock.fixed(Instant.parse("2026-11-29T00:00:00Z"), ZoneOffset.UTC),
             )
     }

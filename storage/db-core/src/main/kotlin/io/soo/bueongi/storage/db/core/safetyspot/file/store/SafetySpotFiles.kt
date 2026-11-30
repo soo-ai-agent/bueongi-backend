@@ -4,17 +4,6 @@ import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 
-internal fun File.listJsonFiles(): List<File> {
-    val jsonFiles: ArrayList<File> = ArrayList()
-    for (file in listFiles().orEmpty()) {
-        if (file.isFile && file.name.endsWith(".json")) {
-            jsonFiles.add(file)
-        }
-    }
-    jsonFiles.sortBy { it.name }
-    return jsonFiles
-}
-
 internal fun File.listCsvFiles(): List<File> {
     val csvFiles: ArrayList<File> = ArrayList()
     for (file in listFiles().orEmpty()) {

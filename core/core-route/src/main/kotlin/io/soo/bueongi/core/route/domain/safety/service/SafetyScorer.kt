@@ -7,9 +7,7 @@ import io.soo.bueongi.core.route.domain.safety.model.SafetyScoreDetail
 import io.soo.bueongi.core.route.domain.safety.model.SafetySpotCounts
 import io.soo.bueongi.core.route.domain.safety.model.SafetyWeights
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.GeoPoint
-import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafePath
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
-import io.soo.bueongi.storage.db.core.safetyspot.common.model.overlapMetersWith
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.pathLengthMeters
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.pickPointsAlong
 import io.soo.bueongi.storage.db.core.safetyspot.common.store.SafetySpotSource
@@ -31,7 +29,7 @@ class SafetyScorer(
         val spotTypesNear: Set<SafetySpotType> = safetySpots.findTypesNear(scorePoints, DATA_PRESENCE_RADIUS_METERS)
         val covered: MutableSet<SafetyItem> = LinkedHashSet()
         for (item in SafetyItem.entries) {
-            if (hasDataNear(item, scorePoints, spotTypesNear)) {
+            if (hasDataNear(item, spotTypesNear)) {
                 covered.add(item)
             }
         }
@@ -52,9 +50,8 @@ class SafetyScorer(
         }
 
         val counts: SafetySpotCounts = countNearby(path)
-        val safePathOverlap: Double = safePathOverlapRatio(path, lengthMeters)
         val weights: SafetyWeights = weightsCatalog.weightsAt(zonedAt(clock.millis()))
-        val fills: Map<SafetyItem, Double> = fillsOf(counts, km, safePathOverlap)
+        val fills: Map<SafetyItem, Double> = fillsOf(counts, km)
         val normalized: Double? = normalizedScore(fills, weights, coverage)
         var score: Int? = null
         if (normalized != null) {
@@ -72,7 +69,6 @@ class SafetyScorer(
                     bellDensity = round2(counts.bell / km),
                     safehouseCount = counts.safehouse,
                     policeCount = counts.police,
-                    safePathOverlap = round3(safePathOverlap),
                     crimeProneAreaCount = counts.crimeProneArea,
                     scoredItems = coverage.covered.map { it.wireName },
                     unscoredItems = coverage.missing.map { it.wireName },
@@ -81,26 +77,10 @@ class SafetyScorer(
         )
     }
 
-    private fun hasDataNear(item: SafetyItem, scorePoints: List<GeoPoint>, spotTypesNear: Set<SafetySpotType>): Boolean {
-        if (item == SafetyItem.SAFE_PATH) {
-            return hasSafePathNear(scorePoints)
-        }
+    private fun hasDataNear(item: SafetyItem, spotTypesNear: Set<SafetySpotType>): Boolean {
         for (type in SPOT_TYPES_BY_ITEM.getValue(item)) {
             if (type in spotTypesNear) {
                 return true
-            }
-        }
-        return false
-    }
-
-    private fun hasSafePathNear(scorePoints: List<GeoPoint>): Boolean {
-        for (safePath in safetySpots.safePaths) {
-            for (coord in safePath.coords) {
-                for (point in scorePoints) {
-                    if (coord.distanceMetersTo(point) <= DATA_PRESENCE_RADIUS_METERS) {
-                        return true
-                    }
-                }
             }
         }
         return false
@@ -125,29 +105,13 @@ class SafetyScorer(
         )
     }
 
-    private fun safePathOverlapRatio(path: List<GeoPoint>, lengthMeters: Double): Double {
-        if (lengthMeters <= 0 || safetySpots.safePaths.isEmpty()) {
-            return 0.0
-        }
-        var bestSingleRouteOverlapRatio: Double = 0.0
-        for (safePath: SafePath in safetySpots.safePaths) {
-            if (safePath.coords.size < 2) {
-                continue
-            }
-            val overlap: Double = path.overlapMetersWith(safePath.coords, DEFAULT_CORRIDOR_METERS)
-            bestSingleRouteOverlapRatio = maxOf(bestSingleRouteOverlapRatio, overlap / lengthMeters)
-        }
-        return min(1.0, bestSingleRouteOverlapRatio)
-    }
-
-    private fun fillsOf(counts: SafetySpotCounts, km: Double, safePathOverlap: Double): Map<SafetyItem, Double> {
+    private fun fillsOf(counts: SafetySpotCounts, km: Double): Map<SafetyItem, Double> {
         return mapOf(
             SafetyItem.CCTV to densityAndCountFill(counts.cctv, km, HALF_CCTV_PER_KM),
             SafetyItem.LAMP to densityAndCountFill(counts.lamp, km, HALF_LAMP_PER_KM),
             SafetyItem.BELL to densityAndCountFill(counts.bell, km, HALF_BELL_PER_KM),
             SafetyItem.SAFEHOUSE to fill(counts.safehouse.toDouble(), HALF_SAFEHOUSE_COUNT),
             SafetyItem.POLICE to fill(counts.police.toDouble(), HALF_POLICE_COUNT),
-            SafetyItem.SAFE_PATH to safePathOverlap,
         )
     }
 
@@ -262,7 +226,6 @@ class SafetyScorer(
                 SafetyItem.BELL to listOf(SafetySpotType.BELL),
                 SafetyItem.SAFEHOUSE to listOf(SafetySpotType.SAFEHOUSE),
                 SafetyItem.POLICE to listOf(SafetySpotType.POLICE),
-                SafetyItem.SAFE_PATH to emptyList(),
             )
     }
 }

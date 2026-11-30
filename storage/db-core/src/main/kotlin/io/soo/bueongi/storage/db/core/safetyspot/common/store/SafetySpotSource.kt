@@ -3,8 +3,6 @@ package io.soo.bueongi.storage.db.core.safetyspot.common.store
 import io.soo.bueongi.core.enums.SafetySpotType
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.GeoPoint
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.RegionTypeCount
-import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafePath
-import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotFreshness
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotOriginCount
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotRefreshRecord
@@ -32,9 +30,4 @@ interface SafetySpotSource {
 
     // 그 종류를 업로드한 적이 없으면 null.
     fun findLastUpload(type: SafetySpotType): SafetySpotRefreshRecord?
-
-    val safePaths: List<SafePath>
-
-    // 배포 CDN 의 manifest 가 없으면 신선도를 표기하지 않는다.
-    val freshness: SafetySpotFreshness?
 }

@@ -6,7 +6,6 @@ data class SafetyWeights(
     val bell: Double,
     val safehouse: Double,
     val police: Double,
-    val safePath: Double,
 ) {
     val byItem: Map<SafetyItem, Double> =
         mapOf(
@@ -15,7 +14,6 @@ data class SafetyWeights(
             SafetyItem.BELL to bell,
             SafetyItem.SAFEHOUSE to safehouse,
             SafetyItem.POLICE to police,
-            SafetyItem.SAFE_PATH to safePath,
         )
 
     val sum: Double

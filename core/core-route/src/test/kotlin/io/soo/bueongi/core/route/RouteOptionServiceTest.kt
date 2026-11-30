@@ -78,7 +78,7 @@ class RouteOptionServiceTest {
         waypointPlanner = waypointPlanner,
         candidateMerger = RouteCandidateMerger(),
         typeAssigner = RouteTypeAssigner(scorer),
-        assembler = RouteOptionAssembler(RouteMarkerBuilder(source), source, RouteTypeCatalog()),
+        assembler = RouteOptionAssembler(RouteMarkerBuilder(source), RouteTypeCatalog()),
     )
 
     @Test
