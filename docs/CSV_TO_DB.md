@@ -6,7 +6,7 @@
 관련 문서: [DATA_STORAGE.md](DATA_STORAGE.md)(테이블 구조), [API.md](API.md), [원본 CSV 원장](../data/source/README.md),
 [안심시설별 문서](safety-spots/)
 
-> 기준: 2026-12-01, `main`<br>
+> 기준: 2026-12-01, `main`(한국 범위 검사 반영)<br>
 > 건수: 빈 DB(PostgreSQL 16 + PostGIS)에 서버를 띄우고 `data/source` 원본을 실제로 올려 잰 값
 
 ## 한눈에 보기
@@ -16,8 +16,8 @@ CSV 는 서버가 스스로 읽지 않는다. 관리자가 `POST /api/admin/safe
 
 | 원본 CSV                                                     | 올리는 종류      | 읽은 줄 | 넘긴 줄 | 빠진 줄 |   DB 행 |
 |--------------------------------------------------------------|------------------|--------:|--------:|--------:|--------:|
-| `cctv/CCTV정보.csv.gz`                                       | `cctv`           | 377,278 | 319,164 |  58,114 | 212,936 |
-| `bell/안전비상벨위치정보.csv.gz`                             | `emergency_bell` |  88,634 |  88,621 |      13 |  75,051 |
+| `cctv/CCTV정보.csv.gz`                                       | `cctv`           | 377,278 | 319,140 |  58,138 | 212,915 |
+| `bell/안전비상벨위치정보.csv.gz`                             | `emergency_bell` |  88,634 |  88,602 |      32 |  75,045 |
 | `lamp/전국보안등정보표준데이터.csv.gz`                       | `security_lamp`  |  50,000 |  44,909 |   5,091 |  38,790 |
 | `lamp/경상남도_고성군_보안등정보.csv.gz`                     | `security_lamp`  |  10,054 |  10,054 |       0 |   8,939 |
 | `lamp/경상북도_칠곡군_보안등정보.csv.gz`                     | `security_lamp`  |     496 |     496 |       0 |     496 |
@@ -105,33 +105,34 @@ CSV 마다 좌표가 담긴 칸과 좌표계가 다르다. `CsvColumns.location`
 
 ```mermaid
 flowchart TD
-    A["CSV 한 줄"] --> B{"CsvColumns.location<br/>hasLatLng: 위도, 경도 칸이 있는가"}
-    B -- "예: CCTV, 비상벨, 보안등, 가로등" --> C["numberAt(위도), numberAt(경도)<br/>WGS84 그대로 읽는다<br/>한국 범위는 보지 않는다"]
+    A["CSV 한 줄"] --> R["CsvColumns.location"]
+    R --> B{"readLatLng<br/>hasLatLng: 위도, 경도 칸이 있는가"}
+    B -- "예: CCTV, 비상벨, 보안등, 가로등" --> C["numberAt(위도), numberAt(경도)<br/>WGS84 그대로 읽는다"]
     B -- "아니오" --> D{"X좌표, Y좌표 값이 있는가"}
     D -- "아니오: 치안시설 원본" --> N["null: NO_COORDINATE"]
-    D -- "예" --> E{"형식의 좌표계 xyCoordSystem"}
-    E -- "EPSG5179: 치안시설" --> F["Epsg5179.toWgs84(x, y)<br/>한국 범위 밖이면 null"]
-    E -- "EPSG5174: 비상벨 옛 판" --> G["Epsg5174.toWgs84(x, y)<br/>한국 범위 밖이면 null"]
-    F --> H{"GeoPoint.orNull<br/>위도 -90~90, 경도 -180~180"}
+    D -- "예" --> E{"toLatLng<br/>형식의 좌표계 xyCoordSystem"}
+    E -- "EPSG5179: 치안시설" --> F["Epsg5179.toWgs84(x, y)"]
+    E -- "EPSG5174: 비상벨 옛 판" --> G["Epsg5174.toWgs84(x, y)"]
+    C --> H{"isInKorea<br/>위도 33~39, 경도 124~132"}
+    F --> H
     G --> H
-    C --> H
-    F -- "null" --> N
-    G -- "null" --> N
     H -- "범위 밖, 숫자 아님" --> N
-    H -- "통과" --> I["SafetySpotPoint(lat, lng)<br/>소수는 원본 그대로"]
+    H -- "통과" --> I["GeoPoint(lat, lng)<br/>소수는 원본 그대로"]
     I --> J["DB lat, lng<br/>DOUBLE PRECISION"]
     J --> K["생성 열 geog<br/>ST_SetSRID(ST_MakePoint(lng, lat), 4326)::geography"]
     J --> L["생성 열 lat_e5, lng_e5<br/>round(값 x 100000), 유일 키 (type, lat_e5, lng_e5)"]
 ```
 
 - 맞추는 것은 좌표계다. 평면좌표(X, Y)는 위경도로 바꾸고, 응답의 `coordSystem`은 이 CSV 를 실제로 읽은 좌표계를 알린다.
+- 범위도 하나로 맞춘다. 위경도 칸을 읽든 평면좌표를 바꾸든 한국 범위(위도 33~39, 경도 124~132) 밖이면 뺀다(`isInKorea`). 외부
+  API 로 받은 좌표도 같은 범위로 거르므로, 들어오는 길과 상관없이 기준이 같다. 원본에 있는 잘못된 좌표(예: 서울특별시 강북구청이
+  경도 120.0)가 여기서 빠진다. 실측(2026-12-01): CCTV 24줄, 비상벨 19줄. 2026-12-01 전에는 위경도 칸을 읽는 길이 지구 전체
+  범위만 보아 이 줄들이 들어갔다.
 - 소수 자리는 자르지 않는다. `lat`, `lng`는 원본 값 그대로이고, 같은 지점인지는 소수 5자리(약 1.1m)인 `lat_e5`, `lng_e5`로만 본다.
   앱은 넣기 전에 같은 값을 `SafetySpotCoordKey.of`(`Math.rint`)로 계산해 겹침을 거른다(4 단계).
 - 거리 질의는 `geog`(구면, 미터)로 한다. 위도에 따라 칸 크기가 달라지는 문제가 없다.
-- **한국 범위 검사가 길마다 다르다.** 평면좌표를 바꾼 값과 외부 API 로 받은 값은 한국 범위(위도 33~39, 경도 124~132) 밖이면
-  버린다(`isInKorea`). 위도, 경도 칸을 그대로 읽는 길은 지구 전체 범위만 본다. 그래서 원본의 잘못된 좌표가 들어간다. 실측
-  (2026-12-01): CCTV 24줄, 비상벨 19줄이 한국 밖인데 통과해, DB 에 CCTV 21행, 비상벨 6행이 있다(예: 서울특별시 강북구청이 경도 120.0).
-- 위도와 경도가 서로 바뀐 줄을 바로잡지 않는다. 외부 API 의 평면좌표만 X, Y 가 바뀐 경우를 알아본다(`KoreanProjectedCoordinate`).
+- 위도와 경도가 서로 바뀐 줄을 바로잡지 않는다. 한국 범위 밖이 되어 빠진다. 외부 API 의 평면좌표만 X, Y 가 바뀐 경우를 알아본다
+  (`KoreanProjectedCoordinate`).
 
 ### 3. 지역 코드 채우기
 
@@ -289,24 +290,24 @@ flowchart TD
     A["CCTV정보.csv.gz 377,278줄"] --> B["SafetySpotCsvFormat.forType(CCTV)<br/>CctvCsvFormat"]
     B --> C["CctvCsvFormat.findColumns<br/>WGS84위도, WGS84경도, 관리기관명, 소재지지번주소,<br/>설치목적구분, 카메라대수, 개방자치단체코드"]
     C --> D["SafetySpotCsvFormat.readRow"]
-    D --> E{"CsvColumns.location<br/>hasLatLng: GeoPoint.orNull"}
-    E -- "null 4줄" --> S1["CsvRowSkipped(NO_COORDINATE)"]
+    D --> E{"CsvColumns.location<br/>위경도 칸, 한국 범위 안인가"}
+    E -- "null 28줄" --> S1["CsvRowSkipped(NO_COORDINATE)"]
     E -- "좌표" --> F{"CctvCsvFormat.skipReasonOf<br/>CsvColumns.purpose 가 방범 목적인가"}
     F -- "아니오 58,110줄" --> S2["CsvRowSkipped(NOT_SECURITY_PURPOSE)"]
-    F -- "예 319,164줄" --> G["CsvRowLoaded(SafetySpotPoint)<br/>regionCode = 개방자치단체코드"]
+    F -- "예 319,140줄" --> G["CsvRowLoaded(SafetySpotPoint)<br/>regionCode = 개방자치단체코드"]
     G --> H["RegionCodeFiller.fill<br/>모두 regionCode 가 있어 그대로"]
     H --> I["PostgisSafetySpotStore.replaceUpload"]
     I --> J{"withoutTakenCoords<br/>findCoordKeys, SafetySpotCoordKey.of"}
-    J -- "겹침 106,228줄" --> S3["persist 하지 않는다"]
-    J -- "새 좌표" --> K["EntityManager.persist, flush<br/>safety_spot 212,936행"]
+    J -- "겹침 106,225줄" --> S3["persist 하지 않는다"]
+    J -- "새 좌표" --> K["EntityManager.persist, flush<br/>safety_spot 212,915행"]
     K --> L["SafetySpotUploadStore.saveOriginal<br/>originals/cctv.csv"]
 ```
 
 - 한 지점에 카메라가 여러 대면 원본이 줄을 나눠 주므로 같은 좌표가 많다. 그 줄들이 한 행으로 줄어든다.
-- 212,936행 모두 지역 코드가 있다. 다른 종류가 좌표로 지역 코드를 찾을 때 이 행들이 기준이 된다. 그래서 CCTV 를 먼저 올린다.
+- 212,915행 모두 지역 코드가 있다. 다른 종류가 좌표로 지역 코드를 찾을 때 이 행들이 기준이 된다. 그래서 CCTV 를 먼저 올린다.
 - 주소는 `소재지지번주소`만 읽는다. 첫 줄처럼 지번주소가 빈 줄은 주소가 NULL 로 들어간다.
 - 업로드에 지역 코드가 있으므로 `deleteByTypeAndOriginAndApiScopeIn`도 불린다. CCTV 는 외부 API 받기가 없어 지울 행은 없다.
-- 한국 범위 밖인데 통과한 24줄이 DB 에 21행으로 들어간다([2. 위치를 하나로 맞추기](#2-위치를-하나로-맞추기)).
+- 빠진 28줄 가운데 24줄은 좌표가 숫자이지만 한국 범위 밖이다([2. 위치를 하나로 맞추기](#2-위치를-하나로-맞추기)).
 
 ### 비상벨
 
@@ -344,20 +345,20 @@ flowchart TD
     A["안전비상벨위치정보.csv.gz 88,634줄"] --> B["SafetySpotCsvFormat.forType(BELL)<br/>BellCsvFormat"]
     B --> C["BellCsvFormat.findColumns<br/>WGS84위도, WGS84경도, 설치위치, 소재지지번주소,<br/>개방자치단체코드"]
     C --> D["SafetySpotCsvFormat.readRow"]
-    D --> E{"CsvColumns.location<br/>hasLatLng: GeoPoint.orNull"}
-    E -- "null 13줄" --> S1["CsvRowSkipped(NO_COORDINATE)"]
-    E -- "좌표 88,621줄" --> F["skipReasonOf: 기본, null<br/>CsvRowLoaded(SafetySpotPoint)"]
+    D --> E{"CsvColumns.location<br/>위경도 칸, 한국 범위 안인가"}
+    E -- "null 32줄" --> S1["CsvRowSkipped(NO_COORDINATE)"]
+    E -- "좌표 88,602줄" --> F["skipReasonOf: 기본, null<br/>CsvRowLoaded(SafetySpotPoint)"]
     F --> G["RegionCodeFiller.fill<br/>모두 regionCode 가 있어 그대로"]
     G --> H["PostgisSafetySpotStore.replaceUpload"]
     H --> I{"withoutTakenCoords"}
-    I -- "겹침 13,570줄" --> S2["persist 하지 않는다"]
-    I -- "새 좌표" --> J["EntityManager.persist, flush<br/>safety_spot 75,051행"]
+    I -- "겹침 13,557줄" --> S2["persist 하지 않는다"]
+    I -- "새 좌표" --> J["EntityManager.persist, flush<br/>safety_spot 75,045행"]
     J --> K["SafetySpotUploadStore.saveOriginal<br/>originals/emergency_bell.csv"]
 ```
 
 - `BellCsvFormat`의 좌표계는 EPSG:5174 지만, 이 파일은 `WGS84위도`, `WGS84경도` 칸이 있어 `CsvColumns.toLatLng`는 불리지
   않는다. 응답의 `coordSystem`도 `wgs84`다. 위도, 경도 칸이 없는 옛 판 CSV 만 EPSG:5174 로 바꿔 읽는다.
-- 한국 범위 밖인데 통과한 19줄이 DB 에 6행으로 들어간다([2. 위치를 하나로 맞추기](#2-위치를-하나로-맞추기)).
+- 빠진 32줄 가운데 19줄은 좌표가 숫자이지만 한국 범위 밖이다([2. 위치를 하나로 맞추기](#2-위치를-하나로-맞추기)).
 
 ### 보안등: 파일 3개
 
@@ -387,7 +388,7 @@ flowchart TD
     A["보안등_통합.csv 60,550줄<br/>전국 + 고성군 + 칠곡군"] --> B["SafetySpotCsvFormat.forType(SECURITY_LAMP)<br/>LampCsvFormat"]
     B --> C["LampCsvFormat.findColumns<br/>위도, 경도, 보안등위치명, 소재지지번주소, 제공기관코드"]
     C --> D["SafetySpotCsvFormat.readRow"]
-    D --> E{"CsvColumns.location<br/>hasLatLng: GeoPoint.orNull"}
+    D --> E{"CsvColumns.location<br/>위경도 칸, 한국 범위 안인가"}
     E -- "null 5,091줄, 모두 전국 파일" --> S1["CsvRowSkipped(NO_COORDINATE)"]
     E -- "좌표 55,459줄" --> F["skipReasonOf: 기본, null<br/>CsvRowLoaded(SafetySpotPoint)"]
     F --> G{"RegionCodeFiller.fill<br/>regionCode 가 있는가"}
@@ -464,7 +465,7 @@ flowchart TD
     A["가로등_통합.csv 32,030줄<br/>서울 + 스마트가로등"] --> B["SafetySpotCsvFormat.forType(STREET_LAMP)<br/>LampCsvFormat"]
     B --> C["LampCsvFormat.findColumns<br/>위도, 경도, 관리번호, 소재지지번주소, 제공기관코드"]
     C --> D["SafetySpotCsvFormat.readRow"]
-    D --> E{"CsvColumns.location<br/>hasLatLng: GeoPoint.orNull"}
+    D --> E{"CsvColumns.location<br/>위경도 칸, 한국 범위 안인가"}
     E -- "null 25줄, 모두 서울 파일" --> S1["CsvRowSkipped(NO_COORDINATE)"]
     E -- "좌표 32,005줄" --> F["skipReasonOf: 기본, null<br/>CsvRowLoaded(SafetySpotPoint)"]
     F --> G{"RegionCodeFiller.fill<br/>regionCode 가 있는가"}
@@ -506,7 +507,7 @@ flowchart TD
     A["지구대 파출소 주소 현황.csv.gz 2,047줄"] --> B["SafetySpotCsvFormat.forType(POLICE)<br/>PoliceCsvFormat"]
     B --> C["PoliceCsvFormat.findColumns<br/>관서명, 주소 만 찾음<br/>위도, 경도, X좌표, Y좌표 칸 없음"]
     C --> D["SafetySpotCsvFormat.readRow"]
-    D --> E{"CsvColumns.location<br/>hasLatLng 아님, numberAt(xIndex = null)"}
+    D --> E{"CsvColumns.location<br/>readLatLng: 위경도 칸 없음, numberAt(xIndex = null)"}
     E -- "null 2,047줄" --> S1["CsvRowSkipped(NO_COORDINATE)"]
     S1 --> F["SafetySpotCsvReadResult<br/>points 0개"]
     F --> G["SafetySpotUploadService.upload<br/>EmptySafetySpotUploadException"]

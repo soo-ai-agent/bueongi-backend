@@ -65,4 +65,11 @@ class CsvColumnsTest {
         assertThat(columns.location(listOf("없음", "127.0", "가", "1"))).isNull()
         assertThat(columns.cameraCount(listOf("37.5", "127.0", "가", "네대"))).isNull()
     }
+
+    @Test
+    fun `위경도 칸의 좌표도 한국 범위 밖이면 없음이다 - 원본에 경도 120 같은 잘못된 줄이 있다`() {
+        assertThat(columns.location(listOf("37.6238", "120.02604", "강북구청", "1"))).isNull()
+        assertThat(columns.location(listOf("13.27499", "126.9508", "수원시", "1"))).isNull()
+        assertThat(columns.location(listOf("37.6238", "127.02604", "강북구청", "1"))).isEqualTo(GeoPoint(37.6238, 127.02604))
+    }
 }

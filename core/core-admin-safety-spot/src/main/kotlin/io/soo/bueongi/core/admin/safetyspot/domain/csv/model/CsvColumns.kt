@@ -4,6 +4,7 @@ import io.soo.bueongi.storage.db.core.safetyspot.common.model.GeoPoint
 import io.soo.bueongi.support.util.Epsg5174
 import io.soo.bueongi.support.util.Epsg5179
 import io.soo.bueongi.support.util.Wgs84Point
+import io.soo.bueongi.support.util.isInKorea
 
 // 한 CSV 에서 시설의 각 값이 몇 번째 칸에 있는지. 칸 번호(Index)가 null 이면 이 CSV 에 그 머리글이 없다.
 // 읽기 함수는 머리글이 없거나, 칸이 비었거나, 값을 읽을 수 없으면 null 을 돌려준다.
@@ -30,15 +31,14 @@ class CsvColumns(
             return xyCoordSystem
         }
 
-    // 좌표가 없거나 위경도 범위 밖이면 null 이다.
+    // 좌표가 없거나 한국 범위 밖이면 null 이다. 위경도 칸을 읽든 X, Y 를 바꾸든 같은 범위로 거른다 —
+    // 외부 API 로 받은 좌표도 이 범위로 거르므로, 들어오는 길과 상관없이 같은 기준이 된다.
     fun location(row: List<String>): GeoPoint? {
-        if (hasLatLng()) {
-            return GeoPoint.orNull(numberAt(row, latIndex), numberAt(row, lngIndex))
+        val latLng: Wgs84Point = readLatLng(row) ?: return null
+        if (!isInKorea(latLng.lat, latLng.lng)) {
+            return null
         }
-        val x: Double = numberAt(row, xIndex) ?: return null
-        val y: Double = numberAt(row, yIndex) ?: return null
-        val latLng: Wgs84Point = toLatLng(x, y) ?: return null
-        return GeoPoint.orNull(latLng.lat, latLng.lng)
+        return GeoPoint(latLng.lat, latLng.lng)
     }
 
     fun name(row: List<String>): String? {
@@ -71,11 +71,23 @@ class CsvColumns(
         return count
     }
 
+    // 위도·경도 칸이 있으면 그대로, 없으면 X·Y 칸을 이 CSV 의 좌표계에서 위경도로 바꿔 읽는다.
+    private fun readLatLng(row: List<String>): Wgs84Point? {
+        if (hasLatLng()) {
+            val lat: Double = numberAt(row, latIndex) ?: return null
+            val lng: Double = numberAt(row, lngIndex) ?: return null
+            return Wgs84Point(lat, lng)
+        }
+        val x: Double = numberAt(row, xIndex) ?: return null
+        val y: Double = numberAt(row, yIndex) ?: return null
+        return toLatLng(x, y)
+    }
+
     private fun hasLatLng(): Boolean {
         return latIndex != null && lngIndex != null
     }
 
-    // 위도·경도 칸이 있으면 location 이 이 함수를 부르지 않으므로, 여기서 WGS84 는 바꿀 X·Y 가 없다는 뜻이다.
+    // 위도·경도 칸이 있으면 readLatLng 가 이 함수를 부르지 않으므로, 여기서 WGS84 는 바꿀 X·Y 가 없다는 뜻이다.
     private fun toLatLng(x: Double, y: Double): Wgs84Point? {
         return when (xyCoordSystem) {
             SafetySpotCoordSystem.EPSG5179 -> Epsg5179.toWgs84(x, y)
