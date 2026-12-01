@@ -3,7 +3,8 @@
 관리자가 올린 안심시설 CSV 가 어떤 순서를 거쳐 PostgreSQL 의 `safety_spot` 행이 되는지 순서도로 정리한다. 앞부분은 모든 종류에 공통인
 순서이고, 뒷부분은 `data/source/`에 보관한 원본 CSV 하나하나가 그 순서에서 어떻게 갈리는지다.
 
-관련 문서: [DATA_STORAGE.md](DATA_STORAGE.md), [API.md](API.md), [원본 CSV 원장](../data/source/README.md)
+관련 문서: [DATA_STORAGE.md](DATA_STORAGE.md), [API.md](API.md), [원본 CSV 원장](../data/source/README.md),
+[메서드 호출 순서](CSV_UPLOAD_METHODS.md)
 
 > 기준: 2026-11-30, 브랜치 `feat/nearby-safety-spot-counts`<br>
 > 건수: 빈 DB(PostgreSQL 16 + PostGIS)에 서버를 띄우고 `data/source` 원본을 실제로 올려 잰 값

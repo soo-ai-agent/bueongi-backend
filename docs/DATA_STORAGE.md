@@ -211,7 +211,8 @@ sequenceDiagram
 
 ### 4-2. 관리자가 CSV 를 올릴 때
 
-행 하나를 넘길지 정하는 순서와 원본 CSV 파일별 순서도, 건수는 [CSV_TO_DB.md](CSV_TO_DB.md)에 있다.
+행 하나를 넘길지 정하는 순서와 원본 CSV 파일별 순서도, 건수는 [CSV_TO_DB.md](CSV_TO_DB.md)에, 파일과 메서드 단위 호출 순서는
+[CSV_UPLOAD_METHODS.md](CSV_UPLOAD_METHODS.md)에 있다.
 
 ```mermaid
 sequenceDiagram
