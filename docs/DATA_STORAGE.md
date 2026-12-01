@@ -211,42 +211,14 @@ sequenceDiagram
 
 ### 4-2. 관리자가 CSV 를 올릴 때
 
-행 하나를 넘길지 정하는 순서와 원본 CSV 파일별 순서도, 건수는 [CSV_TO_DB.md](CSV_TO_DB.md)에, 파일과 메서드 단위 호출 순서는
-[CSV_UPLOAD_METHODS.md](CSV_UPLOAD_METHODS.md)에 있다.
+업로드는 그 종류의 **업로드 행(`origin = upload`)을 대신한다.** 업로드에 든 지역 코드와 `api_scope`가 같은 API 행은 지운다. 같은
+시설을 좌표만 조금 달리 두 번 세지 않기 위해서다. 다른 지역의 API 행은 남는다. 남은 API 행과 좌표(소수 5자리)가 같은 줄, 파일 안에서
+좌표가 겹치는 줄은 넣지 않는다. 그래서 응답의 `saved`(넘긴 줄 수)보다 실제 행 수가 적을 수 있다.
 
-```mermaid
-sequenceDiagram
-    participant Admin as 관리자 화면
-    participant Upload as SafetySpotUploadService
-    participant Disk as 업로드 폴더
-    participant DB as PostgreSQL
+`.gz`로 올려도 되고(한도 128MB, `BUEONGI_FACILITY_UPLOAD_MAX_SIZE`), CCTV 원본은 압축 그대로 올린다. 원본 CSV 는 관리자 CSV 보기
+화면용으로 `{BUEONGI_FACILITY_UPLOAD_DIR}/originals/{종류}.csv`에 종류마다 최신 하나만 둔다.
 
-    Admin->>Upload: 보안등 CSV 업로드
-    Upload->>Upload: 헤더 해석, 좌표 변환, 빠진 지역 코드 채우기
-    Upload->>Disk: facility-uploads/originals/security_lamp.csv (원본)
-    Upload->>DB: 업로드 행 교체 + 업로드에 든 지역의 API 행 삭제 (replaceUpload)
-```
-
-업로드는 그 종류의 **업로드 행(`origin = upload`)을 대신한다.** 업로드에 든 지역 코드와 `api_scope`가 같은 API 행은 지운다. 같은 시설을 좌표만 조금 달리 두 번
-세지 않기 위해서다. 다른 지역의 API 행은 남는다. 남은 API 행과 좌표(소수 5자리)가 같은 줄, 파일 안에서 좌표가 겹치는 줄은 넣지 않는다. 그래서
-응답의 `saved`(넘긴 줄 수)보다 실제 행 수가 적을 수 있다. 실측(2026-11-29): CCTV 는 319,164줄을 넘겨 212,936행이 들어간다.
-
-지역 코드가 빈 행은 `RegionCodeFinder`로 채운다. 20km 안에서 지역 코드가 있는 가장 가까운 CCTV 를 KNN(`<->`)으로 찾는다. 업로드는
-`RegionCodeFiller`(`core-admin-safety-spot`)를 거쳐 약 1km 칸(0.01도)마다 한 번만 묻는다. CCTV 가
-먼저 올라가 있어야 찾을 수 있다.
-
-`.gz`로 올려도 되고(한도 128MB, `BUEONGI_FACILITY_UPLOAD_MAX_SIZE`), CCTV 원본은 압축 그대로 올린다. 원본 CSV 는 관리자 CSV 보기 화면용으로
-`{BUEONGI_FACILITY_UPLOAD_DIR}/originals/{종류}.csv`에 종류마다 최신 하나만 둔다.
-
-**확정**: 실제 원본을 올려 확인했다(2026-11-25). 같은 파일을 다시 올려도 중복이 생기지 않았다.
-
-| 종류   |   행 수 | 시간(초) |
-|--------|--------:|---------:|
-| CCTV   | 319,164 |     12.4 |
-| 비상벨 |  88,621 |      3.6 |
-| 보안등 |  55,458 |      2.6 |
-
-보안등 55,458행은 모두 지역 코드가 채워졌다.
+메서드 호출 순서, 위치를 WGS84 로 맞추는 과정, 지역 코드 채우기, 원본 CSV 별 건수는 [CSV_TO_DB.md](CSV_TO_DB.md)에 있다.
 
 ### 원본 CSV 의 새 판이 나오면: 반영 절차
 
