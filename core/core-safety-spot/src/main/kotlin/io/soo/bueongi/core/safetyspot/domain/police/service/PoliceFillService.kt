@@ -24,8 +24,10 @@ class PoliceFillService(
         if (!client.isEnabled) {
             throw FillSourceDisabledException(SafetySpotType.POLICE)
         }
-        val fetched: FetchedPage<SafemapPolicePoint> =
-            client.fetchPage(pageNo) ?: throw FillFailedException(SafetySpotType.POLICE, NATIONWIDE)
+        val fetched: FetchedPage<SafemapPolicePoint>? = client.fetchPage(pageNo)
+        if (fetched == null) {
+            throw FillFailedException(SafetySpotType.POLICE, NATIONWIDE)
+        }
         val points: List<SafetySpotPoint> = toSafetySpots(fetched.items)
         val saved: Int = safetySpotWriter.appendNew(SafetySpotType.POLICE, NATIONWIDE, points)
         return FillPage(received = points.size, saved = saved, totalPages = fetched.totalPages, last = fetched.last)

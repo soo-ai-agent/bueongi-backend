@@ -188,12 +188,14 @@ class ExampleClient internal constructor(
     private val restClient: RestClient = restClientBuilder.clone().baseUrl(properties.url).build()
 
     fun example(parameter: String): ExampleClientResult {
-        val response: ExampleResponse = restClient.post()
+        val response: ExampleResponse? = restClient.post()
             .uri("/example")
             .body(ExampleRequest(parameter))
             .retrieve()
             .body(ExampleResponse::class.java)
-            ?: throw ExampleCallFailedException("빈 응답")
+        if (response == null) {
+            throw ExampleCallFailedException("빈 응답")
+        }
         return response.toResult()
     }
 }
@@ -252,12 +254,14 @@ spring:
 ```kotlin
 // clients — 외부 예외를 자기 예외로
 try {
-    val response: ExampleResponse = restClient.post()
+    val response: ExampleResponse? = restClient.post()
         .uri("/example")
         .body(request)
         .retrieve()
         .body(ExampleResponse::class.java)
-        ?: throw ExampleCallFailedException("빈 응답")
+    if (response == null) {
+        throw ExampleCallFailedException("빈 응답")
+    }
     return response.toResult()
 } catch (e: RestClientException) {
     // 원인을 안고 간다 — 외부 호출 실패 로그에는 cause 사슬이 남아야 한다

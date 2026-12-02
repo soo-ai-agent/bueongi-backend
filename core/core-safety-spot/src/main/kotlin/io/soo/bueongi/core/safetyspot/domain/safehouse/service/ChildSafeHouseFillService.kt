@@ -29,8 +29,10 @@ class ChildSafeHouseFillService(
         if (!client.isEnabled) {
             throw FillSourceDisabledException(SafetySpotType.SAFEHOUSE)
         }
-        val fetched: FetchedPage<ChildSafeHousePoint> =
-            client.fetchPage(pageNo, boundsOf(scope)) ?: throw FillFailedException(SafetySpotType.SAFEHOUSE, scope)
+        val fetched: FetchedPage<ChildSafeHousePoint>? = client.fetchPage(pageNo, boundsOf(scope))
+        if (fetched == null) {
+            throw FillFailedException(SafetySpotType.SAFEHOUSE, scope)
+        }
         val points: List<SafetySpotPoint> = toSafetySpots(fetched.items)
         val saved: Int = safetySpotWriter.appendNew(SafetySpotType.SAFEHOUSE, scope, points)
         return FillPage(received = points.size, saved = saved, totalPages = fetched.totalPages, last = fetched.last)

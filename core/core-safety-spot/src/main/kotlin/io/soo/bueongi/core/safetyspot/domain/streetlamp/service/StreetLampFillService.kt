@@ -24,8 +24,10 @@ class StreetLampFillService(
         if (!client.isEnabled) {
             throw FillSourceDisabledException(SafetySpotType.STREET_LAMP)
         }
-        val fetched: FetchedPage<StreetLampPoint> =
-            client.fetchPage(pageNo) ?: throw FillFailedException(SafetySpotType.STREET_LAMP, NATIONWIDE)
+        val fetched: FetchedPage<StreetLampPoint>? = client.fetchPage(pageNo)
+        if (fetched == null) {
+            throw FillFailedException(SafetySpotType.STREET_LAMP, NATIONWIDE)
+        }
         val points: List<SafetySpotPoint> = toSafetySpots(fetched.items)
         val saved: Int = safetySpotWriter.appendNew(SafetySpotType.STREET_LAMP, NATIONWIDE, points)
         return FillPage(received = points.size, saved = saved, totalPages = fetched.totalPages, last = fetched.last)

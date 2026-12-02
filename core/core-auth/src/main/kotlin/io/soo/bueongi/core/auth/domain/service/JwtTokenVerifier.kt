@@ -37,9 +37,10 @@ class JwtTokenVerifier(
                 throw InvalidTokenException("malformed token", e)
             }
 
-        val userId: Long =
-            claims.subject?.toLongOrNull()
-                ?: throw InvalidTokenException("missing or non-numeric sub claim")
+        val userId: Long? = claims.subject?.toLongOrNull()
+        if (userId == null) {
+            throw InvalidTokenException("missing or non-numeric sub claim")
+        }
         if (userId != TokenService.ACCOUNT_ID) {
             throw InvalidTokenException("token not issued to this account")
         }

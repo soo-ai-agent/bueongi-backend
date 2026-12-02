@@ -10,6 +10,10 @@ import org.springframework.stereotype.Component
 @Component
 class StringToSafetySpotTypeConverter : Converter<String, SafetySpotType> {
     override fun convert(source: String): SafetySpotType {
-        return SafetySpotType.ofCode(source) ?: throw UnknownSafetySpotTypeException(source)
+        val type: SafetySpotType? = SafetySpotType.ofCode(source)
+        if (type == null) {
+            throw UnknownSafetySpotTypeException(source)
+        }
+        return type
     }
 }
