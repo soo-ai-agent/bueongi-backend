@@ -8,7 +8,7 @@ Kotlin 1.9.25 + Spring Boot 3.4.0 + Java 21, Gradle 멀티모듈 백엔드의 �
 **규칙의 정본은 저장소 [README.md](../../README.md) 「코드 작성 규칙」(1~18조)이다.** 이 스킬들은 그 조문을 코드 수준으로 풀어 쓴 것이고, 둘이 어긋나면 README 를 기준으로
 삼되 어긋남을 보고한다. 과설계 방지(YAGNI)는 사용자 레벨 `ponytail` 스킬이 담당하며 백엔드 작업에도 함께 적용된다.
 
-**23종을 다 읽지 않는다.** 아래 "항상" 넷을 읽고, 나머지는 지금 고치는 파일이 무엇인지에 따라 골라 읽는다.
+**24종을 다 읽지 않는다.** 아래 "항상" 다섯을 읽고, 나머지는 지금 고치는 파일이 무엇인지에 따라 골라 읽는다.
 
 ## 이 저장소의 사실: 예시를 옮길 때 이것에 맞춘다
 
@@ -47,6 +47,7 @@ Kotlin 1.9.25 + Spring Boot 3.4.0 + Java 21, Gradle 멀티모듈 백엔드의 �
 | [kotlin-abstraction](kotlin-abstraction/SKILL.md)     | 이름 짓기와 추상화 레벨: 함수를 어떻게 쪼개고 무엇이라 부를지, 어느 층에 둘지 |
 | [kotlin-module-layout](kotlin-module-layout/SKILL.md) | 새 파일을 어느 모듈, 패키지에 둘지, 의존 방향, 도메인 경계                    |
 | [kotlin-test](kotlin-test/SKILL.md)                   | 한 메서드 = 한 기능, mockito-kotlin 범위, 계층별 테스트 대상, `context` 태그  |
+| [kotlin-minimal-tests](kotlin-minimal-tests/SKILL.md) | 쓸지 말지, 몇 개 쓸지, 무엇을 확인할지, 가짜를 언제 쓸지: 하나부터, 결과 확인 |
 
 ## 기능 하나를 만들 때: 아래에서 위로
 
@@ -76,7 +77,7 @@ Kotlin 1.9.25 + Spring Boot 3.4.0 + Java 21, Gradle 멀티모듈 백엔드의 �
 
 ## 문서 구조
 
-스킬 23종 모두 같은 모양이다. 마지막 두 절만 봐도 리뷰는 된다.
+스킬 24종 모두 같은 모양이다. 마지막 두 절만 봐도 리뷰는 된다.
 
 - **규칙**: 지켜야 할 것
 - **적발 신호**: 리뷰에서 잡아낼 패턴과 심각도
