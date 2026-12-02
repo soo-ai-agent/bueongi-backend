@@ -2,7 +2,7 @@
 paths:
   - "core/**/api/controller/**"
 name: kotlin-controller
-description: 컨트롤러 작성과 리뷰 규칙. core-<도메인> 의 api/controller 패키지, @RestController, 요청 DTO → 도메인 입력 변환, 인증 정보 추출, 도메인 결과 → 응답 DTO 변환, HTTP 동사와 상태코드, REST 경로 규약(README 18조)을 다룰 때 사용한다. "엔드포인트 추가", "API 만들어줘" 요청에도 사용할 것.
+description: 컨트롤러 작성과 리뷰 규칙. core-<도메인> 의 api/controller 패키지, @RestController, 요청 DTO → 도메인 입력 변환, 인증 정보 추출, 서비스 위임, HTTP 동사와 상태코드, REST 경로 규약(README 18조)을 다룰 때 사용한다. "엔드포인트 추가", "API 만들어줘" 요청에도 사용할 것.
 ---
 
 # Controller
@@ -15,14 +15,14 @@ description: 컨트롤러 작성과 리뷰 규칙. core-<도메인> 의 api/cont
 
 2. 인증 정보 추출 (`@AuthenticationPrincipal` 등)
 
-3. 도메인 결과 → 응답 DTO 변환. 응답 DTO 를 **그대로** 돌려준다 —
+3. 서비스 위임. 서비스가 만든 응답 DTO 를 **그대로** 돌려준다 —
    이 저장소에는 `{result, data, error}` 같은 응답 래퍼가 없다. 실패는 `ApiException` → `ProblemDetail` 이 맡는다(**kotlin-error**).
    래퍼를 새로 씌우면 웹·모바일 클라이언트가 읽는 와이어 계약([docs/API.md](../../../docs/API.md))이 깨진다.
 
 그 밖의 판단은 전부 도메인 서비스의 몫이다. 컨트롤러에 `if` 로 된 업무 규칙이 보이면 위반이다.
 
-> 저장소 README 1조는 아직 "응답 DTO 는 서비스가 `XxxResponse.from(...)` 으로 만든다"고 적혀 있다. **새 코드는 이 스킬대로
-> 컨트롤러가 변환한다** — 서비스가 웹 DTO 를 알면 `domain/` → `api/` 역방향이 된다. README 1조는 이 방향으로 고칠 예정이다.
+**응답 DTO 는 서비스가 만든다**(README 1조). 서비스가 `XxxResponse.from(...)` 으로 만들어 돌려주고, 컨트롤러는 변환하지 않는다
+(**kotlin-domain-service**). 컨트롤러 메서드의 몸통은 서비스 호출 한 줄이 기본이다.
 
 ```kotlin
 @RestController
@@ -35,8 +35,7 @@ class TodoController(
         @AuthenticationPrincipal member: MemberPrincipal,
         pageable: Pageable,
     ): List<TodoResponse> {
-        val results: List<TodoResult> = todoService.list(member.id, pageable)
-        return TodoResponse.from(results)
+        return todoService.list(member.id, pageable)
     }
 
     // 생성은 201 — 상태코드 계약 (아래 "URL 은 REST 를 지킨다")
@@ -46,8 +45,7 @@ class TodoController(
         @AuthenticationPrincipal member: MemberPrincipal,
         @Valid @RequestBody request: TodoCreateRequest,
     ): TodoResponse {
-        val result: TodoResult = todoService.create(member.id, request.toCommand())
-        return TodoResponse.from(result)
+        return todoService.create(member.id, request.toCommand())
     }
 }
 ```
@@ -137,7 +135,7 @@ fun create(@RequestBody request: TodoCreateRequest): TodoEntity {   // 엔티티
 
 - [ ] 엔티티·저장 모델이 시그니처에 없는가
 
-- [ ] 응답 DTO 변환을 컨트롤러가 `XxxResponse.from(...)` 으로 하는가
+- [ ] 응답 DTO 를 컨트롤러가 만들지 않고, 서비스가 돌려준 것을 그대로 내보내는가
 
 - [ ] 본문에 `@Valid` 가 있는가
 

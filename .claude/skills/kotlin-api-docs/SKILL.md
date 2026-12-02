@@ -61,7 +61,7 @@ class TodoControllerDocsTest {
 
     @Test
     fun `할 일 등록`() {
-        whenever(todoService.create(any(), any())).thenReturn(TodoResult(1L, "장보기", false, Instant.now()))
+        whenever(todoService.create(any(), any())).thenReturn(TodoResponse(1L, "장보기", false, Instant.now()))
 
         mockMvc.perform(
             post("/api/todos")

@@ -26,18 +26,21 @@ class TodoService(
     private val todoUpdater: TodoUpdater,
 ) {
     @Transactional(readOnly = true)
-    fun list(memberId: Long, pageable: Pageable): List<TodoResult> {
-        return todoFinder.listByMember(memberId, pageable)
+    fun list(memberId: Long, pageable: Pageable): List<TodoResponse> {
+        val results: List<TodoResult> = todoFinder.listByMember(memberId, pageable)
+        return TodoResponse.from(results)
     }
 
     @Transactional
-    fun create(memberId: Long, command: TodoCreateCommand): TodoResult {
-        return todoAppender.append(memberId, command)
+    fun create(memberId: Long, command: TodoCreateCommand): TodoResponse {
+        val result: TodoResult = todoAppender.append(memberId, command)
+        return TodoResponse.from(result)
     }
 
     @Transactional
-    fun complete(memberId: Long, todoId: Long): TodoResult {
-        return todoUpdater.complete(memberId, todoId)
+    fun complete(memberId: Long, todoId: Long): TodoResponse {
+        val result: TodoResult = todoUpdater.complete(memberId, todoId)
+        return TodoResponse.from(result)
     }
 }
 ```
@@ -67,8 +70,9 @@ class TodoService(
   return todoUpdater.rename(todoId, command.title)
   ```
 
-- 반환은 도메인 모델(`Result`)이다. 엔티티나 응답 DTO 를 반환하지 않는다 — 응답 DTO 변환은 컨트롤러의 일이다(**kotlin-controller**).
-  저장소 README 1조와 일부 기존 서비스는 아직 응답 DTO 를 돌려주는데, 새 코드는 이 규칙을 따른다(**kotlin-module-layout** 참고).
+- **반환은 응답 DTO 다**(README 1조). 구현 레이어가 올려 준 도메인 모델(`Result`)을 서비스가 `XxxResponse.from(...)` 으로 바꿔
+  돌려준다. 컨트롤러는 변환하지 않는다(**kotlin-controller**). 엔티티는 반환하지 않는다.
+  응답 DTO 를 아는 것은 `service/` 뿐이다 — 구현 레이어, 도메인 모델, storage 는 `api/` 를 import 하지 않는다.
 
 - 상세 로직(쿼리 조립, 엔티티 변환, 외부 호출 형식)을 서비스에 쓰지 않는다. 커지면 구현 레이어로 내린다.
 
@@ -118,7 +122,8 @@ orderEventPublisher.orderCompleted(orderId)
 | 리포지토리·엔티티 직접 사용                 | 구현 레이어 우회                    | Critical  |
 | 트랜잭션 애너테이션 없는 다단계 쓰기        | 부분 반영 위험                      | Critical  |
 | 구현 레이어에도 `@Transactional`            | 경계 중복                           | Critical  |
-| 엔티티·응답 DTO 반환                        | 레이어 침범                         | Critical  |
+| 엔티티 반환                                 | 레이어 침범                         | Critical  |
+| 도메인 모델을 그대로 반환(응답 변환 누락)   | 컨트롤러가 변환을 떠안는다          | Important |
 | 트랜잭션 안 외부 시스템 호출                | 롤백 범위 오염·지연                 | Critical  |
 | 조회 전용에 `readOnly` 누락                 | 불필요한 더티 체킹                  | Important |
 | 서비스에 쿼리·변환 상세                     | 재사용 불가·비대화                  | Important |
@@ -131,7 +136,7 @@ orderEventPublisher.orderCompleted(orderId)
 
 - [ ] 흐름 조립 외의 상세 로직이 없는가
 
-- [ ] 반환 타입이 도메인 모델인가
+- [ ] 반환 타입이 응답 DTO 이고 `XxxResponse.from(...)` 으로 만들었는가 (엔티티가 새지 않는가)
 
 - [ ] 외부 호출이 트랜잭션 밖으로 나갔는가
 
