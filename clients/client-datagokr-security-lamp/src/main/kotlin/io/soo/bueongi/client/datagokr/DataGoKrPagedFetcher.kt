@@ -31,7 +31,10 @@ class DataGoKrPagedFetcher(
     // null = 수집 실패, 빈 쪽과 다르다 — 호출자는 기존 데이터를 유지한다.
     fun fetchPage(endpoint: String, fields: DataGoKrFieldNames, pageNo: Int, municipalityCode: String?): FetchedPage<DataGoKrPoint>? {
         check(isEnabled) { "data.go.kr 인증키 미설정 — isEnabled 확인 후 호출해야 한다." }
-        val envelope: DataGoKrEnvelope = requestPage(endpoint, pageNo, municipalityCode) ?: return null
+        val envelope: DataGoKrEnvelope? = requestPage(endpoint, pageNo, municipalityCode)
+        if (envelope == null) {
+            return null
+        }
         val response: DataGoKrResponse = envelope.payload()
         val code: String = response.header.resultCode
         if (code.isNotBlank() && code !in DataGoKrApiSpec.SUCCESS_CODES) {
@@ -142,8 +145,14 @@ class DataGoKrPagedFetcher(
 }
 
 private fun JsonNode.toPoint(fields: DataGoKrFieldNames): DataGoKrPoint? {
-    val lat: Double = text(fields.lat)?.toDoubleOrNull() ?: return null
-    val lng: Double = text(fields.lng)?.toDoubleOrNull() ?: return null
+    val lat: Double? = text(fields.lat)?.toDoubleOrNull()
+    if (lat == null) {
+        return null
+    }
+    val lng: Double? = text(fields.lng)?.toDoubleOrNull()
+    if (lng == null) {
+        return null
+    }
     if (!lat.isFinite() || !lng.isFinite()) {
         return null
     }
@@ -159,7 +168,10 @@ private fun JsonNode.toPoint(fields: DataGoKrFieldNames): DataGoKrPoint? {
 
 private fun JsonNode.text(candidates: List<String>): String? {
     for (field in candidates) {
-        val value: String = get(field)?.asText()?.trim() ?: continue
+        val value: String? = get(field)?.asText()?.trim()
+        if (value == null) {
+            continue
+        }
         if (value.isNotEmpty() && value != "null") {
             return value
         }

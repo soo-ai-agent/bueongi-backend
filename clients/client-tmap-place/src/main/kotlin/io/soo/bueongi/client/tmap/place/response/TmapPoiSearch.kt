@@ -9,8 +9,14 @@ internal fun parseTmapPoiSearch(root: JsonNode): List<Place> {
     val poiList: JsonNode = root.path("searchPoiInfo").path("pois").path("poi")
     val places: ArrayList<Place> = ArrayList(poiList.size())
     for (poi in poiList) {
-        val lat: Double = poi.path("frontLat").asText("").toDoubleOrNull() ?: continue
-        val lng: Double = poi.path("frontLon").asText("").toDoubleOrNull() ?: continue
+        val lat: Double? = poi.path("frontLat").asText("").toDoubleOrNull()
+        if (lat == null) {
+            continue
+        }
+        val lng: Double? = poi.path("frontLon").asText("").toDoubleOrNull()
+        if (lng == null) {
+            continue
+        }
         val name: String = poi.path("name").asText("").trim()
         if (name.isEmpty()) {
             continue

@@ -17,7 +17,10 @@ class TmapRouteCache(
         passList: List<TmapCoord>,
     ): TmapRoute? {
         val key: String = key(origin, destination, searchOption, passList)
-        val entry: TmapRouteCacheEntry = entries[key] ?: return null
+        val entry: TmapRouteCacheEntry? = entries[key]
+        if (entry == null) {
+            return null
+        }
         if (clock() >= entry.expiresAt) {
             entries.remove(key)
             return null

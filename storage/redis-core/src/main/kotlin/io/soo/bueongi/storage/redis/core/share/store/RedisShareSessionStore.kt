@@ -52,7 +52,10 @@ class RedisShareSessionStore(
     }
 
     private fun saveLocation(session: ShareSession, timeLeft: Duration) {
-        val location: StoredLocation = session.location ?: return
+        val location: StoredLocation? = session.location
+        if (location == null) {
+            return
+        }
         val fields: HashMap<String, String> = HashMap()
         fields[FIELD_LAT] = location.lat.toString()
         fields[FIELD_LNG] = location.lng.toString()
@@ -71,7 +74,10 @@ class RedisShareSessionStore(
     }
 
     private fun saveRoute(session: ShareSession, timeLeft: Duration) {
-        val route: StoredRoute = session.route ?: return
+        val route: StoredRoute? = session.route
+        if (route == null) {
+            return
+        }
         val routeJson: String = objectMapper.writeValueAsString(route)
         redis.opsForValue().set(routeKey(session.token), routeJson, timeLeft)
     }
@@ -85,9 +91,18 @@ class RedisShareSessionStore(
         if (shareHash.isEmpty()) {
             return null
         }
-        val createdAtText: String = shareHash[FIELD_CREATED_AT] ?: return null
-        val expiresAtText: String = shareHash[FIELD_EXPIRES_AT] ?: return null
-        val ownerSecret: String = shareHash[FIELD_OWNER_SECRET] ?: return null
+        val createdAtText: String? = shareHash[FIELD_CREATED_AT]
+        if (createdAtText == null) {
+            return null
+        }
+        val expiresAtText: String? = shareHash[FIELD_EXPIRES_AT]
+        if (expiresAtText == null) {
+            return null
+        }
+        val ownerSecret: String? = shareHash[FIELD_OWNER_SECRET]
+        if (ownerSecret == null) {
+            return null
+        }
         val createdAt: Instant = Instant.parse(createdAtText)
         val expiresAt: Instant = Instant.parse(expiresAtText)
         var expectedArrivalAt: Instant? = null
@@ -109,10 +124,22 @@ class RedisShareSessionStore(
 
     private fun readLocation(token: String): StoredLocation? {
         val hash: Map<String, String> = redis.opsForHash<String, String>().entries(locationKey(token))
-        val lat: Double = hash[FIELD_LAT]?.toDoubleOrNull() ?: return null
-        val lng: Double = hash[FIELD_LNG]?.toDoubleOrNull() ?: return null
-        val updatedAtText: String = hash[FIELD_UPDATED_AT] ?: return null
-        val updatedAt: Instant = toInstantOrNull(updatedAtText) ?: return null
+        val lat: Double? = hash[FIELD_LAT]?.toDoubleOrNull()
+        if (lat == null) {
+            return null
+        }
+        val lng: Double? = hash[FIELD_LNG]?.toDoubleOrNull()
+        if (lng == null) {
+            return null
+        }
+        val updatedAtText: String? = hash[FIELD_UPDATED_AT]
+        if (updatedAtText == null) {
+            return null
+        }
+        val updatedAt: Instant? = toInstantOrNull(updatedAtText)
+        if (updatedAt == null) {
+            return null
+        }
         // 배포 전에 옛 이름으로 저장된 위치(공유 수명 최대 3시간)도 남은 거리·시간을 잃지 않게 remaining_m·remaining_s 도 읽는다.
         val remainingMeters: String? = hash[FIELD_REMAINING_METERS] ?: hash["remaining_m"]
         val remainingSeconds: String? = hash[FIELD_REMAINING_SECONDS] ?: hash["remaining_s"]
@@ -127,7 +154,10 @@ class RedisShareSessionStore(
 
     // 경로 JSON 이 깨져도 공유 자체는 살린다 — 보호자에게 위치는 계속 보여야 한다.
     private fun readRoute(token: String): StoredRoute? {
-        val json: String = redis.opsForValue().get(routeKey(token)) ?: return null
+        val json: String? = redis.opsForValue().get(routeKey(token))
+        if (json == null) {
+            return null
+        }
         return try {
             objectMapper.readValue<StoredRoute>(json)
         } catch (e: JsonProcessingException) {

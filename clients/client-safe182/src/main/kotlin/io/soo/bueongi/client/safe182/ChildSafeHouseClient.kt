@@ -36,7 +36,10 @@ class ChildSafeHouseClient(
     // bounds 가 null 이면 범위 없이 전국을 쪽 번호 순서로 받는다.
     fun fetchPage(pageIndex: Int, bounds: MapBounds?): FetchedPage<ChildSafeHousePoint>? {
         check(isEnabled) { "안전Dream 자격증명 미설정 — isEnabled 확인 후 호출해야 한다." }
-        val response: Safe182Response = requestPage(pageIndex, bounds) ?: return null
+        val response: Safe182Response? = requestPage(pageIndex, bounds)
+        if (response == null) {
+            return null
+        }
         if (!isSuccess(response)) {
             return null
         }
@@ -49,14 +52,16 @@ class ChildSafeHouseClient(
     // 원천이 비표준 `application/x-json` 으로 응답해 컨버터가 못 받는다 — 문자열로 받아 직접 파싱한다.
     private fun requestPage(pageIndex: Int, bounds: MapBounds?): Safe182Response? {
         return try {
-            val body: String =
+            val body: String? =
                 restClient.post()
                     .uri(endpoint)
                     .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                     .body(formOf(pageIndex, bounds))
                     .retrieve()
                     .body(String::class.java)
-                    ?: return null
+            if (body == null) {
+                return null
+            }
             objectMapper.readValue(body, Safe182Response::class.java)
         } catch (e: Exception) {
             log.warn(failureLine(cause = e.javaClass.simpleName, pageIndex = pageIndex))
@@ -106,8 +111,14 @@ class ChildSafeHouseClient(
 
     private fun addPoints(rows: List<Safe182Row>, into: MutableList<ChildSafeHousePoint>) {
         for (row in rows) {
-            val lat: Double = row.lcinfoLa ?: continue
-            val lng: Double = row.lcinfoLo ?: continue
+            val lat: Double? = row.lcinfoLa
+            if (lat == null) {
+                continue
+            }
+            val lng: Double? = row.lcinfoLo
+            if (lng == null) {
+                continue
+            }
             if (!lat.isFinite() || !lng.isFinite()) {
                 continue
             }

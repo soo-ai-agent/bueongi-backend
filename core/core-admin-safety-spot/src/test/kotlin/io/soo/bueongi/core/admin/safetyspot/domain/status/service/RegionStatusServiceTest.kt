@@ -265,7 +265,10 @@ class RegionStatusServiceTest {
                 ),
             ).list()
 
-        val center: RegionCenterResponse = summary.single().center ?: error("중심 좌표가 있어야 한다")
+        val center: RegionCenterResponse? = summary.single().center
+        if (center == null) {
+            error("중심 좌표가 있어야 한다")
+        }
         assertThat(center.lat).isCloseTo(37.55, within(1e-9))
         assertThat(center.lng).isCloseTo(127.10, within(1e-9))
     }
@@ -286,7 +289,10 @@ class RegionStatusServiceTest {
 
         val row: RegionResponse = summary.single()
         assertThat(row.total).isEqualTo(3)
-        val center: RegionCenterResponse = row.center ?: error("중심 좌표가 있어야 한다")
+        val center: RegionCenterResponse? = row.center
+        if (center == null) {
+            error("중심 좌표가 있어야 한다")
+        }
         assertThat(center.lat).isCloseTo(37.50, within(1e-9))
         assertThat(center.lng).isCloseTo(127.00, within(1e-9))
     }

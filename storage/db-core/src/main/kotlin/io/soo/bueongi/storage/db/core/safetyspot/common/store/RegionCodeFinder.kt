@@ -12,7 +12,10 @@ class RegionCodeFinder(
     private val safetySpotSource: SafetySpotSource,
 ) {
     fun find(point: GeoPoint): String? {
-        val nearest: SafetySpotPoint = safetySpotSource.findNearestWithRegion(SafetySpotType.CCTV, point, MAX_SEARCH_METERS) ?: return null
+        val nearest: SafetySpotPoint? = safetySpotSource.findNearestWithRegion(SafetySpotType.CCTV, point, MAX_SEARCH_METERS)
+        if (nearest == null) {
+            return null
+        }
         return nearest.regionCode
     }
 
