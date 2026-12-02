@@ -217,7 +217,8 @@ sequenceDiagram
     O->>O: File.writeBytesSafely: 임시 파일에 쓰고 바꿔 끼운다
     Note right of O: originals/(type).csv, 종류마다 최신 하나
     U->>U: log.info(received, saved, skipped)
-    U-->>C: SafetySpotUploadResponse.from(type, result, saved)
+    U-->>C: SafetySpotUpload(type, coordSystem, received, saved, skipped)
+    C->>C: SafetySpotUploadResponse.from(upload)
     C-->>C: 200 (type, coordSystem, received, saved, skipped)
 ```
 
@@ -538,20 +539,32 @@ flowchart TD
 |   14 | 응답                        | `SafetySpotUploadResponse`                 | `from`                                             |
 
 1~9 번과 14 번은 `core/core-admin-safety-spot`에 있다(9 번의 `RegionCodeFinder`만 `storage/db-core`). 10~13 번은
-`storage/db-core`에 있다. 종류별 형식 클래스는 `domain/csv/<시설명>/XxxCsvFormat`이다.
+`storage/db-core`에 있다. 종류별 형식 클래스는 `domain/csv/format/<시설명>/XxxCsvFormat`이다.
+
+폴더 이름이 역할이다. `service/`에는 `@Service` 클래스만 있다.
+
+| 폴더                      | 역할                                               |
+|---------------------------|----------------------------------------------------|
+| `domain/upload/service`   | 업로드 한 번의 순서를 지휘하는 서비스              |
+| `domain/upload/implement` | 서비스가 쓰는 도구(지역 코드 채우기)               |
+| `domain/upload/model`     | 업로드 결과 값                                     |
+| `domain/csv/parser`       | 바이트를 글자로, 글자를 표로 바꾼다. 시설을 모른다 |
+| `domain/csv/format`       | 시설 종류마다 읽을 머리글과 뺄 행                  |
+| `domain/csv/reader`       | 표와 형식으로 시설 목록을 만든다                   |
+| `domain/csv/model`        | 행 판정 결과와 읽기 결과 값                        |
 
 | 파일                               | 경로                                                                               |
 |------------------------------------|------------------------------------------------------------------------------------|
 | `SafetySpotUploadController`       | `core/core-admin-safety-spot/.../api/controller/SafetySpotUploadController.kt`     |
-| `SafetySpotUploadService`          | `core/core-admin-safety-spot/.../domain/csv/service/SafetySpotUploadService.kt`    |
-| `SafetySpotCsvReader`              | `core/core-admin-safety-spot/.../domain/csv/service/SafetySpotCsvReader.kt`        |
-| `RegionCodeFiller`                 | `core/core-admin-safety-spot/.../domain/csv/service/RegionCodeFiller.kt`           |
-| `CsvText.kt`                       | `core/core-admin-safety-spot/.../domain/csv/model/CsvText.kt`                      |
-| `CsvTable`                         | `core/core-admin-safety-spot/.../domain/csv/model/CsvTable.kt`                     |
-| `CsvRowSplitter`                   | `core/core-admin-safety-spot/.../domain/csv/model/CsvRowSplitter.kt`               |
-| `SafetySpotCsvFormat`              | `core/core-admin-safety-spot/.../domain/csv/model/SafetySpotCsvFormat.kt`          |
-| `CsvColumns`                       | `core/core-admin-safety-spot/.../domain/csv/model/CsvColumns.kt`                   |
-| `XxxCsvFormat`                     | `core/core-admin-safety-spot/.../domain/csv/<시설명>/XxxCsvFormat.kt`              |
+| `SafetySpotUploadService`          | `core/core-admin-safety-spot/.../domain/upload/service/SafetySpotUploadService.kt` |
+| `SafetySpotCsvReader`              | `core/core-admin-safety-spot/.../domain/csv/reader/SafetySpotCsvReader.kt`         |
+| `RegionCodeFiller`                 | `core/core-admin-safety-spot/.../domain/upload/implement/RegionCodeFiller.kt`      |
+| `CsvText.kt`                       | `core/core-admin-safety-spot/.../domain/csv/parser/CsvText.kt`                     |
+| `CsvTable`                         | `core/core-admin-safety-spot/.../domain/csv/parser/CsvTable.kt`                    |
+| `CsvRowSplitter`                   | `core/core-admin-safety-spot/.../domain/csv/parser/CsvRowSplitter.kt`              |
+| `SafetySpotCsvFormat`              | `core/core-admin-safety-spot/.../domain/csv/format/SafetySpotCsvFormat.kt`         |
+| `CsvColumns`                       | `core/core-admin-safety-spot/.../domain/csv/format/CsvColumns.kt`                  |
+| `XxxCsvFormat`                     | `core/core-admin-safety-spot/.../domain/csv/format/<시설명>/XxxCsvFormat.kt`       |
 | `RegionCodeFinder`                 | `storage/db-core/.../safetyspot/common/store/RegionCodeFinder.kt`                  |
 | `PostgisSafetySpotStore`           | `storage/db-core/.../safetyspot/postgis/store/PostgisSafetySpotStore.kt`           |
 | `SafetySpotRepository`             | `storage/db-core/.../safetyspot/postgis/store/SafetySpotRepository.kt`             |

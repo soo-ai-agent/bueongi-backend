@@ -1,8 +1,7 @@
 package io.soo.bueongi.core.admin.safetyspot.domain.status.service
 
-import io.soo.bueongi.core.admin.safetyspot.api.response.RegionSafetySpotResponse
-import io.soo.bueongi.core.admin.safetyspot.api.response.RegionSafetySpotsResponse
 import io.soo.bueongi.core.admin.safetyspot.domain.error.InvalidSpotLimitException
+import io.soo.bueongi.core.admin.safetyspot.domain.status.implement.RegionNameCatalog
 import io.soo.bueongi.core.admin.safetyspot.domain.status.model.RegionName
 import io.soo.bueongi.core.admin.safetyspot.domain.status.model.RegionSafetySpotCount
 import io.soo.bueongi.core.admin.safetyspot.domain.status.model.RegionSafetySpots
@@ -17,7 +16,7 @@ class RegionSafetySpotStatusService(
     private val safetySpotSource: SafetySpotSource,
     private val regionNames: RegionNameCatalog,
 ) {
-    fun list(): List<RegionSafetySpotResponse> {
+    fun list(): List<RegionSafetySpotCount> {
         val rowsByCode: LinkedHashMap<String, ArrayList<RegionTypeCount>> = LinkedHashMap()
         for (row in safetySpotSource.countByRegion()) {
             val code: String = shownCodeOf(row.regionCode)
@@ -30,18 +29,17 @@ class RegionSafetySpotStatusService(
             counts.add(RegionSafetySpotCount.from(code, region, rows))
         }
         counts.sortByDescending { it.total }
-        return RegionSafetySpotResponse.from(counts)
+        return counts
     }
 
-    fun findByCode(code: String, limit: Int): RegionSafetySpotsResponse {
+    fun findByCode(code: String, limit: Int): RegionSafetySpots {
         if (limit <= 0) {
             throw InvalidSpotLimitException(limit)
         }
         val maxCount: Int = minOf(limit, MAX_SPOTS)
         val pointsByType: Map<SafetySpotType, List<SafetySpotPoint>> = findPointsByType(code)
         val region: RegionName = regionNames.findByCode(code)
-        val found: RegionSafetySpots = RegionSafetySpots.from(code, region, pointsByType, maxCount)
-        return RegionSafetySpotsResponse.from(found)
+        return RegionSafetySpots.from(code, region, pointsByType, maxCount)
     }
 
     private fun findPointsByType(code: String): Map<SafetySpotType, List<SafetySpotPoint>> {

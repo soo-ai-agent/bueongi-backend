@@ -62,11 +62,25 @@ core/core-<도메인>/…/core/<도메인>/
   domain/  service/ · model/ · error/ · (config/)
 ```
 
+`service/` 에 서비스와 도구가 섞여 무엇이 서비스인지 안 보이면, `service/` 에는 `@Service` 만 두고 도구는 **역할 이름 폴더**로 옮긴다.
+`core-admin-safety-spot` 이 그 모양이다.
+
+```
+domain/
+  upload/   service/ · implement/ · model/     업로드 — 서비스, 그 서비스만 쓰는 도구, 결과 값
+  csvfile/  service/ · implement/ · model/     저장된 CSV 보기
+  status/   service/ · implement/ · model/     현황
+  csv/      parser/ · format/ · reader/ · model/   CSV 해석 도구. 서비스가 없다
+```
+
+주제끼리(`upload`·`csvfile`·`status`)는 서로 참조하지 않고, 도구(`csv`)는 주제를 모른다. `parser` 는 시설을 모른다.
+이 방향과 "`service/` 에는 `@Service` 만"은 `AdminSafetySpotPackageRuleTest` 가 검사한다.
+
 `api/` 패키지 → `domain/` 패키지 한 방향이다. `domain/` 이 `api/` 의 DTO 를 알면 위반이다.
 응답 DTO 로의 변환은 **Controller 가** 하고, 변환 함수는 그 DTO 의 `companion` 이 갖는다.
 
 > 저장소 README 1조는 아직 "응답 DTO 는 서비스가 `XxxResponse.from(...)` 으로 만든다"고 적혀 있고, 기존 코드 일부
-> (예: `SafetySpotCsvFileService.list()` 가 `List<SafetySpotCsvFileResponse>` 를 돌려줌)가 그 모양이다.
+> (예: `PlaceSearchService` 가 `PlaceResponse` 를 돌려줌)가 그 모양이다.
 > **새 코드는 이 스킬(Controller 변환)을 따르고**, README 1조는 이 방향으로 고칠 예정이다. 기존 코드는 그 파일을 고칠 일이 생길 때 옮긴다.
 
 ### storage 모듈 안은 도메인 → 매체 → 역할 순이다
