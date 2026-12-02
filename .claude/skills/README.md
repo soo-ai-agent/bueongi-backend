@@ -8,7 +8,7 @@ Kotlin 1.9.25 + Spring Boot 3.4.0 + Java 21, Gradle 멀티모듈 백엔드의 �
 **규칙의 정본은 저장소 [README.md](../../README.md) 「코드 작성 규칙」(1~18조)이다.** 이 스킬들은 그 조문을 코드 수준으로 풀어 쓴 것이고, 둘이 어긋나면 README 를 기준으로
 삼되 어긋남을 보고한다. 과설계 방지(YAGNI)는 사용자 레벨 `ponytail` 스킬이 담당하며 백엔드 작업에도 함께 적용된다.
 
-**18종을 다 읽지 않는다.** 아래 "항상" 넷을 읽고, 나머지는 지금 고치는 파일이 무엇인지에 따라 골라 읽는다.
+**23종을 다 읽지 않는다.** 아래 "항상" 넷을 읽고, 나머지는 지금 고치는 파일이 무엇인지에 따라 골라 읽는다.
 
 ## 이 저장소의 사실: 예시를 옮길 때 이것에 맞춘다
 
@@ -25,6 +25,19 @@ Kotlin 1.9.25 + Spring Boot 3.4.0 + Java 21, Gradle 멀티모듈 백엔드의 �
 | 테스트      | JUnit5 + AssertJ + **mockito-kotlin 5.2.1**. 컨텍스트, DB 테스트는 `@Tag("context")`, `unitTest` 태스크가 그것을 뺀다 |
 | 프로파일    | 기본(default) + `local`(`application-local.yml`). 비밀값은 환경변수, `.env.local`                                     |
 | URL         | README 18조: 자원 복수형, 하이픈, 동사 금지. 기존 경로는 승인 전까지 유지, `/api/v1` 버저닝은 요구하지 않는다         |
+
+## 5대 원칙
+
+아래 다섯 원칙은 어느 계층을 고치든 함께 읽는다. 제 1원칙이 가장 앞서고, 나머지 네 원칙과 저장소의 모든 규칙이 여기에
+종속된다. 원칙의 본문은 각 스킬에 있고, 계층별 스킬은 이 원칙을 그 계층의 코드로 풀어 쓴 것이다.
+
+| 원칙 | 스킬                                                                        | 한 줄 요약                                                                                  |
+|-----:|-----------------------------------------------------------------------------|---------------------------------------------------------------------------------------------|
+|    1 | [kotlin-principle-simplicity](kotlin-principle-simplicity/SKILL.md)         | 단순함이 최우선: 쉬운 단어, 한 개념은 한 낱말, 불필요한 분기 줄이기, 주석보다 코드 먼저     |
+|    2 | [kotlin-principle-minimal-change](kotlin-principle-minimal-change/SKILL.md) | 최소 수정, 무파괴: 범위는 요청이 지목한 곳까지, 리팩터링과 동작 변경 분리, 옆 문제는 알리기 |
+|    3 | [kotlin-principle-change-points](kotlin-principle-change-points/SKILL.md)   | 변경 지점 통제: 고칠 곳을 하나로, 타입 명시, `else` 없는 `when`, 도메인 이름                |
+|    4 | [kotlin-principle-data-flow](kotlin-principle-data-flow/SKILL.md)           | 데이터 흐름: 경계 양쪽의 자료형 일치, 필요한 변환만 경계에서 한 번, 단일 원본               |
+|    5 | [kotlin-principle-data-control](kotlin-principle-data-control/SKILL.md)     | 데이터 통제: `val` 만 가진 DTO, 인자 제자리 수정 금지, 게터는 복사본, 상태는 메서드로       |
 
 ## 항상
 
@@ -63,7 +76,7 @@ Kotlin 1.9.25 + Spring Boot 3.4.0 + Java 21, Gradle 멀티모듈 백엔드의 �
 
 ## 문서 구조
 
-스킬 18종 모두 같은 모양이다. 마지막 두 절만 봐도 리뷰는 된다.
+스킬 23종 모두 같은 모양이다. 마지막 두 절만 봐도 리뷰는 된다.
 
 - **규칙**: 지켜야 할 것
 - **적발 신호**: 리뷰에서 잡아낼 패턴과 심각도
