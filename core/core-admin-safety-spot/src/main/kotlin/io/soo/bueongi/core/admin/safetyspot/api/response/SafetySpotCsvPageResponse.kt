@@ -1,7 +1,7 @@
 package io.soo.bueongi.core.admin.safetyspot.api.response
 
-import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvPage
-import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvRow
+import io.soo.bueongi.core.admin.safetyspot.domain.csvfile.model.CsvPage
+import io.soo.bueongi.core.admin.safetyspot.domain.csvfile.model.CsvRow
 
 data class SafetySpotCsvPageResponse(
     val header: List<String>,

@@ -1,7 +1,7 @@
 package io.soo.bueongi.core.app
 
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
-import io.soo.bueongi.core.admin.safetyspot.domain.status.service.RegionNameCatalog
+import io.soo.bueongi.core.admin.safetyspot.domain.status.implement.RegionNameCatalog
 import io.soo.bueongi.core.admin.safetyspot.domain.status.service.RegionSafetySpotStatusService
 import io.soo.bueongi.core.admin.safetyspot.domain.status.service.SafetySpotStatusService
 import io.soo.bueongi.core.enums.SafetySpotType

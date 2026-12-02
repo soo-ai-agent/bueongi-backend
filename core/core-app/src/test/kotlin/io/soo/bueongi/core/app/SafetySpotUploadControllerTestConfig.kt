@@ -1,7 +1,7 @@
 package io.soo.bueongi.core.app
 
-import io.soo.bueongi.core.admin.safetyspot.domain.csv.service.SafetySpotCsvReader
-import io.soo.bueongi.core.admin.safetyspot.domain.csv.service.SafetySpotUploadService
+import io.soo.bueongi.core.admin.safetyspot.domain.csv.reader.SafetySpotCsvReader
+import io.soo.bueongi.core.admin.safetyspot.domain.upload.service.SafetySpotUploadService
 import io.soo.bueongi.storage.db.core.safetyspot.common.store.FakeSafetySpotSource
 import io.soo.bueongi.storage.db.core.safetyspot.common.store.FakeSafetySpotWriter
 import io.soo.bueongi.storage.db.core.safetyspot.common.store.RegionCodeFinder

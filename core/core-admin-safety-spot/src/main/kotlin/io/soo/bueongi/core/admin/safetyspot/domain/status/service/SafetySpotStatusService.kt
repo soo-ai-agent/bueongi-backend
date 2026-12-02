@@ -1,6 +1,5 @@
 package io.soo.bueongi.core.admin.safetyspot.domain.status.service
 
-import io.soo.bueongi.core.admin.safetyspot.api.response.SafetySpotStatusResponse
 import io.soo.bueongi.core.admin.safetyspot.domain.status.model.SafetySpotStatus
 import io.soo.bueongi.core.enums.SafetySpotType
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotOriginCount
@@ -12,7 +11,7 @@ import org.springframework.stereotype.Service
 class SafetySpotStatusService(
     private val safetySpotSource: SafetySpotSource,
 ) {
-    fun find(): SafetySpotStatusResponse {
+    fun list(): List<SafetySpotStatus> {
         val statuses: ArrayList<SafetySpotStatus> = ArrayList()
         for (type in SafetySpotType.entries) {
             val record: SafetySpotRefreshRecord? = safetySpotSource.findLastUpload(type)
@@ -27,6 +26,6 @@ class SafetySpotStatusService(
                 )
             statuses.add(status)
         }
-        return SafetySpotStatusResponse.from(statuses)
+        return statuses
     }
 }
