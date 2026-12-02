@@ -33,7 +33,7 @@ CSV 는 서버가 스스로 읽지 않는다. 관리자가 `POST /api/admin/safe
 
 ## 공통 순서
 
-요청 하나가 다섯 단계로 흐른다. `SafetySpotUploadService.upload`가 위에서 아래로 차례로 부른다. 아래는 그 본문에서 로그와 응답을
+요청 하나가 다섯 단계로 흐른다. `UploadService.upload`가 위에서 아래로 차례로 부른다. 아래는 그 본문에서 로그와 응답을
 빼고 단계 번호를 붙인 것이다. 2 단계(위치 맞추기)는 1 단계 안에서 줄마다 일어난다.
 
 ```kotlin
@@ -55,7 +55,7 @@ sequenceDiagram
     autonumber
     actor A as 관리자
     participant C as UploadController
-    participant U as SafetySpotUploadService
+    participant U as UploadService
     participant R as SafetySpotCsvReader
     participant T as CsvTable
     participant F as XxxCsvFormat
@@ -139,7 +139,7 @@ flowchart TD
 ```mermaid
 sequenceDiagram
     autonumber
-    participant U as SafetySpotUploadService
+    participant U as UploadService
     participant RF as RegionCodeFiller
     participant RC as RegionCodeFinder
     participant P as PostgisSafetySpotStore
@@ -170,7 +170,7 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
     autonumber
-    participant U as SafetySpotUploadService
+    participant U as UploadService
     participant P as PostgisSafetySpotStore
     participant J as SafetySpotRepository
     participant E as EntityManager
@@ -209,7 +209,7 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
     autonumber
-    participant U as SafetySpotUploadService
+    participant U as UploadService
     participant O as SafetySpotUploadStore
     participant C as UploadController
 
@@ -218,7 +218,7 @@ sequenceDiagram
     Note right of O: originals/(type).csv, 종류마다 최신 하나
     U->>U: log.info(received, saved, skipped)
     U-->>C: SafetySpotUpload(type, coordSystem, received, saved, skipped)
-    C->>C: SafetySpotUploadResponse.from(upload)
+    C->>C: UploadResponse.from(upload)
     C-->>C: 200 (type, coordSystem, received, saved, skipped)
 ```
 
@@ -511,7 +511,7 @@ flowchart TD
     D --> E{"CsvColumns.location<br/>readLatLng: 위경도 칸 없음, numberAt(xIndex = null)"}
     E -- "null 2,047줄" --> S1["CsvRowSkipped(NO_COORDINATE)"]
     S1 --> F["SafetySpotCsvReadResult<br/>points 0개"]
-    F --> G["SafetySpotUploadService.upload<br/>EmptySafetySpotUploadException"]
+    F --> G["UploadService.upload<br/>EmptySafetySpotUploadException"]
     G --> H["400 VALIDATION_FAILED<br/>replaceUpload, saveOriginal 모두 부르지 않는다"]
 ```
 
@@ -524,7 +524,7 @@ flowchart TD
 | 번호 | 하는 일                     | 파일                                       | 메서드                                             |
 |-----:|-----------------------------|--------------------------------------------|----------------------------------------------------|
 |    1 | 요청 받기, 종류 확인        | `UploadController`                         | `upload`                                           |
-|    2 | 순서 조립                   | `SafetySpotUploadService`                  | `upload`                                           |
+|    2 | 순서 조립                   | `UploadService`                            | `upload`                                           |
 |    3 | 압축 풀기, 글자로 바꾸기    | `CsvText.kt`                               | `unzipIfNeeded`, `toCsvText`                       |
 |    4 | 종류의 형식 고르기          | `SafetySpotCsvFormat`                      | `forType`                                          |
 |    5 | 줄과 칸 나누기, 빈 줄 빼기  | `CsvTable`, `CsvRowSplitter`               | `CsvTable.read`, `CsvRowSplitter.split`            |
@@ -536,7 +536,7 @@ flowchart TD
 |   11 | 지우기, 이미 있는 좌표 읽기 | `SafetySpotRepository`                     | `deleteByTypeAndOrigin`, `findCoordKeys` 등        |
 |   12 | 업로드 기록                 | `SafetySpotUploadRecordRepository`         | `save`                                             |
 |   13 | 원본 저장                   | `SafetySpotUploadStore`, `SafetySpotFiles` | `saveOriginal`, `writeBytesSafely`                 |
-|   14 | 응답                        | `SafetySpotUploadResponse`                 | `from`                                             |
+|   14 | 응답                        | `UploadResponse`                           | `from`                                             |
 
 1~9 번과 14 번은 `core/core-admin-safety-spot`에 있다(9 번의 `RegionCodeFinder`만 `storage/db-core`). 10~13 번은
 `storage/db-core`에 있다. 종류별 형식 클래스는 `domain/csv/format/<시설명>/XxxCsvFormat`이다.
@@ -556,7 +556,7 @@ flowchart TD
 | 파일                               | 경로                                                                               |
 |------------------------------------|------------------------------------------------------------------------------------|
 | `UploadController`                 | `core/core-admin-safety-spot/.../api/controller/UploadController.kt`               |
-| `SafetySpotUploadService`          | `core/core-admin-safety-spot/.../domain/upload/service/SafetySpotUploadService.kt` |
+| `UploadService`                    | `core/core-admin-safety-spot/.../domain/upload/service/UploadService.kt`           |
 | `SafetySpotCsvReader`              | `core/core-admin-safety-spot/.../domain/csv/reader/SafetySpotCsvReader.kt`         |
 | `RegionCodeFiller`                 | `core/core-admin-safety-spot/.../domain/upload/implement/RegionCodeFiller.kt`      |
 | `CsvText.kt`                       | `core/core-admin-safety-spot/.../domain/csv/parser/CsvText.kt`                     |

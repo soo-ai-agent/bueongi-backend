@@ -10,7 +10,7 @@ import io.soo.bueongi.storage.db.core.safetyspot.file.store.SafetySpotCsvFileSto
 import org.springframework.stereotype.Service
 
 @Service
-class SafetySpotCsvFileService(
+class CsvFileService(
     private val fileStore: SafetySpotCsvFileStore,
     private val pageReader: CsvPageReader,
 ) {

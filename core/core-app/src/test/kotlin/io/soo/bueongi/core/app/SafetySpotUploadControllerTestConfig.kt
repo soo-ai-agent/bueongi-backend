@@ -1,7 +1,7 @@
 package io.soo.bueongi.core.app
 
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.reader.SafetySpotCsvReader
-import io.soo.bueongi.core.admin.safetyspot.domain.upload.service.SafetySpotUploadService
+import io.soo.bueongi.core.admin.safetyspot.domain.upload.service.UploadService
 import io.soo.bueongi.storage.db.core.safetyspot.common.store.FakeSafetySpotSource
 import io.soo.bueongi.storage.db.core.safetyspot.common.store.FakeSafetySpotWriter
 import io.soo.bueongi.storage.db.core.safetyspot.common.store.RegionCodeFinder
@@ -13,9 +13,9 @@ import java.nio.file.Files
 @TestConfiguration
 class SafetySpotUploadControllerTestConfig {
     @Bean
-    fun safetySpotUploadService(): SafetySpotUploadService {
+    fun safetySpotUploadService(): UploadService {
         val dir: String = Files.createTempDirectory("fac-upload-controller-test").toFile().absolutePath
-        return SafetySpotUploadService(
+        return UploadService(
             reader = SafetySpotCsvReader(),
             uploadStore = SafetySpotUploadStore(dir),
             safetySpotWriter = FakeSafetySpotWriter(),

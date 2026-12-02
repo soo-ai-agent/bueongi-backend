@@ -2,8 +2,8 @@ package io.soo.bueongi.core.app
 
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import io.soo.bueongi.core.admin.safetyspot.domain.status.implement.RegionNameCatalog
-import io.soo.bueongi.core.admin.safetyspot.domain.status.service.RegionSafetySpotStatusService
-import io.soo.bueongi.core.admin.safetyspot.domain.status.service.SafetySpotStatusService
+import io.soo.bueongi.core.admin.safetyspot.domain.status.service.RegionStatusService
+import io.soo.bueongi.core.admin.safetyspot.domain.status.service.StatusService
 import io.soo.bueongi.core.enums.SafetySpotType
 import io.soo.bueongi.core.share.domain.service.ShareService
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
@@ -36,13 +36,13 @@ class AdminEndpointFixtures {
     }
 
     @Bean
-    fun safetySpotStatusService(source: SafetySpotSource): SafetySpotStatusService {
-        return SafetySpotStatusService(source)
+    fun safetySpotStatusService(source: SafetySpotSource): StatusService {
+        return StatusService(source)
     }
 
     @Bean
-    fun regionSafetySpotStatusService(source: SafetySpotSource): RegionSafetySpotStatusService =
-        RegionSafetySpotStatusService(source, RegionNameCatalog(jacksonObjectMapper()))
+    fun regionSafetySpotStatusService(source: SafetySpotSource): RegionStatusService =
+        RegionStatusService(source, RegionNameCatalog(jacksonObjectMapper()))
 
     @Bean
     fun locationStore(): ShareSessionStore =

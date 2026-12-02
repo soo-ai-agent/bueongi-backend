@@ -6,7 +6,7 @@ import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvRowSkipped
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvSkipReason
 import io.soo.bueongi.core.admin.safetyspot.domain.csvfile.model.CsvRow
 
-data class SafetySpotCsvRowResponse(
+data class CsvRowResponse(
     val rowNumber: Int,
     val cells: List<String>,
     val status: CsvRowStatus,
@@ -14,10 +14,10 @@ data class SafetySpotCsvRowResponse(
     val skipReason: CsvSkipReason?,
 ) {
     companion object {
-        fun from(row: CsvRow): SafetySpotCsvRowResponse =
+        fun from(row: CsvRow): CsvRowResponse =
             when (val result: CsvRowResult = row.result) {
-                is CsvRowLoaded -> SafetySpotCsvRowResponse(row.rowNumber, row.cells, CsvRowStatus.LOADED, null)
-                is CsvRowSkipped -> SafetySpotCsvRowResponse(row.rowNumber, row.cells, CsvRowStatus.SKIPPED, result.reason)
+                is CsvRowLoaded -> CsvRowResponse(row.rowNumber, row.cells, CsvRowStatus.LOADED, null)
+                is CsvRowSkipped -> CsvRowResponse(row.rowNumber, row.cells, CsvRowStatus.SKIPPED, result.reason)
             }
     }
 }

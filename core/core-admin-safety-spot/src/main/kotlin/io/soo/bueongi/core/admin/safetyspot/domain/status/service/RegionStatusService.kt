@@ -12,7 +12,7 @@ import io.soo.bueongi.storage.db.core.safetyspot.common.store.SafetySpotSource
 import org.springframework.stereotype.Service
 
 @Service
-class RegionSafetySpotStatusService(
+class RegionStatusService(
     private val safetySpotSource: SafetySpotSource,
     private val regionNames: RegionNameCatalog,
 ) {

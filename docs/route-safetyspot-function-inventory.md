@@ -267,7 +267,7 @@ Tmap이 중복해서 주는 비슷한 경로를 하나로 뭉친다.
 
 쓰는 곳은 둘이다.
 
-- `replaceUpload`: 관리자 업로드(`core-admin-safety-spot`의 `SafetySpotUploadService`)
+- `replaceUpload`: 관리자 업로드(`core-admin-safety-spot`의 `UploadService`)
 - `appendNew`: 관리자가 실행하는 외부 API 받기(`core-safety-spot`의 `*FillService` 4종)
 
 ### PostgisSafetySpotStore (`postgis/store/PostgisSafetySpotStore.kt`)

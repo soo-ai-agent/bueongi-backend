@@ -480,26 +480,26 @@ POST /api/admin/safety-spots/security_lamp/fill?scope=3860000&maxCalls=2
 
 ## 도메인 상수
 
-| 상수                           |     값 | 단위 | 출처                       |
-|--------------------------------|-------:|------|----------------------------|
-| `MAX_KEYWORD_LENGTH`           |    100 | 자   | `PlaceSearchRequest`       |
-| `MIN_TRIP_DISTANCE_METERS`     |      1 | m    | `RouteRequest`             |
-| `MAX_TRIP_DISTANCE_METERS`     | 100000 | m    | `RouteRequest`             |
-| `MAX_MARKERS_PER_TYPE`(경로)   |     12 | 개   | `RouteMarkerBuilder`       |
-| `NEARBY_RADIUS_METERS`         |    500 | m    | `NearbySafetySpotService`  |
-| `DATA_PRESENCE_RADIUS_METERS`  |   1000 | m    | `NearbySafetySpotService`  |
-| `MAX_SPOTS_PER_TYPE`(주변)     |     10 | 개   | `NearbySafetySpotService`  |
-| `MIN_EXPIRES_HOURS`            |      1 | 시간 | `CreateShareRequest`       |
-| `MAX_EXPIRES_HOURS`            |      3 | 시간 | `CreateShareRequest`       |
-| `DEFAULT_EXPIRES_HOURS`        |      1 | 시간 | `SharePolicy.kt`           |
-| `MISSED_ARRIVAL_GRACE_SECONDS` |     60 | 초   | `SharePolicy.kt`           |
-| `OVERDUE_SECONDS`              |    300 | 초   | `SharePolicy.kt`           |
-| `LOCATION_STOPPED_SECONDS`     |     90 | 초   | `SharePolicy.kt`           |
-| `ARRIVAL_RADIUS_METERS`        |     30 | m    | `SharePolicy.kt`           |
-| `WATCHED_FOR_SECONDS`          |     12 | 초   | `ShareSessionStore`        |
-| `MAX_ROUTE_PATH_POINTS`        |   4000 | 개   | `SaveRouteRequest`         |
-| `MAX_ROUTE_MARKERS`            |    300 | 개   | `SaveRouteRequest`         |
-| `MAX_PAGE_SIZE`(CSV 쪽)        |    200 | 행   | `SafetySpotCsvFileService` |
+| 상수                           |     값 | 단위 | 출처                      |
+|--------------------------------|-------:|------|---------------------------|
+| `MAX_KEYWORD_LENGTH`           |    100 | 자   | `PlaceSearchRequest`      |
+| `MIN_TRIP_DISTANCE_METERS`     |      1 | m    | `RouteRequest`            |
+| `MAX_TRIP_DISTANCE_METERS`     | 100000 | m    | `RouteRequest`            |
+| `MAX_MARKERS_PER_TYPE`(경로)   |     12 | 개   | `RouteMarkerBuilder`      |
+| `NEARBY_RADIUS_METERS`         |    500 | m    | `NearbySafetySpotService` |
+| `DATA_PRESENCE_RADIUS_METERS`  |   1000 | m    | `NearbySafetySpotService` |
+| `MAX_SPOTS_PER_TYPE`(주변)     |     10 | 개   | `NearbySafetySpotService` |
+| `MIN_EXPIRES_HOURS`            |      1 | 시간 | `CreateShareRequest`      |
+| `MAX_EXPIRES_HOURS`            |      3 | 시간 | `CreateShareRequest`      |
+| `DEFAULT_EXPIRES_HOURS`        |      1 | 시간 | `SharePolicy.kt`          |
+| `MISSED_ARRIVAL_GRACE_SECONDS` |     60 | 초   | `SharePolicy.kt`          |
+| `OVERDUE_SECONDS`              |    300 | 초   | `SharePolicy.kt`          |
+| `LOCATION_STOPPED_SECONDS`     |     90 | 초   | `SharePolicy.kt`          |
+| `ARRIVAL_RADIUS_METERS`        |     30 | m    | `SharePolicy.kt`          |
+| `WATCHED_FOR_SECONDS`          |     12 | 초   | `ShareSessionStore`       |
+| `MAX_ROUTE_PATH_POINTS`        |   4000 | 개   | `SaveRouteRequest`        |
+| `MAX_ROUTE_MARKERS`            |    300 | 개   | `SaveRouteRequest`        |
+| `MAX_PAGE_SIZE`(CSV 쪽)        |    200 | 행   | `CsvFileService`          |
 
 ## `GET /api/admin/safety-spot-fills`: 시설 외부 API 받기 진행 현황
 
