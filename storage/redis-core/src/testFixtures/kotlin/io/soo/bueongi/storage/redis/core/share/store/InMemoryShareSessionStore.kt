@@ -19,7 +19,10 @@ class InMemoryShareSessionStore(
     }
 
     override fun findByToken(token: String): ShareSession? {
-        val session: ShareSession = sessions[token] ?: return null
+        val session: ShareSession? = sessions[token]
+        if (session == null) {
+            return null
+        }
         if (session.isExpired(clock.instant())) {
             // remove(key, value) 로 만료 판정 사이에 들어온 더 새 세션은 지우지 않는다(동시성 안전).
             sessions.remove(token, session)
@@ -38,7 +41,10 @@ class InMemoryShareSessionStore(
     }
 
     override fun isWatched(token: String): Boolean {
-        val last: Instant = viewers[token] ?: return false
+        val last: Instant? = viewers[token]
+        if (last == null) {
+            return false
+        }
         if (clock.instant().isBefore(last.plusSeconds(WATCHED_FOR_SECONDS))) {
             return true
         }

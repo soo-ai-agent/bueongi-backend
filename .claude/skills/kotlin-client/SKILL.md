@@ -130,7 +130,10 @@ HTTP 호출은 **`RestClient`** 로 한다(Feign·RestTemplate 아님). 자동�
 fun fetchRoutes(origin: Coord, destination: Coord): List<Route> {
     val routes = ArrayList<Route>()
     for (searchOption in DEFAULT_SEARCH_OPTIONS) {
-        val route = call(origin, destination, searchOption) ?: continue
+        val route = call(origin, destination, searchOption)
+        if (route == null) {
+            continue
+        }
         if (!addedKeys.add(route.identityKey)) {
             continue
         }

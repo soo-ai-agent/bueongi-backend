@@ -31,7 +31,10 @@ class StreetLampClient(
     // 한 번 부르면 외부 API 를 한 번만 부른다. null = 수집 실패, 빈 쪽과 다르다 — 호출자는 기존 데이터를 유지한다.
     fun fetchPage(pageNo: Int): FetchedPage<StreetLampPoint>? {
         check(isEnabled) { "재난안전데이터 인증키 미설정 — isEnabled 확인 후 호출해야 한다." }
-        val response: StreetLampResponse = requestPage(pageNo) ?: return null
+        val response: StreetLampResponse? = requestPage(pageNo)
+        if (response == null) {
+            return null
+        }
         if (!isSuccess(response.header)) {
             return null
         }
@@ -74,7 +77,10 @@ class StreetLampClient(
 
     private fun addPoints(rows: List<StreetLampRow>, into: MutableList<StreetLampPoint>) {
         for (row in rows) {
-            val point: Wgs84Point = resolveKoreanWgs84OrNull(row.x, row.y) ?: continue
+            val point: Wgs84Point? = resolveKoreanWgs84OrNull(row.x, row.y)
+            if (point == null) {
+                continue
+            }
             into.add(
                 StreetLampPoint(
                     lat = point.lat,

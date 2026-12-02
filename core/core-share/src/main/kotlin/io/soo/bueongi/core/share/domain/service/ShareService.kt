@@ -117,32 +117,36 @@ class ShareService(
     }
 
     fun getRoute(token: String): RouteView {
-        val session: ShareSession =
-            store.findByToken(token)
-                ?: return RouteView.EXPIRED
+        val session: ShareSession? = store.findByToken(token)
+        if (session == null) {
+            return RouteView.EXPIRED
+        }
         return RouteView.from(session.route)
     }
 
     fun getLocation(token: String): LocationView {
-        val session: ShareSession =
-            store.findByToken(token)
-                ?: return LocationView.EXPIRED
+        val session: ShareSession? = store.findByToken(token)
+        if (session == null) {
+            return LocationView.EXPIRED
+        }
         store.markWatched(token)
         return locationViewOf(session)
     }
 
     fun getLocationForAdmin(token: String): LocationView {
-        val session: ShareSession =
-            store.findByToken(token)
-                ?: return LocationView.EXPIRED
+        val session: ShareSession? = store.findByToken(token)
+        if (session == null) {
+            return LocationView.EXPIRED
+        }
         return locationViewOf(session)
     }
 
     private fun locationViewOf(session: ShareSession): LocationView {
         val status: ShareProgressStatus = session.progressStatus(clock.instant())
-        val location: StoredLocation =
-            session.location
-                ?: return LocationView.waiting(status)
+        val location: StoredLocation? = session.location
+        if (location == null) {
+            return LocationView.waiting(status)
+        }
         return LocationView.from(location, status)
     }
 
@@ -151,15 +155,19 @@ class ShareService(
     }
 
     fun end(token: String, ownerSecret: String?) {
-        val session: ShareSession = store.findByToken(token) ?: return
+        val session: ShareSession? = store.findByToken(token)
+        if (session == null) {
+            return
+        }
         requireOwner(session, ownerSecret)
         store.deleteByToken(token)
     }
 
     fun getWatchingStatus(token: String, ownerSecret: String?): WatchResponse {
-        val session: ShareSession =
-            store.findByToken(token)
-                ?: return WatchResponse.EXPIRED
+        val session: ShareSession? = store.findByToken(token)
+        if (session == null) {
+            return WatchResponse.EXPIRED
+        }
         requireOwner(session, ownerSecret)
         val watching: Boolean = store.isWatched(token)
         return WatchResponse.from(watching, session.location)

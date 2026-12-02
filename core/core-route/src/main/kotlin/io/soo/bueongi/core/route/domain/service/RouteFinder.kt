@@ -38,7 +38,10 @@ class RouteFinder(
         // 안심시설 뭉치에 들렀다 가는 길을 계획마다 지도에 묻고, 한도를 넘게 돌아가는 길은 버린다.
         val saferRoutes: ArrayList<RouteCandidate> = ArrayList()
         for (waypoints in waypointPlans) {
-            val saferRoute: RouteCandidate = fetch(query, VIA_SEARCH_OPTION, waypoints) ?: continue
+            val saferRoute: RouteCandidate? = fetch(query, VIA_SEARCH_OPTION, waypoints)
+            if (saferRoute == null) {
+                continue
+            }
             if (saferRoute.distanceMeters > maxDistanceMeters) {
                 continue
             }

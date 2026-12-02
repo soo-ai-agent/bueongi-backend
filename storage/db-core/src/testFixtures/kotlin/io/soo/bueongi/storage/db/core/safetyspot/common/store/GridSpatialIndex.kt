@@ -88,7 +88,10 @@ class GridSpatialIndex(
                     if (!seenCells.add(key)) {
                         continue
                     }
-                    val bucket: List<SafetySpotPoint> = buckets[key] ?: continue
+                    val bucket: List<SafetySpotPoint>? = buckets[key]
+                    if (bucket == null) {
+                        continue
+                    }
                     result.addAll(bucket)
                 }
             }

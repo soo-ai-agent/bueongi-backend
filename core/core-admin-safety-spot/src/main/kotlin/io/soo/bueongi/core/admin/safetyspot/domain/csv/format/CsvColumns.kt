@@ -35,7 +35,10 @@ class CsvColumns(
     // 좌표가 없거나 한국 범위 밖이면 null 이다. 위경도 칸을 읽든 X, Y 를 바꾸든 같은 범위로 거른다 —
     // 외부 API 로 받은 좌표도 이 범위로 거르므로, 들어오는 길과 상관없이 같은 기준이 된다.
     fun location(row: List<String>): GeoPoint? {
-        val latLng: Wgs84Point = readLatLng(row) ?: return null
+        val latLng: Wgs84Point? = readLatLng(row)
+        if (latLng == null) {
+            return null
+        }
         if (!isInKorea(latLng.lat, latLng.lng)) {
             return null
         }
@@ -64,8 +67,14 @@ class CsvColumns(
 
     // 원천이 빈칸 대신 0 을 넣는 일이 있어, 0 이하는 없음으로 본다.
     fun cameraCount(row: List<String>): Int? {
-        val text: String = textAt(row, cameraCountIndex) ?: return null
-        val count: Int = text.toIntOrNull() ?: return null
+        val text: String? = textAt(row, cameraCountIndex)
+        if (text == null) {
+            return null
+        }
+        val count: Int? = text.toIntOrNull()
+        if (count == null) {
+            return null
+        }
         if (count <= 0) {
             return null
         }
@@ -75,12 +84,24 @@ class CsvColumns(
     // 위도·경도 칸이 있으면 그대로, 없으면 X·Y 칸을 이 CSV 의 좌표계에서 위경도로 바꿔 읽는다.
     private fun readLatLng(row: List<String>): Wgs84Point? {
         if (hasLatLng()) {
-            val lat: Double = numberAt(row, latIndex) ?: return null
-            val lng: Double = numberAt(row, lngIndex) ?: return null
+            val lat: Double? = numberAt(row, latIndex)
+            if (lat == null) {
+                return null
+            }
+            val lng: Double? = numberAt(row, lngIndex)
+            if (lng == null) {
+                return null
+            }
             return Wgs84Point(lat, lng)
         }
-        val x: Double = numberAt(row, xIndex) ?: return null
-        val y: Double = numberAt(row, yIndex) ?: return null
+        val x: Double? = numberAt(row, xIndex)
+        if (x == null) {
+            return null
+        }
+        val y: Double? = numberAt(row, yIndex)
+        if (y == null) {
+            return null
+        }
         return toLatLng(x, y)
     }
 
@@ -110,7 +131,10 @@ class CsvColumns(
     }
 
     private fun numberAt(row: List<String>, index: Int?): Double? {
-        val text: String = textAt(row, index) ?: return null
+        val text: String? = textAt(row, index)
+        if (text == null) {
+            return null
+        }
         return text.toDoubleOrNull()
     }
 }

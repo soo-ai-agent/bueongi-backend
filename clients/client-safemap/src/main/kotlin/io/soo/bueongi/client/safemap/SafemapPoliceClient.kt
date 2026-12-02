@@ -31,7 +31,10 @@ class SafemapPoliceClient(
     // 한 번 부르면 외부 API 를 한 번만 부른다. null = 수집 실패, 빈 쪽과 다르다 — 호출자는 기존 데이터를 유지한다.
     fun fetchPage(pageNo: Int): FetchedPage<SafemapPolicePoint>? {
         check(isEnabled) { "생활안전지도 인증키 미설정 — isEnabled 확인 후 호출해야 한다." }
-        val response: SafemapResponse = requestPage(pageNo) ?: return null
+        val response: SafemapResponse? = requestPage(pageNo)
+        if (response == null) {
+            return null
+        }
         if (!isSuccess(response.header)) {
             return null
         }
@@ -75,7 +78,10 @@ class SafemapPoliceClient(
     // 좌표를 0 으로 채워 보내는 행은 지도에 찍을 수 없어 버린다(실측).
     private fun addPoints(rows: List<SafemapPoliceRow>, into: MutableList<SafemapPolicePoint>) {
         for (row in rows) {
-            val point: Wgs84Point = resolveKoreanWgs84OrNull(row.x, row.y) ?: continue
+            val point: Wgs84Point? = resolveKoreanWgs84OrNull(row.x, row.y)
+            if (point == null) {
+                continue
+            }
             into.add(
                 SafemapPolicePoint(
                     lat = point.lat,
@@ -108,7 +114,10 @@ class SafemapPoliceClient(
 
 // 이 원천은 값이 없을 때 빈 칸이 아니라 `-` 를 적는다(실측).
 private fun String?.valueOrNull(): String? {
-    val text: String = this?.trim() ?: return null
+    val text: String? = this?.trim()
+    if (text == null) {
+        return null
+    }
     if (text.isEmpty() || text == "-" || text == "null") {
         return null
     }

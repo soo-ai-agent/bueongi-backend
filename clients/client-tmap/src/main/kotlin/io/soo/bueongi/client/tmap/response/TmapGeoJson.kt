@@ -31,7 +31,10 @@ fun parseTmapGeoJson(root: JsonNode, searchOption: String): TmapRoute? {
             timeSeconds = numberOf(props, "totalTime").toInt()
         }
 
-        val geom: JsonNode = feature.get("geometry") ?: continue
+        val geom: JsonNode? = feature.get("geometry")
+        if (geom == null) {
+            continue
+        }
         when (geom.path("type").asText()) {
             "LineString" -> appendLineString(geom, props, path, steps)
             "Point" -> appendPoint(geom, props, steps)
@@ -60,9 +63,15 @@ private fun appendLineString(
     path: MutableList<TmapCoord>,
     steps: MutableList<NavStep>,
 ) {
-    val coords: JsonNode = geom.get("coordinates") ?: return
+    val coords: JsonNode? = geom.get("coordinates")
+    if (coords == null) {
+        return
+    }
     for (coordNode in coords) {
-        val coord: TmapCoord = parseLngLat(coordNode) ?: continue
+        val coord: TmapCoord? = parseLngLat(coordNode)
+        if (coord == null) {
+            continue
+        }
         path.add(coord)
     }
     if (steps.isEmpty()) {
@@ -79,8 +88,14 @@ private fun appendLineString(
 
 // 구간 거리·시간은 뒤따르는 LineString 이 채운다.
 private fun appendPoint(geom: JsonNode, props: JsonNode, steps: MutableList<NavStep>) {
-    val pointCoords: JsonNode = geom.get("coordinates") ?: return
-    val point: TmapCoord = parseLngLat(pointCoords) ?: return
+    val pointCoords: JsonNode? = geom.get("coordinates")
+    if (pointCoords == null) {
+        return
+    }
+    val point: TmapCoord? = parseLngLat(pointCoords)
+    if (point == null) {
+        return
+    }
     steps.add(
         NavStep(
             index = props.path("index").asInt(),

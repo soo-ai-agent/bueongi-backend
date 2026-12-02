@@ -19,12 +19,18 @@ const val LOCATION_STOPPED_SECONDS: Long = 90L
 const val ARRIVAL_RADIUS_METERS: Int = 30
 
 fun ShareSession.isOverdue(now: Instant): Boolean {
-    val expected: Instant = expectedArrivalAt ?: return false
+    val expected: Instant? = expectedArrivalAt
+    if (expected == null) {
+        return false
+    }
     return now.isAfter(expected.plusSeconds(OVERDUE_SECONDS))
 }
 
 fun ShareSession.isLocationStopped(now: Instant): Boolean {
-    val reported: StoredLocation = location ?: return true
+    val reported: StoredLocation? = location
+    if (reported == null) {
+        return true
+    }
     return now.isAfter(reported.updatedAt.plusSeconds(LOCATION_STOPPED_SECONDS))
 }
 
@@ -34,8 +40,14 @@ fun ShareSession.isMissedArrivalSuspect(now: Instant): Boolean {
 
 // 앱을 꺼서 도착 보고가 없어도, 마지막 위치가 목적지 근처면 도착한 것으로 본다.
 fun ShareSession.isLikelyArrived(): Boolean {
-    val destination: StoredRouteDestination = route?.destination ?: return false
-    val reported: StoredLocation = location ?: return false
+    val destination: StoredRouteDestination? = route?.destination
+    if (destination == null) {
+        return false
+    }
+    val reported: StoredLocation? = location
+    if (reported == null) {
+        return false
+    }
     // 좌표만 보면 목적지를 지나치는 순간 멈춘 것도 도착으로 읽힌다 — 경로상 남은 거리가 보고돼 있으면 그것도 반경 안이어야 한다.
     val remainingMeters: Double? = reported.remainingMeters
     if (remainingMeters != null && remainingMeters > ARRIVAL_RADIUS_METERS) {

@@ -24,7 +24,10 @@ class SafetySpotCsvFileStore(
         }
         for (file in uploadStore.listOriginals()) {
             val code: String = file.name.removeSuffix(".csv")
-            val type: SafetySpotType = SafetySpotType.ofCode(code) ?: continue
+            val type: SafetySpotType? = SafetySpotType.ofCode(code)
+            if (type == null) {
+                continue
+            }
             files.add(toUploadFile(file, type))
         }
         return files

@@ -12,6 +12,10 @@ class SafetySpotTypeConverter : AttributeConverter<SafetySpotType, String> {
     }
 
     override fun convertToEntityAttribute(code: String): SafetySpotType {
-        return SafetySpotType.ofCode(code) ?: error("모르는 시설 종류: $code")
+        val type: SafetySpotType? = SafetySpotType.ofCode(code)
+        if (type == null) {
+            error("모르는 시설 종류: $code")
+        }
+        return type
     }
 }

@@ -49,7 +49,10 @@ abstract class SafetySpotCsvFormat(
 
     // 지역 코드 칸이 비어 있으면 비운 채로 둔다. 좌표로 채우는 것은 업로드가 한다(RegionCodeFiller).
     fun readRow(row: List<String>, columns: CsvColumns): CsvRowResult {
-        val location: GeoPoint = columns.location(row) ?: return CsvRowSkipped(CsvSkipReason.NO_COORDINATE)
+        val location: GeoPoint? = columns.location(row)
+        if (location == null) {
+            return CsvRowSkipped(CsvSkipReason.NO_COORDINATE)
+        }
         val skipReason: CsvSkipReason? = skipReasonOf(row, columns)
         if (skipReason != null) {
             return CsvRowSkipped(skipReason)

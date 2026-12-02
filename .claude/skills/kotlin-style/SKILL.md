@@ -91,7 +91,10 @@ when (order) {
 **특수 사례는 함수 맨 위에서 끝낸다.** 이 아래는 정상 흐름만 남는다 (guard clause).
 
 ```kotlin
-val user: User = userFinder.findById(id) ?: return null
+val user: User? = userFinder.findById(id)
+if (user == null) {
+    return null
+}
 require(user.isActive) { "inactive user: $id" }
 // 여기부터는 정상 흐름
 ```
@@ -162,8 +165,9 @@ if (user != null) {
 }
 ```
 
-값 선택 한 줄(`x ?: default`)과 조기 반환(`?: return`)은 람다가 아니므로 그대로 쓴다.
-**`?: throw` 는 쓰지 않는다.** 줄 끝에 예외가 숨어 흐름이 한눈에 안 보인다. nullable 로 받고 `if` 블록으로 풀어 쓴다.
+값 선택 한 줄(`x ?: default`)은 람다가 아니므로 그대로 쓴다.
+**`?:` 뒤에서 흐름을 바꾸지 않는다** - `?: throw`, `?: return`, `?: continue`, `?: break`, `?: error(...)` 를 쓰지 않는다.
+줄 끝에 예외나 이탈이 숨어 흐름이 한눈에 안 보인다. nullable 로 받고 `if` 블록으로 풀어 쓴다.
 
 ```kotlin
 // X
@@ -222,7 +226,7 @@ for (item in items) {
 ```
 
 **빈 컬렉션에서 던지는 접근을 기본값으로 쓰지 않는다.** `first()`·`last()`·인덱스 접근 대신 `firstOrNull()`·`getOrNull()`.
-없음을 어떻게 다룰지는 그 자리에서 명시한다(`if (x == null) { throw ... }`, `?: continue`, `?: 기본값`).
+없음을 어떻게 다룰지는 그 자리에서 명시한다(`if (x == null) { throw ... }` 블록, `?: 기본값`).
 
 **중첩 루프로 두 컬렉션을 맞추고 있다면 조인이다.** 인덱스(Map)를 먼저 만들고, 짝이 없는 경우를 `for` 안에서 보이게 다룬다.
 
@@ -235,7 +239,10 @@ val userById: Map<Long, User> = users.associateBy { it.id }
 val rows: MutableList<Row> = mutableListOf()
 for (order in orders) {
     // 짝 없는 주문은 결과에서 제외한다
-    val user: User = userById[order.userId] ?: continue
+    val user: User? = userById[order.userId]
+    if (user == null) {
+        continue
+    }
     rows.add(Row(order, user))
 }
 ```
@@ -317,8 +324,8 @@ try {
 | 콜백 파라미터로 제어 흐름 전달 | 흐름이 람다 안에 숨음 | Important |
 | 문(statement)으로 쓴 `when` + 빠진 가지 | 누락이 컴파일러에 안 잡힘 | Important |
 | 한 줄 식 본문 함수 (`fun x(): T = …` 를 한 줄에) | 로직이 자라면 체인화, 블록 전환 diff 가 로직과 섞임 | Code Smell |
-| `?: throw` 로 줄 끝에서 예외를 던짐 | 실패 흐름이 한 줄에 숨음 — nullable 로 받고 `if` 블록으로 푼다 | Important |
-| 한 줄로 접은 `if (…) a else b`·`if (…) return` (값 선택 `?:` 제외) | 분기가 한 줄에 숨음 — README 14조 위반 | Important |
+| `?:` 뒤의 `throw`·`return`·`continue`·`break`·`error(...)` | 예외·이탈이 줄 끝에 숨음 — nullable 로 받고 `if` 블록으로 푼다 | Important |
+| 한 줄로 접은 `if (…) a else b`·`if (…) return` (값 선택 `?: 기본값` 제외) | 분기가 한 줄에 숨음 — README 14조 위반 | Important |
 
 ## 체크리스트
 

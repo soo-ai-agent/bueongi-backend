@@ -44,7 +44,7 @@ description: Kotlin + Spring Boot 백엔드 전 레이어 공통 규칙. 자료�
 - nullable(`?`)은 "정말 없을 수 있는 값"에만 쓴다. 습관적 `?` 금지.
 
 - `!!` 는 금지다. nullable 로 받아 `if (x == null) { throw XxxNotFoundException() }` 블록으로 없음을 명시적으로 다룬다.
-  `?: throw` 한 줄로 줄이지 않는다(**kotlin-style**).
+  `?: throw`·`?: return`·`?: continue` 한 줄로 줄이지 않는다(**kotlin-style**).
 
 ```kotlin
 // ✅

@@ -30,7 +30,10 @@ class RegionNameCatalog(objectMapper: ObjectMapper) {
     }
 
     private fun sidoOnlyRegion(code: String): RegionName? {
-        val sido: String = SIDO_ONLY_CODES[code] ?: return null
+        val sido: String? = SIDO_ONLY_CODES[code]
+        if (sido == null) {
+            return null
+        }
         return RegionName(sido = sido, name = code)
     }
 
@@ -42,7 +45,10 @@ class RegionNameCatalog(objectMapper: ObjectMapper) {
         if (code.startsWith(MERGED_BLOCK_PREFIX)) {
             return RegionName(sido = mergedBlockSido(code), name = code)
         }
-        val sido: String = STANDARD_SIDO_CODES[code.take(SIDO_CODE_LENGTH)] ?: return null
+        val sido: String? = STANDARD_SIDO_CODES[code.take(SIDO_CODE_LENGTH)]
+        if (sido == null) {
+            return null
+        }
         return RegionName(sido = sido, name = code)
     }
 
