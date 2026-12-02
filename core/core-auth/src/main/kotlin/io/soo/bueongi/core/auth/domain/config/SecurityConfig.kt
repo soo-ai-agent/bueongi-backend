@@ -13,7 +13,6 @@ import org.springframework.security.config.http.SessionCreationPolicy
 import org.springframework.security.web.SecurityFilterChain
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter
 
-// 공개 체인은 관리자 경로 밖의 응답에 보안 헤더(nosniff, iframe 차단, 캐시 금지)를 붙인다. 없어도 그 경로는 열려 있다.
 @Configuration
 @EnableConfigurationProperties(AuthProperties::class)
 class SecurityConfig(

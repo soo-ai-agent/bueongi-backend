@@ -5,10 +5,12 @@ import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
 import java.security.KeyPair
 import java.security.KeyPairGenerator
+import java.security.interfaces.RSAPrivateKey
+import java.security.interfaces.RSAPublicKey
 import java.security.spec.InvalidKeySpecException
 import java.util.Base64
 
-class RsaKeyParserTest {
+class RsaKeysTest {
     private val keyPair: KeyPair = newKeyPair()
     private val publicBase64: String = Base64.getEncoder().encodeToString(keyPair.public.encoded)
     private val privateBase64: String = Base64.getEncoder().encodeToString(keyPair.private.encoded)
@@ -38,6 +40,16 @@ class RsaKeyParserTest {
     fun `공개키 자리에 개인키를 넣으면 InvalidKeySpecException 이다`() {
         assertThatThrownBy { parseRsaPublicKey(privateBase64) }
             .isInstanceOf(InvalidKeySpecException::class.java)
+    }
+
+    @Test
+    fun `새로 만든 키 쌍은 2048비트이고 공개키와 개인키가 짝이다`() {
+        val created: KeyPair = newRsaKeyPair()
+        val publicKey = created.public as RSAPublicKey
+        val privateKey = created.private as RSAPrivateKey
+
+        assertThat(publicKey.modulus.bitLength()).isEqualTo(2048)
+        assertThat(publicKey.modulus).isEqualTo(privateKey.modulus)
     }
 
     // 64자마다 줄을 바꾼 PEM — openssl 이 내보내는 모양이다.

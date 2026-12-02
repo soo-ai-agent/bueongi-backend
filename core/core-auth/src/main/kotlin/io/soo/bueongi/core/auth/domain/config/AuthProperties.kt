@@ -2,7 +2,6 @@ package io.soo.bueongi.core.auth.domain.config
 
 import org.springframework.boot.context.properties.ConfigurationProperties
 
-// application.yml 의 bueongi.auth.* 값을 담는다.
 @ConfigurationProperties(prefix = "bueongi.auth")
 class AuthProperties(
     val loginId: String,
@@ -11,10 +10,10 @@ class AuthProperties(
     val refreshTokenSeconds: Long,
 ) {
     init {
-        require(loginId.isNotBlank()) { "로그인 아이디가 비어 있습니다." }
-        require(BCRYPT_PATTERN.matches(passwordHash)) { "비밀번호는 cost 10 이상의 bcrypt 해시여야 합니다." }
-        require(accessTokenSeconds > 0) { "접근 토큰 수명은 0보다 커야 합니다." }
-        require(refreshTokenSeconds > accessTokenSeconds) { "재발급 토큰 수명은 접근 토큰보다 길어야 합니다." }
+        require(loginId.isNotBlank()) { ConfigError.LOGIN_ID_BLANK.message }
+        require(BCRYPT_PATTERN.matches(passwordHash)) { ConfigError.PASSWORD_HASH_NOT_BCRYPT.message }
+        require(accessTokenSeconds > 0) { ConfigError.ACCESS_TOKEN_SECONDS_NOT_POSITIVE.message }
+        require(refreshTokenSeconds > accessTokenSeconds) { ConfigError.REFRESH_TOKEN_SECONDS_TOO_SHORT.message }
     }
 
     private companion object {
