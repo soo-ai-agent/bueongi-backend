@@ -2,7 +2,6 @@ package io.soo.bueongi.core.admin.safetyspot.api.controller
 
 import io.soo.bueongi.core.admin.safetyspot.api.response.UploadResponse
 import io.soo.bueongi.core.admin.safetyspot.domain.upload.service.UploadService
-import io.soo.bueongi.core.common.error.UnknownSafetySpotTypeException
 import io.soo.bueongi.core.enums.SafetySpotType
 import org.springframework.http.MediaType
 import org.springframework.web.bind.annotation.PathVariable
@@ -17,10 +16,9 @@ class UploadController(
 ) {
     @PostMapping("/api/admin/safety-spots/{type}/upload", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
     fun upload(
-        @PathVariable type: String,
+        @PathVariable type: SafetySpotType,
         @RequestParam("file") file: MultipartFile,
     ): UploadResponse {
-        val safetySpotType: SafetySpotType = SafetySpotType.ofCode(type) ?: throw UnknownSafetySpotTypeException(type)
-        return uploadService.upload(safetySpotType, file.bytes)
+        return uploadService.upload(type, file.bytes)
     }
 }

@@ -81,6 +81,11 @@ fun create(@RequestBody request: TodoCreateRequest): TodoEntity {   // 엔티티
 
 - 요청 본문은 `@Valid` 를 붙여 검증한다. 쿼리 파라미터는 `toValidatedQuery`·`toValidatedGeoPoint` 같은 스키마 계층 함수로 검증한다(README 1조).
 
+- **컨트롤러에서 예외를 던지지 않는다**(`?: throw`, `if (...) throw`). 경로 변수·쿼리 파라미터를 enum 으로 바꾸는 일은
+  스프링 `Converter` 가 한다 — 파라미터를 그 타입으로 선언하면 된다(`@PathVariable type: SafetySpotType`,
+  변환기는 `core-common` 의 `StringToSafetySpotTypeConverter`).
+  변환기가 던진 `ApiException` 은 `ApiControllerAdvice` 가 그대로 응답으로 바꾼다.
+
 - 예외를 `try/catch` 로 잡지 않는다. `ApiControllerAdvice`(`core-common`)가 한 곳에서 `ProblemDetail` 로 번역한다.
 
 - 엔티티·저장 모델을 반환하거나 파라미터로 받지 않는다.
@@ -122,6 +127,7 @@ fun create(@RequestBody request: TodoCreateRequest): TodoEntity {   // 엔티티
 | 리포지토리·Store·구현 레이어 직접 호출 | 레이어 건너뛰기 | Critical |
 | 컨트롤러 안 업무 규칙 분기 | 책임 침범 | Critical |
 | 컨트롤러의 `try/catch` | 예외 처리 중복·누락 | Critical |
+| 컨트롤러의 `throw` (`?: throw` 포함) | 변환·검증이 컨트롤러로 샌다 — Converter·요청 DTO·서비스의 일 | Critical |
 | `@RequestBody` 에 `@Valid` 누락 | 검증 우회 | Critical |
 | 응답을 새 래퍼(`ApiResponse` 등)로 감쌈 | 와이어 계약 파손 | Critical |
 | 승인 없이 기존 경로를 바꿈 | 웹·모바일 클라이언트 파손 | Critical |
