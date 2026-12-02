@@ -62,8 +62,7 @@ sequenceDiagram
     participant L as CsvColumns
 
     A->>C: POST /api/admin/safety-spot-types/(type)/uploads
-    C->>C: SafetySpotType.ofCode(type)
-    Note right of C: 모르는 종류면 400 UNKNOWN_SAFETY_SPOT_TYPE
+    Note right of C: (type)은 StringToSafetySpotTypeConverter 가 바꾼다.<br/>모르는 종류면 400 UNKNOWN_SAFETY_SPOT_TYPE
     C->>U: upload(type, file.bytes)
     U->>U: unzipIfNeeded(bytes)
     U->>R: read(csvBytes, type)
@@ -520,22 +519,22 @@ flowchart TD
 
 ## 코드에서 찾는 곳
 
-| 번호 | 하는 일                     | 파일                                       | 메서드                                             |
-|-----:|-----------------------------|--------------------------------------------|----------------------------------------------------|
-|    1 | 요청 받기, 종류 확인        | `UploadController`                         | `upload`                                           |
-|    2 | 순서 조립                   | `UploadService`                            | `upload`                                           |
-|    3 | 압축 풀기, 글자로 바꾸기    | `CsvText.kt`                               | `unzipIfNeeded`, `toCsvText`                       |
-|    4 | 종류의 형식 고르기          | `SafetySpotCsvFormat`                      | `forType`                                          |
-|    5 | 줄과 칸 나누기, 빈 줄 빼기  | `CsvTable`, `CsvRowSplitter`               | `CsvTable.read`, `CsvRowSplitter.split`            |
-|    6 | 머리글에서 칸 번호 찾기     | `SafetySpotCsvFormat`, `CsvTable`          | `findColumns`, `findColumn`                        |
-|    7 | 줄 하나를 시설 하나로       | `SafetySpotCsvFormat`, `CsvColumns`        | `readRow`, `location`, `name` 등                   |
-|    8 | 종류별로 빼는 줄            | `CctvCsvFormat`                            | `skipReasonOf`                                     |
-|    9 | 지역 코드가 빈 시설 채우기  | `RegionCodeFiller`, `RegionCodeFinder`     | `fill`, `find`                                     |
-|   10 | DB 교체(한 트랜잭션)        | `PostgisSafetySpotStore`                   | `replaceUpload`, `insertNew`, `withoutTakenCoords` |
-|   11 | 지우기, 이미 있는 좌표 읽기 | `SafetySpotRepository`                     | `deleteByTypeAndOrigin`, `findCoordKeys` 등        |
-|   12 | 업로드 기록                 | `SafetySpotUploadRecordRepository`         | `save`                                             |
-|   13 | 원본 저장                   | `SafetySpotUploadStore`, `SafetySpotFiles` | `saveOriginal`, `writeBytesSafely`                 |
-|   14 | 응답                        | `UploadResponse`                           | `from`                                             |
+| 번호 | 하는 일                     | 파일                                                  | 메서드                                             |
+|-----:|-----------------------------|-------------------------------------------------------|----------------------------------------------------|
+|    1 | 요청 받기, 종류 확인        | `UploadController`, `StringToSafetySpotTypeConverter` | `upload`, `convert`                                |
+|    2 | 순서 조립                   | `UploadService`                                       | `upload`                                           |
+|    3 | 압축 풀기, 글자로 바꾸기    | `CsvText.kt`                                          | `unzipIfNeeded`, `toCsvText`                       |
+|    4 | 종류의 형식 고르기          | `SafetySpotCsvFormat`                                 | `forType`                                          |
+|    5 | 줄과 칸 나누기, 빈 줄 빼기  | `CsvTable`, `CsvRowSplitter`                          | `CsvTable.read`, `CsvRowSplitter.split`            |
+|    6 | 머리글에서 칸 번호 찾기     | `SafetySpotCsvFormat`, `CsvTable`                     | `findColumns`, `findColumn`                        |
+|    7 | 줄 하나를 시설 하나로       | `SafetySpotCsvFormat`, `CsvColumns`                   | `readRow`, `location`, `name` 등                   |
+|    8 | 종류별로 빼는 줄            | `CctvCsvFormat`                                       | `skipReasonOf`                                     |
+|    9 | 지역 코드가 빈 시설 채우기  | `RegionCodeFiller`, `RegionCodeFinder`                | `fill`, `find`                                     |
+|   10 | DB 교체(한 트랜잭션)        | `PostgisSafetySpotStore`                              | `replaceUpload`, `insertNew`, `withoutTakenCoords` |
+|   11 | 지우기, 이미 있는 좌표 읽기 | `SafetySpotRepository`                                | `deleteByTypeAndOrigin`, `findCoordKeys` 등        |
+|   12 | 업로드 기록                 | `SafetySpotUploadRecordRepository`                    | `save`                                             |
+|   13 | 원본 저장                   | `SafetySpotUploadStore`, `SafetySpotFiles`            | `saveOriginal`, `writeBytesSafely`                 |
+|   14 | 응답                        | `UploadResponse`                                      | `from`                                             |
 
 1~9 번과 14 번은 `core/core-admin-safety-spot`에 있다(9 번의 `RegionCodeFinder`만 `storage/db-core`). 10~13 번은
 `storage/db-core`에 있다. 종류별 형식 클래스는 `domain/csv/format/<시설명>/XxxCsvFormat`이다.

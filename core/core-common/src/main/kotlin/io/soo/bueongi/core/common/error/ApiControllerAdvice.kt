@@ -32,8 +32,13 @@ class ApiControllerAdvice {
     }
 
     @ExceptionHandler(MethodArgumentTypeMismatchException::class)
-    fun handleTypeMismatch(ex: MethodArgumentTypeMismatchException): ProblemDetail =
-        ProblemDetail.forStatusAndDetail(
+    fun handleTypeMismatch(ex: MethodArgumentTypeMismatchException): ProblemDetail {
+        // 변환기가 던진 우리 예외(예: 알 수 없는 시설 종류)는 그 예외의 응답으로 내보낸다.
+        val domainCause: ApiException? = ex.findApiCause()
+        if (domainCause != null) {
+            return handleApi(domainCause)
+        }
+        return ProblemDetail.forStatusAndDetail(
             HttpStatus.BAD_REQUEST,
             "요청 값의 형식이 올바르지 않습니다.",
         ).apply {
@@ -44,6 +49,7 @@ class ApiControllerAdvice {
                 listOf(ApiFieldError(field = ex.name, message = "형식이 올바르지 않습니다.", rejectedValue = ex.value)),
             )
         }
+    }
 
     @ExceptionHandler(MethodArgumentNotValidException::class)
     fun handleValidation(ex: MethodArgumentNotValidException): ProblemDetail {

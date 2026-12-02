@@ -1,6 +1,5 @@
 package io.soo.bueongi.core.safetyspot.api.controller
 
-import io.soo.bueongi.core.common.error.UnknownSafetySpotTypeException
 import io.soo.bueongi.core.enums.SafetySpotType
 import io.soo.bueongi.core.safetyspot.api.response.SafetySpotFillResponse
 import io.soo.bueongi.core.safetyspot.api.response.SafetySpotFillStatusResponse
@@ -23,12 +22,11 @@ class SafetySpotFillController(
 
     @PostMapping("/api/admin/safety-spots/{type}/fill")
     fun fill(
-        @PathVariable type: String,
+        @PathVariable type: SafetySpotType,
         @RequestParam(defaultValue = NATIONWIDE) scope: String,
         @RequestParam(defaultValue = "1") maxCalls: Int,
         @RequestParam(defaultValue = "false") restart: Boolean,
     ): SafetySpotFillResponse {
-        val safetySpotType: SafetySpotType = SafetySpotType.ofCode(type) ?: throw UnknownSafetySpotTypeException(type)
-        return fillService.fill(safetySpotType, scope, maxCalls, restart)
+        return fillService.fill(type, scope, maxCalls, restart)
     }
 }
