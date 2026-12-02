@@ -2,8 +2,7 @@ package io.soo.bueongi.core.auth.domain.config
 
 import org.springframework.boot.context.properties.ConfigurationProperties
 
-// 비밀번호 해시가 있어 data class 로 두지 않는다 — data class 의 toString 은 모든 값을 그대로 찍는다.
-// 기본값은 application.yml 에만 둔다.
+// application.yml 의 bueongi.auth.* 값을 담는다.
 @ConfigurationProperties(prefix = "bueongi.auth")
 class AuthProperties(
     val loginId: String,
