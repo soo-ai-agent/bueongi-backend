@@ -343,11 +343,12 @@ Tmap이 중복해서 주는 비슷한 경로를 하나로 뭉친다.
 폴더 위치는 `BUEONGI_FACILITY_SOURCE_DIR`(기본 `data/source`)다. 행 판정은 `core-admin-safety-spot`의
 `domain/csv/format/<시설>/XxxCsvFormat`이 하고, 쪽으로 자르는 것은 `domain/csvfile/implement/CsvPageReader`가 한다.
 
-| 함수                                                   | 공개   | 유형 | 역할                                    |
-|--------------------------------------------------------|--------|------|-----------------------------------------|
-| `list()`                                               | 공개   | 조회 | 원본 폴더와 업로드 원본의 CSV 파일 목록 |
-| `read(file)`                                           | 공개   | 조회 | 파일 하나의 바이트                      |
-| `toSourceFile(file, type)`, `toUploadFile(file, type)` | 비공개 | 변환 | 파일을 `SafetySpotCsvFile`로            |
+| 함수                                                   | 공개   | 유형 | 역할                                                 |
+|--------------------------------------------------------|--------|------|------------------------------------------------------|
+| `list()`                                               | 공개   | 조회 | 원본 폴더와 업로드 원본의 CSV 파일 목록              |
+| `find(origin, name)`                                   | 공개   | 조회 | 목록에서 그 출처와 이름의 파일을 찾는다. 없으면 null |
+| `read(file)`                                           | 공개   | 조회 | 파일 하나의 바이트                                   |
+| `toSourceFile(file, type)`, `toUploadFile(file, type)` | 비공개 | 변환 | 파일을 `SafetySpotCsvFile`로                         |
 
 ### RegionCodeFinder (`common/store/RegionCodeFinder.kt`)
 

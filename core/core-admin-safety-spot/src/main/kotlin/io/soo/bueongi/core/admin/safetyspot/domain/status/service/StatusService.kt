@@ -15,17 +15,9 @@ class StatusService(
     fun find(): StatusResponse {
         val statuses: ArrayList<SafetySpotStatus> = ArrayList()
         for (type in SafetySpotType.entries) {
-            val record: SafetySpotRefreshRecord? = safetySpotSource.findLastUpload(type)
             val count: SafetySpotOriginCount = safetySpotSource.countByOrigin(type)
-            val status =
-                SafetySpotStatus(
-                    type = type,
-                    fileCount = count.fileCount,
-                    apiCount = count.apiCount,
-                    lastRefreshAtMs = record?.savedAtMs,
-                    lastRefreshCount = record?.replacedCount,
-                )
-            statuses.add(status)
+            val lastUpload: SafetySpotRefreshRecord? = safetySpotSource.findLastUpload(type)
+            statuses.add(SafetySpotStatus.from(type, count, lastUpload))
         }
         return StatusResponse.from(statuses)
     }

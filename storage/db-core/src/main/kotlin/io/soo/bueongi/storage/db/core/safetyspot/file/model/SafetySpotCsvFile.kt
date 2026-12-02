@@ -13,4 +13,8 @@ data class SafetySpotCsvFile(
     val isReadByServer: Boolean,
     val isReplacedByUpload: Boolean,
     internal val file: File,
-)
+) {
+    fun isSame(origin: SafetySpotCsvOrigin, name: String): Boolean {
+        return this.origin == origin && this.name == name
+    }
+}

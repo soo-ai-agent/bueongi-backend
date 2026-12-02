@@ -32,20 +32,10 @@ class CsvFileService(
         if (page < 0 || size < 1 || size > MAX_PAGE_SIZE) {
             throw InvalidCsvPageException(page, size, MAX_PAGE_SIZE)
         }
-        val file: SafetySpotCsvFile = getListedFile(origin, name)
+        val file: SafetySpotCsvFile = fileStore.find(origin, name) ?: throw SafetySpotCsvFileNotFoundException(name)
         val bytes: ByteArray = fileStore.read(file)
         val csvPage: CsvPage = pageReader.read(bytes, file.type, page, size, skippedOnly, keyword)
         return CsvPageResponse.from(csvPage)
-    }
-
-    // 목록에 있는 파일만 연다 — 요청 값으로 경로를 만들지 않아야 data 밖 파일(../ 등)을 열 수 없다.
-    private fun getListedFile(origin: SafetySpotCsvOrigin, name: String): SafetySpotCsvFile {
-        for (file in fileStore.list()) {
-            if (file.origin == origin && file.name == name) {
-                return file
-            }
-        }
-        throw SafetySpotCsvFileNotFoundException(name)
     }
 
     private companion object {
