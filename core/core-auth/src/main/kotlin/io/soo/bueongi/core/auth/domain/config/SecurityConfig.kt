@@ -27,7 +27,6 @@ class SecurityConfig(
     fun adminSecurityFilterChain(http: HttpSecurity, verifier: JwtTokenVerifier): SecurityFilterChain {
         http
             .securityMatcher("/api/admin/**")
-            // 브라우저의 CORS 사전 요청(OPTIONS)은 토큰 없이 온다. 토큰 검사보다 먼저 WebCorsConfig 의 규칙으로 답하게 한다.
             .cors(Customizer.withDefaults())
             .csrf { it.disable() }
             .sessionManagement { it.sessionCreationPolicy(SessionCreationPolicy.STATELESS) }

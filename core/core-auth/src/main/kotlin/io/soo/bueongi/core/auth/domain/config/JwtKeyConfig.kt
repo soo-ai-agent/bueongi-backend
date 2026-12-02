@@ -11,8 +11,7 @@ import java.security.KeyPairGenerator
 import java.security.interfaces.RSAPrivateKey
 import java.security.interfaces.RSAPublicKey
 
-// 토큰을 서명하고 검증할 키를 준비한다. 설정에 키가 있으면 그 키를 쓴다.
-// 키가 없으면 local 프로파일에서만 임시 키를 만든다 — 재시작하면 전에 발급한 토큰은 무효가 된다.
+// local 프로파일의 임시 키는 재시작하면 바뀌어, 전에 발급한 토큰이 무효가 된다.
 @Configuration
 @EnableConfigurationProperties(JwtProperties::class)
 class JwtKeyConfig {
