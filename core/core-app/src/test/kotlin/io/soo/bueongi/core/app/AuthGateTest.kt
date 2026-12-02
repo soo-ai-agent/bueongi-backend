@@ -67,6 +67,15 @@ class AuthGateTest(
     }
 
     @Test
+    fun `인증 오류 응답에도 다른 오류처럼 요청 경로(instance)가 들어간다`() {
+        val unauthorized = get("/api/admin/me")
+        val forbidden = get("/api/admin/me", token(roles = listOf("ROLE_USER")))
+
+        assertThat(unauthorized.body).contains("\"instance\":\"/api/admin/me\"")
+        assertThat(forbidden.body).contains("\"instance\":\"/api/admin/me\"")
+    }
+
+    @Test
     fun `public health 는 토큰 없이 200 유지된다`() {
         val response = get("/api/health")
 

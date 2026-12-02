@@ -33,8 +33,8 @@ class SecurityConfig(
                 UsernamePasswordAuthenticationFilter::class.java,
             )
             .exceptionHandling {
-                it.accessDeniedHandler { _, response, _ ->
-                    writeAuthProblem(response, objectMapper, AdminRoleRequiredException())
+                it.accessDeniedHandler { request, response, _ ->
+                    writeAuthProblem(request, response, objectMapper, AdminRoleRequiredException())
                 }
             }
         return http.build()
