@@ -402,8 +402,7 @@ Tmap 키가 없거나 후보 호출이 전부 실패하면 503 `ROUTE_SEARCH_UNA
 
 ## 관리자 인증
 
-출처: `core-auth/.../controller/AuthController.kt`, `IdentityController.kt`,
-`domain/config/SecurityConfig.kt`.
+출처: `core-auth/.../controller/AuthController.kt`, `domain/config/SecurityConfig.kt`.
 
 - `POST /api/v1/auth/admin/login`: 본문 `{ "loginId": "...", "password": "..." }`. 성공하면 `token` (`accessToken`,
   `tokenType`, `expiresIn`, `refreshToken`, `refreshExpiresIn`)을 돌려준다. 실패하면 401 `UNAUTHORIZED`.
