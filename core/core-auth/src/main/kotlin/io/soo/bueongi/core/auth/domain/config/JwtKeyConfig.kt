@@ -1,7 +1,8 @@
 package io.soo.bueongi.core.auth.domain.config
 
 import io.soo.bueongi.core.auth.domain.model.JwtKeyMaterial
-import io.soo.bueongi.support.util.parseJwtPrivateKey
+import io.soo.bueongi.support.util.parseRsaPrivateKey
+import io.soo.bueongi.support.util.parseRsaPublicKey
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.boot.context.properties.EnableConfigurationProperties
@@ -50,7 +51,7 @@ class JwtKeyConfig {
     // 키 값은 오류 문구에 넣지 않는다. Base64 가 아니면 IllegalArgumentException, 키 형식이 아니면 GeneralSecurityException 이다.
     private fun readPublicKey(value: String): RSAPublicKey {
         try {
-            return parseJwtPublicKey(value)
+            return parseRsaPublicKey(value)
         } catch (e: IllegalArgumentException) {
             throw IllegalArgumentException(UNREADABLE_PUBLIC_KEY, e)
         } catch (e: GeneralSecurityException) {
@@ -60,7 +61,7 @@ class JwtKeyConfig {
 
     private fun readPrivateKey(value: String): RSAPrivateKey {
         try {
-            return parseJwtPrivateKey(value)
+            return parseRsaPrivateKey(value)
         } catch (e: IllegalArgumentException) {
             throw IllegalArgumentException(UNREADABLE_PRIVATE_KEY, e)
         } catch (e: GeneralSecurityException) {
