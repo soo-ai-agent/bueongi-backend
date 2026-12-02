@@ -26,11 +26,10 @@ description: 컨트롤러 작성과 리뷰 규칙. core-<도메인> 의 api/cont
 
 ```kotlin
 @RestController
-@RequestMapping("/api/todos")
 class TodoController(
     private val todoService: TodoService,
 ) {
-    @GetMapping
+    @GetMapping("/api/todos")
     fun list(
         @AuthenticationPrincipal member: MemberPrincipal,
         pageable: Pageable,
@@ -39,7 +38,7 @@ class TodoController(
     }
 
     // 생성은 201 — 상태코드 계약 (아래 "URL 은 REST 를 지킨다")
-    @PostMapping
+    @PostMapping("/api/todos")
     @ResponseStatus(HttpStatus.CREATED)
     fun create(
         @AuthenticationPrincipal member: MemberPrincipal,
@@ -52,7 +51,7 @@ class TodoController(
 
 ```kotlin
 // ❌ 차단 사유 셋이 한 메서드에 — 업무 규칙 분기, 리포지토리 직접 호출, try/catch
-@PostMapping
+@PostMapping("/api/todos")
 fun create(@RequestBody request: TodoCreateRequest): TodoEntity {   // 엔티티 반환도 위반
     if (request.title.isNullOrBlank()) {                            // 검증은 @Valid 의 일
         throw IllegalArgumentException("제목 필수")
@@ -75,6 +74,10 @@ fun create(@RequestBody request: TodoCreateRequest): TodoEntity {   // 엔티티
 
 - HTTP 동사 의미론을 지킨다: 조회 GET, 생성 POST, 전체 교체 PUT, 부분 변경 PATCH, 삭제 DELETE. 조회를 POST 로 하지 않고, 상태를 바꾸는 GET 을 만들지 않는다.
   (기존 `POST /api/routes` 처럼 본문이 큰 경로 비교는 이 규칙 전에 만든 것이다 — 새로 같은 꼴을 만들지 않는다.)
+
+- **경로는 메서드의 매핑에 전체를 적는다.** 클래스에 `@RequestMapping` 을 두지 않는다 — 경로가 클래스와 메서드 두 곳에 나뉘면
+  한 엔드포인트의 주소를 알려고 두 줄을 이어 읽어야 하고, 경로 문자열로 검색해도 나오지 않는다.
+  (`PlaceController` 등 기존 컨트롤러 일부에는 아직 남아 있다 — 그 파일을 고칠 때 옮긴다.)
 
 - 요청 본문은 `@Valid` 를 붙여 검증한다. 쿼리 파라미터는 `toValidatedQuery`·`toValidatedGeoPoint` 같은 스키마 계층 함수로 검증한다(README 1조).
 
@@ -127,6 +130,7 @@ fun create(@RequestBody request: TodoCreateRequest): TodoEntity {   // 엔티티
 | 자원이 단수·camelCase (`/user`·`/orderItems`) | 경로 규약 불일치 | Important |
 | 중첩 두 겹 이상 | 결합된 경로 — 상위 자원 변경에 끌려간다 | Important |
 | 필드 주입 | 테스트·불변성 저해 | Important |
+| 새 컨트롤러의 클래스 `@RequestMapping` | 경로가 두 곳에 나뉜다 | Important |
 | 응답 DTO 없이 `Map`·도메인 모델을 그대로 반환 | 응답 형식 불일치 | Important |
 
 ## 체크리스트
@@ -138,6 +142,8 @@ fun create(@RequestBody request: TodoCreateRequest): TodoEntity {   // 엔티티
 - [ ] 응답 DTO 를 컨트롤러가 만들지 않고, 서비스가 돌려준 것을 그대로 내보내는가
 
 - [ ] 본문에 `@Valid` 가 있는가
+
+- [ ] 클래스 `@RequestMapping` 없이 메서드 매핑에 전체 경로를 적었는가
 
 - [ ] 새 경로가 복수형 명사이고 동사가 없는가 (하이픈 표기, 중첩 한 겹). 기존 경로는 건드리지 않았는가
 

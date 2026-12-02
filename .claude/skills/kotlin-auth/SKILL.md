@@ -46,7 +46,7 @@ description: 인증과 인가 규칙. core-auth 의 SecurityConfig(관리자 체
 ## 컨트롤러 — 꺼내서 넘기기만
 
 ```kotlin
-@GetMapping
+@GetMapping("/api/todos")
 fun list(
     @AuthenticationPrincipal member: MemberPrincipal,
     pageable: Pageable,
