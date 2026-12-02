@@ -6,7 +6,6 @@ import org.springframework.boot.context.properties.ConfigurationProperties
 data class AuthProperties(
     val loginId: String,
     val passwordHash: String,
-    val email: String = "",
     val accessTokenSeconds: Long = 900,
     val refreshTokenSeconds: Long = 604800,
 ) {

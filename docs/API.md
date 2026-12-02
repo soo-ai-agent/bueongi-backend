@@ -406,10 +406,9 @@ Tmap 키가 없거나 후보 호출이 전부 실패하면 503 `ROUTE_SEARCH_UNA
 `domain/config/SecurityConfig.kt`.
 
 - `POST /api/v1/auth/admin/login`: 본문 `{ "loginId": "...", "password": "..." }`. 성공하면 `token` (`accessToken`,
-  `tokenType`, `expiresIn`, `refreshToken`, `refreshExpiresIn`)과 `user`(`id`, `provider`, `email`, `roles`)를 돌려준다. 실패하면
-  401 `UNAUTHORIZED`.
+  `tokenType`, `expiresIn`, `refreshToken`, `refreshExpiresIn`)을 돌려준다. 실패하면 401 `UNAUTHORIZED`.
 - `POST /api/v1/auth/local/token/refresh`: 본문 `{ "refreshToken": "..." }`. 새 `token`을 돌려준다.
-- `GET /api/admin/me`: `{ "userId": 1, "roles": ["ROLE_ADMIN"] }` 형태로 토큰의 관리자 정보를 돌려준다.
+- `GET /api/admin/me`: `{ "userId": 1 }` 형태로 토큰의 주인을 돌려준다. 토큰이 아직 유효한지 확인하는 데 쓴다.
 - `/api/admin/**`는 `Authorization: Bearer <access token>`이 필요하다. 없거나 유효하지 않으면 401 `UNAUTHORIZED`, 관리자 권한이 없으면 403
   `FORBIDDEN`. refresh token으로는 관리자 API를 부를 수 없다.
 - access token 은 서명, 발급자, 만료, 토큰 종류와 함께 주인(`sub`)이 이 서버의 계정(1)인지도 확인한다. 같은 키로 서명했더라도 다른

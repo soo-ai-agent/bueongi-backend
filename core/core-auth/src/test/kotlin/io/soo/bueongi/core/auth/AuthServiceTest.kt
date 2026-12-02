@@ -41,12 +41,10 @@ class AuthServiceTest {
     private val service = AuthService(auth, tokens)
 
     @Test
-    fun `관리자 로그인은 부엉이 토큰과 관리자 정보를 반환한다`() {
+    fun `로그인은 이 계정의 관리자 권한 토큰을 반환한다`() {
         val response = service.login(LoginRequest("admin", "password"))
         val verified = JwtTokenVerifier(jwt).verify(response.token.accessToken)
 
-        assertThat(response.user.provider).isEqualTo("BUEONGI")
-        assertThat(response.user.roles).containsExactly("ROLE_ADMIN")
         assertThat(verified.userId).isEqualTo(TokenService.ACCOUNT_ID)
         assertThat(verified.roles).containsExactly("ROLE_ADMIN")
     }

@@ -2,8 +2,7 @@ package io.soo.bueongi.core.auth.api.controller
 
 import io.soo.bueongi.core.auth.api.request.LoginRequest
 import io.soo.bueongi.core.auth.api.request.TokenRefreshRequest
-import io.soo.bueongi.core.auth.api.response.LoginResponse
-import io.soo.bueongi.core.auth.api.response.TokenRefreshResponse
+import io.soo.bueongi.core.auth.api.response.TokenResponse
 import io.soo.bueongi.core.auth.domain.service.AuthService
 import jakarta.validation.Valid
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication
@@ -21,14 +20,14 @@ class AuthController(
     @PostMapping("/admin/login")
     fun login(
         @Valid @RequestBody request: LoginRequest,
-    ): LoginResponse {
+    ): TokenResponse {
         return authService.login(request)
     }
 
     @PostMapping("/local/token/refresh")
     fun refresh(
         @Valid @RequestBody request: TokenRefreshRequest,
-    ): TokenRefreshResponse {
+    ): TokenResponse {
         return authService.refresh(request)
     }
 }

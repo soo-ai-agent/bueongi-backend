@@ -55,8 +55,7 @@ class AuthGateTest(
         val response = get("/api/admin/me", token(roles = listOf("ROLE_ADMIN")))
 
         assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
-        assertThat(response.body).contains("\"userId\":1")
-        assertThat(response.body).contains("ROLE_ADMIN")
+        assertThat(response.body).isEqualTo("{\"userId\":1}")
     }
 
     @Test

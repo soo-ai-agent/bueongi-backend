@@ -87,7 +87,7 @@ class TokenService(
 
     companion object {
         const val ACCOUNT_ID: Long = 1L
-        val ACCOUNT_ROLES: List<String> = listOf("ROLE_ADMIN")
+        private val ACCOUNT_ROLES: List<String> = listOf("ROLE_ADMIN")
         private const val TOKEN_KIND_CLAIM: String = "tokenKind"
     }
 }

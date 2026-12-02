@@ -126,7 +126,6 @@ java -jar core/core-app/build/libs/core-app-0.0.1-SNAPSHOT.jar
 | `BUEONGI_REDIS_URL`                   | `redis://localhost:6379`                                              | 위치 공유 Redis. 비밀번호가 있으면 `redis://:비밀번호@호스트:6379`               |
 | `BUEONGI_SHARE_BASE_URL`              | `http://localhost:8119`                                               | 공유 링크(`share_url`)의 앞부분. 운영은 보호자가 여는 공개 도메인                |
 | `BUEONGI_CORS_ORIGINS`                | `https://localhost:3619,http://localhost:3619`                        | `/api/**`, `/share/**`에 허용할 origin(쉼표 구분)                                |
-| `BUEONGI_ADMIN_EMAIL`                 | (빈 값)                                                               | 로그인 응답에 표시할 관리자 이메일                                               |
 | `BUEONGI_APP_MIN_SUPPORTED_VERSION`   | (빈 값)                                                               | 이 버전 미만의 앱은 강제 업데이트. 빈 값이면 판정 없음                           |
 | `BUEONGI_APP_LATEST_VERSION`          | (빈 값)                                                               | 이 버전 미만의 앱에 업데이트 권장. 빈 값이면 판정 없음                           |
 | `TMAP_APP_KEY`                        | (빈 값)                                                               | Tmap 경로와 장소 검색                                                            |

@@ -2,8 +2,7 @@ package io.soo.bueongi.core.auth.domain.service
 
 import io.soo.bueongi.core.auth.api.request.LoginRequest
 import io.soo.bueongi.core.auth.api.request.TokenRefreshRequest
-import io.soo.bueongi.core.auth.api.response.LoginResponse
-import io.soo.bueongi.core.auth.api.response.TokenRefreshResponse
+import io.soo.bueongi.core.auth.api.response.TokenResponse
 import io.soo.bueongi.core.auth.domain.config.AuthProperties
 import io.soo.bueongi.core.auth.domain.error.AuthenticationFailedException
 import io.soo.bueongi.core.auth.domain.model.TokenBundle
@@ -15,18 +14,18 @@ class AuthService(
 ) {
     private val passwordEncoder = BCryptPasswordEncoder()
 
-    fun login(request: LoginRequest): LoginResponse {
+    fun login(request: LoginRequest): TokenResponse {
         val loginIdMatches: Boolean = request.loginId == properties.loginId
         val passwordMatches: Boolean = passwordEncoder.matches(request.password, properties.passwordHash)
         if (!loginIdMatches || !passwordMatches) {
             throw AuthenticationFailedException()
         }
         val token: TokenBundle = tokenService.issue()
-        return LoginResponse.from(token, properties.email)
+        return TokenResponse.from(token)
     }
 
-    fun refresh(request: TokenRefreshRequest): TokenRefreshResponse {
+    fun refresh(request: TokenRefreshRequest): TokenResponse {
         val reissued: TokenBundle = tokenService.refresh(request.refreshToken)
-        return TokenRefreshResponse.from(reissued)
+        return TokenResponse.from(reissued)
     }
 }

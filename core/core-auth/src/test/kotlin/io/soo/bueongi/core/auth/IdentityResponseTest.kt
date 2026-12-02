@@ -18,7 +18,6 @@ class IdentityResponseTest {
         val response: IdentityResponse = IdentityResponse.from(authentication(7L))
 
         assertThat(response.userId).isEqualTo(7L)
-        assertThat(response.roles).containsExactly("ROLE_ADMIN")
     }
 
     @Test
