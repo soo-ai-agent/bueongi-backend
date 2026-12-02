@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 
 @RestController
-class SafetySpotStatusController(
+class StatusController(
     private val safetySpotStatusService: SafetySpotStatusService,
     private val regionStatusService: RegionSafetySpotStatusService,
 ) {

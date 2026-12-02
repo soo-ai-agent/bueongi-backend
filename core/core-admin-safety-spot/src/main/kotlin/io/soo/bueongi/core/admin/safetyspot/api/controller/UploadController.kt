@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.multipart.MultipartFile
 
 @RestController
-class SafetySpotUploadController(
+class UploadController(
     private val uploadService: SafetySpotUploadService,
 ) {
     @PostMapping("/api/admin/safety-spots/{type}/upload", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
