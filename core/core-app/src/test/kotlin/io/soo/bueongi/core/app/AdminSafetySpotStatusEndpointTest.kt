@@ -1,6 +1,6 @@
 package io.soo.bueongi.core.app
 
-import io.soo.bueongi.core.admin.safetyspot.api.controller.SafetySpotStatusController
+import io.soo.bueongi.core.admin.safetyspot.api.controller.StatusController
 import org.hamcrest.Matchers.containsString
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
@@ -11,7 +11,7 @@ import org.springframework.context.annotation.Import
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.get
 
-@WebMvcTest(SafetySpotStatusController::class)
+@WebMvcTest(StatusController::class)
 @AutoConfigureMockMvc(addFilters = false)
 @Import(AdminEndpointFixtures::class)
 @Tag("context")

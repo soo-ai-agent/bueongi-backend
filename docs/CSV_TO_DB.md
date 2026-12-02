@@ -54,7 +54,7 @@ uploadStore.saveOriginal(type, csvBytes)                                    // 5
 sequenceDiagram
     autonumber
     actor A as 관리자
-    participant C as SafetySpotUploadController
+    participant C as UploadController
     participant U as SafetySpotUploadService
     participant R as SafetySpotCsvReader
     participant T as CsvTable
@@ -211,7 +211,7 @@ sequenceDiagram
     autonumber
     participant U as SafetySpotUploadService
     participant O as SafetySpotUploadStore
-    participant C as SafetySpotUploadController
+    participant C as UploadController
 
     U->>O: saveOriginal(type, csvBytes)
     O->>O: File.writeBytesSafely: 임시 파일에 쓰고 바꿔 끼운다
@@ -523,7 +523,7 @@ flowchart TD
 
 | 번호 | 하는 일                     | 파일                                       | 메서드                                             |
 |-----:|-----------------------------|--------------------------------------------|----------------------------------------------------|
-|    1 | 요청 받기, 종류 확인        | `SafetySpotUploadController`               | `upload`                                           |
+|    1 | 요청 받기, 종류 확인        | `UploadController`                         | `upload`                                           |
 |    2 | 순서 조립                   | `SafetySpotUploadService`                  | `upload`                                           |
 |    3 | 압축 풀기, 글자로 바꾸기    | `CsvText.kt`                               | `unzipIfNeeded`, `toCsvText`                       |
 |    4 | 종류의 형식 고르기          | `SafetySpotCsvFormat`                      | `forType`                                          |
@@ -555,7 +555,7 @@ flowchart TD
 
 | 파일                               | 경로                                                                               |
 |------------------------------------|------------------------------------------------------------------------------------|
-| `SafetySpotUploadController`       | `core/core-admin-safety-spot/.../api/controller/SafetySpotUploadController.kt`     |
+| `UploadController`                 | `core/core-admin-safety-spot/.../api/controller/UploadController.kt`               |
 | `SafetySpotUploadService`          | `core/core-admin-safety-spot/.../domain/upload/service/SafetySpotUploadService.kt` |
 | `SafetySpotCsvReader`              | `core/core-admin-safety-spot/.../domain/csv/reader/SafetySpotCsvReader.kt`         |
 | `RegionCodeFiller`                 | `core/core-admin-safety-spot/.../domain/upload/implement/RegionCodeFiller.kt`      |

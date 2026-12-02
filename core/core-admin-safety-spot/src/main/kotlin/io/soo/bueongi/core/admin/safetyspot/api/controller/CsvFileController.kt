@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 
 @RestController
-class SafetySpotCsvFileController(
+class CsvFileController(
     private val csvFileService: SafetySpotCsvFileService,
 ) {
     @GetMapping("/api/admin/safety-spot-csv-files")

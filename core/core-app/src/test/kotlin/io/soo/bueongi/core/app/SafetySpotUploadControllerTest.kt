@@ -1,6 +1,6 @@
 package io.soo.bueongi.core.app
 
-import io.soo.bueongi.core.admin.safetyspot.api.controller.SafetySpotUploadController
+import io.soo.bueongi.core.admin.safetyspot.api.controller.UploadController
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -11,7 +11,7 @@ import org.springframework.mock.web.MockMultipartFile
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.multipart
 
-@WebMvcTest(SafetySpotUploadController::class)
+@WebMvcTest(UploadController::class)
 @AutoConfigureMockMvc(addFilters = false)
 @Import(SafetySpotUploadControllerTestConfig::class)
 @Tag("context")
