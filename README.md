@@ -164,6 +164,7 @@ export BUEONGI_ADMIN_PASSWORD_HASH="$(htpasswd -bnBC 12 admin '원하는 비밀�
 - 개인키는 PKCS#8 이어야 합니다. OpenSSL 3 의 `openssl pkey -outform DER` 는 PKCS#1 을 내보내 기동이 실패합니다.
 - `jwt-private.pem`, `.env.local`과 위 출력값은 커밋하지 않습니다.
 - 키를 바꿀 때는 공개키와 개인키를 같은 쌍으로 함께 바꿉니다. 이전에 발급한 토큰은 바로 무효가 됩니다.
+- 두 키가 같은 쌍이 아니거나 하나만 넣으면 서버가 뜨지 않습니다.
 
 로그인을 확인하려면 `POST /api/v1/auth/admin/login`으로 토큰을 받은 뒤 access token으로 `/api/admin/me`가 200을 돌려주는지 봅니다. 리프레시 토큰으로는 관리자
 API를 부를 수 없습니다.
