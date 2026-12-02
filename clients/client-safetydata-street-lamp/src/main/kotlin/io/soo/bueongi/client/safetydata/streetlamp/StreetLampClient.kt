@@ -39,8 +39,7 @@ class StreetLampClient(
             return null
         }
         val rows: List<StreetLampRow> = response.body
-        val points: ArrayList<StreetLampPoint> = ArrayList()
-        addPoints(rows, points)
+        val points: List<StreetLampPoint> = toPoints(rows)
         return FetchedPage.of(points, pageNo, rows.size, PAGE_SIZE, response.totalCount)
     }
 
@@ -75,13 +74,14 @@ class StreetLampClient(
         return false
     }
 
-    private fun addPoints(rows: List<StreetLampRow>, into: MutableList<StreetLampPoint>) {
+    private fun toPoints(rows: List<StreetLampRow>): List<StreetLampPoint> {
+        val points: ArrayList<StreetLampPoint> = ArrayList()
         for (row in rows) {
             val point: Wgs84Point? = resolveKoreanWgs84OrNull(row.x, row.y)
             if (point == null) {
                 continue
             }
-            into.add(
+            points.add(
                 StreetLampPoint(
                     lat = point.lat,
                     lng = point.lng,
@@ -90,6 +90,7 @@ class StreetLampClient(
                 ),
             )
         }
+        return points
     }
 
     private fun failureLine(cause: String, pageNo: Int): String {

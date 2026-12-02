@@ -39,8 +39,7 @@ class SafemapPoliceClient(
             return null
         }
         val rows: List<SafemapPoliceRow> = response.body.items.item
-        val points: ArrayList<SafemapPolicePoint> = ArrayList()
-        addPoints(rows, points)
+        val points: List<SafemapPolicePoint> = toPoints(rows)
         return FetchedPage.of(points, pageNo, rows.size, PAGE_SIZE, response.body.totalCount)
     }
 
@@ -76,13 +75,14 @@ class SafemapPoliceClient(
     }
 
     // 좌표를 0 으로 채워 보내는 행은 지도에 찍을 수 없어 버린다(실측).
-    private fun addPoints(rows: List<SafemapPoliceRow>, into: MutableList<SafemapPolicePoint>) {
+    private fun toPoints(rows: List<SafemapPoliceRow>): List<SafemapPolicePoint> {
+        val points: ArrayList<SafemapPolicePoint> = ArrayList()
         for (row in rows) {
             val point: Wgs84Point? = resolveKoreanWgs84OrNull(row.x, row.y)
             if (point == null) {
                 continue
             }
-            into.add(
+            points.add(
                 SafemapPolicePoint(
                     lat = point.lat,
                     lng = point.lng,
@@ -93,6 +93,7 @@ class SafemapPoliceClient(
                 ),
             )
         }
+        return points
     }
 
     private fun failureLine(cause: String, pageNo: Int): String {
