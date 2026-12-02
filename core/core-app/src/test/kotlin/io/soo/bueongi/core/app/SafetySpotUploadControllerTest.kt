@@ -30,7 +30,7 @@ class SafetySpotUploadControllerTest(
             37.52,127.02,교통과,서울 3,교통단속,1
             """.trimIndent()
 
-        mockMvc.multipart("/api/admin/safety-spots/cctv/upload") { file(csvFile(csv)) }
+        mockMvc.multipart("/api/admin/safety-spot-types/cctv/uploads") { file(csvFile(csv)) }
             .andExpect {
                 status { isOk() }
                 jsonPath("$.type") { value("cctv") }
@@ -43,7 +43,7 @@ class SafetySpotUploadControllerTest(
 
     @Test
     fun `알 수 없는 종류는 400 UNKNOWN_SAFETY_SPOT_TYPE`() {
-        mockMvc.multipart("/api/admin/safety-spots/nope/upload") { file(csvFile("위도,경도\n37.5,127.0")) }
+        mockMvc.multipart("/api/admin/safety-spot-types/nope/uploads") { file(csvFile("위도,경도\n37.5,127.0")) }
             .andExpect {
                 status { isBadRequest() }
                 jsonPath("$.code") { value("UNKNOWN_SAFETY_SPOT_TYPE") }
@@ -60,7 +60,7 @@ class SafetySpotUploadControllerTest(
             종로파출소,서울 종로구 대로 8,02-100
             """.trimIndent()
 
-        mockMvc.multipart("/api/admin/safety-spots/police/upload") { file(csvFile(csv)) }
+        mockMvc.multipart("/api/admin/safety-spot-types/police/uploads") { file(csvFile(csv)) }
             .andExpect {
                 status { isBadRequest() }
                 jsonPath("$.code") { value("VALIDATION_FAILED") }
@@ -70,7 +70,7 @@ class SafetySpotUploadControllerTest(
 
     @Test
     fun `file 파트가 없으면 400 VALIDATION_FAILED`() {
-        mockMvc.multipart("/api/admin/safety-spots/cctv/upload") { }
+        mockMvc.multipart("/api/admin/safety-spot-types/cctv/uploads") { }
             .andExpect {
                 status { isBadRequest() }
                 jsonPath("$.code") { value("VALIDATION_FAILED") }

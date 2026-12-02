@@ -15,17 +15,17 @@ class SafetySpotStatusController(
     private val safetySpotStatusService: SafetySpotStatusService,
     private val regionStatusService: RegionSafetySpotStatusService,
 ) {
-    @GetMapping("/api/admin/safety-spot-status")
+    @GetMapping("/api/admin/safety-spot-types")
     fun find(): SafetySpotStatusResponse {
         return safetySpotStatusService.find()
     }
 
-    @GetMapping("/api/admin/safety-spot-status/regions")
+    @GetMapping("/api/admin/safety-spot-regions")
     fun findRegions(): List<RegionSafetySpotResponse> {
         return regionStatusService.list()
     }
 
-    @GetMapping("/api/admin/safety-spot-status/regions/{code}/spots")
+    @GetMapping("/api/admin/safety-spot-regions/{code}")
     fun findRegionSpots(
         @PathVariable code: String,
         @RequestParam(required = false, defaultValue = "2000") limit: Int,

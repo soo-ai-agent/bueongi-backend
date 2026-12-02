@@ -5,21 +5,19 @@ import io.soo.bueongi.core.admin.safetyspot.api.response.SafetySpotCsvPageRespon
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.service.SafetySpotCsvFileService
 import io.soo.bueongi.storage.db.core.safetyspot.file.model.SafetySpotCsvOrigin
 import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 
 @RestController
-@RequestMapping("/api/admin/safety-spot-csv-files")
 class SafetySpotCsvFileController(
     private val csvFileService: SafetySpotCsvFileService,
 ) {
-    @GetMapping
+    @GetMapping("/api/admin/safety-spot-csv-files")
     fun list(): List<SafetySpotCsvFileResponse> {
         return csvFileService.list()
     }
 
-    @GetMapping("/rows")
+    @GetMapping("/api/admin/safety-spot-csv-rows")
     fun readPage(
         @RequestParam origin: SafetySpotCsvOrigin,
         @RequestParam name: String,

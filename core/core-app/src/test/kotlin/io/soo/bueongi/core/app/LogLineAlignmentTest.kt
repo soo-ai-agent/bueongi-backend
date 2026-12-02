@@ -33,7 +33,7 @@ class LogLineAlignmentTest {
     @Test
     fun `수신 줄은 경로 길이가 달라도 다음 칸이 같은 열에서 시작한다`() {
         val short: Int = columnAfterTarget(inbound("/wp-login.php"))
-        val long: Int = columnAfterTarget(inbound("/api/admin/safety-spot-status/regions"))
+        val long: Int = columnAfterTarget(inbound("/api/admin/safety-spot-regions"))
 
         assertThat(short).isEqualTo(long)
     }

@@ -20,7 +20,7 @@ class AdminSafetySpotStatusEndpointTest(
 ) {
     @Test
     fun `safetySpot-status 는 종류별 적재건수와 출처별 수와 갱신 이력을 반환한다`() {
-        mockMvc.get("/api/admin/safety-spot-status")
+        mockMvc.get("/api/admin/safety-spot-types")
             .andExpect {
                 status { isOk() }
                 // 지점 종류 수 — 안심시설 7종 + 우범지역 1종.
@@ -36,7 +36,7 @@ class AdminSafetySpotStatusEndpointTest(
 
     @Test
     fun `regions 는 자치단체별 종류 건수와 이름을 반환한다`() {
-        mockMvc.get("/api/admin/safety-spot-status/regions")
+        mockMvc.get("/api/admin/safety-spot-regions")
             .andExpect {
                 status { isOk() }
                 jsonPath("$[0].code") { value("3130000") }
@@ -51,7 +51,7 @@ class AdminSafetySpotStatusEndpointTest(
 
     @Test
     fun `regions spots 는 그 지역 지점을 와이어 종류값으로 내고 전체 건수를 함께 말한다`() {
-        mockMvc.get("/api/admin/safety-spot-status/regions/3130000/spots")
+        mockMvc.get("/api/admin/safety-spot-regions/3130000")
             .andExpect {
                 status { isOk() }
                 jsonPath("$.code") { value("3130000") }
@@ -68,7 +68,7 @@ class AdminSafetySpotStatusEndpointTest(
 
     @Test
     fun `regions spots 는 잘린 사실을 returned 로 밝힌다`() {
-        mockMvc.get("/api/admin/safety-spot-status/regions/3130000/spots?limit=1")
+        mockMvc.get("/api/admin/safety-spot-regions/3130000?limit=1")
             .andExpect {
                 status { isOk() }
                 jsonPath("$.total") { value(2) }
@@ -79,7 +79,7 @@ class AdminSafetySpotStatusEndpointTest(
 
     @Test
     fun `regions spots 는 표시 개수가 0 이하면 400 으로 거부한다`() {
-        mockMvc.get("/api/admin/safety-spot-status/regions/3130000/spots?limit=0")
+        mockMvc.get("/api/admin/safety-spot-regions/3130000?limit=0")
             .andExpect {
                 status { isBadRequest() }
                 jsonPath("$.code") { value("INVALID_SPOT_LIMIT") }
@@ -89,7 +89,7 @@ class AdminSafetySpotStatusEndpointTest(
 
     @Test
     fun `regions spots 는 없는 자치단체도 빈 목록으로 답한다`() {
-        mockMvc.get("/api/admin/safety-spot-status/regions/9999999/spots")
+        mockMvc.get("/api/admin/safety-spot-regions/9999999")
             .andExpect {
                 status { isOk() }
                 jsonPath("$.total") { value(0) }
