@@ -14,6 +14,7 @@ import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken
 import org.springframework.security.core.authority.SimpleGrantedAuthority
+import org.springframework.security.core.context.SecurityContext
 import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.web.filter.OncePerRequestFilter
 
@@ -25,14 +26,14 @@ class JwtAuthenticationFilter(
 
     override fun doFilterInternal(request: HttpServletRequest, response: HttpServletResponse, filterChain: FilterChain) {
         val header: String? = request.getHeader("Authorization")
-        if (header.isNullOrBlank() || !header.startsWith("Bearer ")) {
+        if (header == null || !header.startsWith(BEARER_PREFIX, ignoreCase = true)) {
             writeAuthProblem(request, response, objectMapper, MissingTokenException())
             return
         }
 
         val verified: VerifiedToken =
             try {
-                verifier.verify(header.removePrefix("Bearer ").trim())
+                verifier.verify(header.substring(BEARER_PREFIX.length).trim())
             } catch (e: ExpiredTokenException) {
                 rejectToken(request, response, e)
                 return
@@ -42,13 +43,11 @@ class JwtAuthenticationFilter(
             }
 
         val authorities: List<SimpleGrantedAuthority> = verified.roles.map { SimpleGrantedAuthority(it) }
-        val authentication = UsernamePasswordAuthenticationToken(verified.userId, null, authorities)
-        SecurityContextHolder.getContext().authentication = authentication
-        try {
-            filterChain.doFilter(request, response)
-        } finally {
-            SecurityContextHolder.clearContext()
-        }
+        val context: SecurityContext = SecurityContextHolder.createEmptyContext()
+        context.authentication = UsernamePasswordAuthenticationToken(verified.userId, null, authorities)
+        SecurityContextHolder.setContext(context)
+
+        filterChain.doFilter(request, response)
     }
 
     // 응답에는 공개용 문구만 나가므로, 왜 거부했는지는 로그에 남긴다. 토큰 값은 남기지 않는다.
@@ -60,5 +59,10 @@ class JwtAuthenticationFilter(
         }
         log.info("토큰 거부: path={}, reason={}, cause={}", request.requestURI, exception.message, causeName)
         writeAuthProblem(request, response, objectMapper, exception)
+    }
+
+    private companion object {
+        // 인증 방식 이름은 대소문자를 가리지 않는다(RFC 6750).
+        const val BEARER_PREFIX: String = "Bearer "
     }
 }
