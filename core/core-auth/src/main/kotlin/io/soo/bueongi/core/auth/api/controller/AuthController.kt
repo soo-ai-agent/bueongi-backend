@@ -18,14 +18,14 @@ import org.springframework.web.bind.annotation.RestController
 class AuthController(
     private val authService: AuthService,
 ) {
-    @PostMapping("/api/auth/tokens")
+    @PostMapping("/api/v1/auth/admin/login")
     fun login(
         @Valid @RequestBody request: LoginRequest,
     ): TokenResponse {
         return authService.login(request)
     }
 
-    @PostMapping("/api/auth/token-refreshes")
+    @PostMapping("/api/v1/auth/local/token/refresh")
     fun refresh(
         @Valid @RequestBody request: TokenRefreshRequest,
     ): TokenResponse {

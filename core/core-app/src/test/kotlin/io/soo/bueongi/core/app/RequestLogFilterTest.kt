@@ -52,7 +52,7 @@ class RequestLogFilterTest {
         val filter = RequestLogFilter()
 
         filter.doFilter(
-            MockHttpServletRequest("POST", "/api/auth/token-refreshes"),
+            MockHttpServletRequest("POST", "/api/v1/auth/local/token/refresh"),
             MockHttpServletResponse(),
             chainSetting(200),
         )

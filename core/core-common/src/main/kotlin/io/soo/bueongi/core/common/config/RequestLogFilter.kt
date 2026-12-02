@@ -69,7 +69,7 @@ class RequestLogFilter : OncePerRequestFilter() {
 
     private companion object {
         const val CLIENT_ID_HEADER: String = "X-Client-Id"
-        val ADMIN_PREFIXES: List<String> = listOf("/api/admin", "/api/auth")
+        val ADMIN_PREFIXES: List<String> = listOf("/api/admin", "/api/v1/auth")
         val EXCLUDED_PREFIXES: List<String> = listOf("/healthz")
     }
 }
