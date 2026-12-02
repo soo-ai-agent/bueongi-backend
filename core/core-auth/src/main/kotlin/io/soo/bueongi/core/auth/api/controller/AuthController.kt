@@ -6,7 +6,6 @@ import io.soo.bueongi.core.auth.api.response.IdentityResponse
 import io.soo.bueongi.core.auth.api.response.TokenResponse
 import io.soo.bueongi.core.auth.domain.service.AuthService
 import jakarta.validation.Valid
-import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication
 import org.springframework.security.core.Authentication
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PostMapping
@@ -14,7 +13,6 @@ import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RestController
 
 @RestController
-@ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
 class AuthController(
     private val authService: AuthService,
 ) {
