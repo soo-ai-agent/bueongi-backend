@@ -44,8 +44,7 @@ class ChildSafeHouseClient(
             return null
         }
         val rows: List<Safe182Row> = response.list
-        val points: ArrayList<ChildSafeHousePoint> = ArrayList()
-        addPoints(rows, points)
+        val points: List<ChildSafeHousePoint> = toPoints(rows)
         return FetchedPage.of(points, pageIndex, rows.size, PAGE_SIZE, response.totalCount)
     }
 
@@ -109,7 +108,8 @@ class ChildSafeHouseClient(
         return false
     }
 
-    private fun addPoints(rows: List<Safe182Row>, into: MutableList<ChildSafeHousePoint>) {
+    private fun toPoints(rows: List<Safe182Row>): List<ChildSafeHousePoint> {
+        val points: ArrayList<ChildSafeHousePoint> = ArrayList()
         for (row in rows) {
             val lat: Double? = row.lcinfoLa
             if (lat == null) {
@@ -122,7 +122,7 @@ class ChildSafeHouseClient(
             if (!lat.isFinite() || !lng.isFinite()) {
                 continue
             }
-            into.add(
+            points.add(
                 ChildSafeHousePoint(
                     lat = lat,
                     lng = lng,
@@ -132,6 +132,7 @@ class ChildSafeHouseClient(
                 ),
             )
         }
+        return points
     }
 
     private fun failureLine(cause: String, pageIndex: Int, action: String = STOPPED_ACTION): String {
