@@ -412,6 +412,8 @@ Tmap 키가 없거나 후보 호출이 전부 실패하면 503 `ROUTE_SEARCH_UNA
 - `GET /api/admin/me`: `{ "userId": 1, "roles": ["ROLE_ADMIN"] }` 형태로 토큰의 관리자 정보를 돌려준다.
 - `/api/admin/**`는 `Authorization: Bearer <access token>`이 필요하다. 없거나 유효하지 않으면 401 `UNAUTHORIZED`, 관리자 권한이 없으면 403
   `FORBIDDEN`. refresh token으로는 관리자 API를 부를 수 없다.
+- access token 은 서명, 발급자, 만료, 토큰 종류와 함께 주인(`sub`)이 이 서버의 계정(1)인지도 확인한다. 같은 키로 서명했더라도 다른
+  주인의 토큰은 401 이다.
 
 ## `POST /api/admin/safety-spots/{type}/fill`: 시설 외부 API 받기
 

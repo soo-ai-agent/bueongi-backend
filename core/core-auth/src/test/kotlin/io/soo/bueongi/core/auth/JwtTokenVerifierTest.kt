@@ -27,7 +27,7 @@ class JwtTokenVerifierTest {
 
     private fun token(
         signingKey: PrivateKey = keyPair.private,
-        subject: String = "42",
+        subject: String = "1",
         roles: List<String>? = listOf("ROLE_ADMIN"),
         expiresAt: Date = Date(System.currentTimeMillis() + 60_000),
     ): String {
@@ -48,7 +48,7 @@ class JwtTokenVerifierTest {
     fun `유효한 ROLE_ADMIN 토큰을 검증해 userId 와 roles 를 추출한다`() {
         val verified: VerifiedToken = verifierFor(keyPair.public as RSAPublicKey).verify(token())
 
-        assertThat(verified.userId).isEqualTo(42L)
+        assertThat(verified.userId).isEqualTo(1L)
         assertThat(verified.roles).containsExactly("ROLE_ADMIN")
     }
 
@@ -57,6 +57,14 @@ class JwtTokenVerifierTest {
         val verified: VerifiedToken = verifierFor(keyPair.public as RSAPublicKey).verify(token(roles = null))
 
         assertThat(verified.roles).isEmpty()
+    }
+
+    @Test
+    fun `이 서버 계정이 아닌 주인(sub)의 토큰은 InvalidTokenException 이다`() {
+        val otherAccount: String = token(subject = "42")
+
+        assertThatThrownBy { verifierFor(keyPair.public as RSAPublicKey).verify(otherAccount) }
+            .isInstanceOf(InvalidTokenException::class.java)
     }
 
     @Test

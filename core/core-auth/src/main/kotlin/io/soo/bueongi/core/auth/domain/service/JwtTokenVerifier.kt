@@ -46,6 +46,10 @@ class JwtTokenVerifier(
         val userId: Long =
             claims.subject?.toLongOrNull()
                 ?: throw InvalidTokenException("missing or non-numeric sub claim")
+        // 이 서버가 발급하는 토큰의 주인은 계정 하나뿐이다. 같은 키로 서명됐더라도 다른 주인의 토큰은 받지 않는다(재발급 검증과 같은 기준).
+        if (userId != TokenService.ACCOUNT_ID) {
+            throw InvalidTokenException("token not issued to this account")
+        }
 
         val roles: List<String> =
             (claims["roles"] as? List<*>)

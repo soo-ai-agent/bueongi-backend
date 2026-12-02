@@ -52,11 +52,19 @@ class AuthGateTest(
 
     @Test
     fun `ROLE_ADMIN 토큰으로 admin 접근하면 200 과 principal`() {
-        val response = get("/api/admin/me", token(subject = "7", roles = listOf("ROLE_ADMIN")))
+        val response = get("/api/admin/me", token(roles = listOf("ROLE_ADMIN")))
 
         assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
-        assertThat(response.body).contains("\"userId\":7")
+        assertThat(response.body).contains("\"userId\":1")
         assertThat(response.body).contains("ROLE_ADMIN")
+    }
+
+    @Test
+    fun `다른 계정(sub)의 ROLE_ADMIN 토큰으로 admin 접근하면 401`() {
+        val response = get("/api/admin/me", token(subject = "7", roles = listOf("ROLE_ADMIN")))
+
+        assertThat(response.statusCode).isEqualTo(HttpStatus.UNAUTHORIZED)
+        assertThat(response.body).contains("\"code\":\"UNAUTHORIZED\"")
     }
 
     @Test
