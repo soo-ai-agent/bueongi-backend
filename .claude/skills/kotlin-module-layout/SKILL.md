@@ -74,14 +74,14 @@ domain/
 ```
 
 주제끼리(`upload`·`csvfile`·`status`)는 서로 참조하지 않고, 도구(`csv`)는 주제를 모른다. `parser` 는 시설을 모른다.
-이 방향과 "`service/` 에는 `@Service` 만"은 `AdminSafetySpotPackageRuleTest` 가 검사한다.
+이 방향과 "`service/` 에는 `@Service` 만", "응답 DTO 는 `service/` 만 안다"는 `AdminSafetySpotPackageRuleTest` 가 검사한다.
 
-`api/` 패키지 → `domain/` 패키지 한 방향이다. `domain/` 이 `api/` 의 DTO 를 알면 위반이다.
-응답 DTO 로의 변환은 **Controller 가** 하고, 변환 함수는 그 DTO 의 `companion` 이 갖는다.
+컨트롤러는 `domain/service` 만 부른다. **응답 DTO 는 도메인 서비스가 만든다**(README 1조) — `service/` 는 `api/response` 를
+import 하고 `XxxResponse.from(...)` 으로 만들어 돌려준다(예: `PlaceSearchService` 가 `PlaceResponse` 를 돌려줌).
+변환 함수는 그 DTO 의 `companion` 이 갖는다.
 
-> 저장소 README 1조는 아직 "응답 DTO 는 서비스가 `XxxResponse.from(...)` 으로 만든다"고 적혀 있고, 기존 코드 일부
-> (예: `PlaceSearchService` 가 `PlaceResponse` 를 돌려줌)가 그 모양이다.
-> **새 코드는 이 스킬(Controller 변환)을 따르고**, README 1조는 이 방향으로 고칠 예정이다. 기존 코드는 그 파일을 고칠 일이 생길 때 옮긴다.
+`api/` 를 아는 것은 `service/` 뿐이다. 구현 레이어, 도메인 모델, 그 밖의 도구 폴더가 `api/` 의 DTO 를 알면 위반이다
+(`core-admin-safety-spot` 은 `AdminSafetySpotPackageRuleTest` 가 검사한다).
 
 ### storage 모듈 안은 도메인 → 매체 → 역할 순이다
 
@@ -256,7 +256,8 @@ Controller  →  Domain Service  →  Implement  →  Repository / Client
   `ApiException` 을 던질 수 없고, 불변식 위반은 표준 예외(`check`·`require`)로 던진다.
   도메인 판정(404·409)은 core 가 그것을 받아 자기 예외로 바꾼다.
 
-- 컨트롤러의 요청/응답 DTO 는 도메인 아래로 내려가지 않는다.
+- 요청 DTO 는 도메인으로 내려가지 않는다 — 컨트롤러가 `toXxx()` 로 도메인 입력으로 바꿔 넘긴다.
+  응답 DTO 는 도메인 서비스까지만 안다. 구현 레이어·도메인 모델·storage 로는 내려가지 않는다.
 
 - 도메인 모델은 JPA·Spring Web 애너테이션을 갖지 않는다. 프레임워크 의존은 엔티티·컨트롤러·어댑터에만 둔다.
 

@@ -79,11 +79,10 @@ data class TodoResponse(
 ```
 
 - 변환은 `companion object` 의 `from(result)` 로 통일한다. **응답 DTO 는 `from` 으로만 만든다** — 한 칸짜리 감싸기(`AlertsResponse(alerts = alerts)`)도 생성자를 밖에서 부르지 않고 `from(alerts)` 를 둔다. 응답의 모양을 아는 곳이 DTO 파일 하나로 모인다.
-  **`from` 은 컨트롤러가 부른다**(kotlin-controller). 저장소 README 1조는 아직 "서비스가 만든다"고 적혀 있어 이 방향으로 고칠 예정이고,
-  새 코드는 컨트롤러 변환을 따른다. 기존의 서비스 변환 코드는 그 파일을 고칠 일이 생길 때 옮긴다.
+  **`from` 은 도메인 서비스가 부른다**(README 1조, kotlin-domain-service). 컨트롤러는 서비스가 돌려준 응답 DTO 를 그대로 내보낸다.
 
 - **목록 변환도 DTO 가 갖는다.** 같은 companion 에 `from(results: List<…>)` 를 두고 안은 `for` 로 모은다.
-  컨트롤러는 `TodoResponse.from(results)` 한 줄만 쓴다 — 컨트롤러에 `map` 도 `for` 도 두지 않는다.
+  서비스는 `TodoResponse.from(results)` 한 줄만 쓴다 — 서비스에도 컨트롤러에도 변환용 `map`·`for` 를 두지 않는다.
 
   ```kotlin
   fun from(results: List<TodoResult>): List<TodoResponse> {
@@ -132,7 +131,7 @@ data class TodoResponse(
 | `@field:` 없는 검증 애너테이션                 | 검증이 동작하지 않음                  | Critical  |
 | DTO 이름이 `Request`·`Response` 로 끝나지 않음 | 경계가 이름으로 안 보임               | Important |
 | 이름에 `Dto` 접미사                            | 접미사·패키지가 이미 말하는 것의 중복 | Important |
-| 변환 로직이 컨트롤러에 흩어짐                  | 중복·불일치                           | Important |
+| 변환 로직이 컨트롤러·서비스에 흩어짐           | 중복·불일치                           | Important |
 | 검증 메시지 없음                               | 클라이언트가 원인 모름                | Important |
 | 습관적 nullable 필드                           | 계약 불명확                           | Important |
 

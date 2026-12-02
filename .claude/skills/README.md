@@ -15,12 +15,12 @@ Kotlin 1.9.25 + Spring Boot 3.4.0 + Java 21, Gradle 멀티모듈 백엔드의 �
 | 항목        | 이 저장소                                                                                                             |
 |-------------|-----------------------------------------------------------------------------------------------------------------------|
 | 부팅 모듈   | `core/core-app` 하나뿐 (`bootRun`, `bootJar`, `@WebMvcTest`, `@SpringBootTest` 는 여기서만)                           |
-| 도메인 모듈 | `core/core-<도메인>`: `route`, `share`, `place`, `safety-spot`, `auth`, `admin-safety-spot`                     |
+| 도메인 모듈 | `core/core-<도메인>`: `route`, `share`, `place`, `safety-spot`, `auth`, `admin-safety-spot`                           |
 | 공용        | `core/core-common`(`ApiException`, `ApiControllerAdvice`), `core/core-enum`(여러 모듈이 쓰는 enum)                    |
-| 저장        | `storage/db-core`(PostGIS, 패키지 `io.soo.bueongi.storage.db.core`), `storage/redis-core`(Redis)               |
+| 저장        | `storage/db-core`(PostGIS, 패키지 `io.soo.bueongi.storage.db.core`), `storage/redis-core`(Redis)                      |
 | 외부 연동   | `clients/client-*` (core-common 을 의존하지 않는다)                                                                   |
 | 지원        | `support/logging`, `support/util`                                                                                     |
-| DB          | **PostgreSQL 16 + PostGIS**, 스키마는 Flyway(`storage/db-core/src/main/resources/db/migration/`)                    |
+| DB          | **PostgreSQL 16 + PostGIS**, 스키마는 Flyway(`storage/db-core/src/main/resources/db/migration/`)                      |
 | 에러 응답   | Spring `ProblemDetail` + `code` 속성. 응답 래퍼(`{result, data, error}`)는 없다                                       |
 | 테스트      | JUnit5 + AssertJ + **mockito-kotlin 5.2.1**. 컨텍스트, DB 테스트는 `@Tag("context")`, `unitTest` 태스크가 그것을 뺀다 |
 | 프로파일    | 기본(default) + `local`(`application-local.yml`). 비밀값은 환경변수, `.env.local`                                     |
@@ -43,11 +43,11 @@ Kotlin 1.9.25 + Spring Boot 3.4.0 + Java 21, Gradle 멀티모듈 백엔드의 �
 |----:|---------------------------------------------------------|--------------------------------------------------------------------------------------------------------|
 |   1 | [kotlin-entity](kotlin-entity/SKILL.md)                 | 테이블, 상태 변경: `@Entity`, `protected set` + 행위 메서드, 애그리게이트 (JPA 를 쓰는 storage 모듈만) |
 |   2 | [kotlin-migration](kotlin-migration/SKILL.md)           | **테이블을 바꾸면 반드시 함께**: PostgreSQL/PostGIS Flyway 파일 이름, 자리, 무중단 배포 순서           |
-|   3 | [kotlin-repository](kotlin-repository/SKILL.md)         | 쿼리 추가, 공간 쿼리, 대량 적재: Store 인터페이스, 페이징, N+1, 시퀀스 키 배치                        |
+|   3 | [kotlin-repository](kotlin-repository/SKILL.md)         | 쿼리 추가, 공간 쿼리, 대량 적재: Store 인터페이스, 페이징, N+1, 시퀀스 키 배치                         |
 |   4 | [kotlin-implement](kotlin-implement/SKILL.md)           | 조회, 저장 상세: `Finder`, `Appender` 재사용 단위, 저장 모델과 도메인 사이 변환                        |
 |   5 | [kotlin-domain-service](kotlin-domain-service/SKILL.md) | 업무 흐름: 유스케이스 조립, `@Transactional` 경계                                                      |
 |   6 | [kotlin-dto](kotlin-dto/SKILL.md)                       | 요청, 응답 형태: `Request`, `Response` 이름 규약, 검증 애너테이션                                      |
-|   7 | [kotlin-controller](kotlin-controller/SKILL.md)         | 엔드포인트: `@RestController`, 응답 DTO 변환, 인증 정보 추출                                           |
+|   7 | [kotlin-controller](kotlin-controller/SKILL.md)         | 엔드포인트: `@RestController`, 요청 변환, 인증 정보 추출                                               |
 
 ## 상황에 따라
 

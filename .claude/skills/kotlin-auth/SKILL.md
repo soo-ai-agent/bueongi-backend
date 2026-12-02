@@ -52,8 +52,7 @@ fun list(
     pageable: Pageable,
 ): List<TodoResponse> {
     // 식별자만 넘긴다
-    val results: List<TodoResult> = todoService.list(member.id, pageable)
-    return TodoResponse.from(results)
+    return todoService.list(member.id, pageable)
 }
 ```
 
