@@ -3,7 +3,7 @@ package io.soo.bueongi.core.admin.safetyspot.api.response
 import io.soo.bueongi.core.admin.safetyspot.domain.status.model.RegionSafetySpotCount
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.GeoPoint
 
-data class RegionSafetySpotResponse(
+data class RegionResponse(
     val code: String,
     val sido: String,
     val name: String,
@@ -14,7 +14,7 @@ data class RegionSafetySpotResponse(
     val center: RegionCenterResponse?,
 ) {
     companion object {
-        fun from(count: RegionSafetySpotCount): RegionSafetySpotResponse {
+        fun from(count: RegionSafetySpotCount): RegionResponse {
             val counts: LinkedHashMap<String, Int> = LinkedHashMap()
             for ((type, typeCount) in count.countsByType) {
                 counts[type.code] = typeCount
@@ -24,7 +24,7 @@ data class RegionSafetySpotResponse(
             if (center != null) {
                 centerResponse = RegionCenterResponse.from(center)
             }
-            return RegionSafetySpotResponse(
+            return RegionResponse(
                 code = count.code,
                 sido = count.sido,
                 name = count.name,
@@ -36,8 +36,8 @@ data class RegionSafetySpotResponse(
             )
         }
 
-        fun from(counts: List<RegionSafetySpotCount>): List<RegionSafetySpotResponse> {
-            val responses: ArrayList<RegionSafetySpotResponse> = ArrayList(counts.size)
+        fun from(counts: List<RegionSafetySpotCount>): List<RegionResponse> {
+            val responses: ArrayList<RegionResponse> = ArrayList(counts.size)
             for (count in counts) {
                 responses.add(from(count))
             }

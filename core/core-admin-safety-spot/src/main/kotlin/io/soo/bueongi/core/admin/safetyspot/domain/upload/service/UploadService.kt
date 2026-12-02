@@ -17,13 +17,13 @@ import org.springframework.stereotype.Service
 
 // 관리자가 올린 CSV 하나로 그 종류의 업로드 시설을 통째로 바꾼다.
 @Service
-class SafetySpotUploadService(
+class UploadService(
     private val reader: SafetySpotCsvReader,
     private val uploadStore: SafetySpotUploadStore,
     private val safetySpotWriter: SafetySpotWriter,
     private val regionCodeFinder: RegionCodeFinder,
 ) {
-    private val log: Logger = LoggerFactory.getLogger(SafetySpotUploadService::class.java)
+    private val log: Logger = LoggerFactory.getLogger(UploadService::class.java)
 
     // 원본은 DB 를 바꾼 뒤에 저장한다. DB 교체가 실패하면 원본도 올리기 전 그대로라, CSV 보기 화면이 DB 와 어긋나지 않는다.
     fun upload(type: SafetySpotType, bytes: ByteArray): SafetySpotUpload {

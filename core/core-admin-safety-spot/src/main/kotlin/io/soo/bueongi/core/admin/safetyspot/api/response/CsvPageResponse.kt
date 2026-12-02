@@ -3,9 +3,9 @@ package io.soo.bueongi.core.admin.safetyspot.api.response
 import io.soo.bueongi.core.admin.safetyspot.domain.csvfile.model.CsvPage
 import io.soo.bueongi.core.admin.safetyspot.domain.csvfile.model.CsvRow
 
-data class SafetySpotCsvPageResponse(
+data class CsvPageResponse(
     val header: List<String>,
-    val rows: List<SafetySpotCsvRowResponse>,
+    val rows: List<CsvRowResponse>,
     val totalRows: Int,
     val loadedRows: Int,
     val skippedRows: Int,
@@ -14,12 +14,12 @@ data class SafetySpotCsvPageResponse(
     val size: Int,
 ) {
     companion object {
-        fun from(page: CsvPage): SafetySpotCsvPageResponse {
-            val rows: ArrayList<SafetySpotCsvRowResponse> = ArrayList(page.rows.size)
+        fun from(page: CsvPage): CsvPageResponse {
+            val rows: ArrayList<CsvRowResponse> = ArrayList(page.rows.size)
             for (row: CsvRow in page.rows) {
-                rows.add(SafetySpotCsvRowResponse.from(row))
+                rows.add(CsvRowResponse.from(row))
             }
-            return SafetySpotCsvPageResponse(
+            return CsvPageResponse(
                 header = page.header,
                 rows = rows,
                 totalRows = page.totalRows,

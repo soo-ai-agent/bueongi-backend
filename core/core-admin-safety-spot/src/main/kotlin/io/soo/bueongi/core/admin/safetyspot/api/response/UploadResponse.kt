@@ -4,7 +4,7 @@ import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCoordSyst
 import io.soo.bueongi.core.admin.safetyspot.domain.upload.model.SafetySpotUpload
 import io.soo.bueongi.core.enums.SafetySpotType
 
-data class SafetySpotUploadResponse(
+data class UploadResponse(
     val type: SafetySpotType,
     val coordSystem: SafetySpotCoordSystem,
     val received: Int,
@@ -12,8 +12,8 @@ data class SafetySpotUploadResponse(
     val skipped: Int,
 ) {
     companion object {
-        fun from(upload: SafetySpotUpload): SafetySpotUploadResponse {
-            return SafetySpotUploadResponse(
+        fun from(upload: SafetySpotUpload): UploadResponse {
+            return UploadResponse(
                 type = upload.type,
                 coordSystem = upload.coordSystem,
                 received = upload.received,

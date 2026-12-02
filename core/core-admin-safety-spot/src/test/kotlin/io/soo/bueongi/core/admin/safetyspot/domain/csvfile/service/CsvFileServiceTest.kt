@@ -1,7 +1,7 @@
 package io.soo.bueongi.core.admin.safetyspot.domain.csvfile.service
 
+import io.soo.bueongi.core.admin.safetyspot.api.response.CsvPageResponse
 import io.soo.bueongi.core.admin.safetyspot.api.response.CsvRowStatus
-import io.soo.bueongi.core.admin.safetyspot.api.response.SafetySpotCsvPageResponse
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvSkipReason
 import io.soo.bueongi.core.admin.safetyspot.domain.csvfile.implement.CsvPageReader
 import io.soo.bueongi.core.admin.safetyspot.domain.error.InvalidCsvPageException
@@ -18,7 +18,7 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.zip.GZIPOutputStream
 
-class SafetySpotCsvFileServiceTest {
+class CsvFileServiceTest {
     @Test
     fun `서버 원본 gz CSV 도 업로드와 같은 판정으로 행을 보여 준다`(
         @TempDir tmp: File,
@@ -33,10 +33,10 @@ class SafetySpotCsvFileServiceTest {
         File(cctvDir, "CCTV정보.csv.gz").writeBytes(buffer.toByteArray())
         val uploadStore = SafetySpotUploadStore(File(tmp, "uploads").path)
         val fileStore = SafetySpotCsvFileStore(uploadStore, File(tmp, "source").path)
-        val service = SafetySpotCsvFileService(fileStore, CsvPageReader())
+        val service = CsvFileService(fileStore, CsvPageReader())
 
-        val page: SafetySpotCsvPageResponse =
-            SafetySpotCsvPageResponse.from(
+        val page: CsvPageResponse =
+            CsvPageResponse.from(
                 service.readPage(SafetySpotCsvOrigin.SOURCE, "CCTV정보.csv.gz", 0, 50, false, ""),
             )
 
@@ -54,8 +54,8 @@ class SafetySpotCsvFileServiceTest {
         val csv = "위도,경도,관리기관명,설치목적구분\n37.5,127.0,종로구청,생활방범\n37.5,127.0,교통과,교통단속\n"
         uploadStore.saveOriginal(SafetySpotType.CCTV, csv.toByteArray())
 
-        val page: SafetySpotCsvPageResponse =
-            SafetySpotCsvPageResponse.from(
+        val page: CsvPageResponse =
+            CsvPageResponse.from(
                 service(tmp, uploadStore).readPage(SafetySpotCsvOrigin.UPLOAD, "cctv.csv", 0, 50, false, ""),
             )
 
@@ -95,8 +95,8 @@ class SafetySpotCsvFileServiceTest {
     private fun service(
         tmp: File,
         uploadStore: SafetySpotUploadStore = SafetySpotUploadStore(File(tmp, "uploads").path),
-    ): SafetySpotCsvFileService {
+    ): CsvFileService {
         val fileStore = SafetySpotCsvFileStore(uploadStore, File(tmp, "none").path)
-        return SafetySpotCsvFileService(fileStore, CsvPageReader())
+        return CsvFileService(fileStore, CsvPageReader())
     }
 }

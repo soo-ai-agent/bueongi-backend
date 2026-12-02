@@ -4,7 +4,7 @@ import io.soo.bueongi.core.enums.SafetySpotType
 import io.soo.bueongi.storage.db.core.safetyspot.file.model.SafetySpotCsvFile
 import io.soo.bueongi.storage.db.core.safetyspot.file.model.SafetySpotCsvOrigin
 
-data class SafetySpotCsvFileResponse(
+data class CsvFileResponse(
     val origin: SafetySpotCsvOrigin,
     val type: SafetySpotType,
     val name: String,
@@ -14,8 +14,8 @@ data class SafetySpotCsvFileResponse(
     val replacedByUpload: Boolean,
 ) {
     companion object {
-        fun from(file: SafetySpotCsvFile): SafetySpotCsvFileResponse {
-            return SafetySpotCsvFileResponse(
+        fun from(file: SafetySpotCsvFile): CsvFileResponse {
+            return CsvFileResponse(
                 origin = file.origin,
                 type = file.type,
                 name = file.name,
@@ -26,8 +26,8 @@ data class SafetySpotCsvFileResponse(
             )
         }
 
-        fun from(files: List<SafetySpotCsvFile>): List<SafetySpotCsvFileResponse> {
-            val responses: ArrayList<SafetySpotCsvFileResponse> = ArrayList(files.size)
+        fun from(files: List<SafetySpotCsvFile>): List<CsvFileResponse> {
+            val responses: ArrayList<CsvFileResponse> = ArrayList(files.size)
             for (file in files) {
                 responses.add(from(file))
             }

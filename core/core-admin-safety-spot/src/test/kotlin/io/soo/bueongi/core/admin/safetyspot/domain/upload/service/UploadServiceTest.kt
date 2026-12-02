@@ -1,6 +1,5 @@
 package io.soo.bueongi.core.admin.safetyspot.domain.upload.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCoordSystem
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.reader.SafetySpotCsvReader
 import io.soo.bueongi.core.admin.safetyspot.domain.error.EmptySafetySpotUploadException
@@ -18,11 +17,9 @@ import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import java.nio.file.Path
 
-class SafetySpotUploadServiceTest {
-    private val mapper = ObjectMapper()
-
+class UploadServiceTest {
     private fun service(tmp: Path, safetySpotWriter: SafetySpotWriter) =
-        SafetySpotUploadService(
+        UploadService(
             reader = SafetySpotCsvReader(),
             uploadStore = SafetySpotUploadStore(tmp.toFile().absolutePath),
             safetySpotWriter = safetySpotWriter,

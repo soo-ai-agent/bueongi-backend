@@ -2,7 +2,7 @@ package io.soo.bueongi.core.admin.safetyspot.domain.status.service
 
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import io.soo.bueongi.core.admin.safetyspot.api.response.RegionCenterResponse
-import io.soo.bueongi.core.admin.safetyspot.api.response.RegionSafetySpotResponse
+import io.soo.bueongi.core.admin.safetyspot.api.response.RegionResponse
 import io.soo.bueongi.core.admin.safetyspot.domain.status.implement.RegionNameCatalog
 import io.soo.bueongi.core.enums.SafetySpotType
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
@@ -11,13 +11,13 @@ import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.within
 import org.junit.jupiter.api.Test
 
-class RegionSafetySpotStatusServiceTest {
-    private fun service(points: Map<SafetySpotType, List<SafetySpotPoint>>): RegionSafetySpotStatusService =
-        RegionSafetySpotStatusService(FakeSafetySpotSource(points), RegionNameCatalog(jacksonObjectMapper()))
+class RegionStatusServiceTest {
+    private fun service(points: Map<SafetySpotType, List<SafetySpotPoint>>): RegionStatusService =
+        RegionStatusService(FakeSafetySpotSource(points), RegionNameCatalog(jacksonObjectMapper()))
 
     @Test
     fun `자치단체별로 종류를 나눠 세고 많은 곳부터 보여 준다`() {
-        val summary: List<RegionSafetySpotResponse> =
+        val summary: List<RegionResponse> =
             service(
                 mapOf(
                     SafetySpotType.CCTV to
@@ -31,10 +31,10 @@ class RegionSafetySpotStatusServiceTest {
                             SafetySpotPoint(SafetySpotType.BELL, 37.52, 127.02, regionCode = MAPO),
                         ),
                 ),
-            ).list().let { RegionSafetySpotResponse.from(it) }
+            ).list().let { RegionResponse.from(it) }
 
         assertThat(summary.map { it.code }).containsExactly(MAPO, CHANGNYEONG)
-        val mapo: RegionSafetySpotResponse = summary.first()
+        val mapo: RegionResponse = summary.first()
         assertThat(mapo.total).isEqualTo(3)
         assertThat(mapo.counts[SafetySpotType.CCTV.code]).isEqualTo(2)
         assertThat(mapo.counts[SafetySpotType.BELL.code]).isEqualTo(1)
@@ -56,11 +56,11 @@ class RegionSafetySpotStatusServiceTest {
             )
 
         val summary =
-            RegionSafetySpotStatusService(source, RegionNameCatalog(jacksonObjectMapper())).list().let {
-                RegionSafetySpotResponse.from(it)
+            RegionStatusService(source, RegionNameCatalog(jacksonObjectMapper())).list().let {
+                RegionResponse.from(it)
             }
 
-        val mapo: RegionSafetySpotResponse = summary.single()
+        val mapo: RegionResponse = summary.single()
         assertThat(mapo.total).isEqualTo(3)
         assertThat(mapo.fileCount).isEqualTo(2)
         assertThat(mapo.apiCount).isEqualTo(1)
@@ -71,7 +71,7 @@ class RegionSafetySpotStatusServiceTest {
         val summary =
             service(
                 mapOf(SafetySpotType.CCTV to listOf(SafetySpotPoint(SafetySpotType.CCTV, 37.5, 127.0, regionCode = MAPO))),
-            ).list().let { RegionSafetySpotResponse.from(it) }
+            ).list().let { RegionResponse.from(it) }
 
         assertThat(summary.single().sido).isEqualTo("서울특별시")
         assertThat(summary.single().name).isEqualTo("마포구")
@@ -88,7 +88,7 @@ class RegionSafetySpotStatusServiceTest {
                             SafetySpotPoint(SafetySpotType.CCTV, 37.7, 128.8, regionCode = GANGNEUNG),
                         ),
                 ),
-            ).list().let { RegionSafetySpotResponse.from(it) }
+            ).list().let { RegionResponse.from(it) }
 
         assertThat(summary.map { it.sido }.toSet()).containsExactly("강원특별자치도")
         assertThat(summary.map { it.name }).containsExactlyInAnyOrder("화천군", "강릉시")
@@ -99,7 +99,7 @@ class RegionSafetySpotStatusServiceTest {
         val summary =
             service(
                 mapOf(SafetySpotType.CCTV to listOf(SafetySpotPoint(SafetySpotType.CCTV, 37.5, 127.0, regionCode = "9999999"))),
-            ).list().let { RegionSafetySpotResponse.from(it) }
+            ).list().let { RegionResponse.from(it) }
 
         assertThat(summary.single().name).isEqualTo("9999999")
         assertThat(summary.single().sido).isEmpty()
@@ -116,7 +116,7 @@ class RegionSafetySpotStatusServiceTest {
                             SafetySpotPoint(SafetySpotType.CCTV, 37.6, 127.1, regionCode = MAPO),
                         ),
                 ),
-            ).list().let { RegionSafetySpotResponse.from(it) }
+            ).list().let { RegionResponse.from(it) }
 
         assertThat(summary.sumOf { it.total }).isEqualTo(2)
         assertThat(summary.map { it.code }).contains("unknown")
@@ -133,7 +133,7 @@ class RegionSafetySpotStatusServiceTest {
                             SafetySpotPoint(SafetySpotType.CCTV, 34.8, 126.4, regionCode = MOKPO),
                         ),
                 ),
-            ).list().let { RegionSafetySpotResponse.from(it) }
+            ).list().let { RegionResponse.from(it) }
 
         val bySido: Map<String, String> = summary.associate { it.name to it.sido }
         assertThat(bySido["북구"]).isEqualTo("광주광역시")
@@ -151,7 +151,7 @@ class RegionSafetySpotStatusServiceTest {
                             SafetySpotPoint(SafetySpotType.CCTV, 34.9, 127.5, regionCode = SUNCHEON),
                         ),
                 ),
-            ).list().let { RegionSafetySpotResponse.from(it) }
+            ).list().let { RegionResponse.from(it) }
 
         assertThat(summary.single().sido).isEqualTo("전라남도")
     }
@@ -168,7 +168,7 @@ class RegionSafetySpotStatusServiceTest {
                             SafetySpotPoint(SafetySpotType.CCTV, 34.7, 127.7, regionCode = YEOSU),
                         ),
                 ),
-            ).list().let { RegionSafetySpotResponse.from(it) }
+            ).list().let { RegionResponse.from(it) }
 
         val bySido: Map<String, String> = summary.associate { it.name to it.sido }
         assertThat(bySido["금천구"]).isEqualTo("서울특별시")
@@ -189,7 +189,7 @@ class RegionSafetySpotStatusServiceTest {
                             SafetySpotPoint(SafetySpotType.CCTV, 37.8, 127.7, regionCode = "42110"),
                         ),
                 ),
-            ).list().let { RegionSafetySpotResponse.from(it) }
+            ).list().let { RegionResponse.from(it) }
 
         val bySido: Map<String, String> = summary.associate { it.name to it.sido }
         assertThat(bySido["11110"]).isEqualTo("서울특별시")
@@ -208,7 +208,7 @@ class RegionSafetySpotStatusServiceTest {
                             SafetySpotPoint(SafetySpotType.CCTV, 34.80, 126.40, regionCode = "12110"),
                         ),
                 ),
-            ).list().let { RegionSafetySpotResponse.from(it) }
+            ).list().let { RegionResponse.from(it) }
 
         val bySido: Map<String, String> = summary.associate { it.name to it.sido }
         assertThat(bySido["12300"]).isEqualTo("광주광역시")
@@ -225,7 +225,7 @@ class RegionSafetySpotStatusServiceTest {
                             SafetySpotPoint(SafetySpotType.CCTV, 37.5, 127.0, regionCode = "99999"),
                         ),
                 ),
-            ).list().let { RegionSafetySpotResponse.from(it) }
+            ).list().let { RegionResponse.from(it) }
 
         assertThat(summary.single().name).isEqualTo("99999")
         assertThat(summary.single().sido).isEmpty()
@@ -244,7 +244,7 @@ class RegionSafetySpotStatusServiceTest {
                             SafetySpotPoint(SafetySpotType.CCTV, 34.46, 126.25, regionCode = "5000000"),
                         ),
                 ),
-            ).list().let { RegionSafetySpotResponse.from(it) }
+            ).list().let { RegionResponse.from(it) }
 
         val bySido: Map<String, String> = summary.associate { it.name to it.sido }
         assertThat(bySido["3490000"]).isEqualTo("인천광역시")
@@ -265,7 +265,7 @@ class RegionSafetySpotStatusServiceTest {
                             SafetySpotPoint(SafetySpotType.CCTV, 37.60, 127.20, regionCode = MAPO),
                         ),
                 ),
-            ).list().let { RegionSafetySpotResponse.from(it) }
+            ).list().let { RegionResponse.from(it) }
 
         val center: RegionCenterResponse = summary.single().center ?: error("중심 좌표가 있어야 한다")
         assertThat(center.lat).isCloseTo(37.55, within(1e-9))
@@ -284,9 +284,9 @@ class RegionSafetySpotStatusServiceTest {
                             SafetySpotPoint(SafetySpotType.CCTV, Double.NaN, 127.0, regionCode = MAPO),
                         ),
                 ),
-            ).list().let { RegionSafetySpotResponse.from(it) }
+            ).list().let { RegionResponse.from(it) }
 
-        val row: RegionSafetySpotResponse = summary.single()
+        val row: RegionResponse = summary.single()
         assertThat(row.total).isEqualTo(3)
         val center: RegionCenterResponse = row.center ?: error("중심 좌표가 있어야 한다")
         assertThat(center.lat).isCloseTo(37.50, within(1e-9))
@@ -303,7 +303,7 @@ class RegionSafetySpotStatusServiceTest {
                             SafetySpotPoint(SafetySpotType.CCTV, 0.0, 0.0, regionCode = MAPO),
                         ),
                 ),
-            ).list().let { RegionSafetySpotResponse.from(it) }
+            ).list().let { RegionResponse.from(it) }
 
         assertThat(summary.single().center).isNull()
     }
@@ -320,7 +320,7 @@ class RegionSafetySpotStatusServiceTest {
                             SafetySpotPoint(SafetySpotType.CCTV, 37.56, 126.91, regionCode = MAPO),
                         ),
                 ),
-            ).list().let { RegionSafetySpotResponse.from(it) }
+            ).list().let { RegionResponse.from(it) }
 
         val unknown = summary.single { it.code == "unknown" }
         assertThat(unknown.total).isEqualTo(2)
