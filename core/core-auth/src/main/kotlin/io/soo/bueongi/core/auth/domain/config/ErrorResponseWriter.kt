@@ -9,7 +9,7 @@ import org.springframework.http.ProblemDetail
 import java.net.URI
 
 // 인증 필터는 컨트롤러보다 먼저 돌아 ApiControllerAdvice 가 예외를 받지 못한다 — 같은 본문을 응답에 직접 쓴다.
-internal fun writeAuthProblem(
+internal fun writeErrorResponse(
     request: HttpServletRequest,
     response: HttpServletResponse,
     objectMapper: ObjectMapper,

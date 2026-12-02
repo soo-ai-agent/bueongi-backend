@@ -27,7 +27,7 @@ class JwtAuthenticationFilter(
     override fun doFilterInternal(request: HttpServletRequest, response: HttpServletResponse, filterChain: FilterChain) {
         val header: String? = request.getHeader("Authorization")
         if (header == null || !header.startsWith(BEARER_PREFIX, ignoreCase = true)) {
-            writeAuthProblem(request, response, objectMapper, MissingTokenException())
+            writeErrorResponse(request, response, objectMapper, MissingTokenException())
             return
         }
 
@@ -58,7 +58,7 @@ class JwtAuthenticationFilter(
             causeName = cause.javaClass.simpleName
         }
         log.info("토큰 거부: path={}, reason={}, cause={}", request.requestURI, exception.message, causeName)
-        writeAuthProblem(request, response, objectMapper, exception)
+        writeErrorResponse(request, response, objectMapper, exception)
     }
 
     private companion object {

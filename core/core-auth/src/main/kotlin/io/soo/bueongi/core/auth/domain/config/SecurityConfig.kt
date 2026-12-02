@@ -34,7 +34,7 @@ class SecurityConfig(
             )
             .exceptionHandling {
                 it.accessDeniedHandler { request, response, _ ->
-                    writeAuthProblem(request, response, objectMapper, AdminRoleRequiredException())
+                    writeErrorResponse(request, response, objectMapper, AdminRoleRequiredException())
                 }
             }
         return http.build()
