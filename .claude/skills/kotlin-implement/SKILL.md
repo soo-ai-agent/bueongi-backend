@@ -42,8 +42,10 @@ class TodoFinder(
     }
 
     fun getOwned(memberId: Long, todoId: Long): TodoResult {
-        val entity: TodoEntity = todoRepository.findByIdAndMemberId(todoId, memberId)
-            ?: throw TodoNotFoundException()
+        val entity: TodoEntity? = todoRepository.findByIdAndMemberId(todoId, memberId)
+        if (entity == null) {
+            throw TodoNotFoundException()
+        }
         return entity.toResult()
     }
 }

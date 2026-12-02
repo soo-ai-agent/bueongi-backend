@@ -24,8 +24,10 @@ class SecurityLampFillService(
         if (!client.isEnabled) {
             throw FillSourceDisabledException(SafetySpotType.SECURITY_LAMP)
         }
-        val fetched: FetchedPage<DataGoKrPoint> =
-            fetchPage(scope, pageNo) ?: throw FillFailedException(SafetySpotType.SECURITY_LAMP, scope)
+        val fetched: FetchedPage<DataGoKrPoint>? = fetchPage(scope, pageNo)
+        if (fetched == null) {
+            throw FillFailedException(SafetySpotType.SECURITY_LAMP, scope)
+        }
         val points: List<SafetySpotPoint> = toSafetySpots(fetched.items)
         val saved: Int = appendByRegion(points)
         return FillPage(received = points.size, saved = saved, totalPages = fetched.totalPages, last = fetched.last)

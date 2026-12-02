@@ -32,7 +32,10 @@ class CsvFileService(
         if (page < 0 || size < 1 || size > MAX_PAGE_SIZE) {
             throw InvalidCsvPageException(page, size, MAX_PAGE_SIZE)
         }
-        val file: SafetySpotCsvFile = fileStore.find(origin, name) ?: throw SafetySpotCsvFileNotFoundException(name)
+        val file: SafetySpotCsvFile? = fileStore.find(origin, name)
+        if (file == null) {
+            throw SafetySpotCsvFileNotFoundException(name)
+        }
         val bytes: ByteArray = fileStore.read(file)
         val csvPage: CsvPage = pageReader.read(bytes, file.type, page, size, skippedOnly, keyword)
         return CsvPageResponse.from(csvPage)

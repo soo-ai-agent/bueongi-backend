@@ -123,8 +123,10 @@ class TodoNotFoundException(
 
 ```kotlin
 fun getById(id: Long): TodoResult {
-    val record: TodoRecord = todoStore.findById(id)
-        ?: throw TodoNotFoundException(id)
+    val record: TodoRecord? = todoStore.findById(id)
+    if (record == null) {
+        throw TodoNotFoundException(id)
+    }
     return record.toResult()
 }
 ```

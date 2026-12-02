@@ -87,7 +87,10 @@ class ShareService(
     }
 
     fun updateLocation(token: String, ownerSecret: String?, report: LocationReport): UpdateLocationResponse {
-        val session: ShareSession = store.findByToken(token) ?: throw ShareSessionNotFoundException()
+        val session: ShareSession? = store.findByToken(token)
+        if (session == null) {
+            throw ShareSessionNotFoundException()
+        }
         requireOwner(session, ownerSecret)
         val now: Instant = clock.instant()
         val location: StoredLocation =
@@ -103,7 +106,10 @@ class ShareService(
     }
 
     fun saveRoute(token: String, ownerSecret: String?, route: StoredRoute): UpdateLocationResponse {
-        val session: ShareSession = store.findByToken(token) ?: throw ShareSessionNotFoundException()
+        val session: ShareSession? = store.findByToken(token)
+        if (session == null) {
+            throw ShareSessionNotFoundException()
+        }
         requireOwner(session, ownerSecret)
         val now: Instant = clock.instant()
         store.save(session.withRoute(route))
@@ -161,10 +167,12 @@ class ShareService(
 
     // 상수 시간 비교로 타이밍 누출을 피하고, 누락/불일치는 404(불투명 응답).
     private fun requireOwner(session: ShareSession, providedSecret: String?) {
-        val provided: String = providedSecret ?: throw ShareSessionNotFoundException()
+        if (providedSecret == null) {
+            throw ShareSessionNotFoundException()
+        }
         val matches: Boolean =
             MessageDigest.isEqual(
-                provided.toByteArray(Charsets.UTF_8),
+                providedSecret.toByteArray(Charsets.UTF_8),
                 session.ownerSecret.toByteArray(Charsets.UTF_8),
             )
         if (!matches) {
