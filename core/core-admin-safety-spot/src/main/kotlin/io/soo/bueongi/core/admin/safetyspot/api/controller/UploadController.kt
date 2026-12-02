@@ -1,7 +1,6 @@
 package io.soo.bueongi.core.admin.safetyspot.api.controller
 
 import io.soo.bueongi.core.admin.safetyspot.api.response.UploadResponse
-import io.soo.bueongi.core.admin.safetyspot.domain.upload.model.SafetySpotUpload
 import io.soo.bueongi.core.admin.safetyspot.domain.upload.service.UploadService
 import io.soo.bueongi.core.common.error.UnknownSafetySpotTypeException
 import io.soo.bueongi.core.enums.SafetySpotType
@@ -22,7 +21,6 @@ class UploadController(
         @RequestParam("file") file: MultipartFile,
     ): UploadResponse {
         val safetySpotType: SafetySpotType = SafetySpotType.ofCode(type) ?: throw UnknownSafetySpotTypeException(type)
-        val upload: SafetySpotUpload = uploadService.upload(safetySpotType, file.bytes)
-        return UploadResponse.from(upload)
+        return uploadService.upload(safetySpotType, file.bytes)
     }
 }

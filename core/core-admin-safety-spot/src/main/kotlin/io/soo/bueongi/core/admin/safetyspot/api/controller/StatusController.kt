@@ -3,9 +3,6 @@ package io.soo.bueongi.core.admin.safetyspot.api.controller
 import io.soo.bueongi.core.admin.safetyspot.api.response.RegionResponse
 import io.soo.bueongi.core.admin.safetyspot.api.response.RegionSpotsResponse
 import io.soo.bueongi.core.admin.safetyspot.api.response.StatusResponse
-import io.soo.bueongi.core.admin.safetyspot.domain.status.model.RegionSafetySpotCount
-import io.soo.bueongi.core.admin.safetyspot.domain.status.model.RegionSafetySpots
-import io.soo.bueongi.core.admin.safetyspot.domain.status.model.SafetySpotStatus
 import io.soo.bueongi.core.admin.safetyspot.domain.status.service.RegionStatusService
 import io.soo.bueongi.core.admin.safetyspot.domain.status.service.StatusService
 import org.springframework.web.bind.annotation.GetMapping
@@ -20,14 +17,12 @@ class StatusController(
 ) {
     @GetMapping("/api/admin/safety-spot-status")
     fun find(): StatusResponse {
-        val statuses: List<SafetySpotStatus> = statusService.list()
-        return StatusResponse.from(statuses)
+        return statusService.find()
     }
 
     @GetMapping("/api/admin/safety-spot-status/regions")
     fun findRegions(): List<RegionResponse> {
-        val counts: List<RegionSafetySpotCount> = regionStatusService.list()
-        return RegionResponse.from(counts)
+        return regionStatusService.list()
     }
 
     @GetMapping("/api/admin/safety-spot-status/regions/{code}/spots")
@@ -35,7 +30,6 @@ class StatusController(
         @PathVariable code: String,
         @RequestParam(required = false, defaultValue = "2000") limit: Int,
     ): RegionSpotsResponse {
-        val found: RegionSafetySpots = regionStatusService.findByCode(code, limit)
-        return RegionSpotsResponse.from(found)
+        return regionStatusService.findByCode(code, limit)
     }
 }

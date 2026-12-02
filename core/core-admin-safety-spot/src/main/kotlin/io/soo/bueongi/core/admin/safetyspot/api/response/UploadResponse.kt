@@ -1,7 +1,7 @@
 package io.soo.bueongi.core.admin.safetyspot.api.response
 
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCoordSystem
-import io.soo.bueongi.core.admin.safetyspot.domain.upload.model.SafetySpotUpload
+import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCsvReadResult
 import io.soo.bueongi.core.enums.SafetySpotType
 
 data class UploadResponse(
@@ -12,13 +12,13 @@ data class UploadResponse(
     val skipped: Int,
 ) {
     companion object {
-        fun from(upload: SafetySpotUpload): UploadResponse {
+        fun from(type: SafetySpotType, result: SafetySpotCsvReadResult, saved: Int): UploadResponse {
             return UploadResponse(
-                type = upload.type,
-                coordSystem = upload.coordSystem,
-                received = upload.received,
-                saved = upload.saved,
-                skipped = upload.skipped,
+                type = type,
+                coordSystem = result.coordSystem,
+                received = result.received,
+                saved = saved,
+                skipped = result.skipped,
             )
         }
     }

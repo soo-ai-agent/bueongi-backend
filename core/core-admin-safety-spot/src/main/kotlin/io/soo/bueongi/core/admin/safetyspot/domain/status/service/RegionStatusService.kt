@@ -1,5 +1,7 @@
 package io.soo.bueongi.core.admin.safetyspot.domain.status.service
 
+import io.soo.bueongi.core.admin.safetyspot.api.response.RegionResponse
+import io.soo.bueongi.core.admin.safetyspot.api.response.RegionSpotsResponse
 import io.soo.bueongi.core.admin.safetyspot.domain.error.InvalidSpotLimitException
 import io.soo.bueongi.core.admin.safetyspot.domain.status.implement.RegionNameCatalog
 import io.soo.bueongi.core.admin.safetyspot.domain.status.model.RegionName
@@ -16,7 +18,7 @@ class RegionStatusService(
     private val safetySpotSource: SafetySpotSource,
     private val regionNames: RegionNameCatalog,
 ) {
-    fun list(): List<RegionSafetySpotCount> {
+    fun list(): List<RegionResponse> {
         val rowsByCode: LinkedHashMap<String, ArrayList<RegionTypeCount>> = LinkedHashMap()
         for (row in safetySpotSource.countByRegion()) {
             val code: String = shownCodeOf(row.regionCode)
@@ -29,17 +31,18 @@ class RegionStatusService(
             counts.add(RegionSafetySpotCount.from(code, region, rows))
         }
         counts.sortByDescending { it.total }
-        return counts
+        return RegionResponse.from(counts)
     }
 
-    fun findByCode(code: String, limit: Int): RegionSafetySpots {
+    fun findByCode(code: String, limit: Int): RegionSpotsResponse {
         if (limit <= 0) {
             throw InvalidSpotLimitException(limit)
         }
         val maxCount: Int = minOf(limit, MAX_SPOTS)
         val pointsByType: Map<SafetySpotType, List<SafetySpotPoint>> = findPointsByType(code)
         val region: RegionName = regionNames.findByCode(code)
-        return RegionSafetySpots.from(code, region, pointsByType, maxCount)
+        val found: RegionSafetySpots = RegionSafetySpots.from(code, region, pointsByType, maxCount)
+        return RegionSpotsResponse.from(found)
     }
 
     private fun findPointsByType(code: String): Map<SafetySpotType, List<SafetySpotPoint>> {

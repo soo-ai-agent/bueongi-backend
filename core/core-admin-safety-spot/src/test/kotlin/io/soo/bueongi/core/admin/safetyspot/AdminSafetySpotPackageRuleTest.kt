@@ -39,6 +39,19 @@ class AdminSafetySpotPackageRuleTest {
         assertThat(notServices).isEmpty()
     }
 
+    @Test
+    fun `응답 DTO 는 service 폴더만 안다`() {
+        val violations: MutableList<String> = ArrayList()
+
+        for (source in sourcesUnder("domain")) {
+            if (source.parentFile.name != "service") {
+                violations.addAll(forbiddenImportsOf(source, listOf("api")))
+            }
+        }
+
+        assertThat(violations).isEmpty()
+    }
+
     private fun forbiddenImportsOf(source: File, forbiddenPackages: List<String>): List<String> {
         val found: MutableList<String> = ArrayList()
         for (line in source.readLines()) {
@@ -71,7 +84,6 @@ class AdminSafetySpotPackageRuleTest {
         // 왼쪽 폴더의 코드는 오른쪽 패키지를 import 하지 않는다.
         private val FORBIDDEN_IMPORTS: Map<String, List<String>> =
             mapOf(
-                "domain" to listOf("api"),
                 "domain/csv" to listOf("domain.upload", "domain.csvfile", "domain.status"),
                 "domain/csv/parser" to listOf("domain.csv.model", "domain.csv.format", "domain.csv.reader"),
                 "domain/csv/model" to listOf("domain.csv.parser", "domain.csv.format", "domain.csv.reader"),

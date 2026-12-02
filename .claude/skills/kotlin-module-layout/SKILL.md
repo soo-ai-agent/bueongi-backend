@@ -67,7 +67,7 @@ core/core-<도메인>/…/core/<도메인>/
 
 ```
 domain/
-  upload/   service/ · implement/ · model/     업로드 — 서비스, 그 서비스만 쓰는 도구, 결과 값
+  upload/   service/ · implement/              업로드 — 서비스, 그 서비스만 쓰는 도구
   csvfile/  service/ · implement/ · model/     저장된 CSV 보기
   status/   service/ · implement/ · model/     현황
   csv/      parser/ · format/ · reader/ · model/   CSV 해석 도구. 서비스가 없다
