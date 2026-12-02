@@ -39,6 +39,6 @@ bueongi:
       jwbGPotVb7e7E789StMhe6GXf7wQLZw5BjjF5gxG+ydtwUCIn0uNAA44m385tmJY
       Ci0fY2D5ZnE5cO/AYANdm4a3uA==
       -----END PRIVATE KEY-----
-  admin-auth:
+  auth:
     login-id: admin
     password-hash: '$2y$10$COO/27/JNmvhln4FMxHDveBYG3xOHtG8Bh/uP2LUEUAgt9X.8r06e'

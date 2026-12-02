@@ -14,7 +14,7 @@ dependencies {
     implementation(project(":core:core-place"))
     implementation(project(":core:core-route"))
     implementation(project(":core:core-admin-safety-spot"))
-    implementation(project(":core:core-admin-auth"))
+    implementation(project(":core:core-auth"))
     implementation(project(":storage:db-core"))
     implementation(project(":storage:redis-core"))
     testImplementation(testFixtures(project(":storage:redis-core")))

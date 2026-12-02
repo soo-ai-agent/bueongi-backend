@@ -8,7 +8,7 @@ include(
     "core:core-place",
     "core:core-route",
     "core:core-admin-safety-spot",
-    "core:core-admin-auth",
+    "core:core-auth",
     "core:core-app",
     "storage:db-core",
     "storage:redis-core",

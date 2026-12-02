@@ -58,7 +58,7 @@
 
 검증, 파싱, 도메인, 프레임워크 실패는 모두 RFC 7807 ProblemDetail에 `code`를 더한 아래 스키마로 응답한다. 출처:
 `core-common/.../error/ApiControllerAdvice.kt`, `ApiException.kt`. 관리자 인증 실패는 필터가 같은 본문을 직접 쓰고
-(`core-admin-auth/.../config/AuthProblemResponse.kt`), 위치 공유 저장소 장애는 `core-share`의 `ShareStoreAdvice`가 처리한다.
+(`core-auth/.../config/AuthProblemResponse.kt`), 위치 공유 저장소 장애는 `core-share`의 `ShareStoreAdvice`가 처리한다.
 
 - `Content-Type: application/problem+json`
 - Body:
@@ -402,7 +402,7 @@ Tmap 키가 없거나 후보 호출이 전부 실패하면 503 `ROUTE_SEARCH_UNA
 
 ## 관리자 인증
 
-출처: `core-admin-auth/.../controller/AdminAuthController.kt`, `AdminIdentityController.kt`,
+출처: `core-auth/.../controller/AuthController.kt`, `IdentityController.kt`,
 `domain/config/SecurityConfig.kt`.
 
 - `POST /api/v1/auth/admin/login`: 본문 `{ "loginId": "...", "password": "..." }`. 성공하면 `token` (`accessToken`,

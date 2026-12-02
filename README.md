@@ -225,7 +225,7 @@ core/
 ├── core-share/              # 위치 공유, 보호자 페이지, 관리자 공유 조회
 ├── core-place/              # 장소 검색
 ├── core-safety-spot/        # 주변 안심시설 조회, 관리자가 실행하는 외부 API 받기(fill)
-├── core-admin-auth/         # 관리자 로그인, JWT, SecurityConfig
+├── core-auth/               # 로그인, JWT, SecurityConfig
 ├── core-admin-safety-spot/  # 관리자 시설 현황, CSV 파일 보기와 업로드
 ├── core-common/             # 둘 이상의 도메인이 쓰는 것, 앱 전역 웹 설정(advice, CORS, 필터)
 └── core-enum/               # 여러 계층이 함께 쓰는 enum

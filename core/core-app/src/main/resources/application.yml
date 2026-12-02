@@ -37,7 +37,7 @@ bueongi:
     private-key: ${JWT_PRIVATE_KEY:}
     issuer: ${JWT_ISSUER:bueongi}
 
-  admin-auth:
+  auth:
     login-id: ${BUEONGI_ADMIN_LOGIN_ID:}
     password-hash: ${BUEONGI_ADMIN_PASSWORD_HASH:}
     email: ${BUEONGI_ADMIN_EMAIL:}

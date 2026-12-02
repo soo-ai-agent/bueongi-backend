@@ -15,7 +15,7 @@ Kotlin 1.9.25 + Spring Boot 3.4.0 + Java 21, Gradle 멀티모듈 백엔드의 �
 | 항목        | 이 저장소                                                                                                             |
 |-------------|-----------------------------------------------------------------------------------------------------------------------|
 | 부팅 모듈   | `core/core-app` 하나뿐 (`bootRun`, `bootJar`, `@WebMvcTest`, `@SpringBootTest` 는 여기서만)                           |
-| 도메인 모듈 | `core/core-<도메인>`: `route`, `share`, `place`, `safety-spot`, `admin-auth`, `admin-safety-spot`                     |
+| 도메인 모듈 | `core/core-<도메인>`: `route`, `share`, `place`, `safety-spot`, `auth`, `admin-safety-spot`                     |
 | 공용        | `core/core-common`(`ApiException`, `ApiControllerAdvice`), `core/core-enum`(여러 모듈이 쓰는 enum)                    |
 | 저장        | `storage/db-core`(PostGIS, 패키지 `io.soo.bueongi.storage.db.core`), `storage/redis-core`(Redis)               |
 | 외부 연동   | `clients/client-*` (core-common 을 의존하지 않는다)                                                                   |

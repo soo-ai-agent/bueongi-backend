@@ -19,7 +19,7 @@ description: 멀티모듈 배치와 레이어 의존 방향 규칙. 새 파일�
 
 ```
 core/     core-app(부팅) · core-route · core-share · core-place · core-safety-spot
-          core-admin-auth · core-admin-safety-spot · core-common · core-enum
+          core-auth · core-admin-safety-spot · core-common · core-enum
 storage/  db-core(PostGIS) · redis-core(Redis)
 clients/  client-place(계약) · client-tmap-place · client-tmap · client-safemap
           client-safe182 · client-datagokr-security-lamp · client-safetydata-street-lamp

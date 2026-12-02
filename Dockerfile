@@ -25,7 +25,7 @@ COPY core/core-share/build.gradle.kts ./core/core-share/
 COPY core/core-place/build.gradle.kts ./core/core-place/
 COPY core/core-route/build.gradle.kts ./core/core-route/
 COPY core/core-admin-safety-spot/build.gradle.kts ./core/core-admin-safety-spot/
-COPY core/core-admin-auth/build.gradle.kts ./core/core-admin-auth/
+COPY core/core-auth/build.gradle.kts ./core/core-auth/
 COPY core/core-app/build.gradle.kts ./core/core-app/
 COPY storage/db-core/build.gradle.kts ./storage/db-core/
 COPY storage/redis-core/build.gradle.kts ./storage/redis-core/
