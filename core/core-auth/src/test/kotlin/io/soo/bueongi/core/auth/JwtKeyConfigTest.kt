@@ -57,6 +57,13 @@ class JwtKeyConfigTest {
             .isInstanceOf(IllegalArgumentException::class.java)
     }
 
+    @Test
+    fun `발급자가 비어 있으면 설정으로 받지 않는다`() {
+        assertThatThrownBy { JwtProperties(publicKey = "", privateKey = "", issuer = " ") }
+            .isInstanceOf(IllegalArgumentException::class.java)
+            .hasMessageContaining("JWT_ISSUER")
+    }
+
     private fun properties(publicKey: String, privateKey: String): JwtProperties {
         return JwtProperties(publicKey = publicKey, privateKey = privateKey, issuer = "bueongi")
     }

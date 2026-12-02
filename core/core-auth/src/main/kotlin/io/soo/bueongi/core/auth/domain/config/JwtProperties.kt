@@ -9,4 +9,9 @@ class JwtProperties(
     val publicKey: String,
     val privateKey: String,
     val issuer: String,
-)
+) {
+    init {
+        // 발급자가 비면 토큰에 iss 가 실리지 않고, 검증도 발급자를 보지 않게 된다.
+        require(issuer.isNotBlank()) { "JWT_ISSUER 가 비어 있습니다." }
+    }
+}
