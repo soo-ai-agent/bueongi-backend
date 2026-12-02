@@ -165,7 +165,7 @@ export BUEONGI_ADMIN_PASSWORD_HASH="$(htpasswd -bnBC 12 admin '원하는 비밀�
 - `jwt-private.pem`, `.env.local`과 위 출력값은 커밋하지 않습니다.
 - 키를 바꿀 때는 공개키와 개인키를 같은 쌍으로 함께 바꿉니다. 이전에 발급한 토큰은 바로 무효가 됩니다.
 
-로그인을 확인하려면 `POST /api/v1/auth/admin/login`으로 토큰을 받은 뒤 access token으로 `/api/admin/me`가 200을 돌려주는지 봅니다. 리프레시 토큰으로는 관리자
+로그인을 확인하려면 `POST /api/auth/tokens`로 토큰을 받은 뒤 access token으로 `/api/admin/me`가 200을 돌려주는지 봅니다. 리프레시 토큰으로는 관리자
 API를 부를 수 없습니다.
 
 ```bash
@@ -176,23 +176,23 @@ curl -i -H "Authorization: Bearer ${ADMIN_ACCESS_TOKEN}" http://localhost:8119/a
 
 상세 계약은 [`docs/API.md`](docs/API.md)가 기준입니다. 관리자 API(`/api/admin/**`)는 로그인이 필요합니다.
 
-| 메서드 | 경로                               | 설명                              |
-|--------|------------------------------------|-----------------------------------|
-| `GET`  | `/api/health`                      | 기동 확인과 위치 공유 저장소 종류 |
-| `GET`  | `/api/app-info`                    | 서버 버전                         |
-| `GET`  | `/api/places/search?keyword=`      | 장소 검색                         |
-| `POST` | `/api/routes`                      | 안전, 큰길, 빠른 경로 비교        |
-| `GET`  | `/api/safety-spots/nearby`         | 주변 안심시설                     |
-| `POST` | `/share/create`                    | 위치 공유 시작(1~3시간)           |
-| `POST` | `/share/{token}/location`          | 위치 올리기                       |
-| `GET`  | `/share/{token}/location`          | 보호자 위치 조회                  |
-| `POST` | `/share/{token}/route`             | 경로 올리기                       |
-| `GET`  | `/share/{token}/route`             | 보호자 경로 조회                  |
-| `POST` | `/share/{token}/watching`          | 보호자가 보고 있는지 확인         |
-| `POST` | `/share/{token}/end`               | 위치 공유 종료                    |
-| `GET`  | `/share/{token}`                   | 보호자 지도 페이지(HTML)          |
-| `POST` | `/api/v1/auth/admin/login`         | 관리자 로그인                     |
-| `POST` | `/api/v1/auth/local/token/refresh` | 관리자 토큰 갱신                  |
+| 메서드 | 경로                          | 설명                              |
+|--------|-------------------------------|-----------------------------------|
+| `GET`  | `/api/health`                 | 기동 확인과 위치 공유 저장소 종류 |
+| `GET`  | `/api/app-info`               | 서버 버전                         |
+| `GET`  | `/api/places/search?keyword=` | 장소 검색                         |
+| `POST` | `/api/routes`                 | 안전, 큰길, 빠른 경로 비교        |
+| `GET`  | `/api/safety-spots/nearby`    | 주변 안심시설                     |
+| `POST` | `/share/create`               | 위치 공유 시작(1~3시간)           |
+| `POST` | `/share/{token}/location`     | 위치 올리기                       |
+| `GET`  | `/share/{token}/location`     | 보호자 위치 조회                  |
+| `POST` | `/share/{token}/route`        | 경로 올리기                       |
+| `GET`  | `/share/{token}/route`        | 보호자 경로 조회                  |
+| `POST` | `/share/{token}/watching`     | 보호자가 보고 있는지 확인         |
+| `POST` | `/share/{token}/end`          | 위치 공유 종료                    |
+| `GET`  | `/share/{token}`              | 보호자 지도 페이지(HTML)          |
+| `POST` | `/api/auth/tokens`            | 관리자 로그인(토큰 발급)          |
+| `POST` | `/api/auth/token-refreshes`   | 관리자 토큰 재발급                |
 
 관리자 API입니다.
 

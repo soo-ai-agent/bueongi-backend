@@ -13,21 +13,19 @@ import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RestController
 
-// 로그인과 재발급은 토큰 없이 부르고, /api/admin/me 는 토큰이 있어야 부른다(SecurityConfig 가 /api/admin/** 을 잠근다).
-// 잠긴 경로와 열린 경로가 한 클래스에 있어 URL 을 메서드마다 전부 적는다.
 @RestController
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
 class AuthController(
     private val authService: AuthService,
 ) {
-    @PostMapping("/api/v1/auth/admin/login")
+    @PostMapping("/api/auth/tokens")
     fun login(
         @Valid @RequestBody request: LoginRequest,
     ): TokenResponse {
         return authService.login(request)
     }
 
-    @PostMapping("/api/v1/auth/local/token/refresh")
+    @PostMapping("/api/auth/token-refreshes")
     fun refresh(
         @Valid @RequestBody request: TokenRefreshRequest,
     ): TokenResponse {

@@ -36,8 +36,8 @@
 | `POST` | `/share/{token}/end`                                 | 소유자 | 공유 종료                         |
 | `POST` | `/share/{token}/watching`                            | 소유자 | 보호자 시청 여부                  |
 | `GET`  | `/share/{token}`                                     | 없음   | 보호자 지도 페이지(HTML)          |
-| `POST` | `/api/v1/auth/admin/login`                           | 없음   | 관리자 로그인                     |
-| `POST` | `/api/v1/auth/local/token/refresh`                   | 없음   | 관리자 토큰 갱신                  |
+| `POST` | `/api/auth/tokens`                                   | 없음   | 관리자 로그인(토큰 발급)          |
+| `POST` | `/api/auth/token-refreshes`                          | 없음   | 관리자 토큰 재발급                |
 | `GET`  | `/api/admin/me`                                      | 관리자 | 로그인한 관리자 정보              |
 | `GET`  | `/api/admin/share-status`                            | 관리자 | 활성 공유 수                      |
 | `GET`  | `/api/admin/share-sessions`                          | 관리자 | 활성 공유 목록                    |
@@ -404,9 +404,10 @@ Tmap 키가 없거나 후보 호출이 전부 실패하면 503 `ROUTE_SEARCH_UNA
 
 출처: `core-auth/.../controller/AuthController.kt`, `domain/config/SecurityConfig.kt`.
 
-- `POST /api/v1/auth/admin/login`: 본문 `{ "loginId": "...", "password": "..." }`. 성공하면 `token` (`accessToken`,
+- `POST /api/auth/tokens`: 로그인. 본문 `{ "loginId": "...", "password": "..." }`. 성공하면 `token` (`accessToken`,
   `tokenType`, `expiresIn`, `refreshToken`, `refreshExpiresIn`)을 돌려준다. 실패하면 401 `UNAUTHORIZED`.
-- `POST /api/v1/auth/local/token/refresh`: 본문 `{ "refreshToken": "..." }`. 새 `token`을 돌려준다.
+- `POST /api/auth/token-refreshes`: 토큰 재발급. 본문 `{ "refreshToken": "..." }`. 새 `token`을 돌려준다.
+- 2026-12-02 전의 경로는 `/api/v1/auth/admin/login`, `/api/v1/auth/local/token/refresh`였다. 경로에 동사가 있어 자원 이름으로 바꿨다.
 - `GET /api/admin/me`: `{ "userId": 1 }` 형태로 토큰의 주인을 돌려준다. 토큰이 아직 유효한지 확인하는 데 쓴다.
 - `/api/admin/**`는 `Authorization: Bearer <access token>`이 필요하다. 없거나 유효하지 않으면 401 `UNAUTHORIZED`, 관리자 권한이 없으면 403
   `FORBIDDEN`. refresh token으로는 관리자 API를 부를 수 없다.
