@@ -30,6 +30,16 @@ class SafetySpotCsvFileStore(
         return files
     }
 
+    // 목록에 있는 파일만 돌려준다. 요청 값으로 경로를 만들지 않아야 폴더 밖 파일(../ 등)을 열 수 없다.
+    fun find(origin: SafetySpotCsvOrigin, name: String): SafetySpotCsvFile? {
+        for (file in list()) {
+            if (file.isSame(origin, name)) {
+                return file
+            }
+        }
+        return null
+    }
+
     fun read(file: SafetySpotCsvFile): ByteArray {
         return file.file.readBytes()
     }

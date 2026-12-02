@@ -8,7 +8,7 @@ Kotlin 1.9.25 + Spring Boot 3.4.0 + Java 21, Gradle 멀티모듈 백엔드의 �
 **규칙의 정본은 저장소 [README.md](../../README.md) 「코드 작성 규칙」(1~18조)이다.** 이 스킬들은 그 조문을 코드 수준으로 풀어 쓴 것이고, 둘이 어긋나면 README 를 기준으로
 삼되 어긋남을 보고한다. 과설계 방지(YAGNI)는 사용자 레벨 `ponytail` 스킬이 담당하며 백엔드 작업에도 함께 적용된다.
 
-**18종을 다 읽지 않는다.** 아래 "항상" 넷을 읽고, 나머지는 지금 고치는 파일이 무엇인지에 따라 골라 읽는다.
+**19종을 다 읽지 않는다.** 아래 "항상" 넷을 읽고, 나머지는 지금 고치는 파일이 무엇인지에 따라 골라 읽는다.
 
 ## 이 저장소의 사실: 예시를 옮길 때 이것에 맞춘다
 
@@ -51,19 +51,20 @@ Kotlin 1.9.25 + Spring Boot 3.4.0 + Java 21, Gradle 멀티모듈 백엔드의 �
 
 ## 상황에 따라
 
-| 스킬                                        | 언제                                                                                                                |
-|---------------------------------------------|---------------------------------------------------------------------------------------------------------------------|
-| [kotlin-style](kotlin-style/SKILL.md)       | 조건, 분기, 반복의 Kotlin 문법: sealed 상태, `else` 없는 `when`, null 좁히기, 함수 본문 모양, 코루틴 취소 예외      |
-| [kotlin-error](kotlin-error/SKILL.md)       | 실패 분기를 만들 때: `ApiException` 하위 예외가 status, code 를 스스로 갖는다, `ProblemDetail`, 상태코드, 로그 레벨 |
-| [kotlin-auth](kotlin-auth/SKILL.md)         | 로그인, 권한, "내 것만 조회": 소유자 스코프, 401, 403, 404 구분                                                     |
-| [kotlin-client](kotlin-client/SKILL.md)     | 외부 API 연동: 처음 붙일 때 실응답부터 확인하는 법, `clients/client-*`, `internal` 캡슐화, 타임아웃, 쿼터, 폴백     |
-| [kotlin-config](kotlin-config/SKILL.md)     | 설정값, 접속 정보, API 키: 모듈별 yml, default, `local` 프로파일, 비밀값 주입, 로컬 PostGIS                         |
-| [kotlin-logging](kotlin-logging/SKILL.md)   | 로그를 남길 때: 레벨 기준, `{}` 치환, 넣으면 안 되는 것, 서버의 로그 감시가 읽을 줄                                 |
-| [kotlin-api-docs](kotlin-api-docs/SKILL.md) | (도입 시) 외부가 쓰는 API 를 REST Docs 로 문서화할 때. 지금 저장소에는 없다                                         |
+| 스킬                                                  | 언제                                                                                                                   |
+|-------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------|
+| [kotlin-object-design](kotlin-object-design/SKILL.md) | 판단, 계산을 어느 객체에 둘지 정할 때: 책임 주도 설계, GRASP, 종류별 분기를 타입으로 바꾸는 시점, Service 가 길어질 때 |
+| [kotlin-style](kotlin-style/SKILL.md)                 | 조건, 분기, 반복의 Kotlin 문법: sealed 상태, `else` 없는 `when`, null 좁히기, 함수 본문 모양, 코루틴 취소 예외         |
+| [kotlin-error](kotlin-error/SKILL.md)                 | 실패 분기를 만들 때: `ApiException` 하위 예외가 status, code 를 스스로 갖는다, `ProblemDetail`, 상태코드, 로그 레벨    |
+| [kotlin-auth](kotlin-auth/SKILL.md)                   | 로그인, 권한, "내 것만 조회": 소유자 스코프, 401, 403, 404 구분                                                        |
+| [kotlin-client](kotlin-client/SKILL.md)               | 외부 API 연동: 처음 붙일 때 실응답부터 확인하는 법, `clients/client-*`, `internal` 캡슐화, 타임아웃, 쿼터, 폴백        |
+| [kotlin-config](kotlin-config/SKILL.md)               | 설정값, 접속 정보, API 키: 모듈별 yml, default, `local` 프로파일, 비밀값 주입, 로컬 PostGIS                            |
+| [kotlin-logging](kotlin-logging/SKILL.md)             | 로그를 남길 때: 레벨 기준, `{}` 치환, 넣으면 안 되는 것, 서버의 로그 감시가 읽을 줄                                    |
+| [kotlin-api-docs](kotlin-api-docs/SKILL.md)           | (도입 시) 외부가 쓰는 API 를 REST Docs 로 문서화할 때. 지금 저장소에는 없다                                            |
 
 ## 문서 구조
 
-스킬 18종 모두 같은 모양이다. 마지막 두 절만 봐도 리뷰는 된다.
+스킬 19종 모두 같은 모양이다. 마지막 두 절만 봐도 리뷰는 된다.
 
 - **규칙**: 지켜야 할 것
 - **적발 신호**: 리뷰에서 잡아낼 패턴과 심각도
