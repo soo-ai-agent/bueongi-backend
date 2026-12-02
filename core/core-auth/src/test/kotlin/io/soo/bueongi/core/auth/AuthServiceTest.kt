@@ -25,12 +25,9 @@ class AuthServiceTest {
         JwtProperties(
             publicKey = Base64.getEncoder().encodeToString(keyPair.public.encoded),
             privateKey = Base64.getEncoder().encodeToString(keyPair.private.encoded),
+            issuer = "bueongi",
         )
-    private val auth =
-        AuthProperties(
-            loginId = "admin",
-            passwordHash = BCryptPasswordEncoder().encode("password"),
-        )
+    private val auth = authProperties(BCryptPasswordEncoder().encode("password"))
     private val keys =
         JwtKeyMaterial(
             publicKey = keyPair.public as RSAPublicKey,
@@ -98,8 +95,23 @@ class AuthServiceTest {
 
     @Test
     fun `cost 10 미만의 bcrypt 해시는 설정으로 받지 않는다`() {
-        assertThatThrownBy { AuthProperties(loginId = "admin", passwordHash = BCryptPasswordEncoder(4).encode("password")) }
+        assertThatThrownBy { authProperties(BCryptPasswordEncoder(4).encode("password")) }
             .isInstanceOf(IllegalArgumentException::class.java)
+    }
+
+    @Test
+    fun `설정 객체를 글자로 바꿔도 비밀값이 나오지 않는다 - 로그에 찍혀도 새지 않게`() {
+        assertThat(auth.toString()).doesNotContain(auth.passwordHash)
+        assertThat(jwt.toString()).doesNotContain(jwt.privateKey)
+    }
+
+    private fun authProperties(passwordHash: String): AuthProperties {
+        return AuthProperties(
+            loginId = "admin",
+            passwordHash = passwordHash,
+            accessTokenSeconds = 900,
+            refreshTokenSeconds = 604800,
+        )
     }
 
     @Test
