@@ -7,7 +7,9 @@ import io.soo.bueongi.core.auth.domain.config.AuthProperties
 import io.soo.bueongi.core.auth.domain.error.AuthenticationFailedException
 import io.soo.bueongi.core.auth.domain.model.TokenBundle
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder
+import org.springframework.stereotype.Service
 
+@Service
 class AuthService(
     private val properties: AuthProperties,
     private val tokenService: TokenService,

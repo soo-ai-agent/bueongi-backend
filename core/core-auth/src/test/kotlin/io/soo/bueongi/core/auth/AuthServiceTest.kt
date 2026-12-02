@@ -43,7 +43,7 @@ class AuthServiceTest {
     @Test
     fun `로그인은 이 계정의 관리자 권한 토큰을 반환한다`() {
         val response = service.login(LoginRequest("admin", "password"))
-        val verified = JwtTokenVerifier(jwt).verify(response.token.accessToken)
+        val verified = JwtTokenVerifier(keys).verify(response.token.accessToken)
 
         assertThat(verified.userId).isEqualTo(TokenService.ACCOUNT_ID)
         assertThat(verified.roles).containsExactly("ROLE_ADMIN")
@@ -106,7 +106,7 @@ class AuthServiceTest {
     fun `리프레시 토큰은 관리자 API access token으로 사용할 수 없다`() {
         val bundle = tokens.issue()
 
-        assertThatThrownBy { JwtTokenVerifier(jwt).verify(bundle.refreshToken) }
+        assertThatThrownBy { JwtTokenVerifier(keys).verify(bundle.refreshToken) }
             .isInstanceOf(InvalidTokenException::class.java)
         assertThat(tokens.refresh(bundle.refreshToken).accessToken).isNotBlank()
     }

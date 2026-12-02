@@ -4,9 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper
 import io.soo.bueongi.core.auth.domain.error.AdminRoleRequiredException
 import io.soo.bueongi.core.auth.domain.error.MissingTokenException
 import io.soo.bueongi.core.auth.domain.model.JwtKeyMaterial
-import io.soo.bueongi.core.auth.domain.service.AuthService
 import io.soo.bueongi.core.auth.domain.service.JwtTokenVerifier
-import io.soo.bueongi.core.auth.domain.service.TokenService
 import io.soo.bueongi.support.util.parseJwtPrivateKey
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication
 import org.springframework.boot.context.properties.EnableConfigurationProperties
@@ -49,15 +47,6 @@ class SecurityConfig(
             issuer = props.issuer,
         )
     }
-
-    @Bean
-    fun jwtTokenVerifier(keys: JwtKeyMaterial): JwtTokenVerifier = JwtTokenVerifier(keys.publicKey, keys.issuer)
-
-    @Bean
-    fun tokenService(keys: JwtKeyMaterial, auth: AuthProperties): TokenService = TokenService(keys, auth)
-
-    @Bean
-    fun authService(auth: AuthProperties, tokens: TokenService): AuthService = AuthService(auth, tokens)
 
     @Bean
     @Order(0)

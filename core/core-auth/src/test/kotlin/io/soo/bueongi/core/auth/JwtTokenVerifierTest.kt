@@ -1,9 +1,9 @@
 package io.soo.bueongi.core.auth
 
 import io.jsonwebtoken.Jwts
-import io.soo.bueongi.core.auth.domain.config.JwtProperties
 import io.soo.bueongi.core.auth.domain.error.ExpiredTokenException
 import io.soo.bueongi.core.auth.domain.error.InvalidTokenException
+import io.soo.bueongi.core.auth.domain.model.JwtKeyMaterial
 import io.soo.bueongi.core.auth.domain.model.TokenKind
 import io.soo.bueongi.core.auth.domain.model.VerifiedToken
 import io.soo.bueongi.core.auth.domain.service.JwtTokenVerifier
@@ -13,16 +13,16 @@ import org.junit.jupiter.api.Test
 import java.security.KeyPair
 import java.security.KeyPairGenerator
 import java.security.PrivateKey
+import java.security.interfaces.RSAPrivateKey
 import java.security.interfaces.RSAPublicKey
-import java.util.Base64
 import java.util.Date
 
 class JwtTokenVerifierTest {
     private val keyPair: KeyPair = KeyPairGenerator.getInstance("RSA").apply { initialize(2048) }.generateKeyPair()
 
     private fun verifierFor(publicKey: RSAPublicKey): JwtTokenVerifier {
-        val pem: String = Base64.getEncoder().encodeToString(publicKey.encoded)
-        return JwtTokenVerifier(JwtProperties(publicKey = pem, privateKey = "test-only"))
+        val keys = JwtKeyMaterial(publicKey = publicKey, privateKey = keyPair.private as RSAPrivateKey, issuer = "bueongi")
+        return JwtTokenVerifier(keys)
     }
 
     private fun token(

@@ -5,28 +5,22 @@ import io.jsonwebtoken.ExpiredJwtException
 import io.jsonwebtoken.JwtException
 import io.jsonwebtoken.JwtParser
 import io.jsonwebtoken.Jwts
-import io.soo.bueongi.core.auth.domain.config.JwtProperties
-import io.soo.bueongi.core.auth.domain.config.parseJwtPublicKey
 import io.soo.bueongi.core.auth.domain.error.ExpiredTokenException
 import io.soo.bueongi.core.auth.domain.error.InvalidTokenException
+import io.soo.bueongi.core.auth.domain.model.JwtKeyMaterial
 import io.soo.bueongi.core.auth.domain.model.TokenKind
 import io.soo.bueongi.core.auth.domain.model.VerifiedToken
-import java.security.interfaces.RSAPublicKey
+import org.springframework.stereotype.Component
 
+@Component
 class JwtTokenVerifier(
-    key: RSAPublicKey,
-    issuer: String,
+    keyMaterial: JwtKeyMaterial,
 ) {
     private val tokenParser: JwtParser =
         Jwts.parser()
-            .verifyWith(key)
-            .requireIssuer(issuer)
+            .verifyWith(keyMaterial.publicKey)
+            .requireIssuer(keyMaterial.issuer)
             .build()
-
-    constructor(properties: JwtProperties) : this(
-        parseJwtPublicKey(properties.publicKey),
-        properties.issuer,
-    )
 
     fun verify(token: String): VerifiedToken {
         if (token.isBlank()) {

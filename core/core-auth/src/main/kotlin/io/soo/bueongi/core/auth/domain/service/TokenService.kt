@@ -9,6 +9,7 @@ import io.soo.bueongi.core.auth.domain.error.AuthenticationFailedException
 import io.soo.bueongi.core.auth.domain.model.JwtKeyMaterial
 import io.soo.bueongi.core.auth.domain.model.TokenBundle
 import io.soo.bueongi.core.auth.domain.model.TokenKind
+import org.springframework.stereotype.Service
 import java.security.interfaces.RSAPrivateKey
 import java.security.interfaces.RSAPublicKey
 import java.time.Clock
@@ -17,6 +18,7 @@ import java.time.Instant
 import java.util.Date
 import java.util.UUID
 
+@Service
 class TokenService(
     keyMaterial: JwtKeyMaterial,
     private val authProperties: AuthProperties,
