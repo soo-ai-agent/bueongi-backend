@@ -8,6 +8,7 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.core.annotation.Order
+import org.springframework.security.config.Customizer
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.config.http.SessionCreationPolicy
 import org.springframework.security.web.AuthenticationEntryPoint
@@ -26,9 +27,9 @@ class SecurityConfig(
     fun adminSecurityFilterChain(http: HttpSecurity, verifier: JwtTokenVerifier): SecurityFilterChain {
         http
             .securityMatcher("/api/admin/**")
+            // 브라우저의 CORS 사전 요청(OPTIONS)은 토큰 없이 온다. 토큰 검사보다 먼저 WebCorsConfig 의 규칙으로 답하게 한다.
+            .cors(Customizer.withDefaults())
             .csrf { it.disable() }
-            .formLogin { it.disable() }
-            .httpBasic { it.disable() }
             .sessionManagement { it.sessionCreationPolicy(SessionCreationPolicy.STATELESS) }
             .authorizeHttpRequests { it.anyRequest().hasRole("ADMIN") }
             .addFilterBefore(

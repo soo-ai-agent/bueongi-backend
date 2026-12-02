@@ -44,4 +44,29 @@ class WebCorsConfigTest(
             header { doesNotExist("Access-Control-Allow-Origin") }
         }
     }
+
+    @Test
+    fun `관리자 경로의 프리플라이트도 토큰 없이 통과한다`() {
+        mockMvc.options("/api/admin/me") {
+            header("Origin", allowedOrigin)
+            header("Access-Control-Request-Method", "GET")
+            header("Access-Control-Request-Headers", "authorization")
+        }.andExpect {
+            status { isOk() }
+            header { string("Access-Control-Allow-Origin", allowedOrigin) }
+            header { string("Access-Control-Allow-Headers", org.hamcrest.Matchers.containsString("authorization")) }
+        }
+    }
+
+    @Test
+    fun `관리자 경로도 미허용 origin 의 프리플라이트는 거부된다`() {
+        mockMvc.options("/api/admin/me") {
+            header("Origin", "http://evil.example")
+            header("Access-Control-Request-Method", "GET")
+            header("Access-Control-Request-Headers", "authorization")
+        }.andExpect {
+            status { isForbidden() }
+            header { doesNotExist("Access-Control-Allow-Origin") }
+        }
+    }
 }
