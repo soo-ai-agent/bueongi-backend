@@ -77,7 +77,6 @@ fun create(@RequestBody request: TodoCreateRequest): TodoEntity {   // 엔티티
 
 - **경로는 메서드의 매핑에 전체를 적는다.** 클래스에 `@RequestMapping` 을 두지 않는다 — 경로가 클래스와 메서드 두 곳에 나뉘면
   한 엔드포인트의 주소를 알려고 두 줄을 이어 읽어야 하고, 경로 문자열로 검색해도 나오지 않는다.
-  (`PlaceController` 등 기존 컨트롤러 일부에는 아직 남아 있다 — 그 파일을 고칠 때 옮긴다.)
 
 - 요청 본문은 `@Valid` 를 붙여 검증한다. 쿼리 파라미터는 `toValidatedQuery`·`toValidatedGeoPoint` 같은 스키마 계층 함수로 검증한다(README 1조).
 
@@ -136,7 +135,7 @@ fun create(@RequestBody request: TodoCreateRequest): TodoEntity {   // 엔티티
 | 자원이 단수·camelCase (`/user`·`/orderItems`) | 경로 규약 불일치 | Important |
 | 중첩 두 겹 이상 | 결합된 경로 — 상위 자원 변경에 끌려간다 | Important |
 | 필드 주입 | 테스트·불변성 저해 | Important |
-| 새 컨트롤러의 클래스 `@RequestMapping` | 경로가 두 곳에 나뉜다 | Important |
+| 클래스 `@RequestMapping` | 경로가 두 곳에 나뉜다 | Important |
 | 응답 DTO 없이 `Map`·도메인 모델을 그대로 반환 | 응답 형식 불일치 | Important |
 
 ## 체크리스트
