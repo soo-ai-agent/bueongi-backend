@@ -34,7 +34,7 @@ class RegionStatusServiceSpotsTest {
                             SafetySpotPoint(SafetySpotType.CCTV, 35.54, 128.49, regionCode = CHANGNYEONG),
                         ),
                 ),
-            ).findByCode(MAPO, limit = 100).let { RegionSpotsResponse.from(it) }
+            ).findByCode(MAPO, limit = 100)
 
         assertThat(found.name).isEqualTo("마포구")
         assertThat(found.sido).isEqualTo("서울특별시")
@@ -47,7 +47,7 @@ class RegionStatusServiceSpotsTest {
         val found: RegionSpotsResponse =
             service(
                 mapOf(SafetySpotType.CCTV to points(SafetySpotType.CCTV, 50)),
-            ).findByCode(MAPO, limit = 10).let { RegionSpotsResponse.from(it) }
+            ).findByCode(MAPO, limit = 10)
 
         assertThat(found.total).isEqualTo(50)
         assertThat(found.spots).hasSize(10)
@@ -62,7 +62,7 @@ class RegionStatusServiceSpotsTest {
                     SafetySpotType.BELL to points(SafetySpotType.BELL, 3),
                     SafetySpotType.POLICE to points(SafetySpotType.POLICE, 1),
                 ),
-            ).findByCode(MAPO, limit = 10).let { RegionSpotsResponse.from(it) }
+            ).findByCode(MAPO, limit = 10)
 
         val byType: Map<SafetySpotType, Int> = found.spots.groupingBy { it.type }.eachCount()
         assertThat(found.spots).hasSize(10)
@@ -76,7 +76,7 @@ class RegionStatusServiceSpotsTest {
         val found: RegionSpotsResponse =
             service(
                 mapOf(SafetySpotType.CCTV to points(SafetySpotType.CCTV, 10)),
-            ).findByCode(MAPO, limit = 2).let { RegionSpotsResponse.from(it) }
+            ).findByCode(MAPO, limit = 2)
 
         assertThat(found.spots.map { it.name }).containsExactly("p0", "p5")
     }
@@ -86,7 +86,7 @@ class RegionStatusServiceSpotsTest {
         val found: RegionSpotsResponse =
             service(
                 mapOf(SafetySpotType.CCTV to points(SafetySpotType.CCTV, 6_000)),
-            ).findByCode(MAPO, limit = 9_999).let { RegionSpotsResponse.from(it) }
+            ).findByCode(MAPO, limit = 9_999)
 
         assertThat(found.total).isEqualTo(6_000)
         assertThat(found.spots).hasSize(5_000)
@@ -108,7 +108,7 @@ class RegionStatusServiceSpotsTest {
         val found: RegionSpotsResponse =
             service(
                 mapOf(SafetySpotType.CCTV to points(SafetySpotType.CCTV, 3)),
-            ).findByCode("9999999", limit = 100).let { RegionSpotsResponse.from(it) }
+            ).findByCode("9999999", limit = 100)
 
         assertThat(found.code).isEqualTo("9999999")
         assertThat(found.total).isEqualTo(0)
@@ -126,7 +126,7 @@ class RegionStatusServiceSpotsTest {
                             SafetySpotPoint(SafetySpotType.CCTV, 37.51, 127.01, regionCode = MAPO),
                         ),
                 ),
-            ).findByCode("unknown", limit = 100).let { RegionSpotsResponse.from(it) }
+            ).findByCode("unknown", limit = 100)
 
         assertThat(found.total).isEqualTo(1)
         assertThat(found.spots.single().lat).isEqualTo(37.50)

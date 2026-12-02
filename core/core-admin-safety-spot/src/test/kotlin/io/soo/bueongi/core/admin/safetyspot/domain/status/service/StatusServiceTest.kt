@@ -1,6 +1,5 @@
 package io.soo.bueongi.core.admin.safetyspot.domain.status.service
 
-import io.soo.bueongi.core.admin.safetyspot.api.response.StatusResponse
 import io.soo.bueongi.core.enums.SafetySpotType
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotRefreshRecord
@@ -25,7 +24,7 @@ class StatusServiceTest {
                 lastUploads = mapOf(SafetySpotType.CCTV to SafetySpotRefreshRecord(savedAtMs = 1_700_000_000_000L, replacedCount = 372)),
             )
 
-        val summary = StatusResponse.from(StatusService(source).list())
+        val summary = StatusService(source).find()
 
         assertThat(summary.safetySpots.map { it.type })
             .containsExactly(
@@ -54,7 +53,7 @@ class StatusServiceTest {
     fun `갱신 이력이 전혀 없으면 시각과 건수가 null 이다`() {
         val source = FakeSafetySpotSource(mapOf(SafetySpotType.CCTV to points(SafetySpotType.CCTV, 5)))
 
-        val summary = StatusResponse.from(StatusService(source).list())
+        val summary = StatusService(source).find()
 
         assertThat(summary.safetySpots).allSatisfy { f ->
             assertThat(f.lastRefreshAtMs).isNull()
@@ -71,7 +70,7 @@ class StatusServiceTest {
                 apiPoints = mapOf(SafetySpotType.SECURITY_LAMP to points(SafetySpotType.SECURITY_LAMP, 4, lng = 126.9)),
             )
 
-        val summary = StatusResponse.from(StatusService(source).list())
+        val summary = StatusService(source).find()
 
         val lamp = summary.safetySpots.first { it.type == SafetySpotType.SECURITY_LAMP }
         assertThat(lamp.apiCount).isEqualTo(4)
@@ -87,7 +86,7 @@ class StatusServiceTest {
                 lastUploads = mapOf(SafetySpotType.CCTV to SafetySpotRefreshRecord(savedAtMs = 1L, replacedCount = 315_459)),
             )
 
-        val summary = StatusResponse.from(StatusService(source).list())
+        val summary = StatusService(source).find()
 
         assertThat(summary.safetySpots.first { it.type == SafetySpotType.CCTV }.lastRefreshAtMs).isEqualTo(1L)
         assertThat(summary.safetySpots.first { it.type == SafetySpotType.PEDESTRIAN_SIGNAL }.lastRefreshAtMs).isNull()

@@ -2,9 +2,7 @@ package io.soo.bueongi.core.admin.safetyspot.api.controller
 
 import io.soo.bueongi.core.admin.safetyspot.api.response.CsvFileResponse
 import io.soo.bueongi.core.admin.safetyspot.api.response.CsvPageResponse
-import io.soo.bueongi.core.admin.safetyspot.domain.csvfile.model.CsvPage
 import io.soo.bueongi.core.admin.safetyspot.domain.csvfile.service.CsvFileService
-import io.soo.bueongi.storage.db.core.safetyspot.file.model.SafetySpotCsvFile
 import io.soo.bueongi.storage.db.core.safetyspot.file.model.SafetySpotCsvOrigin
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RequestParam
@@ -16,8 +14,7 @@ class CsvFileController(
 ) {
     @GetMapping("/api/admin/safety-spot-csv-files")
     fun list(): List<CsvFileResponse> {
-        val files: List<SafetySpotCsvFile> = csvFileService.list()
-        return CsvFileResponse.from(files)
+        return csvFileService.list()
     }
 
     @GetMapping("/api/admin/safety-spot-csv-rows")
@@ -29,7 +26,6 @@ class CsvFileController(
         @RequestParam(defaultValue = "false") skippedOnly: Boolean,
         @RequestParam(defaultValue = "") keyword: String,
     ): CsvPageResponse {
-        val csvPage: CsvPage = csvFileService.readPage(origin, name, page, size, skippedOnly, keyword)
-        return CsvPageResponse.from(csvPage)
+        return csvFileService.readPage(origin, name, page, size, skippedOnly, keyword)
     }
 }

@@ -1,11 +1,11 @@
 package io.soo.bueongi.core.admin.safetyspot.domain.upload.service
 
+import io.soo.bueongi.core.admin.safetyspot.api.response.UploadResponse
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCsvReadResult
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.parser.unzipIfNeeded
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.reader.SafetySpotCsvReader
 import io.soo.bueongi.core.admin.safetyspot.domain.error.EmptySafetySpotUploadException
 import io.soo.bueongi.core.admin.safetyspot.domain.upload.implement.RegionCodeFiller
-import io.soo.bueongi.core.admin.safetyspot.domain.upload.model.SafetySpotUpload
 import io.soo.bueongi.core.enums.SafetySpotType
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
 import io.soo.bueongi.storage.db.core.safetyspot.common.store.RegionCodeFinder
@@ -26,7 +26,7 @@ class UploadService(
     private val log: Logger = LoggerFactory.getLogger(UploadService::class.java)
 
     // 원본은 DB 를 바꾼 뒤에 저장한다. DB 교체가 실패하면 원본도 올리기 전 그대로라, CSV 보기 화면이 DB 와 어긋나지 않는다.
-    fun upload(type: SafetySpotType, bytes: ByteArray): SafetySpotUpload {
+    fun upload(type: SafetySpotType, bytes: ByteArray): UploadResponse {
         val csvBytes: ByteArray = unzipIfNeeded(bytes)
         val result: SafetySpotCsvReadResult = reader.read(csvBytes, type)
         if (result.points.isEmpty()) {
@@ -46,12 +46,6 @@ class UploadService(
             points.size,
             result.skipped,
         )
-        return SafetySpotUpload(
-            type = type,
-            coordSystem = result.coordSystem,
-            received = result.received,
-            saved = points.size,
-            skipped = result.skipped,
-        )
+        return UploadResponse.from(type, result, saved = points.size)
     }
 }

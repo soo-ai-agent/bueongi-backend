@@ -217,8 +217,7 @@ sequenceDiagram
     O->>O: File.writeBytesSafely: 임시 파일에 쓰고 바꿔 끼운다
     Note right of O: originals/(type).csv, 종류마다 최신 하나
     U->>U: log.info(received, saved, skipped)
-    U-->>C: SafetySpotUpload(type, coordSystem, received, saved, skipped)
-    C->>C: UploadResponse.from(upload)
+    U-->>C: UploadResponse.from(type, result, saved)
     C-->>C: 200 (type, coordSystem, received, saved, skipped)
 ```
 
@@ -547,7 +546,6 @@ flowchart TD
 |---------------------------|----------------------------------------------------|
 | `domain/upload/service`   | 업로드 한 번의 순서를 지휘하는 서비스              |
 | `domain/upload/implement` | 서비스가 쓰는 도구(지역 코드 채우기)               |
-| `domain/upload/model`     | 업로드 결과 값                                     |
 | `domain/csv/parser`       | 바이트를 글자로, 글자를 표로 바꾼다. 시설을 모른다 |
 | `domain/csv/format`       | 시설 종류마다 읽을 머리글과 뺄 행                  |
 | `domain/csv/reader`       | 표와 형식으로 시설 목록을 만든다                   |

@@ -1,5 +1,7 @@
 package io.soo.bueongi.core.admin.safetyspot.domain.csvfile.service
 
+import io.soo.bueongi.core.admin.safetyspot.api.response.CsvFileResponse
+import io.soo.bueongi.core.admin.safetyspot.api.response.CsvPageResponse
 import io.soo.bueongi.core.admin.safetyspot.domain.csvfile.implement.CsvPageReader
 import io.soo.bueongi.core.admin.safetyspot.domain.csvfile.model.CsvPage
 import io.soo.bueongi.core.admin.safetyspot.domain.error.InvalidCsvPageException
@@ -14,8 +16,9 @@ class CsvFileService(
     private val fileStore: SafetySpotCsvFileStore,
     private val pageReader: CsvPageReader,
 ) {
-    fun list(): List<SafetySpotCsvFile> {
-        return fileStore.list()
+    fun list(): List<CsvFileResponse> {
+        val files: List<SafetySpotCsvFile> = fileStore.list()
+        return CsvFileResponse.from(files)
     }
 
     fun readPage(
@@ -25,13 +28,14 @@ class CsvFileService(
         size: Int,
         skippedOnly: Boolean,
         keyword: String,
-    ): CsvPage {
+    ): CsvPageResponse {
         if (page < 0 || size < 1 || size > MAX_PAGE_SIZE) {
             throw InvalidCsvPageException(page, size, MAX_PAGE_SIZE)
         }
         val file: SafetySpotCsvFile = getListedFile(origin, name)
         val bytes: ByteArray = fileStore.read(file)
-        return pageReader.read(bytes, file.type, page, size, skippedOnly, keyword)
+        val csvPage: CsvPage = pageReader.read(bytes, file.type, page, size, skippedOnly, keyword)
+        return CsvPageResponse.from(csvPage)
     }
 
     // 목록에 있는 파일만 연다 — 요청 값으로 경로를 만들지 않아야 data 밖 파일(../ 등)을 열 수 없다.

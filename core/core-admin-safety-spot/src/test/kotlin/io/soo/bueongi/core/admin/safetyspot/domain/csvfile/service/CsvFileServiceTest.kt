@@ -36,9 +36,7 @@ class CsvFileServiceTest {
         val service = CsvFileService(fileStore, CsvPageReader())
 
         val page: CsvPageResponse =
-            CsvPageResponse.from(
-                service.readPage(SafetySpotCsvOrigin.SOURCE, "CCTV정보.csv.gz", 0, 50, false, ""),
-            )
+            service.readPage(SafetySpotCsvOrigin.SOURCE, "CCTV정보.csv.gz", 0, 50, false, "")
 
         assertThat(page.rows[0].status).isEqualTo(CsvRowStatus.LOADED)
         assertThat(page.rows[0].cells[2]).isEqualTo("종로구청(본관, 1층)")
@@ -55,9 +53,7 @@ class CsvFileServiceTest {
         uploadStore.saveOriginal(SafetySpotType.CCTV, csv.toByteArray())
 
         val page: CsvPageResponse =
-            CsvPageResponse.from(
-                service(tmp, uploadStore).readPage(SafetySpotCsvOrigin.UPLOAD, "cctv.csv", 0, 50, false, ""),
-            )
+            service(tmp, uploadStore).readPage(SafetySpotCsvOrigin.UPLOAD, "cctv.csv", 0, 50, false, "")
 
         assertThat(page.header).containsExactly("위도", "경도", "관리기관명", "설치목적구분")
         assertThat(page.rows[0].status).isEqualTo(CsvRowStatus.LOADED)
