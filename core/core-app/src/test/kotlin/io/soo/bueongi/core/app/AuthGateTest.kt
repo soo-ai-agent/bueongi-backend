@@ -74,6 +74,15 @@ class AuthGateTest(
         assertThat(response.body).contains("\"status\":\"UP\"")
     }
 
+    @Test
+    fun `공개 응답에도 보안 헤더가 붙는다`() {
+        val response = get("/api/health")
+
+        assertThat(response.headers.getFirst("X-Frame-Options")).isEqualTo("DENY")
+        assertThat(response.headers.getFirst("X-Content-Type-Options")).isEqualTo("nosniff")
+        assertThat(response.headers.getFirst("Cache-Control")).contains("no-store")
+    }
+
     companion object {
         private val keyPair = KeyPairGenerator.getInstance("RSA").apply { initialize(2048) }.generateKeyPair()
 
