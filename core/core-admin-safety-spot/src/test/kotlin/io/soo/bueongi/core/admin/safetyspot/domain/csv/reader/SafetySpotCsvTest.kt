@@ -1,7 +1,8 @@
 package io.soo.bueongi.core.admin.safetyspot.domain.csv.reader
 
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCoordSystem
-import io.soo.bueongi.core.admin.safetyspot.domain.csvfile.implement.CsvPageReader
+import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCsvReadResult
+import io.soo.bueongi.core.admin.safetyspot.domain.csvfile.implement.CsvPageBuilder
 import io.soo.bueongi.core.admin.safetyspot.domain.upload.implement.RegionCodeFiller
 import io.soo.bueongi.core.enums.SafetySpotType
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
@@ -15,8 +16,10 @@ import java.io.ByteArrayOutputStream
 import java.nio.charset.Charset
 import java.util.zip.GZIPOutputStream
 
-class SafetySpotCsvReaderTest {
-    private val reader = SafetySpotCsvReader()
+class SafetySpotCsvTest {
+    private fun read(bytes: ByteArray, type: SafetySpotType): SafetySpotCsvReadResult {
+        return SafetySpotCsv.open(bytes, type).readPoints()
+    }
 
     private fun bytes(text: String, charset: Charset = Charsets.UTF_8): ByteArray = text.toByteArray(charset)
 
@@ -31,7 +34,7 @@ class SafetySpotCsvReaderTest {
             999.0,127.0,불량,서울 4,생활방범,1
             """.trimIndent()
 
-        val result = reader.read(bytes(csv), SafetySpotType.CCTV)
+        val result = read(bytes(csv), SafetySpotType.CCTV)
 
         assertThat(result.coordSystem).isEqualTo(SafetySpotCoordSystem.WGS84)
         assertThat(result.received).isEqualTo(4)
@@ -53,7 +56,7 @@ class SafetySpotCsvReaderTest {
             3000000,37.5,127.0,종로구청,생활방범
             """.trimIndent()
 
-        val result = reader.read(bytes(csv), SafetySpotType.CCTV)
+        val result = read(bytes(csv), SafetySpotType.CCTV)
 
         val cctv: SafetySpotPoint = result.points.single()
         assertThat(cctv.regionCode).isEqualTo("3000000")
@@ -67,7 +70,7 @@ class SafetySpotCsvReaderTest {
             37.5,127.0,안심약국,서울 종로구 대로 1
             """.trimIndent()
 
-        val result = reader.read(bytes(csv), SafetySpotType.SAFEHOUSE)
+        val result = read(bytes(csv), SafetySpotType.SAFEHOUSE)
 
         assertThat(result.coordSystem).isEqualTo(SafetySpotCoordSystem.WGS84)
         assertThat(result.points).hasSize(1)
@@ -83,7 +86,7 @@ class SafetySpotCsvReaderTest {
             37.5,127.0,L-001,서울 종로구 5
             """.trimIndent()
 
-        val result = reader.read(bytes(csv), SafetySpotType.STREET_LAMP)
+        val result = read(bytes(csv), SafetySpotType.STREET_LAMP)
 
         assertThat(result.points).hasSize(1)
         assertThat(result.points.first().name).isEqualTo("L-001")
@@ -99,7 +102,7 @@ class SafetySpotCsvReaderTest {
             $x,$y,종로파출소,서울 종로구 6
             """.trimIndent()
 
-        val result = reader.read(bytes(csv), SafetySpotType.POLICE)
+        val result = read(bytes(csv), SafetySpotType.POLICE)
 
         assertThat(result.coordSystem).isEqualTo(SafetySpotCoordSystem.EPSG5179)
         assertThat(result.points).hasSize(1)
@@ -116,7 +119,7 @@ class SafetySpotCsvReaderTest {
             $x,$y,강남역 3번출구,서울 강남구 7
             """.trimIndent()
 
-        val result = reader.read(bytes(csv), SafetySpotType.BELL)
+        val result = read(bytes(csv), SafetySpotType.BELL)
 
         assertThat(result.coordSystem).isEqualTo(SafetySpotCoordSystem.EPSG5174)
         assertThat(result.points).hasSize(1)
@@ -132,7 +135,7 @@ class SafetySpotCsvReaderTest {
             3000000,서울시 종로구 보건소 화장실,서울특별시 종로구 옥인동 45-30,37.5732,127.0016
             """.trimIndent()
 
-        val result = reader.read(bytes(csv), SafetySpotType.BELL)
+        val result = read(bytes(csv), SafetySpotType.BELL)
 
         assertThat(result.points).hasSize(1)
         assertThat(result.points.first().name).isEqualTo("서울시 종로구 보건소 화장실")
@@ -150,7 +153,7 @@ class SafetySpotCsvReaderTest {
         val source = FakeSafetySpotSource(mapOf(SafetySpotType.CCTV to listOf(nearbyCctv)))
         val regionCodeFiller = RegionCodeFiller(RegionCodeFinder(source))
 
-        val result = reader.read(bytes(csv), SafetySpotType.SECURITY_LAMP)
+        val result = read(bytes(csv), SafetySpotType.SECURITY_LAMP)
         val points: List<SafetySpotPoint> = regionCodeFiller.fill(result.points)
 
         assertThat(points.single().regionCode).isEqualTo("5340000")
@@ -165,7 +168,7 @@ class SafetySpotCsvReaderTest {
             중부파출소,서울 중구 대로 9,02-200
             """.trimIndent()
 
-        val result = reader.read(bytes(csv), SafetySpotType.POLICE)
+        val result = read(bytes(csv), SafetySpotType.POLICE)
 
         assertThat(result.received).isEqualTo(2)
         assertThat(result.points).isEmpty()
@@ -180,7 +183,7 @@ class SafetySpotCsvReaderTest {
             37.5,127.0,종로치안센터,서울 종로구 10
             """.trimIndent()
 
-        val result = reader.read(bytes(csv), SafetySpotType.POLICE)
+        val result = read(bytes(csv), SafetySpotType.POLICE)
 
         assertThat(result.coordSystem).isEqualTo(SafetySpotCoordSystem.WGS84)
         assertThat(result.points).hasSize(1)
@@ -191,7 +194,7 @@ class SafetySpotCsvReaderTest {
     fun `따옴표로 감싼 필드 안의 콤마는 하나의 값으로 읽는다`() {
         val csv: String = "위도,경도,업소명,소재지도로명주소\n37.5,127.0,\"안심, 편의점\",\"서울 종로구, 11\""
 
-        val result = reader.read(bytes(csv), SafetySpotType.SAFEHOUSE)
+        val result = read(bytes(csv), SafetySpotType.SAFEHOUSE)
 
         assertThat(result.points).hasSize(1)
         assertThat(result.points.first().name).isEqualTo("안심, 편의점")
@@ -202,7 +205,7 @@ class SafetySpotCsvReaderTest {
     fun `줄 끝이 CRLF 여도 행 수와 마지막 칸이 그대로다`() {
         val csv: String = "위도,경도,업소명,소재지도로명주소\r\n37.5,127.0,가게1,서울 종로구 11\r\n37.6,127.1,가게2,서울 종로구 12\r\n"
 
-        val page = CsvPageReader().read(bytes(csv), SafetySpotType.SAFEHOUSE, 0, 50, false, "")
+        val page = CsvPageBuilder(0, 50, false, "").read(SafetySpotCsv.open(bytes(csv), SafetySpotType.SAFEHOUSE))
 
         assertThat(page.totalRows).isEqualTo(2)
         assertThat(page.rows.first().cells.last()).isEqualTo("서울 종로구 11")
@@ -212,7 +215,7 @@ class SafetySpotCsvReaderTest {
     fun `따옴표로 감싼 필드 안의 겹따옴표는 따옴표 하나로 읽는다`() {
         val csv: String = "위도,경도,업소명,소재지도로명주소\n37.5,127.0,\"안심 \"\"24시\"\" 편의점\",서울 종로구 11"
 
-        val result = reader.read(bytes(csv), SafetySpotType.SAFEHOUSE)
+        val result = read(bytes(csv), SafetySpotType.SAFEHOUSE)
 
         assertThat(result.points.single().name).isEqualTo("안심 \"24시\" 편의점")
     }
@@ -225,7 +228,7 @@ class SafetySpotCsvReaderTest {
             37.5,127.0,종로구청,서울 종로구 12,생활방범,3
             """.trimIndent()
 
-        val result = reader.read(bytes(csv, Charset.forName("MS949")), SafetySpotType.CCTV)
+        val result = read(bytes(csv, Charset.forName("MS949")), SafetySpotType.CCTV)
 
         assertThat(result.points).hasSize(1)
         assertThat(result.points.first().name).isEqualTo("종로구청")
@@ -233,7 +236,7 @@ class SafetySpotCsvReaderTest {
 
     @Test
     fun `헤더만 있고 데이터가 없으면 received 0 points 0`() {
-        val result = reader.read(bytes("위도,경도,업소명,소재지도로명주소\n"), SafetySpotType.SAFEHOUSE)
+        val result = read(bytes("위도,경도,업소명,소재지도로명주소\n"), SafetySpotType.SAFEHOUSE)
 
         assertThat(result.received).isZero()
         assertThat(result.points).isEmpty()
@@ -244,7 +247,7 @@ class SafetySpotCsvReaderTest {
         val bom = byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte())
         val body = "위도,경도,업소명,소재지도로명주소\n37.5,127.0,안심마트,서울 13".toByteArray(Charsets.UTF_8)
 
-        val result = reader.read(bom + body, SafetySpotType.SAFEHOUSE)
+        val result = read(bom + body, SafetySpotType.SAFEHOUSE)
 
         assertThat(result.points).hasSize(1)
         assertThat(result.points.first().name).isEqualTo("안심마트")
@@ -256,7 +259,7 @@ class SafetySpotCsvReaderTest {
         val buffer = ByteArrayOutputStream()
         GZIPOutputStream(buffer).use { stream -> stream.write(csv.toByteArray(Charset.forName("MS949"))) }
 
-        val result = reader.read(buffer.toByteArray(), SafetySpotType.CCTV)
+        val result = read(buffer.toByteArray(), SafetySpotType.CCTV)
 
         assertThat(result.points).hasSize(1)
         val point = result.points.single()
@@ -268,7 +271,7 @@ class SafetySpotCsvReaderTest {
     fun `보안등 표준데이터의 보안등위치명을 이름으로 읽는다`() {
         val csv = "보안등위치명,위도,경도,제공기관코드\n길끝,37.5,127.0,3000000\n"
 
-        val result = reader.read(bytes(csv), SafetySpotType.SECURITY_LAMP)
+        val result = read(bytes(csv), SafetySpotType.SECURITY_LAMP)
 
         val point = result.points.single()
         assertThat(point.name).isEqualTo("길끝")

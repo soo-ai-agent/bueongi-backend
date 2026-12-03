@@ -3,7 +3,7 @@ package io.soo.bueongi.core.admin.safetyspot.domain.upload.service
 import io.soo.bueongi.core.admin.safetyspot.api.response.UploadResponse
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCsvReadResult
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.parser.unzipIfNeeded
-import io.soo.bueongi.core.admin.safetyspot.domain.csv.reader.SafetySpotCsvReader
+import io.soo.bueongi.core.admin.safetyspot.domain.csv.reader.SafetySpotCsv
 import io.soo.bueongi.core.admin.safetyspot.domain.error.EmptySafetySpotUploadException
 import io.soo.bueongi.core.admin.safetyspot.domain.upload.implement.RegionCodeFiller
 import io.soo.bueongi.core.enums.SafetySpotType
@@ -18,7 +18,6 @@ import org.springframework.stereotype.Service
 // 관리자가 올린 CSV 하나로 그 종류의 업로드 시설을 통째로 바꾼다.
 @Service
 class UploadService(
-    private val reader: SafetySpotCsvReader,
     private val uploadStore: SafetySpotUploadStore,
     private val safetySpotWriter: SafetySpotWriter,
     private val regionCodeFinder: RegionCodeFinder,
@@ -28,7 +27,7 @@ class UploadService(
     // 원본은 DB 를 바꾼 뒤에 저장한다. DB 교체가 실패하면 원본도 올리기 전 그대로라, CSV 보기 화면이 DB 와 어긋나지 않는다.
     fun upload(type: SafetySpotType, bytes: ByteArray): UploadResponse {
         val csvBytes: ByteArray = unzipIfNeeded(bytes)
-        val result: SafetySpotCsvReadResult = reader.read(csvBytes, type)
+        val result: SafetySpotCsvReadResult = SafetySpotCsv.open(csvBytes, type).readPoints()
         if (result.points.isEmpty()) {
             throw EmptySafetySpotUploadException(received = result.received)
         }

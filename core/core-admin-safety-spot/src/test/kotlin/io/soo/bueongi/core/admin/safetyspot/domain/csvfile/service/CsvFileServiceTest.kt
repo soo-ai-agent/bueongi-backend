@@ -3,7 +3,6 @@ package io.soo.bueongi.core.admin.safetyspot.domain.csvfile.service
 import io.soo.bueongi.core.admin.safetyspot.api.response.CsvPageResponse
 import io.soo.bueongi.core.admin.safetyspot.api.response.CsvRowStatus
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvSkipReason
-import io.soo.bueongi.core.admin.safetyspot.domain.csvfile.implement.CsvPageReader
 import io.soo.bueongi.core.admin.safetyspot.domain.error.InvalidCsvPageException
 import io.soo.bueongi.core.admin.safetyspot.domain.error.SafetySpotCsvFileNotFoundException
 import io.soo.bueongi.core.enums.SafetySpotType
@@ -33,7 +32,7 @@ class CsvFileServiceTest {
         File(cctvDir, "CCTV정보.csv.gz").writeBytes(buffer.toByteArray())
         val uploadStore = SafetySpotUploadStore(File(tmp, "uploads").path)
         val fileStore = SafetySpotCsvFileStore(uploadStore, File(tmp, "source").path)
-        val service = CsvFileService(fileStore, CsvPageReader())
+        val service = CsvFileService(fileStore)
 
         val page: CsvPageResponse =
             service.readPage(SafetySpotCsvOrigin.SOURCE, "CCTV정보.csv.gz", 0, 50, false, "")
@@ -93,6 +92,6 @@ class CsvFileServiceTest {
         uploadStore: SafetySpotUploadStore = SafetySpotUploadStore(File(tmp, "uploads").path),
     ): CsvFileService {
         val fileStore = SafetySpotCsvFileStore(uploadStore, File(tmp, "none").path)
-        return CsvFileService(fileStore, CsvPageReader())
+        return CsvFileService(fileStore)
     }
 }

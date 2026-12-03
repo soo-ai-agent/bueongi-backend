@@ -1,7 +1,6 @@
 package io.soo.bueongi.core.admin.safetyspot.domain.upload.service
 
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCoordSystem
-import io.soo.bueongi.core.admin.safetyspot.domain.csv.reader.SafetySpotCsvReader
 import io.soo.bueongi.core.admin.safetyspot.domain.error.EmptySafetySpotUploadException
 import io.soo.bueongi.core.enums.SafetySpotType
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
@@ -20,7 +19,6 @@ import java.nio.file.Path
 class UploadServiceTest {
     private fun service(tmp: Path, safetySpotWriter: SafetySpotWriter) =
         UploadService(
-            reader = SafetySpotCsvReader(),
             uploadStore = SafetySpotUploadStore(tmp.toFile().absolutePath),
             safetySpotWriter = safetySpotWriter,
             regionCodeFinder = RegionCodeFinder(FakeSafetySpotSource()),

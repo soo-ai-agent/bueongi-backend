@@ -3,6 +3,7 @@ package io.soo.bueongi.core.admin.safetyspot.domain.csvfile.implement
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvRowLoaded
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvRowResult
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvRowSkipped
+import io.soo.bueongi.core.admin.safetyspot.domain.csv.reader.SafetySpotCsv
 import io.soo.bueongi.core.admin.safetyspot.domain.csvfile.model.CsvPage
 import io.soo.bueongi.core.admin.safetyspot.domain.csvfile.model.CsvRow
 
@@ -18,6 +19,14 @@ class CsvPageBuilder(
     private var loadedRows: Int = 0
     private var skippedRows: Int = 0
     private var matchedRows: Int = 0
+
+    fun read(csv: SafetySpotCsv): CsvPage {
+        for (index in csv.rows.indices) {
+            val row: List<String> = csv.rows[index]
+            add(rowNumber = index + 1, cells = row, result = csv.judge(row))
+        }
+        return build(csv.header)
+    }
 
     // 전체, 적재, 빠짐 수는 파일 전체로 센다. '빠진 행만'과 검색어는 쪽에 담을 행을 고를 때만 쓴다.
     fun add(rowNumber: Int, cells: List<String>, result: CsvRowResult) {
