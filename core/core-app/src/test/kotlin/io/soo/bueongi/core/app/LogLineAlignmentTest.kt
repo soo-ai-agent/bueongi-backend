@@ -1,6 +1,6 @@
 package io.soo.bueongi.core.app
 
-import io.soo.bueongi.core.common.config.RequestCaller
+import io.soo.bueongi.core.common.config.ApiGroup
 import io.soo.bueongi.core.common.config.RequestLogLine
 import io.soo.bueongi.support.logging.LOG_COLUMN_SEPARATOR
 import org.assertj.core.api.Assertions.assertThat
@@ -14,7 +14,7 @@ class LogLineAlignmentTest {
             status = 200,
             durationMs = 12,
             clientId = null,
-            caller = RequestCaller.USER,
+            apiGroup = ApiGroup.USER,
         ).format()
 
     private fun columnAfterTarget(line: String): Int {
