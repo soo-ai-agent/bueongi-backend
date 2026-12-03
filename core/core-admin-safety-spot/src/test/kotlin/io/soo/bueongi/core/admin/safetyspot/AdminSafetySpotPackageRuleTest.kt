@@ -85,8 +85,7 @@ class AdminSafetySpotPackageRuleTest {
         private val FORBIDDEN_IMPORTS: Map<String, List<String>> =
             mapOf(
                 "domain/csv" to listOf("domain.upload", "domain.csvfile", "domain.status"),
-                "domain/csv/parser" to listOf("domain.csv.model", "domain.csv.format", "domain.csv.reader"),
-                "domain/csv/model" to listOf("domain.csv.parser", "domain.csv.format", "domain.csv.reader"),
+                "domain/csv/model" to listOf("domain.csv.format", "domain.csv.reader"),
                 "domain/csv/format" to listOf("domain.csv.reader"),
                 "domain/upload" to listOf("domain.csvfile", "domain.status"),
                 "domain/csvfile" to listOf("domain.upload", "domain.status"),

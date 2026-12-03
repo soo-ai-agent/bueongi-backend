@@ -1,4 +1,4 @@
-package io.soo.bueongi.core.admin.safetyspot.domain.csv.parser
+package io.soo.bueongi.support.util.csv
 
 // CSV 파일 하나를 머리글 줄과 데이터 줄로 나눈 것. 칸이 모두 빈 줄은 뺀다. 시설 종류는 모른다.
 data class CsvTable(

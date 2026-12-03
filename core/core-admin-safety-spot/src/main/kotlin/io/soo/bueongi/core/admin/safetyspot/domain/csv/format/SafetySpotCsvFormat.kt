@@ -3,10 +3,10 @@ package io.soo.bueongi.core.admin.safetyspot.domain.csv.format
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvRowResult
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvSkipReason
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCoordSystem
-import io.soo.bueongi.core.admin.safetyspot.domain.csv.parser.CsvTable
 import io.soo.bueongi.core.enums.SafetySpotType
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.GeoPoint
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
+import io.soo.bueongi.support.util.csv.CsvTable
 
 // 시설 한 종류의 업로드 CSV 형식 — 어떤 머리글을 읽고, 어떤 행을 빼는지.
 // 종류별 값은 아래 forType 한 곳에 있다. 머리글 이름은 원본 CSV 에 적힌 그대로다.

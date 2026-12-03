@@ -2,7 +2,6 @@ package io.soo.bueongi.core.admin.safetyspot.domain.upload.service
 
 import io.soo.bueongi.core.admin.safetyspot.api.response.UploadResponse
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCsvReadResult
-import io.soo.bueongi.core.admin.safetyspot.domain.csv.parser.unzipIfNeeded
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.reader.SafetySpotCsv
 import io.soo.bueongi.core.admin.safetyspot.domain.error.EmptySafetySpotUploadException
 import io.soo.bueongi.core.admin.safetyspot.domain.upload.implement.RegionCodeFiller
@@ -11,6 +10,7 @@ import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
 import io.soo.bueongi.storage.db.core.safetyspot.common.store.RegionCodeFinder
 import io.soo.bueongi.storage.db.core.safetyspot.common.store.SafetySpotWriter
 import io.soo.bueongi.storage.db.core.safetyspot.file.store.SafetySpotUploadStore
+import io.soo.bueongi.support.util.csv.unzipIfNeeded
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service

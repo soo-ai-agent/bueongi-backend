@@ -4,9 +4,9 @@ import io.soo.bueongi.core.admin.safetyspot.domain.csv.format.CsvColumns
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.format.SafetySpotCsvFormat
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvRowResult
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCsvReadResult
-import io.soo.bueongi.core.admin.safetyspot.domain.csv.parser.CsvTable
 import io.soo.bueongi.core.enums.SafetySpotType
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
+import io.soo.bueongi.support.util.csv.CsvTable
 
 // 시설 CSV 하나를 연 것. 업로드와 관리자 CSV 보기가 이것 하나로 읽는다 —
 // 화면의 적재, 빠짐이 실제 업로드 결과와 같아야 한다.

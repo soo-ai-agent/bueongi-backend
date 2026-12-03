@@ -1,4 +1,4 @@
-package io.soo.bueongi.core.admin.safetyspot.domain.csv.parser
+package io.soo.bueongi.support.util.csv
 
 import io.soo.bueongi.support.util.CP949
 import java.nio.ByteBuffer
@@ -10,7 +10,7 @@ import java.util.zip.GZIPInputStream
 // CSV 파일의 바이트를 글자로 바꾸는 함수들. 공공데이터 원본은 압축(.gz)으로도 오고, UTF-8 과 CP949 가 섞여 온다.
 
 // 앞 두 바이트가 gzip 표시(1f 8b)면 풀어서 돌려준다.
-internal fun unzipIfNeeded(bytes: ByteArray): ByteArray {
+fun unzipIfNeeded(bytes: ByteArray): ByteArray {
     val isGzip: Boolean = bytes.size >= 2 && bytes[0] == 0x1F.toByte() && bytes[1] == 0x8B.toByte()
     if (!isGzip) {
         return bytes
