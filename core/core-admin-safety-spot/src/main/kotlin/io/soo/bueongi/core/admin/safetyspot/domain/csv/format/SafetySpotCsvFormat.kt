@@ -1,12 +1,5 @@
 package io.soo.bueongi.core.admin.safetyspot.domain.csv.format
 
-import io.soo.bueongi.core.admin.safetyspot.domain.csv.format.bell.BellCsvFormat
-import io.soo.bueongi.core.admin.safetyspot.domain.csv.format.cctv.CctvCsvFormat
-import io.soo.bueongi.core.admin.safetyspot.domain.csv.format.crimepronearea.CrimeProneAreaCsvFormat
-import io.soo.bueongi.core.admin.safetyspot.domain.csv.format.lamp.LampCsvFormat
-import io.soo.bueongi.core.admin.safetyspot.domain.csv.format.pedestriansignal.PedestrianSignalCsvFormat
-import io.soo.bueongi.core.admin.safetyspot.domain.csv.format.police.PoliceCsvFormat
-import io.soo.bueongi.core.admin.safetyspot.domain.csv.format.safehouse.SafeHouseCsvFormat
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvRowLoaded
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvRowResult
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvRowSkipped
@@ -18,8 +11,8 @@ import io.soo.bueongi.storage.db.core.safetyspot.common.model.GeoPoint
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
 
 // 시설 한 종류의 업로드 CSV 형식 — 어떤 머리글을 읽고, 어떤 행을 빼는지.
-// 종류별 내용은 format/<시설명>/ 의 하위 클래스가 갖는다. 머리글 이름은 원본 CSV 에 적힌 그대로다.
-abstract class SafetySpotCsvFormat(
+// 종류별 값은 아래 forType 한 곳에 있다. 머리글 이름은 원본 CSV 에 적힌 그대로다.
+class SafetySpotCsvFormat(
     val type: SafetySpotType,
     // 위도·경도 칸이 없을 때 X·Y 칸을 읽는 좌표계다.
     private val coordSystem: SafetySpotCoordSystem,
@@ -30,6 +23,8 @@ abstract class SafetySpotCsvFormat(
     private val purposeHeaders: List<String> = emptyList(),
     private val cameraCountHeaders: List<String> = emptyList(),
     private val phoneHeaders: List<String> = emptyList(),
+    // 비어 있지 않으면 목적 칸의 값이 이 중 하나인 행만 적재한다.
+    private val securityPurposes: Set<String> = emptySet(),
 ) {
     fun findColumns(table: CsvTable): CsvColumns {
         return CsvColumns(
@@ -72,8 +67,14 @@ abstract class SafetySpotCsvFormat(
         return CsvRowLoaded(point)
     }
 
-    // 종류마다 따로 빼는 행이 있으면 하위 클래스가 이유를 돌려준다. 기본은 빼지 않는다.
-    protected open fun skipReasonOf(row: List<String>, columns: CsvColumns): CsvSkipReason? {
+    private fun skipReasonOf(row: List<String>, columns: CsvColumns): CsvSkipReason? {
+        if (securityPurposes.isEmpty()) {
+            return null
+        }
+        val purpose: String? = columns.purpose(row)
+        if (purpose !in securityPurposes) {
+            return CsvSkipReason.NOT_SECURITY_PURPOSE
+        }
         return null
     }
 
@@ -87,13 +88,67 @@ abstract class SafetySpotCsvFormat(
 
         fun forType(type: SafetySpotType): SafetySpotCsvFormat {
             return when (type) {
-                SafetySpotType.CCTV -> CctvCsvFormat()
-                SafetySpotType.STREET_LAMP, SafetySpotType.SECURITY_LAMP -> LampCsvFormat(type)
-                SafetySpotType.SAFEHOUSE -> SafeHouseCsvFormat()
-                SafetySpotType.POLICE -> PoliceCsvFormat()
-                SafetySpotType.BELL -> BellCsvFormat()
-                SafetySpotType.PEDESTRIAN_SIGNAL -> PedestrianSignalCsvFormat()
-                SafetySpotType.CRIME_PRONE_AREA -> CrimeProneAreaCsvFormat()
+                // 전국 CCTV 표준데이터. 방범 목적 행만 적재한다.
+                SafetySpotType.CCTV ->
+                    SafetySpotCsvFormat(
+                        type = type,
+                        coordSystem = SafetySpotCoordSystem.WGS84,
+                        latHeaders = listOf("WGS84위도", "위도"),
+                        lngHeaders = listOf("WGS84경도", "경도"),
+                        nameHeaders = listOf("관리기관명"),
+                        addressHeaders = listOf("소재지지번주소"),
+                        purposeHeaders = listOf("설치목적구분"),
+                        cameraCountHeaders = listOf("카메라대수"),
+                        securityPurposes = setOf("생활방범", "다목적", "어린이보호", "차량방범"),
+                    )
+                // 가로등과 보안등은 같은 표준데이터 머리글을 쓴다.
+                SafetySpotType.STREET_LAMP, SafetySpotType.SECURITY_LAMP ->
+                    SafetySpotCsvFormat(
+                        type = type,
+                        coordSystem = SafetySpotCoordSystem.WGS84,
+                        nameHeaders = listOf("보안등위치명", "관리번호"),
+                        addressHeaders = listOf("설치위치", "소재지지번주소"),
+                    )
+                SafetySpotType.SAFEHOUSE ->
+                    SafetySpotCsvFormat(
+                        type = type,
+                        coordSystem = SafetySpotCoordSystem.WGS84,
+                        nameHeaders = listOf("업소명"),
+                        addressHeaders = listOf("소재지도로명주소"),
+                    )
+                // 좌표가 EPSG:5179(국토지리정보원 평면좌표) X, Y 로 온다.
+                SafetySpotType.POLICE ->
+                    SafetySpotCsvFormat(
+                        type = type,
+                        coordSystem = SafetySpotCoordSystem.EPSG5179,
+                        nameHeaders = listOf("시설명", "관서명"),
+                        addressHeaders = listOf("주소", "소재지도로명주소"),
+                        phoneHeaders = listOf("전화번호"),
+                    )
+                // 공공데이터포털 원본은 WGS84위도, WGS84경도, 설치위치를 쓴다. 옛 판의 X, Y(EPSG:5174)와 설치장소도 받는다.
+                SafetySpotType.BELL ->
+                    SafetySpotCsvFormat(
+                        type = type,
+                        coordSystem = SafetySpotCoordSystem.EPSG5174,
+                        latHeaders = listOf("WGS84위도", "위도"),
+                        lngHeaders = listOf("WGS84경도", "경도"),
+                        nameHeaders = listOf("설치위치", "설치장소"),
+                        addressHeaders = listOf("소재지지번주소"),
+                    )
+                SafetySpotType.PEDESTRIAN_SIGNAL ->
+                    SafetySpotCsvFormat(
+                        type = type,
+                        coordSystem = SafetySpotCoordSystem.WGS84,
+                        nameHeaders = listOf("신호등 종류", "신호등종류"),
+                        addressHeaders = listOf("주소", "소재지지번주소"),
+                    )
+                SafetySpotType.CRIME_PRONE_AREA ->
+                    SafetySpotCsvFormat(
+                        type = type,
+                        coordSystem = SafetySpotCoordSystem.WGS84,
+                        nameHeaders = listOf("시설명", "지역명"),
+                        addressHeaders = listOf("주소", "소재지지번주소"),
+                    )
             }
         }
     }
