@@ -8,7 +8,6 @@ import io.soo.bueongi.support.util.Wgs84Point
 import io.soo.bueongi.support.util.csv.CsvTable
 import io.soo.bueongi.support.util.isInKorea
 
-// 위도, 경도 칸이 있는 CSV 는 그 값을 쓰고, 없는 CSV 는 X, Y 칸을 위경도로 바꿔 쓴다.
 class CsvLocationReader(
     private val xyCoordSystem: SafetySpotCoordSystem,
     private val latHeaders: List<String>,
@@ -21,7 +20,6 @@ class CsvLocationReader(
         return xyCoordSystem
     }
 
-    // 좌표가 없거나 한국 범위 밖이면 null 이다. 외부 API 로 받은 좌표도 같은 범위로 거른다.
     fun read(table: CsvTable, row: List<String>): GeoPoint? {
         val latLng: Wgs84Point? = readLatLng(table, row)
         if (latLng == null) {

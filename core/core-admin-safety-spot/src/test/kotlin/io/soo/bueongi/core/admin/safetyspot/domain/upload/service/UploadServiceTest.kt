@@ -95,7 +95,6 @@ class UploadServiceTest {
         assertThat(File(tmp.toFile(), "originals/cctv.csv")).doesNotExist()
     }
 
-    // DB 교체가 실패하는 상황을 흉내 낸다.
     private class FailingSafetySpotWriter : SafetySpotWriter {
         override fun replaceUpload(type: SafetySpotType, points: List<SafetySpotPoint>) {
             throw IllegalStateException("DB 교체 실패")
