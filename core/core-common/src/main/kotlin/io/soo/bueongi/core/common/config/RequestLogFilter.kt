@@ -12,6 +12,10 @@ import org.springframework.web.filter.OncePerRequestFilter
 class RequestLogFilter : OncePerRequestFilter() {
     private val log: Logger = LoggerFactory.getLogger(RequestLogFilter::class.java)
 
+    override fun shouldNotFilter(request: HttpServletRequest): Boolean {
+        return isUnderAny(request.requestURI, EXCLUDED_PREFIXES)
+    }
+
     override fun doFilterInternal(request: HttpServletRequest, response: HttpServletResponse, filterChain: FilterChain) {
         val startedAt: Long = System.currentTimeMillis()
         val path: String = normalizeRequestPath(request.requestURI)
@@ -20,29 +24,39 @@ class RequestLogFilter : OncePerRequestFilter() {
             filterChain.doFilter(request, response)
         } finally {
             val durationMs: Long = System.currentTimeMillis() - startedAt
-            val clientIdHeader: String? = request.getHeader(CLIENT_ID_HEADER)
-            var clientId: String? = null
-            if (!clientIdHeader.isNullOrBlank()) {
-                clientId = clientIdHeader
-            }
-            val apiGroup: ApiGroup = apiGroupOf(path)
-            logRequest(
-                RequestLogLine(
-                    method = request.method,
-                    path = path,
-                    status = response.status,
-                    durationMs = durationMs,
-                    clientId = clientId,
-                    apiGroup = apiGroup,
-                ),
-            )
+            write(lineOf(request, response, path, durationMs))
             endTrace()
         }
     }
 
-    override fun shouldNotFilter(request: HttpServletRequest): Boolean {
-        val path: String = request.requestURI
-        for (prefix in EXCLUDED_PREFIXES) {
+    private fun lineOf(request: HttpServletRequest, response: HttpServletResponse, path: String, durationMs: Long): RequestLogLine {
+        return RequestLogLine(
+            method = request.method,
+            path = path,
+            status = response.status,
+            durationMs = durationMs,
+            clientId = clientIdOf(request),
+            apiGroup = apiGroupOf(path),
+        )
+    }
+
+    private fun clientIdOf(request: HttpServletRequest): String? {
+        val clientId: String? = request.getHeader(CLIENT_ID_HEADER)
+        if (clientId.isNullOrBlank()) {
+            return null
+        }
+        return clientId
+    }
+
+    private fun apiGroupOf(path: String): ApiGroup {
+        if (isUnderAny(path, ADMIN_PREFIXES)) {
+            return ApiGroup.ADMIN
+        }
+        return ApiGroup.USER
+    }
+
+    private fun isUnderAny(path: String, prefixes: List<String>): Boolean {
+        for (prefix in prefixes) {
             if (path == prefix || path.startsWith("$prefix/")) {
                 return true
             }
@@ -50,16 +64,7 @@ class RequestLogFilter : OncePerRequestFilter() {
         return false
     }
 
-    private fun apiGroupOf(path: String): ApiGroup {
-        for (prefix in ADMIN_PREFIXES) {
-            if (path == prefix || path.startsWith("$prefix/")) {
-                return ApiGroup.ADMIN
-            }
-        }
-        return ApiGroup.USER
-    }
-
-    private fun logRequest(line: RequestLogLine) {
+    private fun write(line: RequestLogLine) {
         if (line.isError()) {
             log.warn(line.format())
             return
