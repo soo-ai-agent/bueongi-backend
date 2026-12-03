@@ -1,8 +1,6 @@
 package io.soo.bueongi.core.admin.safetyspot.domain.csvfile.implement
 
-import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvRowLoaded
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvRowResult
-import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvRowSkipped
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.reader.SafetySpotCsv
 import io.soo.bueongi.core.admin.safetyspot.domain.csvfile.model.CsvPage
 import io.soo.bueongi.core.admin.safetyspot.domain.csvfile.model.CsvRow
@@ -57,8 +55,8 @@ class CsvPageBuilder(
     private fun count(result: CsvRowResult) {
         totalRows++
         when (result) {
-            is CsvRowLoaded -> loadedRows++
-            is CsvRowSkipped -> skippedRows++
+            is CsvRowResult.Loaded -> loadedRows++
+            is CsvRowResult.Skipped -> skippedRows++
         }
     }
 
@@ -68,7 +66,7 @@ class CsvPageBuilder(
     }
 
     private fun isMatched(cells: List<String>, result: CsvRowResult): Boolean {
-        if (skippedOnly && result !is CsvRowSkipped) {
+        if (skippedOnly && result !is CsvRowResult.Skipped) {
             return false
         }
         if (keyword.isBlank()) {

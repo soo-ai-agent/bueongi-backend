@@ -1,8 +1,6 @@
 package io.soo.bueongi.core.admin.safetyspot.domain.csvfile.implement
 
-import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvRowLoaded
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvRowResult
-import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvRowSkipped
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvSkipReason
 import io.soo.bueongi.core.admin.safetyspot.domain.csvfile.model.CsvPage
 import io.soo.bueongi.core.enums.SafetySpotType
@@ -11,9 +9,9 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 class CsvPageBuilderTest {
-    private val skipped: CsvRowResult = CsvRowSkipped(CsvSkipReason.NO_COORDINATE)
+    private val skipped: CsvRowResult = CsvRowResult.Skipped(CsvSkipReason.NO_COORDINATE)
 
-    private val loaded: CsvRowResult = CsvRowLoaded(SafetySpotPoint(type = SafetySpotType.CCTV, lat = 37.5, lng = 127.0))
+    private val loaded: CsvRowResult = CsvRowResult.Loaded(SafetySpotPoint(type = SafetySpotType.CCTV, lat = 37.5, lng = 127.0))
 
     @Test
     fun `요청한 쪽의 행만 담고 집계는 파일 전체로 센다`() {

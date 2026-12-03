@@ -1,8 +1,6 @@
 package io.soo.bueongi.core.admin.safetyspot.domain.csv.format
 
-import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvRowLoaded
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvRowResult
-import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvRowSkipped
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvSkipReason
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCoordSystem
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.parser.CsvTable
@@ -46,11 +44,11 @@ class SafetySpotCsvFormat(
     fun readRow(row: List<String>, columns: CsvColumns): CsvRowResult {
         val location: GeoPoint? = columns.location(row)
         if (location == null) {
-            return CsvRowSkipped(CsvSkipReason.NO_COORDINATE)
+            return CsvRowResult.Skipped(CsvSkipReason.NO_COORDINATE)
         }
         val skipReason: CsvSkipReason? = skipReasonOf(row, columns)
         if (skipReason != null) {
-            return CsvRowSkipped(skipReason)
+            return CsvRowResult.Skipped(skipReason)
         }
         val point: SafetySpotPoint =
             SafetySpotPoint(
@@ -64,7 +62,7 @@ class SafetySpotCsvFormat(
                 phone = columns.phone(row),
                 regionCode = columns.regionCode(row),
             )
-        return CsvRowLoaded(point)
+        return CsvRowResult.Loaded(point)
     }
 
     private fun skipReasonOf(row: List<String>, columns: CsvColumns): CsvSkipReason? {
