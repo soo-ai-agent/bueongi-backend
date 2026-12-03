@@ -2,6 +2,7 @@ package io.soo.bueongi.core.admin.safetyspot.domain.csv.reader
 
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.format.CsvColumns
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.format.SafetySpotCsvFormat
+import io.soo.bueongi.core.admin.safetyspot.domain.csv.format.csvFormatOf
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvRowResult
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCsvReadResult
 import io.soo.bueongi.core.enums.SafetySpotType
@@ -33,7 +34,7 @@ class SafetySpotCsv private constructor(
 
     companion object {
         fun open(bytes: ByteArray, type: SafetySpotType): SafetySpotCsv {
-            val format: SafetySpotCsvFormat = SafetySpotCsvFormat.forType(type)
+            val format: SafetySpotCsvFormat = csvFormatOf(type)
             val table: CsvTable = CsvTable.read(bytes)
             val columns: CsvColumns = format.findColumns(table)
             return SafetySpotCsv(table.header, table.rows, format, columns)

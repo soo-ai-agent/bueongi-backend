@@ -66,7 +66,7 @@ sequenceDiagram
     C->>U: upload(type, file.bytes)
     U->>U: unzipIfNeeded(bytes)
     U->>R: SafetySpotCsv.open(csvBytes, type)
-    R->>F: SafetySpotCsvFormat.forType(type)
+    R->>F: csvFormatOf(type)
     R->>T: CsvTable.read(bytes)
     T->>T: toCsvText(bytes): UTF-8, 안 되면 CP949
     T->>T: CsvRowSplitter.split(text), withoutBlankRows(rows)
@@ -248,17 +248,17 @@ sequenceDiagram
 파일마다 실제 CSV 의 필드를 먼저 적고, 그 뒤에 순서도를 둔다. 표의 "첫 줄의 값"은 그 파일의 첫 데이터 줄이고, `safety_spot` 열이 `-`인
 필드는 서버가 읽지 않는다.
 
-CSV 마다 갈리는 곳은 다섯 군데다. 형식(`forType`), 좌표를 읽는 길(`CsvColumns.location`), 종류별로 빼는 줄
+CSV 마다 갈리는 곳은 다섯 군데다. 형식(`csvFormatOf`), 좌표를 읽는 길(`CsvColumns.location`), 종류별로 빼는 줄
 (`hasSecurityPurpose`), 지역 코드 채우기(`RegionCodeFiller.fill`), 그리고 넘길 줄이 없을 때의 400 이다. 순서도는 그 갈래만 메서드 이름으로
 그리고, 나머지 공통 호출은 한 칸으로 줄였다.
 
-| CSV                       | 형식(`SafetySpotCsvFormat`) | `location`이 읽는 칸     | 목적으로 빼는 줄       | 지역 코드 채우기    |
-|---------------------------|-----------------------------|--------------------------|------------------------|---------------------|
-| `cctv/CCTV정보`           | `forType(CCTV)`             | `WGS84위도`, `WGS84경도` | 방범 목적 4종이 아니면 | 없음(칸 값 사용)    |
-| `bell/안전비상벨위치정보` | `forType(BELL)`             | `WGS84위도`, `WGS84경도` | 없음                   | 없음(칸 값 사용)    |
-| `lamp/` 3개               | `forType(SECURITY_LAMP)`    | `위도`, `경도`           | 없음                   | 고성군, 칠곡군 파일 |
-| `street-lamp/` 2개        | `forType(STREET_LAMP)`      | `위도`, `경도`           | 없음                   | 서울 파일           |
-| `police/` 지구대 파출소   | `forType(POLICE)`           | 없음(좌표 칸이 없다)     | 부르지 않음            | 부르지 않음         |
+| CSV                       | 형식(`SafetySpotCsvFormat`)  | `location`이 읽는 칸     | 목적으로 빼는 줄       | 지역 코드 채우기    |
+|---------------------------|------------------------------|--------------------------|------------------------|---------------------|
+| `cctv/CCTV정보`           | `csvFormatOf(CCTV)`          | `WGS84위도`, `WGS84경도` | 방범 목적 4종이 아니면 | 없음(칸 값 사용)    |
+| `bell/안전비상벨위치정보` | `csvFormatOf(BELL)`          | `WGS84위도`, `WGS84경도` | 없음                   | 없음(칸 값 사용)    |
+| `lamp/` 3개               | `csvFormatOf(SECURITY_LAMP)` | `위도`, `경도`           | 없음                   | 고성군, 칠곡군 파일 |
+| `street-lamp/` 2개        | `csvFormatOf(STREET_LAMP)`   | `위도`, `경도`           | 없음                   | 서울 파일           |
+| `police/` 지구대 파출소   | `csvFormatOf(POLICE)`        | 없음(좌표 칸이 없다)     | 부르지 않음            | 부르지 않음         |
 
 ### CCTV
 
@@ -287,7 +287,7 @@ CSV 마다 갈리는 곳은 다섯 군데다. 형식(`forType`), 좌표를 읽�
 
 ```mermaid
 flowchart TD
-    A["CCTV정보.csv.gz 377,278줄"] --> B["SafetySpotCsvFormat.forType(CCTV)"]
+    A["CCTV정보.csv.gz 377,278줄"] --> B["csvFormatOf(CCTV)"]
     B --> C["findColumns<br/>WGS84위도, WGS84경도, 관리기관명, 소재지지번주소,<br/>설치목적구분, 카메라대수, 개방자치단체코드"]
     C --> D["SafetySpotCsvFormat.readRow"]
     D --> E{"CsvColumns.location<br/>위경도 칸, 한국 범위 안인가"}
@@ -342,7 +342,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    A["안전비상벨위치정보.csv.gz 88,634줄"] --> B["SafetySpotCsvFormat.forType(BELL)"]
+    A["안전비상벨위치정보.csv.gz 88,634줄"] --> B["csvFormatOf(BELL)"]
     B --> C["findColumns<br/>WGS84위도, WGS84경도, 설치위치, 소재지지번주소,<br/>개방자치단체코드"]
     C --> D["SafetySpotCsvFormat.readRow"]
     D --> E{"CsvColumns.location<br/>위경도 칸, 한국 범위 안인가"}
@@ -385,7 +385,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    A["보안등_통합.csv 60,550줄<br/>전국 + 고성군 + 칠곡군"] --> B["SafetySpotCsvFormat.forType(SECURITY_LAMP)"]
+    A["보안등_통합.csv 60,550줄<br/>전국 + 고성군 + 칠곡군"] --> B["csvFormatOf(SECURITY_LAMP)"]
     B --> C["findColumns<br/>위도, 경도, 보안등위치명, 소재지지번주소, 제공기관코드"]
     C --> D["SafetySpotCsvFormat.readRow"]
     D --> E{"CsvColumns.location<br/>위경도 칸, 한국 범위 안인가"}
@@ -462,7 +462,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    A["가로등_통합.csv 32,030줄<br/>서울 + 스마트가로등"] --> B["SafetySpotCsvFormat.forType(STREET_LAMP)"]
+    A["가로등_통합.csv 32,030줄<br/>서울 + 스마트가로등"] --> B["csvFormatOf(STREET_LAMP)"]
     B --> C["findColumns<br/>위도, 경도, 관리번호, 소재지지번주소, 제공기관코드"]
     C --> D["SafetySpotCsvFormat.readRow"]
     D --> E{"CsvColumns.location<br/>위경도 칸, 한국 범위 안인가"}
@@ -504,7 +504,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    A["지구대 파출소 주소 현황.csv.gz 2,047줄"] --> B["SafetySpotCsvFormat.forType(POLICE)"]
+    A["지구대 파출소 주소 현황.csv.gz 2,047줄"] --> B["csvFormatOf(POLICE)"]
     B --> C["findColumns<br/>관서명, 주소 만 찾음<br/>위도, 경도, X좌표, Y좌표 칸 없음"]
     C --> D["SafetySpotCsvFormat.readRow"]
     D --> E{"CsvColumns.location<br/>readLatLng: 위경도 칸 없음, numberAt(xIndex = null)"}
@@ -525,7 +525,7 @@ flowchart TD
 |    1 | 요청 받기, 종류 확인         | `UploadController`, `StringToSafetySpotTypeConverter` | `upload`, `convert`                                |
 |    2 | 순서 조립                    | `UploadService`                                       | `upload`                                           |
 |    3 | 압축 풀기, 글자로 바꾸기     | `CsvText.kt`                                          | `unzipIfNeeded`, `toCsvText`                       |
-|    4 | CSV 열기, 종류의 형식 고르기 | `SafetySpotCsv`, `SafetySpotCsvFormat`                | `open`, `forType`                                  |
+|    4 | CSV 열기, 종류의 형식 고르기 | `SafetySpotCsv`, `CsvFormatByType.kt`                 | `open`, `csvFormatOf`                              |
 |    5 | 줄과 칸 나누기, 빈 줄 빼기   | `CsvTable`, `CsvRowSplitter`                          | `CsvTable.read`, `CsvRowSplitter.split`            |
 |    6 | 머리글에서 칸 번호 찾기      | `SafetySpotCsvFormat`, `CsvTable`                     | `findColumns`, `findColumn`                        |
 |    7 | 줄 하나를 시설 하나로        | `SafetySpotCsvFormat`, `CsvColumns`                   | `readRow`, `location`, `name` 등                   |
@@ -539,7 +539,7 @@ flowchart TD
 
 1~9 번과 14 번은 `core/core-admin-safety-spot`에 있다. 다만 3, 5 번의 범용 파서(`CsvText.kt`, `CsvTable`, `CsvRowSplitter`)는
 `support/util`에, 9 번의 `RegionCodeFinder`는 `storage/db-core`에 있다. 10~13 번은 `storage/db-core`에 있다.
-종류별 형식 값은 `SafetySpotCsvFormat.forType` 한 곳에 있다.
+종류별 형식 값은 `CsvFormatByType.kt`의 `csvFormatOf` 한 곳에 있다.
 
 폴더 이름이 역할이다. `service/`에는 `@Service` 클래스만 있다.
 
@@ -562,6 +562,7 @@ flowchart TD
 | `CsvTable`                         | `support/util/.../support/util/csv/CsvTable.kt`                                    |
 | `CsvRowSplitter`                   | `support/util/.../support/util/csv/CsvRowSplitter.kt`                              |
 | `SafetySpotCsvFormat`              | `core/core-admin-safety-spot/.../domain/csv/format/SafetySpotCsvFormat.kt`         |
+| `CsvFormatByType.kt`               | `core/core-admin-safety-spot/.../domain/csv/format/CsvFormatByType.kt`             |
 | `CsvColumns`                       | `core/core-admin-safety-spot/.../domain/csv/format/CsvColumns.kt`                  |
 | `RegionCodeFinder`                 | `storage/db-core/.../safetyspot/common/store/RegionCodeFinder.kt`                  |
 | `PostgisSafetySpotStore`           | `storage/db-core/.../safetyspot/postgis/store/PostgisSafetySpotStore.kt`           |

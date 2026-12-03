@@ -20,7 +20,7 @@
 
 원본 24개 필드 가운데 서버가 읽는 5개, 줄마다 넘길지 정하는 규칙, 위치를 WGS84 로 맞추는 과정과 메서드 호출 순서는
 [CSV_TO_DB.md의 비상벨 절](../CSV_TO_DB.md#비상벨)에 있다. 업로드 규격은 `core-admin-safety-spot`의
-`SafetySpotCsvFormat.forType(BELL)`다. 지금 원본은 `WGS84위도`, `WGS84경도`를 쓰고, 위도, 경도 칸이 없는 옛 판만
+`csvFormatOf(BELL)`다. 지금 원본은 `WGS84위도`, `WGS84경도`를 쓰고, 위도, 경도 칸이 없는 옛 판만
 `X좌표`, `Y좌표`(EPSG:5174)를 위경도로 바꾼다.
 
 ## 흐름
