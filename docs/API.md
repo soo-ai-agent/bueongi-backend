@@ -104,7 +104,7 @@
 | `FILL_NOT_SUPPORTED`             |  400 | Fill Not Supported          | 없음                    | 외부 API 가 없는 종류, 또는 전국만 받는 종류에 준 `scope`      |
 | `UNAUTHORIZED`                   |  401 | Unauthorized                | 없음                    | 관리자 토큰 없음/만료/위조, 로그인 실패, 잘못된 refresh token  |
 | `FORBIDDEN`                      |  403 | Forbidden                   | 없음                    | 관리자 권한이 없는 토큰                                        |
-| `FOREIGN_ACCESS_BLOCKED`         | 403  | Forbidden                   | 없음                    | 접속 IP 가 한국 대역이 아님(모든 경로, 인증보다 먼저)          |
+| `FOREIGN_ACCESS_BLOCKED`         | 403  | Forbidden                   | 없음                    | 한국 대역 밖 IP(`/api/app-info` 제외, 인증보다 먼저)           |
 | `SHARE_SESSION_NOT_FOUND`        |  404 | Share Session Not Found     | 없음                    | 공유 토큰 없음/만료 또는 `owner_secret` 누락/불일치            |
 | `SAFETY_SPOT_CSV_FILE_NOT_FOUND` |  404 | Not Found                   | 없음                    | CSV 쪽 조회의 파일이 없음                                      |
 | `FILL_REGION_NOT_FOUND`          |  404 | Fill Region Not Found       | 없음                    | 지킴이집 받기의 `scope` 자치단체에 CCTV 가 없어 범위를 못 잡음 |
@@ -149,17 +149,22 @@
 ```json
 {
   "serverVersion": "0.0.1-SNAPSHOT",
-  "minSupportedAppVersion": "1.1.0",
-  "latestAppVersion": "1.4.2"
+  "minVersion": "1.1.0",
+  "latestVersion": "1.4.2",
+  "ipCountryCode": "KR"
 }
 ```
 
 - `serverVersion`: 빌드 정보(`build-info.properties`, Gradle `springBoot { buildInfo() }`가 만든다)에서 온다. 빌드 정보가 없으면 서버가 뜨지 않는다.
   빈 버전이 몰래 나가지 않게 하려는 것이다. IntelliJ로 실행할 때는 Gradle로 빌드하도록(기본값) 둔다.
-- `minSupportedAppVersion`: 이 버전 미만의 앱은 강제 업데이트 화면을 띄운다. 설정 `bueongi.app.min-supported-version`(환경변수
-  `BUEONGI_APP_MIN_SUPPORTED_VERSION`)에서 오고, 빈 값이면 정책이 없어 앱이 판정을 건너뛴다.
-- `latestAppVersion`: 이 버전 미만의 앱에 "새 버전이 있어요" 권장 알림을 한 번 띄운다. 설정 `bueongi.app.latest-version`(환경변수
+- `minVersion`: 이 버전 미만의 앱은 강제 업데이트 화면을 띄운다. 설정 `bueongi.app.min-version`(환경변수
+  `BUEONGI_APP_MIN_VERSION`)에서 오고, 빈 값이면 정책이 없어 앱이 판정을 건너뛴다.
+- `latestVersion`: 이 버전 미만의 앱에 "새 버전이 있어요" 권장 알림을 한 번 띄운다. 설정 `bueongi.app.latest-version`(환경변수
   `BUEONGI_APP_LATEST_VERSION`)에서 오고, 빈 값이면 정책이 없다. 판정 규칙은 서버가 아니라 값으로 표현한다. 긴급 패치를 강제로 올리려면 min을 그 버전으로 올린다.
+- `ipCountryCode`: 접속 IP 의 나라. 한국 대역이면 `"KR"`, 한국 대역이 아니면 `"ZZ"`, 사설 주소처럼 알 수 없으면 `""`다. 서버는
+  한국 대역 목록만 갖고 있어 어느 나라인지는 가리지 않는다(`ZZ`는 ISO 3166-1 의 "알 수 없는 나라" 코드). 앱은 GPS 위치를 모를 때
+  이 값이 비어 있지 않고 `"KR"`도 아니면 진입을 막는다. 이 경로는 해외 접속 차단(`FOREIGN_ACCESS_BLOCKED`)에서 빠져 있어 해외
+  IP 도 200 을 받는다.
 
 ## `GET /api/places/search`: 장소 검색
 

@@ -90,6 +90,14 @@ class AuthGateTest(
     }
 
     @Test
+    fun `해외 IP 도 app-info 는 받고 접속 국가가 한국이 아니라고 나온다`() {
+        val response = getFrom("8.8.8.8", "/api/app-info")
+
+        assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
+        assertThat(response.body).contains("\"ipCountryCode\":\"ZZ\"")
+    }
+
+    @Test
     fun `X-Forwarded-For 앞쪽에 한국 IP 를 꾸며 넣어도 프록시가 붙인 실제 접속 IP 로 판단한다`() {
         val response = getFrom("211.234.0.1, 8.8.8.8", "/api/health")
 
