@@ -19,7 +19,7 @@
 
 ## CSV 필드
 
-원본 CSV가 저장소에 없다. 업로드 규격(`CrimeProneAreaCsvFormat`)이 읽는 필드는 다음과 같다.
+원본 CSV가 저장소에 없다. 업로드 규격(`SafetySpotCsvFormat.forType(CRIME_PRONE_AREA)`)이 읽는 필드는 다음과 같다.
 
 | 필드                         | 서버가 읽는 용도 |
 |------------------------------|------------------|

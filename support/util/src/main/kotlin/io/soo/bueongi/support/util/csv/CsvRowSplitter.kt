@@ -1,9 +1,9 @@
-package io.soo.bueongi.core.admin.safetyspot.domain.csv.parser
+package io.soo.bueongi.support.util.csv
 
 // CSV 글자를 줄과 칸으로 나눈다. 글자를 앞에서부터 하나씩 읽는다.
 // 따옴표로 감싼 칸 안의 쉼표와 줄바꿈은 칸을 나누지 않고, 그 안의 따옴표 두 개("")는 따옴표 한 글자다.
 // 읽는 동안 지금 줄·지금 칸·따옴표 안인지를 기억해야 해서 var 를 쓴다. 한 번 나누고 버린다(split).
-class CsvRowSplitter private constructor(
+internal class CsvRowSplitter private constructor(
     private val text: String,
 ) {
     private val rows: ArrayList<List<String>> = ArrayList()

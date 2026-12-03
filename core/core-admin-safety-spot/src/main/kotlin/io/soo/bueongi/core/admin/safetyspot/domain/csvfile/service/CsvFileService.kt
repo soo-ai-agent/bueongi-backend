@@ -2,7 +2,8 @@ package io.soo.bueongi.core.admin.safetyspot.domain.csvfile.service
 
 import io.soo.bueongi.core.admin.safetyspot.api.response.CsvFileResponse
 import io.soo.bueongi.core.admin.safetyspot.api.response.CsvPageResponse
-import io.soo.bueongi.core.admin.safetyspot.domain.csvfile.implement.CsvPageReader
+import io.soo.bueongi.core.admin.safetyspot.domain.csv.reader.SafetySpotCsv
+import io.soo.bueongi.core.admin.safetyspot.domain.csvfile.implement.CsvPageBuilder
 import io.soo.bueongi.core.admin.safetyspot.domain.csvfile.model.CsvPage
 import io.soo.bueongi.core.admin.safetyspot.domain.error.InvalidCsvPageException
 import io.soo.bueongi.core.admin.safetyspot.domain.error.SafetySpotCsvFileNotFoundException
@@ -14,7 +15,6 @@ import org.springframework.stereotype.Service
 @Service
 class CsvFileService(
     private val fileStore: SafetySpotCsvFileStore,
-    private val pageReader: CsvPageReader,
 ) {
     fun list(): List<CsvFileResponse> {
         val files: List<SafetySpotCsvFile> = fileStore.list()
@@ -37,7 +37,8 @@ class CsvFileService(
             throw SafetySpotCsvFileNotFoundException(name)
         }
         val bytes: ByteArray = fileStore.read(file)
-        val csvPage: CsvPage = pageReader.read(bytes, file.type, page, size, skippedOnly, keyword)
+        val csv: SafetySpotCsv = SafetySpotCsv.open(bytes, file.type)
+        val csvPage: CsvPage = CsvPageBuilder(page, size, skippedOnly, keyword).read(csv)
         return CsvPageResponse.from(csvPage)
     }
 
