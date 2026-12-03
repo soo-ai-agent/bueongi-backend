@@ -11,9 +11,9 @@ import io.soo.bueongi.support.util.csv.CsvTable
 // 머리글 이름은 원본 CSV 에 적힌 그대로다.
 class SafetySpotCsvFormat(
     val type: SafetySpotType,
-    private val xyCoordSystem: SafetySpotCoordSystem = SafetySpotCoordSystem.WGS84,
-    private val latHeaders: List<String> = listOf("위도"),
-    private val lngHeaders: List<String> = listOf("경도"),
+    xyCoordSystem: SafetySpotCoordSystem = SafetySpotCoordSystem.WGS84,
+    latHeaders: List<String> = listOf("위도"),
+    lngHeaders: List<String> = listOf("경도"),
     private val nameHeaders: List<String> = emptyList(),
     private val addressHeaders: List<String> = emptyList(),
     private val purposeHeaders: List<String> = emptyList(),
@@ -21,28 +21,19 @@ class SafetySpotCsvFormat(
     private val phoneHeaders: List<String> = emptyList(),
     private val securityPurposes: Set<String> = emptySet(),
 ) {
-    fun findColumns(table: CsvTable): CsvColumns {
-        return CsvColumns(
-            xyCoordSystem = xyCoordSystem,
-            latIndex = table.findColumn(latHeaders),
-            lngIndex = table.findColumn(lngHeaders),
-            xIndex = table.findColumn(X_HEADERS),
-            yIndex = table.findColumn(Y_HEADERS),
-            nameIndex = table.findColumn(nameHeaders),
-            addressIndex = table.findColumn(addressHeaders),
-            purposeIndex = table.findColumn(purposeHeaders),
-            cameraCountIndex = table.findColumn(cameraCountHeaders),
-            phoneIndex = table.findColumn(phoneHeaders),
-            regionCodeIndex = table.findColumn(REGION_CODE_HEADERS),
-        )
+    private val locationReader: CsvLocationReader = CsvLocationReader(xyCoordSystem, latHeaders, lngHeaders)
+
+    fun coordSystemOf(table: CsvTable): SafetySpotCoordSystem {
+        return locationReader.coordSystemOf(table)
     }
 
-    fun readRow(row: List<String>, columns: CsvColumns): CsvRowResult {
-        val location: GeoPoint? = columns.location(row)
+    fun readRow(table: CsvTable, row: List<String>): CsvRowResult {
+        val location: GeoPoint? = locationReader.read(table, row)
         if (location == null) {
             return CsvRowResult.Skipped(CsvSkipReason.NO_COORDINATE)
         }
-        if (!hasSecurityPurpose(row, columns)) {
+        val purpose: String? = table.text(row, purposeHeaders)
+        if (!isSecurityPurpose(purpose)) {
             return CsvRowResult.Skipped(CsvSkipReason.NOT_SECURITY_PURPOSE)
         }
         val point: SafetySpotPoint =
@@ -50,28 +41,38 @@ class SafetySpotCsvFormat(
                 type = type,
                 lat = location.lat,
                 lng = location.lng,
-                name = columns.name(row),
-                purpose = columns.purpose(row),
-                cameraCount = columns.cameraCount(row),
-                address = columns.address(row),
-                phone = columns.phone(row),
-                regionCode = columns.regionCode(row),
+                name = table.text(row, nameHeaders),
+                purpose = purpose,
+                cameraCount = cameraCountOf(table, row),
+                address = table.text(row, addressHeaders),
+                phone = table.text(row, phoneHeaders),
+                regionCode = table.text(row, REGION_CODE_HEADERS),
             )
         return CsvRowResult.Loaded(point)
     }
 
-    private fun hasSecurityPurpose(row: List<String>, columns: CsvColumns): Boolean {
+    private fun isSecurityPurpose(purpose: String?): Boolean {
         if (securityPurposes.isEmpty()) {
             return true
         }
-        return columns.purpose(row) in securityPurposes
+        return purpose in securityPurposes
     }
 
-    companion object {
-        private val X_HEADERS: List<String> = listOf("X좌표")
-        private val Y_HEADERS: List<String> = listOf("Y좌표")
+    // 원천이 빈칸 대신 0 을 넣는 일이 있어, 0 이하는 없음으로 본다.
+    private fun cameraCountOf(table: CsvTable, row: List<String>): Int? {
+        val text: String? = table.text(row, cameraCountHeaders)
+        if (text == null) {
+            return null
+        }
+        val count: Int? = text.toIntOrNull()
+        if (count == null || count <= 0) {
+            return null
+        }
+        return count
+    }
 
+    private companion object {
         // 행정표준 시군구코드(5자리) 머리글은 넣지 않는다. 지역 조회가 쓰는 개방자치단체코드(7자리)와 체계가 다르다.
-        private val REGION_CODE_HEADERS: List<String> = listOf("개방자치단체코드", "제공기관코드")
+        val REGION_CODE_HEADERS: List<String> = listOf("개방자치단체코드", "제공기관코드")
     }
 }
