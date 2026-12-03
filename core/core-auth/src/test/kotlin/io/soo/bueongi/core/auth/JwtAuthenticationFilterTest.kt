@@ -41,6 +41,7 @@ class JwtAuthenticationFilterTest {
             passwordHash = BCryptPasswordEncoder().encode("password"),
             accessTokenSeconds = 900,
             refreshTokenSeconds = 604800,
+            koreaOnly = true,
         )
 
     @AfterEach

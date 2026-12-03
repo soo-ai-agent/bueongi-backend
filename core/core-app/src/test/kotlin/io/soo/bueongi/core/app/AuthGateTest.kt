@@ -34,6 +34,12 @@ class AuthGateTest(
         return restTemplate.exchange(url(path), HttpMethod.GET, HttpEntity<Void>(headers), String::class.java)
     }
 
+    private fun getFrom(forwardedFor: String, path: String): org.springframework.http.ResponseEntity<String> {
+        val headers = HttpHeaders()
+        headers.set("X-Forwarded-For", forwardedFor)
+        return restTemplate.exchange(url(path), HttpMethod.GET, HttpEntity<Void>(headers), String::class.java)
+    }
+
     @Test
     fun `토큰 없이 admin 접근하면 401`() {
         val response = get("/api/admin/me")
@@ -73,6 +79,28 @@ class AuthGateTest(
 
         assertThat(unauthorized.body).contains("\"instance\":\"/api/admin/me\"")
         assertThat(forbidden.body).contains("\"instance\":\"/api/admin/me\"")
+    }
+
+    @Test
+    fun `해외 IP 에서 온 요청은 공개 경로도 403 으로 막는다`() {
+        val response = getFrom("8.8.8.8", "/api/health")
+
+        assertThat(response.statusCode).isEqualTo(HttpStatus.FORBIDDEN)
+        assertThat(response.body).contains("\"code\":\"FOREIGN_ACCESS_BLOCKED\"")
+    }
+
+    @Test
+    fun `X-Forwarded-For 앞쪽에 한국 IP 를 꾸며 넣어도 프록시가 붙인 실제 접속 IP 로 판단한다`() {
+        val response = getFrom("211.234.0.1, 8.8.8.8", "/api/health")
+
+        assertThat(response.statusCode).isEqualTo(HttpStatus.FORBIDDEN)
+    }
+
+    @Test
+    fun `해외 IP 는 토큰 검사보다 먼저 막힌다`() {
+        val response = getFrom("8.8.8.8", "/api/admin/me")
+
+        assertThat(response.body).contains("\"code\":\"FOREIGN_ACCESS_BLOCKED\"")
     }
 
     @Test

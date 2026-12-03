@@ -1,5 +1,8 @@
 server:
   port: 8080
+  # 프록시(nginx, Caddy)가 X-Forwarded-For 로 넘긴 실제 접속 IP 를 request.remoteAddr 로 쓴다.
+  # 사설 대역에서 온 연결의 헤더만 믿으므로, 밖에서 헤더를 꾸며도 바뀌지 않는다.
+  forward-headers-strategy: native
 
 spring:
   application:
@@ -42,6 +45,7 @@ bueongi:
     password-hash: ${BUEONGI_ADMIN_PASSWORD_HASH:}
     access-token-seconds: ${BUEONGI_ADMIN_ACCESS_TOKEN_SECONDS:900}
     refresh-token-seconds: ${BUEONGI_ADMIN_REFRESH_TOKEN_SECONDS:604800}
+    korea-only: ${BUEONGI_KOREA_ONLY:true}
 
   cors:
     # 프론트 dev 서버(strictPort=3619).
