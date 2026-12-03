@@ -14,24 +14,33 @@ data class RequestLogLine(
     val path: String,
     val status: Int,
     val durationMs: Long,
+    // X-Client-Id 헤더를 보내지 않는 호출이 있다.
     val clientId: String?,
     val apiGroup: ApiGroup,
 ) {
-    fun format(): String =
-        listOf(
-            padColumn(directionAndApiGroup(), DIRECTION_COLUMN_WIDTH),
-            padColumn("$status $method", STATUS_COLUMN_WIDTH),
-            padColumn(shortPath(), TARGET_COLUMN_WIDTH),
-            "${durationMs}ms".padStart(DURATION_COLUMN_WIDTH),
-            traceColumn(),
-            "👤 ${clientId ?: UNKNOWN_CLIENT}",
-        ).joinToString(LOG_COLUMN_SEPARATOR)
+    fun isError(): Boolean {
+        return status >= CLIENT_ERROR_STATUS
+    }
 
-    private fun directionAndApiGroup(): String =
-        when (apiGroup) {
-            ApiGroup.ADMIN -> "$INBOUND_DIRECTION 관리자"
-            ApiGroup.USER -> "$INBOUND_DIRECTION 사용자"
+    fun format(): String {
+        val columns: List<String> =
+            listOf(
+                padColumn("$INBOUND_DIRECTION ${apiGroupLabel()}", DIRECTION_COLUMN_WIDTH),
+                padColumn("$status $method", STATUS_COLUMN_WIDTH),
+                padColumn(shortPath(), TARGET_COLUMN_WIDTH),
+                "${durationMs}ms".padStart(DURATION_COLUMN_WIDTH),
+                traceColumn(),
+                "👤 ${clientId ?: UNKNOWN_CLIENT}",
+            )
+        return columns.joinToString(LOG_COLUMN_SEPARATOR)
+    }
+
+    private fun apiGroupLabel(): String {
+        return when (apiGroup) {
+            ApiGroup.ADMIN -> "관리자"
+            ApiGroup.USER -> "사용자"
         }
+    }
 
     private fun shortPath(): String {
         if (path.length <= MAX_PATH_LENGTH) {
@@ -39,8 +48,6 @@ data class RequestLogLine(
         }
         return path.take(MAX_PATH_LENGTH) + "…"
     }
-
-    fun isError(): Boolean = status >= CLIENT_ERROR_STATUS
 
     private companion object {
         const val CLIENT_ERROR_STATUS: Int = 400
