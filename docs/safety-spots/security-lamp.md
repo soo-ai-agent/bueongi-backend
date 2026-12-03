@@ -27,7 +27,7 @@
 ## CSV 읽기
 
 원본 세 파일의 필드, 지역 코드 칸이 없는 자치단체 파일을 좌표로 채우는 과정, 위치를 WGS84 로 맞추는 과정과 메서드 호출 순서는
-[CSV_TO_DB.md의 보안등 절](../CSV_TO_DB.md#보안등-파일-3개)에 있다. 업로드 규격은 가로등과 같다(`SafetySpotCsvFormat.forType`).
+[CSV_TO_DB.md의 보안등 절](../CSV_TO_DB.md#보안등-파일-3개)에 있다. 업로드 규격은 가로등과 같다(`csvFormatOf`).
 
 외부 API 응답에서는 `latitude`, `longitude`(좌표), `lmpLcNm`(이름), `rdnmadr` 또는 `lnmadr`(주소), `phoneNumber`(전화), `insttCode`(지역
 코드)를 읽는다.

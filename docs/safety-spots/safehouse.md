@@ -66,7 +66,7 @@ flowchart LR
 ## 읽는 규칙
 
 - 외부 API는 사각 범위의 경계(`minX`, `minY`, `maxX`, `maxY`)와 시설 구분 코드 `09`(아동안전지킴이집)로 묻는다.
-- 업로드 규격(`SafetySpotCsvFormat.forType(SAFEHOUSE)`)은 `위도`, `경도`가 빈 행을 버린다.
+- 업로드 규격(`csvFormatOf(SAFEHOUSE)`)은 `위도`, `경도`가 빈 행을 버린다.
 
 ## 갱신 방법
 
