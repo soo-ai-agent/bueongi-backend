@@ -135,7 +135,8 @@ GitHub Actions 워크플로는 다음과 같습니다.
 6. **데이터 영속**: 관리자 CSV 업로드분과 외부 API로 받은 지역 데이터는 DB(`db-data` 볼륨)에 있습니다. 관리자 CSV 보기 화면의 원본
    파일(`/app/data/facility-uploads/originals`)은 `facility-uploads` 볼륨에 있습니다. 둘 다 컨테이너를 다시 만들어도 남습니다.
    `docker compose down -v`는 볼륨까지 지우므로 쓰지 않습니다.
-7. **해외 접속 차단**: 백엔드가 접속 IP 가 한국 대역이 아니면 모든 경로를 403 `FOREIGN_ACCESS_BLOCKED`로 막습니다. 접속 IP 는
+7. **해외 접속 차단**: 백엔드가 접속 IP 가 한국 대역이 아니면 403 `FOREIGN_ACCESS_BLOCKED`로 막습니다. 앱이 접속 국가를 읽는
+   `/api/app-info`만 예외입니다. 접속 IP 는
    프록시가 넘긴 `X-Forwarded-For`의 맨 오른쪽 공인 IP 로 봅니다. 앞단에 다른 TLS 프록시를 둘 때는 그 프록시가 이 헤더에 실제 접속 IP 를
    덧붙여야 합니다. 사설 대역과 루프백에서 온 요청(컨테이너 헬스체크)은 통과합니다. 대역 자료는 백엔드 이미지 안의
    `korean-ip-ranges.txt`이고, 한국 사용자가 막히면 `BUEONGI_KOREA_ONLY=false`로 끄고 그 파일을 갱신합니다.

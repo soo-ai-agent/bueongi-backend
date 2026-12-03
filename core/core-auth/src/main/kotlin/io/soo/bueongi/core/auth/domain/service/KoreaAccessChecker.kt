@@ -21,6 +21,17 @@ class KoreaAccessChecker {
         return isKorean(address)
     }
 
+    fun countryCodeOf(remoteAddress: String): String {
+        val address: InetAddress? = parseIpLiteral(remoteAddress)
+        if (address == null || isInternal(address)) {
+            return COUNTRY_UNKNOWN
+        }
+        if (isKorean(address)) {
+            return KOREA
+        }
+        return OUTSIDE_KOREA
+    }
+
     // 컨테이너 헬스체크, 같은 서버의 프록시, 개발 PC 처럼 인터넷을 거치지 않은 호출이다.
     private fun isInternal(address: InetAddress): Boolean {
         return address.isLoopbackAddress || address.isSiteLocalAddress || address.isLinkLocalAddress
@@ -53,5 +64,10 @@ class KoreaAccessChecker {
 
     private companion object {
         const val RANGES_RESOURCE: String = "korean-ip-ranges.txt"
+        const val COUNTRY_UNKNOWN: String = ""
+        const val KOREA: String = "KR"
+
+        // 한국 대역만 갖고 있어 어느 나라인지는 모른다. ZZ 는 ISO 3166-1 이 "알 수 없는 나라"로 쓰라고 비워 둔 코드다.
+        const val OUTSIDE_KOREA: String = "ZZ"
     }
 }

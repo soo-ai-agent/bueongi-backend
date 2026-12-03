@@ -127,7 +127,7 @@ java -jar core/core-app/build/libs/core-app-0.0.1-SNAPSHOT.jar
 | `BUEONGI_SHARE_BASE_URL`              | `http://localhost:8119`                                               | 공유 링크(`share_url`)의 앞부분. 운영은 보호자가 여는 공개 도메인                |
 | `BUEONGI_CORS_ORIGINS`                | `https://localhost:3619,http://localhost:3619`                        | `/api/**`, `/share/**`에 허용할 origin(쉼표 구분)                                |
 | `BUEONGI_KOREA_ONLY`                  | `true`                                                                | 한국 밖 IP 의 요청을 403 으로 막는다. `false`면 막지 않는다                      |
-| `BUEONGI_APP_MIN_SUPPORTED_VERSION`   | (빈 값)                                                               | 이 버전 미만의 앱은 강제 업데이트. 빈 값이면 판정 없음                           |
+| `BUEONGI_APP_MIN_VERSION`             | (빈 값)                                                               | 이 버전 미만의 앱은 강제 업데이트. 빈 값이면 판정 없음                           |
 | `BUEONGI_APP_LATEST_VERSION`          | (빈 값)                                                               | 이 버전 미만의 앱에 업데이트 권장. 빈 값이면 판정 없음                           |
 | `TMAP_APP_KEY`                        | (빈 값)                                                               | Tmap 경로와 장소 검색                                                            |
 | `DATA_GO_KR_SERVICE_KEY`              | (빈 값)                                                               | 공공데이터포털(보안등 받기)                                                      |
