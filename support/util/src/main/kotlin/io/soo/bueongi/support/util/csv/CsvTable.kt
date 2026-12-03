@@ -5,11 +5,30 @@ data class CsvTable(
     val header: List<String>,
     val rows: List<List<String>>,
 ) {
-    // 후보 머리글을 앞에서부터 찾아 처음 있는 것의 칸 번호를 돌려준다. 하나도 없으면 null 이다.
     // 같은 머리글이 두 번 나오면 앞의 칸을 쓴다.
-    fun findColumn(candidates: List<String>): Int? {
+    private val indexByHeader: Map<String, Int> = indexHeaders(header)
+
+    fun hasColumn(candidates: List<String>): Boolean {
+        return findColumn(candidates) != null
+    }
+
+    // 후보 머리글 중 처음 있는 칸의 글자를 앞뒤 공백 없이 돌려준다.
+    // 그 머리글이 없거나, 줄이 짧아 칸이 없거나, 칸이 비면 null 이다.
+    fun text(row: List<String>, candidates: List<String>): String? {
+        val index: Int? = findColumn(candidates)
+        if (index == null || index >= row.size) {
+            return null
+        }
+        val trimmed: String = row[index].trim()
+        if (trimmed.isEmpty()) {
+            return null
+        }
+        return trimmed
+    }
+
+    private fun findColumn(candidates: List<String>): Int? {
         for (candidate in candidates) {
-            val index: Int? = findHeader(candidate)
+            val index: Int? = indexByHeader[candidate]
             if (index != null) {
                 return index
             }
@@ -17,16 +36,18 @@ data class CsvTable(
         return null
     }
 
-    private fun findHeader(name: String): Int? {
-        for (index in header.indices) {
-            if (header[index].trim() == name) {
-                return index
-            }
-        }
-        return null
-    }
-
     companion object {
+        private fun indexHeaders(header: List<String>): Map<String, Int> {
+            val indexByHeader: HashMap<String, Int> = HashMap()
+            for (index in header.indices) {
+                val name: String = header[index].trim()
+                if (!indexByHeader.containsKey(name)) {
+                    indexByHeader[name] = index
+                }
+            }
+            return indexByHeader
+        }
+
         fun read(bytes: ByteArray): CsvTable {
             val text: String = toCsvText(bytes)
             val allRows: List<List<String>> = CsvRowSplitter.split(text)
