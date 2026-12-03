@@ -111,6 +111,7 @@ class AuthServiceTest {
             passwordHash = passwordHash,
             accessTokenSeconds = 900,
             refreshTokenSeconds = 604800,
+            koreaOnly = true,
         )
     }
 

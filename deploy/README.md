@@ -113,6 +113,7 @@ GitHub Actions 워크플로는 다음과 같습니다.
 | `BUEONGI_DB_USERNAME`    | `bueongi`                                                      | 안심시설 DB 사용자                                                                 |
 | `BUEONGI_DB_URL`         | `jdbc:postgresql://db:5432/bueongi?reWriteBatchedInserts=true` | 안심시설 DB. 외부 DB를 쓸 때만 덮어씁니다                                          |
 | `BUEONGI_REDIS_URL`      | `redis://redis:6379`                                           | 위치 공유 Redis. 외부 Redis를 쓸 때만 덮어씁니다                                   |
+| `BUEONGI_KOREA_ONLY`     | `true`                                                         | 한국 밖 IP 의 요청을 403 으로 막습니다. `false`면 막지 않습니다                    |
 | `DOMAIN`                 | (빈 값)                                                        | `tls` 프로필의 인증서 도메인. 이 프로필을 쓰면 필수입니다                          |
 | `BACKEND_TAG`            | `latest`                                                       | 백엔드 이미지 태그 고정                                                            |
 | `FRONTEND_TAG`           | `latest`                                                       | 프론트 이미지 태그 고정                                                            |
@@ -134,7 +135,11 @@ GitHub Actions 워크플로는 다음과 같습니다.
 6. **데이터 영속**: 관리자 CSV 업로드분과 외부 API로 받은 지역 데이터는 DB(`db-data` 볼륨)에 있습니다. 관리자 CSV 보기 화면의 원본
    파일(`/app/data/facility-uploads/originals`)은 `facility-uploads` 볼륨에 있습니다. 둘 다 컨테이너를 다시 만들어도 남습니다.
    `docker compose down -v`는 볼륨까지 지우므로 쓰지 않습니다.
-7. **API 요청 제한**: nginx가 `/api/*`, `/cdn/*`와 위치 공유 API에 IP당 10r/s(burst 20)를 걸고 초과분은 429로 끊습니다(외부 API 쿼터 소진 공격 방어). 규칙은
+7. **해외 접속 차단**: 백엔드가 접속 IP 가 한국 대역이 아니면 모든 경로를 403 `FOREIGN_ACCESS_BLOCKED`로 막습니다. 접속 IP 는
+   프록시가 넘긴 `X-Forwarded-For`의 맨 오른쪽 공인 IP 로 봅니다. 앞단에 다른 TLS 프록시를 둘 때는 그 프록시가 이 헤더에 실제 접속 IP 를
+   덧붙여야 합니다. 사설 대역과 루프백에서 온 요청(컨테이너 헬스체크)은 통과합니다. 대역 자료는 백엔드 이미지 안의
+   `korean-ip-ranges.txt`이고, 한국 사용자가 막히면 `BUEONGI_KOREA_ONLY=false`로 끄고 그 파일을 갱신합니다.
+8. **API 요청 제한**: nginx가 `/api/*`, `/cdn/*`와 위치 공유 API에 IP당 10r/s(burst 20)를 걸고 초과분은 429로 끊습니다(외부 API 쿼터 소진 공격 방어). 규칙은
    프론트 이미지의 `deploy/nginx.default.conf.template`에 있습니다.
 
 ## 로컬에서 이미지 빌드

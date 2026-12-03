@@ -8,6 +8,7 @@ class AuthProperties(
     val passwordHash: String,
     val accessTokenSeconds: Long,
     val refreshTokenSeconds: Long,
+    val koreaOnly: Boolean,
 ) {
     init {
         require(loginId.isNotBlank()) { ConfigError.LOGIN_ID_BLANK.message }

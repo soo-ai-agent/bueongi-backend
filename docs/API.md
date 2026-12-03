@@ -94,6 +94,7 @@
 | `FILL_NOT_SUPPORTED`             |  400 | Fill Not Supported          | 없음                    | 외부 API 가 없는 종류, 또는 전국만 받는 종류에 준 `scope`      |
 | `UNAUTHORIZED`                   |  401 | Unauthorized                | 없음                    | 관리자 토큰 없음/만료/위조, 로그인 실패, 잘못된 refresh token  |
 | `FORBIDDEN`                      |  403 | Forbidden                   | 없음                    | 관리자 권한이 없는 토큰                                        |
+| `FOREIGN_ACCESS_BLOCKED`         | 403  | Forbidden                   | 없음                    | 접속 IP 가 한국 대역이 아님(모든 경로, 인증보다 먼저)          |
 | `SHARE_SESSION_NOT_FOUND`        |  404 | Share Session Not Found     | 없음                    | 공유 토큰 없음/만료 또는 `owner_secret` 누락/불일치            |
 | `SAFETY_SPOT_CSV_FILE_NOT_FOUND` |  404 | Not Found                   | 없음                    | CSV 쪽 조회의 파일이 없음                                      |
 | `FILL_REGION_NOT_FOUND`          |  404 | Fill Region Not Found       | 없음                    | 지킴이집 받기의 `scope` 자치단체에 CCTV 가 없어 범위를 못 잡음 |
