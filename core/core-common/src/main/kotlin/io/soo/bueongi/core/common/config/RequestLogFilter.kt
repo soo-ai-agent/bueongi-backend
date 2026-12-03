@@ -25,7 +25,7 @@ class RequestLogFilter : OncePerRequestFilter() {
             if (!clientIdHeader.isNullOrBlank()) {
                 clientId = clientIdHeader
             }
-            val caller: RequestCaller = callerOf(path)
+            val apiGroup: ApiGroup = apiGroupOf(path)
             logRequest(
                 RequestLogLine(
                     method = request.method,
@@ -33,7 +33,7 @@ class RequestLogFilter : OncePerRequestFilter() {
                     status = response.status,
                     durationMs = durationMs,
                     clientId = clientId,
-                    caller = caller,
+                    apiGroup = apiGroup,
                 ),
             )
             endTrace()
@@ -50,13 +50,13 @@ class RequestLogFilter : OncePerRequestFilter() {
         return false
     }
 
-    private fun callerOf(path: String): RequestCaller {
+    private fun apiGroupOf(path: String): ApiGroup {
         for (prefix in ADMIN_PREFIXES) {
             if (path == prefix || path.startsWith("$prefix/")) {
-                return RequestCaller.ADMIN
+                return ApiGroup.ADMIN
             }
         }
-        return RequestCaller.USER
+        return ApiGroup.USER
     }
 
     private fun logRequest(line: RequestLogLine) {

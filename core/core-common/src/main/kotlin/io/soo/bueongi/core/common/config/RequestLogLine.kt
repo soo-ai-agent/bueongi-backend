@@ -15,11 +15,11 @@ data class RequestLogLine(
     val status: Int,
     val durationMs: Long,
     val clientId: String?,
-    val caller: RequestCaller,
+    val apiGroup: ApiGroup,
 ) {
     fun format(): String =
         listOf(
-            padColumn(directionAndCaller(), DIRECTION_COLUMN_WIDTH),
+            padColumn(directionAndApiGroup(), DIRECTION_COLUMN_WIDTH),
             padColumn("$status $method", STATUS_COLUMN_WIDTH),
             padColumn(shortPath(), TARGET_COLUMN_WIDTH),
             "${durationMs}ms".padStart(DURATION_COLUMN_WIDTH),
@@ -27,10 +27,10 @@ data class RequestLogLine(
             "👤 ${clientId ?: UNKNOWN_CLIENT}",
         ).joinToString(LOG_COLUMN_SEPARATOR)
 
-    private fun directionAndCaller(): String =
-        when (caller) {
-            RequestCaller.ADMIN -> "$INBOUND_DIRECTION 관리자"
-            RequestCaller.USER -> "$INBOUND_DIRECTION 사용자"
+    private fun directionAndApiGroup(): String =
+        when (apiGroup) {
+            ApiGroup.ADMIN -> "$INBOUND_DIRECTION 관리자"
+            ApiGroup.USER -> "$INBOUND_DIRECTION 사용자"
         }
 
     private fun shortPath(): String {
