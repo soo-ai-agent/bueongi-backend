@@ -258,7 +258,7 @@ compose.yaml                 # 로컬 개발용 PostGIS, Redis
   `domain/fill`, `domain/nearby`, `domain/police`, `core-route`의 `domain/safety`, `domain/marker`,
   `core-admin-safety-spot`의 `domain/upload`, `domain/csvfile`, `domain/status`, `domain/csv`).
 - `service/`에 서비스와 도구가 섞여 구분이 안 되면 `service/`에는 `@Service`만 두고, 도구는 역할 이름 폴더로 옮깁니다(예:
-  `core-admin-safety-spot`의 `domain/csv/parser`, `format`, `reader`, 서비스 하나만 쓰는 도구는 `implement`). 방향은
+  `core-admin-safety-spot`의 `domain/csv/format`, `reader`, 서비스 하나만 쓰는 도구는 `implement`). 방향은
   `AdminSafetySpotPackageRuleTest`가 지킵니다.
 - 도메인 모듈끼리는 참조하지 않습니다. 공유가 필요하면 `core-common`이나 `storage` 인터페이스를 거칩니다.
 - storage 모듈은 저장 기술마다 하나입니다. 도메인은 패키지로 가르고, 그 아래를 저장 매체(`common`, `postgis`, `file`)로, 다시 역할(`store`,

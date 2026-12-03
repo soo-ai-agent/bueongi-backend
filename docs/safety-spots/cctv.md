@@ -19,7 +19,8 @@ CCTV 데이터가 어디서 와서 어떻게 저장되고 어디에 보이는지
 ## CSV 읽기
 
 원본 18개 필드 가운데 서버가 읽는 6개, 줄마다 넘길지 정하는 규칙, 위치를 WGS84 로 맞추는 과정과 메서드 호출 순서는
-[CSV_TO_DB.md의 CCTV 절](../CSV_TO_DB.md#cctv)에 있다. 업로드 규격은 `core-admin-safety-spot`의 `CctvCsvFormat`다.
+[CSV_TO_DB.md의 CCTV 절](../CSV_TO_DB.md#cctv)에 있다. 업로드 규격은 `core-admin-safety-spot`의
+`SafetySpotCsvFormat.forType(CCTV)`다.
 
 ## 흐름
 
