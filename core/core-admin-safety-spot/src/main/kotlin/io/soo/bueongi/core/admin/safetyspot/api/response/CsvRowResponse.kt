@@ -8,7 +8,6 @@ data class CsvRowResponse(
     val rowNumber: Int,
     val cells: List<String>,
     val status: CsvRowStatus,
-    // 빠진 행(SKIPPED)에만 이유가 있다.
     val skipReason: CsvSkipReason?,
 ) {
     companion object {

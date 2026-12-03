@@ -15,7 +15,7 @@ class CsvPageBuilderTest {
 
     @Test
     fun `요청한 쪽의 행만 담고 집계는 파일 전체로 센다`() {
-        val page: CsvPage = fill(CsvPageBuilder(page = 1, size = 2, skippedOnly = false, keyword = ""), 5)
+        val page: CsvPage = fillSkippingEvenRows(CsvPageBuilder(page = 1, size = 2, skippedOnly = false, keyword = ""), 5)
 
         assertThat(page.rows.map { it.rowNumber }).containsExactly(3, 4)
         assertThat(page.totalRows).isEqualTo(5)
@@ -24,7 +24,7 @@ class CsvPageBuilderTest {
 
     @Test
     fun `빠진 행만 보기는 빠진 행으로 쪽을 나눈다`() {
-        val page: CsvPage = fill(CsvPageBuilder(page = 0, size = 10, skippedOnly = true, keyword = ""), 5)
+        val page: CsvPage = fillSkippingEvenRows(CsvPageBuilder(page = 0, size = 10, skippedOnly = true, keyword = ""), 5)
 
         assertThat(page.rows.map { it.rowNumber }).containsExactly(2, 4)
         assertThat(page.matchedRows).isEqualTo(2)
@@ -54,10 +54,12 @@ class CsvPageBuilderTest {
         assertThat(page.rows.map { it.rowNumber }).containsExactly(1)
     }
 
-    // 짝수 번째 행은 빠지고, 홀수 번째 행은 적재된다.
-    private fun fill(builder: CsvPageBuilder, rowCount: Int): CsvPage {
+    private fun fillSkippingEvenRows(builder: CsvPageBuilder, rowCount: Int): CsvPage {
         for (rowNumber in 1..rowCount) {
-            val result: CsvRowResult = if (rowNumber % 2 == 0) skipped else loaded
+            var result: CsvRowResult = loaded
+            if (rowNumber % 2 == 0) {
+                result = skipped
+            }
             builder.add(rowNumber, listOf("칸"), result)
         }
         return builder.build(listOf("머리글"))

@@ -19,16 +19,16 @@ class RegionStatusService(
     private val regionNames: RegionNameCatalog,
 ) {
     fun list(): List<RegionResponse> {
-        val rowsByCode: LinkedHashMap<String, ArrayList<RegionTypeCount>> = LinkedHashMap()
-        for (row in safetySpotSource.countByRegion()) {
-            val code: String = shownCodeOf(row.regionCode)
-            rowsByCode.getOrPut(code) { ArrayList() }.add(row)
+        val typeCountsByCode: LinkedHashMap<String, ArrayList<RegionTypeCount>> = LinkedHashMap()
+        for (typeCount in safetySpotSource.countByRegion()) {
+            val code: String = shownCodeOf(typeCount.regionCode)
+            typeCountsByCode.getOrPut(code) { ArrayList() }.add(typeCount)
         }
 
-        val counts: ArrayList<RegionSafetySpotCount> = ArrayList(rowsByCode.size)
-        for ((code, rows) in rowsByCode) {
+        val counts: ArrayList<RegionSafetySpotCount> = ArrayList(typeCountsByCode.size)
+        for ((code, typeCounts) in typeCountsByCode) {
             val region: RegionName = regionNames.findByCode(code)
-            counts.add(RegionSafetySpotCount.from(code, region, rows))
+            counts.add(RegionSafetySpotCount.from(code, region, typeCounts))
         }
         counts.sortByDescending { it.total }
         return RegionResponse.from(counts)
@@ -57,10 +57,9 @@ class RegionStatusService(
         return pointsByType
     }
 
-    // 지역 코드가 없는 시설은 저장소에 빈 코드로 있다. 화면에는 "unknown" 으로 보여 준다.
     private fun shownCodeOf(storedCode: String): String {
         val code: String = storedCode.trim()
-        if (code.isEmpty()) {
+        if (code == STORED_CODE_OF_UNKNOWN) {
             return RegionSafetySpotCount.UNKNOWN_CODE
         }
         return code
@@ -68,12 +67,13 @@ class RegionStatusService(
 
     private fun storedCodeOf(shownCode: String): String {
         if (shownCode == RegionSafetySpotCount.UNKNOWN_CODE) {
-            return ""
+            return STORED_CODE_OF_UNKNOWN
         }
         return shownCode
     }
 
     private companion object {
         const val MAX_SPOTS: Int = 5_000
+        const val STORED_CODE_OF_UNKNOWN: String = ""
     }
 }

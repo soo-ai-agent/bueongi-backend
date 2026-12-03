@@ -8,7 +8,6 @@ import io.soo.bueongi.storage.db.core.safetyspot.common.model.GeoPoint
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
 import io.soo.bueongi.support.util.csv.CsvTable
 
-// 머리글 이름은 원본 CSV 에 적힌 그대로다.
 class SafetySpotCsvFormat(
     val type: SafetySpotType,
     xyCoordSystem: SafetySpotCoordSystem = SafetySpotCoordSystem.WGS84,

@@ -12,7 +12,6 @@ data class RegionSafetySpots(
     val spots: List<SafetySpotPoint>,
 ) {
     companion object {
-        // 지도에는 maxCount 개까지만 보여 준다. total 은 자르기 전의 전체 수다.
         fun from(
             code: String,
             region: RegionName,
@@ -30,8 +29,7 @@ data class RegionSafetySpots(
             return RegionSafetySpots(code = code, sido = region.sido, name = region.name, total = total, spots = shownSpots)
         }
 
-        // 보여 줄 자리를 종류마다 돌아가며 하나씩 나눠 준다 — 수가 많은 종류가 자리를 다 차지하지 않게 하려는 것이다.
-        // 자리가 다 차거나, 한 바퀴를 돌아도 더 줄 종류가 없으면 멈춘다.
+        // 수가 많은 종류가 자리를 다 차지하지 않게, 종류마다 돌아가며 하나씩 준다.
         private fun shareByType(pointsByType: Map<SafetySpotType, List<SafetySpotPoint>>, maxCount: Int): Map<SafetySpotType, Int> {
             val showCountByType: LinkedHashMap<SafetySpotType, Int> = LinkedHashMap()
             for (type in pointsByType.keys) {

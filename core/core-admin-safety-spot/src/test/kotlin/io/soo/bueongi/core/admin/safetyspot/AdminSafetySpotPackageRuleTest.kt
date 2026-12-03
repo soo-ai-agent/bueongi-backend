@@ -81,7 +81,6 @@ class AdminSafetySpotPackageRuleTest {
         private const val ROOT_PACKAGE: String = "io.soo.bueongi.core.admin.safetyspot"
         private const val MAIN_SOURCE_ROOT: String = "src/main/kotlin/io/soo/bueongi/core/admin/safetyspot"
 
-        // 왼쪽 폴더의 코드는 오른쪽 패키지를 import 하지 않는다.
         private val FORBIDDEN_IMPORTS: Map<String, List<String>> =
             mapOf(
                 "domain/csv" to listOf("domain.upload", "domain.csvfile", "domain.status"),
