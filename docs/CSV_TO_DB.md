@@ -81,7 +81,7 @@ sequenceDiagram
         alt 좌표가 없거나 범위 밖
             F-->>R: CsvRowResult.Skipped(NO_COORDINATE)
         else 좌표가 있음
-            F->>F: skipReasonOf(row, columns)
+            F->>F: hasSecurityPurpose(row, columns)
             F->>L: name, address, phone, purpose, cameraCount, regionCode
             F-->>R: CsvRowResult.Loaded(SafetySpotPoint) 또는 Skipped
         end
@@ -248,16 +248,16 @@ sequenceDiagram
 파일마다 실제 CSV 의 필드를 먼저 적고, 그 뒤에 순서도를 둔다. 표의 "첫 줄의 값"은 그 파일의 첫 데이터 줄이고, `safety_spot` 열이 `-`인
 필드는 서버가 읽지 않는다.
 
-CSV 마다 갈리는 곳은 다섯 군데다. 형식 클래스(`forType`), 좌표를 읽는 길(`CsvColumns.location`), 종류별로 빼는 줄
-(`skipReasonOf`), 지역 코드 채우기(`RegionCodeFiller.fill`), 그리고 넘길 줄이 없을 때의 400 이다. 순서도는 그 갈래만 메서드 이름으로
+CSV 마다 갈리는 곳은 다섯 군데다. 형식(`forType`), 좌표를 읽는 길(`CsvColumns.location`), 종류별로 빼는 줄
+(`hasSecurityPurpose`), 지역 코드 채우기(`RegionCodeFiller.fill`), 그리고 넘길 줄이 없을 때의 400 이다. 순서도는 그 갈래만 메서드 이름으로
 그리고, 나머지 공통 호출은 한 칸으로 줄였다.
 
-| CSV                       | 형식(`SafetySpotCsvFormat`) | `location`이 읽는 칸     | `skipReasonOf`         | 지역 코드 채우기    |
+| CSV                       | 형식(`SafetySpotCsvFormat`) | `location`이 읽는 칸     | 목적으로 빼는 줄       | 지역 코드 채우기    |
 |---------------------------|-----------------------------|--------------------------|------------------------|---------------------|
 | `cctv/CCTV정보`           | `forType(CCTV)`             | `WGS84위도`, `WGS84경도` | 방범 목적 4종이 아니면 | 없음(칸 값 사용)    |
-| `bell/안전비상벨위치정보` | `forType(BELL)`             | `WGS84위도`, `WGS84경도` | 기본(빼지 않음)        | 없음(칸 값 사용)    |
-| `lamp/` 3개               | `forType(SECURITY_LAMP)`    | `위도`, `경도`           | 기본(빼지 않음)        | 고성군, 칠곡군 파일 |
-| `street-lamp/` 2개        | `forType(STREET_LAMP)`      | `위도`, `경도`           | 기본(빼지 않음)        | 서울 파일           |
+| `bell/안전비상벨위치정보` | `forType(BELL)`             | `WGS84위도`, `WGS84경도` | 없음                   | 없음(칸 값 사용)    |
+| `lamp/` 3개               | `forType(SECURITY_LAMP)`    | `위도`, `경도`           | 없음                   | 고성군, 칠곡군 파일 |
+| `street-lamp/` 2개        | `forType(STREET_LAMP)`      | `위도`, `경도`           | 없음                   | 서울 파일           |
 | `police/` 지구대 파출소   | `forType(POLICE)`           | 없음(좌표 칸이 없다)     | 부르지 않음            | 부르지 않음         |
 
 ### CCTV
@@ -292,7 +292,7 @@ flowchart TD
     C --> D["SafetySpotCsvFormat.readRow"]
     D --> E{"CsvColumns.location<br/>위경도 칸, 한국 범위 안인가"}
     E -- "null 28줄" --> S1["CsvRowResult.Skipped(NO_COORDINATE)"]
-    E -- "좌표" --> F{"skipReasonOf<br/>목적이 securityPurposes 에 있는가"}
+    E -- "좌표" --> F{"hasSecurityPurpose<br/>목적이 securityPurposes 에 있는가"}
     F -- "아니오 58,110줄" --> S2["CsvRowResult.Skipped(NOT_SECURITY_PURPOSE)"]
     F -- "예 319,140줄" --> G["CsvRowResult.Loaded(SafetySpotPoint)<br/>regionCode = 개방자치단체코드"]
     G --> H["RegionCodeFiller.fill<br/>모두 regionCode 가 있어 그대로"]
@@ -347,7 +347,7 @@ flowchart TD
     C --> D["SafetySpotCsvFormat.readRow"]
     D --> E{"CsvColumns.location<br/>위경도 칸, 한국 범위 안인가"}
     E -- "null 32줄" --> S1["CsvRowResult.Skipped(NO_COORDINATE)"]
-    E -- "좌표 88,602줄" --> F["skipReasonOf: 거르는 목적 없음, null<br/>CsvRowResult.Loaded(SafetySpotPoint)"]
+    E -- "좌표 88,602줄" --> F["hasSecurityPurpose: 거르는 목적 없음, true<br/>CsvRowResult.Loaded(SafetySpotPoint)"]
     F --> G["RegionCodeFiller.fill<br/>모두 regionCode 가 있어 그대로"]
     G --> H["PostgisSafetySpotStore.replaceUpload"]
     H --> I{"withoutTakenCoords"}
@@ -390,7 +390,7 @@ flowchart TD
     C --> D["SafetySpotCsvFormat.readRow"]
     D --> E{"CsvColumns.location<br/>위경도 칸, 한국 범위 안인가"}
     E -- "null 5,091줄, 모두 전국 파일" --> S1["CsvRowResult.Skipped(NO_COORDINATE)"]
-    E -- "좌표 55,459줄" --> F["skipReasonOf: 거르는 목적 없음, null<br/>CsvRowResult.Loaded(SafetySpotPoint)"]
+    E -- "좌표 55,459줄" --> F["hasSecurityPurpose: 거르는 목적 없음, true<br/>CsvRowResult.Loaded(SafetySpotPoint)"]
     F --> G{"RegionCodeFiller.fill<br/>regionCode 가 있는가"}
     G -- "전국 파일: 제공기관코드" --> H["그대로"]
     G -- "고성군, 칠곡군: null" --> R["findByCell<br/>RegionCodeFinder.find<br/>findNearestWithRegion(CCTV, 20km)"]
@@ -467,7 +467,7 @@ flowchart TD
     C --> D["SafetySpotCsvFormat.readRow"]
     D --> E{"CsvColumns.location<br/>위경도 칸, 한국 범위 안인가"}
     E -- "null 25줄, 모두 서울 파일" --> S1["CsvRowResult.Skipped(NO_COORDINATE)"]
-    E -- "좌표 32,005줄" --> F["skipReasonOf: 거르는 목적 없음, null<br/>CsvRowResult.Loaded(SafetySpotPoint)"]
+    E -- "좌표 32,005줄" --> F["hasSecurityPurpose: 거르는 목적 없음, true<br/>CsvRowResult.Loaded(SafetySpotPoint)"]
     F --> G{"RegionCodeFiller.fill<br/>regionCode 가 있는가"}
     G -- "스마트가로등: 제공기관코드" --> H["그대로"]
     G -- "서울: null" --> R["findByCell<br/>RegionCodeFinder.find<br/>findNearestWithRegion(CCTV, 20km)"]
@@ -529,7 +529,7 @@ flowchart TD
 |    5 | 줄과 칸 나누기, 빈 줄 빼기   | `CsvTable`, `CsvRowSplitter`                          | `CsvTable.read`, `CsvRowSplitter.split`            |
 |    6 | 머리글에서 칸 번호 찾기      | `SafetySpotCsvFormat`, `CsvTable`                     | `findColumns`, `findColumn`                        |
 |    7 | 줄 하나를 시설 하나로        | `SafetySpotCsvFormat`, `CsvColumns`                   | `readRow`, `location`, `name` 등                   |
-|    8 | 종류별로 빼는 줄             | `SafetySpotCsvFormat`                                 | `skipReasonOf`                                     |
+|    8 | 종류별로 빼는 줄             | `SafetySpotCsvFormat`                                 | `hasSecurityPurpose`                               |
 |    9 | 지역 코드가 빈 시설 채우기   | `RegionCodeFiller`, `RegionCodeFinder`                | `fill`, `find`                                     |
 |   10 | DB 교체(한 트랜잭션)         | `PostgisSafetySpotStore`                              | `replaceUpload`, `insertNew`, `withoutTakenCoords` |
 |   11 | 지우기, 이미 있는 좌표 읽기  | `SafetySpotRepository`                                | `deleteByTypeAndOrigin`, `findCoordKeys` 등        |
