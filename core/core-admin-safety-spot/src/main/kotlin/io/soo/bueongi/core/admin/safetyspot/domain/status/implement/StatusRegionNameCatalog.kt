@@ -1,55 +1,55 @@
 package io.soo.bueongi.core.admin.safetyspot.domain.status.implement
 
 import com.fasterxml.jackson.databind.ObjectMapper
-import io.soo.bueongi.core.admin.safetyspot.domain.status.model.RegionName
+import io.soo.bueongi.core.admin.safetyspot.domain.status.model.StatusRegionName
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.core.io.ClassPathResource
 import org.springframework.stereotype.Component
 
 @Component
-class RegionNameCatalog(objectMapper: ObjectMapper) {
-    private val log: Logger = LoggerFactory.getLogger(RegionNameCatalog::class.java)
+class StatusRegionNameCatalog(objectMapper: ObjectMapper) {
+    private val log: Logger = LoggerFactory.getLogger(StatusRegionNameCatalog::class.java)
 
-    private val names: Map<String, RegionName> = load(objectMapper)
+    private val names: Map<String, StatusRegionName> = load(objectMapper)
 
-    fun findByCode(code: String): RegionName {
-        val named: RegionName? = names[code]
+    fun findByCode(code: String): StatusRegionName {
+        val named: StatusRegionName? = names[code]
         if (named != null) {
             return named
         }
-        val standardCodeNamed: RegionName? = standardCodeRegion(code)
+        val standardCodeNamed: StatusRegionName? = standardCodeRegion(code)
         if (standardCodeNamed != null) {
             return standardCodeNamed
         }
-        val sidoOnlyNamed: RegionName? = sidoOnlyRegion(code)
+        val sidoOnlyNamed: StatusRegionName? = sidoOnlyRegion(code)
         if (sidoOnlyNamed != null) {
             return sidoOnlyNamed
         }
-        return RegionName(sido = "", name = code)
+        return StatusRegionName(sido = "", name = code)
     }
 
-    private fun sidoOnlyRegion(code: String): RegionName? {
+    private fun sidoOnlyRegion(code: String): StatusRegionName? {
         val sido: String? = SIDO_ONLY_CODES[code]
         if (sido == null) {
             return null
         }
-        return RegionName(sido = sido, name = code)
+        return StatusRegionName(sido = sido, name = code)
     }
 
     // 5자리 행정표준코드(시군구코드)는 이름표가 쓰는 7자리 개방자치단체코드와 다른 체계라 표에 없다.
-    private fun standardCodeRegion(code: String): RegionName? {
+    private fun standardCodeRegion(code: String): StatusRegionName? {
         if (code.length != STANDARD_CODE_LENGTH) {
             return null
         }
         if (code.startsWith(MERGED_BLOCK_PREFIX)) {
-            return RegionName(sido = mergedBlockSido(code), name = code)
+            return StatusRegionName(sido = mergedBlockSido(code), name = code)
         }
         val sido: String? = STANDARD_SIDO_CODES[code.take(SIDO_CODE_LENGTH)]
         if (sido == null) {
             return null
         }
-        return RegionName(sido = sido, name = code)
+        return StatusRegionName(sido = sido, name = code)
     }
 
     private fun mergedBlockSido(code: String): String {
@@ -59,7 +59,7 @@ class RegionNameCatalog(objectMapper: ObjectMapper) {
         return "전라남도"
     }
 
-    private fun load(objectMapper: ObjectMapper): Map<String, RegionName> {
+    private fun load(objectMapper: ObjectMapper): Map<String, StatusRegionName> {
         val resource = ClassPathResource(RESOURCE_PATH)
         if (!resource.exists()) {
             log.warn("자치단체 이름표를 찾지 못했습니다({}) — 코드로만 표시합니다.", RESOURCE_PATH)
@@ -68,8 +68,8 @@ class RegionNameCatalog(objectMapper: ObjectMapper) {
         return try {
             val type =
                 objectMapper.typeFactory
-                    .constructMapType(LinkedHashMap::class.java, String::class.java, RegionName::class.java)
-            val loaded: Map<String, RegionName> = resource.inputStream.use { objectMapper.readValue(it, type) }
+                    .constructMapType(LinkedHashMap::class.java, String::class.java, StatusRegionName::class.java)
+            val loaded: Map<String, StatusRegionName> = resource.inputStream.use { objectMapper.readValue(it, type) }
             withCurrentSidoNames(loaded)
         } catch (e: Exception) {
             log.warn("자치단체 이름표를 읽지 못했습니다(코드로만 표시): {}", e.message)
@@ -77,15 +77,15 @@ class RegionNameCatalog(objectMapper: ObjectMapper) {
         }
     }
 
-    private fun withCurrentSidoNames(loaded: Map<String, RegionName>): Map<String, RegionName> {
-        val normalized: LinkedHashMap<String, RegionName> = LinkedHashMap()
+    private fun withCurrentSidoNames(loaded: Map<String, StatusRegionName>): Map<String, StatusRegionName> {
+        val normalized: LinkedHashMap<String, StatusRegionName> = LinkedHashMap()
         for ((code, region) in loaded) {
             normalized[code] = region.copy(sido = currentSidoOf(region))
         }
         return normalized
     }
 
-    private fun currentSidoOf(region: RegionName): String {
+    private fun currentSidoOf(region: StatusRegionName): String {
         if (region.sido == MERGED_GWANGJU_JEONNAM) {
             if (GWANGJU_DISTRICTS.contains(region.name)) {
                 return "광주광역시"

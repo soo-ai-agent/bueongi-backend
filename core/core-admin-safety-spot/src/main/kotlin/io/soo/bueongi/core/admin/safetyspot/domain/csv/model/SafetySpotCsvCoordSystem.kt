@@ -2,7 +2,7 @@ package io.soo.bueongi.core.admin.safetyspot.domain.csv.model
 
 import com.fasterxml.jackson.annotation.JsonValue
 
-enum class SafetySpotCoordSystem(
+enum class SafetySpotCsvCoordSystem(
     @get:JsonValue val wireName: String,
 ) {
     WGS84("wgs84"),

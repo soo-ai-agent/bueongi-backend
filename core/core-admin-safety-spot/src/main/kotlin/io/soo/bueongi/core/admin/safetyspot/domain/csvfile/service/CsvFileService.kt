@@ -3,8 +3,8 @@ package io.soo.bueongi.core.admin.safetyspot.domain.csvfile.service
 import io.soo.bueongi.core.admin.safetyspot.api.response.CsvFileResponse
 import io.soo.bueongi.core.admin.safetyspot.api.response.CsvPageResponse
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.reader.SafetySpotCsv
-import io.soo.bueongi.core.admin.safetyspot.domain.csvfile.implement.CsvPageBuilder
-import io.soo.bueongi.core.admin.safetyspot.domain.csvfile.model.CsvPage
+import io.soo.bueongi.core.admin.safetyspot.domain.csvfile.implement.CsvFilePageBuilder
+import io.soo.bueongi.core.admin.safetyspot.domain.csvfile.model.CsvFilePage
 import io.soo.bueongi.core.admin.safetyspot.domain.error.InvalidCsvPageException
 import io.soo.bueongi.core.admin.safetyspot.domain.error.SafetySpotCsvFileNotFoundException
 import io.soo.bueongi.storage.db.core.safetyspot.file.model.SafetySpotCsvFile
@@ -38,7 +38,7 @@ class CsvFileService(
         }
         val bytes: ByteArray = fileStore.read(file)
         val csv: SafetySpotCsv = SafetySpotCsv.open(bytes, file.type)
-        val csvPage: CsvPage = CsvPageBuilder(page, size, skippedOnly, keyword).read(csv)
+        val csvPage: CsvFilePage = CsvFilePageBuilder(page, size, skippedOnly, keyword).read(csv)
         return CsvPageResponse.from(csvPage)
     }
 

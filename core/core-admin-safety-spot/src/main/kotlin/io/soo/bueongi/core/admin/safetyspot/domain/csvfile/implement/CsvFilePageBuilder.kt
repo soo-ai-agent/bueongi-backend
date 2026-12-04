@@ -1,23 +1,23 @@
 package io.soo.bueongi.core.admin.safetyspot.domain.csvfile.implement
 
-import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvRowResult
+import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCsvRowResult
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.reader.SafetySpotCsv
-import io.soo.bueongi.core.admin.safetyspot.domain.csvfile.model.CsvPage
-import io.soo.bueongi.core.admin.safetyspot.domain.csvfile.model.CsvRow
+import io.soo.bueongi.core.admin.safetyspot.domain.csvfile.model.CsvFilePage
+import io.soo.bueongi.core.admin.safetyspot.domain.csvfile.model.CsvFileRow
 
-class CsvPageBuilder(
+class CsvFilePageBuilder(
     private val page: Int,
     private val size: Int,
     private val skippedOnly: Boolean,
     private val keyword: String,
 ) {
-    private val rows: ArrayList<CsvRow> = ArrayList()
+    private val rows: ArrayList<CsvFileRow> = ArrayList()
     private var totalRows: Int = 0
     private var loadedRows: Int = 0
     private var skippedRows: Int = 0
     private var matchedRows: Int = 0
 
-    fun read(csv: SafetySpotCsv): CsvPage {
+    fun read(csv: SafetySpotCsv): CsvFilePage {
         for (index in csv.rows.indices) {
             val row: List<String> = csv.rows[index]
             add(rowNumber = index + 1, cells = row, result = csv.judge(row))
@@ -25,7 +25,7 @@ class CsvPageBuilder(
         return build(csv.header)
     }
 
-    fun add(rowNumber: Int, cells: List<String>, result: CsvRowResult) {
+    fun add(rowNumber: Int, cells: List<String>, result: SafetySpotCsvRowResult) {
         countInWholeFile(result)
         if (!isMatched(cells, result)) {
             return
@@ -33,12 +33,12 @@ class CsvPageBuilder(
         val matchedIndex: Int = matchedRows
         matchedRows++
         if (isOnPage(matchedIndex)) {
-            rows.add(CsvRow(rowNumber, cells, result))
+            rows.add(CsvFileRow(rowNumber, cells, result))
         }
     }
 
-    fun build(header: List<String>): CsvPage {
-        return CsvPage(
+    fun build(header: List<String>): CsvFilePage {
+        return CsvFilePage(
             header = header,
             rows = rows.toList(),
             totalRows = totalRows,
@@ -50,11 +50,11 @@ class CsvPageBuilder(
         )
     }
 
-    private fun countInWholeFile(result: CsvRowResult) {
+    private fun countInWholeFile(result: SafetySpotCsvRowResult) {
         totalRows++
         when (result) {
-            is CsvRowResult.Loaded -> loadedRows++
-            is CsvRowResult.Skipped -> skippedRows++
+            is SafetySpotCsvRowResult.Loaded -> loadedRows++
+            is SafetySpotCsvRowResult.Skipped -> skippedRows++
         }
     }
 
@@ -63,8 +63,8 @@ class CsvPageBuilder(
         return matchedIndex >= firstOnPage && matchedIndex < firstOnPage + size
     }
 
-    private fun isMatched(cells: List<String>, result: CsvRowResult): Boolean {
-        if (skippedOnly && result !is CsvRowResult.Skipped) {
+    private fun isMatched(cells: List<String>, result: SafetySpotCsvRowResult): Boolean {
+        if (skippedOnly && result !is SafetySpotCsvRowResult.Skipped) {
             return false
         }
         if (keyword.isBlank()) {

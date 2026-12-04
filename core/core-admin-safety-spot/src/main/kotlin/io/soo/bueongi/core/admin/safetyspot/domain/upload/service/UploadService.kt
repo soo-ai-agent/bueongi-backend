@@ -4,7 +4,7 @@ import io.soo.bueongi.core.admin.safetyspot.api.response.UploadResponse
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCsvReadResult
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.reader.SafetySpotCsv
 import io.soo.bueongi.core.admin.safetyspot.domain.error.EmptySafetySpotUploadException
-import io.soo.bueongi.core.admin.safetyspot.domain.upload.implement.RegionCodeFiller
+import io.soo.bueongi.core.admin.safetyspot.domain.upload.implement.UploadRegionCodeFiller
 import io.soo.bueongi.core.enums.SafetySpotType
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
 import io.soo.bueongi.storage.db.core.safetyspot.common.store.RegionCodeFinder
@@ -29,7 +29,7 @@ class UploadService(
         if (result.points.isEmpty()) {
             throw EmptySafetySpotUploadException(received = result.received)
         }
-        val regionCodeFiller = RegionCodeFiller(regionCodeFinder)
+        val regionCodeFiller = UploadRegionCodeFiller(regionCodeFinder)
         val points: List<SafetySpotPoint> = regionCodeFiller.fill(result.points)
 
         // 원본은 DB 를 바꾼 뒤에 저장한다. 교체가 실패해도 CSV 보기 화면이 DB 와 어긋나지 않는다.

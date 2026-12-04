@@ -3,10 +3,10 @@ package io.soo.bueongi.core.admin.safetyspot.domain.status.service
 import io.soo.bueongi.core.admin.safetyspot.api.response.RegionResponse
 import io.soo.bueongi.core.admin.safetyspot.api.response.RegionSpotsResponse
 import io.soo.bueongi.core.admin.safetyspot.domain.error.InvalidSpotLimitException
-import io.soo.bueongi.core.admin.safetyspot.domain.status.implement.RegionNameCatalog
-import io.soo.bueongi.core.admin.safetyspot.domain.status.model.RegionName
-import io.soo.bueongi.core.admin.safetyspot.domain.status.model.RegionSafetySpotCount
-import io.soo.bueongi.core.admin.safetyspot.domain.status.model.RegionSafetySpots
+import io.soo.bueongi.core.admin.safetyspot.domain.status.implement.StatusRegionNameCatalog
+import io.soo.bueongi.core.admin.safetyspot.domain.status.model.StatusRegionName
+import io.soo.bueongi.core.admin.safetyspot.domain.status.model.StatusRegionCount
+import io.soo.bueongi.core.admin.safetyspot.domain.status.model.StatusRegionSpots
 import io.soo.bueongi.core.enums.SafetySpotType
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.RegionTypeCount
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
@@ -14,9 +14,9 @@ import io.soo.bueongi.storage.db.core.safetyspot.common.store.SafetySpotSource
 import org.springframework.stereotype.Service
 
 @Service
-class RegionStatusService(
+class StatusRegionService(
     private val safetySpotSource: SafetySpotSource,
-    private val regionNames: RegionNameCatalog,
+    private val regionNames: StatusRegionNameCatalog,
 ) {
     fun list(): List<RegionResponse> {
         val typeCountsByCode: LinkedHashMap<String, ArrayList<RegionTypeCount>> = LinkedHashMap()
@@ -25,10 +25,10 @@ class RegionStatusService(
             typeCountsByCode.getOrPut(code) { ArrayList() }.add(typeCount)
         }
 
-        val counts: ArrayList<RegionSafetySpotCount> = ArrayList(typeCountsByCode.size)
+        val counts: ArrayList<StatusRegionCount> = ArrayList(typeCountsByCode.size)
         for ((code, typeCounts) in typeCountsByCode) {
-            val region: RegionName = regionNames.findByCode(code)
-            counts.add(RegionSafetySpotCount.from(code, region, typeCounts))
+            val region: StatusRegionName = regionNames.findByCode(code)
+            counts.add(StatusRegionCount.from(code, region, typeCounts))
         }
         counts.sortByDescending { it.total }
         return RegionResponse.from(counts)
@@ -40,8 +40,8 @@ class RegionStatusService(
         }
         val maxCount: Int = minOf(limit, MAX_SPOTS)
         val pointsByType: Map<SafetySpotType, List<SafetySpotPoint>> = findPointsByType(code)
-        val region: RegionName = regionNames.findByCode(code)
-        val found: RegionSafetySpots = RegionSafetySpots.from(code, region, pointsByType, maxCount)
+        val region: StatusRegionName = regionNames.findByCode(code)
+        val found: StatusRegionSpots = StatusRegionSpots.from(code, region, pointsByType, maxCount)
         return RegionSpotsResponse.from(found)
     }
 
@@ -60,13 +60,13 @@ class RegionStatusService(
     private fun shownCodeOf(storedCode: String): String {
         val code: String = storedCode.trim()
         if (code == STORED_CODE_OF_UNKNOWN) {
-            return RegionSafetySpotCount.UNKNOWN_CODE
+            return StatusRegionCount.UNKNOWN_CODE
         }
         return code
     }
 
     private fun storedCodeOf(shownCode: String): String {
-        if (shownCode == RegionSafetySpotCount.UNKNOWN_CODE) {
+        if (shownCode == StatusRegionCount.UNKNOWN_CODE) {
             return STORED_CODE_OF_UNKNOWN
         }
         return shownCode

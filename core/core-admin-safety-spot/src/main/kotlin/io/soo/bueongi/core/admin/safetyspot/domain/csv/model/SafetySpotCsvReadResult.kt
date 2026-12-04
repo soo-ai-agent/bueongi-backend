@@ -3,7 +3,7 @@ package io.soo.bueongi.core.admin.safetyspot.domain.csv.model
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
 
 data class SafetySpotCsvReadResult(
-    val coordSystem: SafetySpotCoordSystem,
+    val coordSystem: SafetySpotCsvCoordSystem,
     val received: Int,
     val points: List<SafetySpotPoint>,
 ) {

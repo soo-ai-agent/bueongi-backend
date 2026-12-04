@@ -1,8 +1,8 @@
 package io.soo.bueongi.core.admin.safetyspot.domain.csv.format
 
-import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvRowResult
-import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvSkipReason
-import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCoordSystem
+import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCsvRowResult
+import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCsvSkipReason
+import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCsvCoordSystem
 import io.soo.bueongi.core.enums.SafetySpotType
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.GeoPoint
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
@@ -10,7 +10,7 @@ import io.soo.bueongi.support.util.csv.CsvTable
 
 class SafetySpotCsvFormat(
     val type: SafetySpotType,
-    xyCoordSystem: SafetySpotCoordSystem = SafetySpotCoordSystem.WGS84,
+    xyCoordSystem: SafetySpotCsvCoordSystem = SafetySpotCsvCoordSystem.WGS84,
     latHeaders: List<String> = listOf("위도"),
     lngHeaders: List<String> = listOf("경도"),
     private val nameHeaders: List<String> = emptyList(),
@@ -20,20 +20,20 @@ class SafetySpotCsvFormat(
     private val phoneHeaders: List<String> = emptyList(),
     private val securityPurposes: Set<String> = emptySet(),
 ) {
-    private val locationReader: CsvLocationReader = CsvLocationReader(xyCoordSystem, latHeaders, lngHeaders)
+    private val locationReader: SafetySpotCsvLocationReader = SafetySpotCsvLocationReader(xyCoordSystem, latHeaders, lngHeaders)
 
-    fun coordSystemOf(table: CsvTable): SafetySpotCoordSystem {
+    fun coordSystemOf(table: CsvTable): SafetySpotCsvCoordSystem {
         return locationReader.coordSystemOf(table)
     }
 
-    fun readRow(table: CsvTable, row: List<String>): CsvRowResult {
+    fun readRow(table: CsvTable, row: List<String>): SafetySpotCsvRowResult {
         val location: GeoPoint? = locationReader.read(table, row)
         if (location == null) {
-            return CsvRowResult.Skipped(CsvSkipReason.NO_COORDINATE)
+            return SafetySpotCsvRowResult.Skipped(SafetySpotCsvSkipReason.NO_COORDINATE)
         }
         val purpose: String? = table.text(row, purposeHeaders)
         if (!isSecurityPurpose(purpose)) {
-            return CsvRowResult.Skipped(CsvSkipReason.NOT_SECURITY_PURPOSE)
+            return SafetySpotCsvRowResult.Skipped(SafetySpotCsvSkipReason.NOT_SECURITY_PURPOSE)
         }
         val point: SafetySpotPoint =
             SafetySpotPoint(
@@ -47,7 +47,7 @@ class SafetySpotCsvFormat(
                 phone = table.text(row, phoneHeaders),
                 regionCode = table.text(row, REGION_CODE_HEADERS),
             )
-        return CsvRowResult.Loaded(point)
+        return SafetySpotCsvRowResult.Loaded(point)
     }
 
     private fun isSecurityPurpose(purpose: String?): Boolean {

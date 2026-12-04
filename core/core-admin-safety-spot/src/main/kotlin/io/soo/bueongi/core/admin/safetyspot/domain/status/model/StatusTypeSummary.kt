@@ -4,7 +4,7 @@ import io.soo.bueongi.core.enums.SafetySpotType
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotOriginCount
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotRefreshRecord
 
-data class SafetySpotStatus(
+data class StatusTypeSummary(
     val type: SafetySpotType,
     val fileCount: Int,
     val apiCount: Int,
@@ -17,11 +17,11 @@ data class SafetySpotStatus(
         }
 
     companion object {
-        fun from(type: SafetySpotType, count: SafetySpotOriginCount, lastUpload: SafetySpotRefreshRecord?): SafetySpotStatus {
+        fun from(type: SafetySpotType, count: SafetySpotOriginCount, lastUpload: SafetySpotRefreshRecord?): StatusTypeSummary {
             if (lastUpload == null) {
-                return SafetySpotStatus(type, count.fileCount, count.apiCount, lastRefreshAtMs = null, lastRefreshCount = null)
+                return StatusTypeSummary(type, count.fileCount, count.apiCount, lastRefreshAtMs = null, lastRefreshCount = null)
             }
-            return SafetySpotStatus(
+            return StatusTypeSummary(
                 type = type,
                 fileCount = count.fileCount,
                 apiCount = count.apiCount,

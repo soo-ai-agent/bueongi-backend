@@ -1,7 +1,7 @@
 package io.soo.bueongi.core.admin.safetyspot.domain.csv.format
 
-import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvRowResult
-import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvSkipReason
+import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCsvRowResult
+import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCsvSkipReason
 import io.soo.bueongi.core.enums.SafetySpotType
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
 import io.soo.bueongi.support.util.csv.CsvTable
@@ -20,13 +20,13 @@ class SafetySpotCsvFormatTest {
         )
 
     private fun loaded(vararg cells: String): SafetySpotPoint {
-        val result: CsvRowResult = format.readRow(table, cells.toList())
-        return (result as CsvRowResult.Loaded).point
+        val result: SafetySpotCsvRowResult = format.readRow(table, cells.toList())
+        return (result as SafetySpotCsvRowResult.Loaded).point
     }
 
-    private fun skipReason(vararg cells: String): CsvSkipReason {
-        val result: CsvRowResult = format.readRow(table, cells.toList())
-        return (result as CsvRowResult.Skipped).reason
+    private fun skipReason(vararg cells: String): SafetySpotCsvSkipReason {
+        val result: SafetySpotCsvRowResult = format.readRow(table, cells.toList())
+        return (result as SafetySpotCsvRowResult.Skipped).reason
     }
 
     @Test
@@ -72,14 +72,14 @@ class SafetySpotCsvFormatTest {
 
     @Test
     fun `숫자가 아닌 값은 없음으로 본다`() {
-        assertThat(skipReason("없음", "127.0", "가", "1")).isEqualTo(CsvSkipReason.NO_COORDINATE)
+        assertThat(skipReason("없음", "127.0", "가", "1")).isEqualTo(SafetySpotCsvSkipReason.NO_COORDINATE)
         assertThat(loaded("37.5", "127.0", "가", "네대").cameraCount).isNull()
     }
 
     @Test
     fun `위경도 칸의 좌표도 한국 범위 밖이면 뺀다 - 원본에 경도 120 같은 잘못된 줄이 있다`() {
-        assertThat(skipReason("37.6238", "120.02604", "강북구청", "1")).isEqualTo(CsvSkipReason.NO_COORDINATE)
-        assertThat(skipReason("13.27499", "126.9508", "수원시", "1")).isEqualTo(CsvSkipReason.NO_COORDINATE)
+        assertThat(skipReason("37.6238", "120.02604", "강북구청", "1")).isEqualTo(SafetySpotCsvSkipReason.NO_COORDINATE)
+        assertThat(skipReason("13.27499", "126.9508", "수원시", "1")).isEqualTo(SafetySpotCsvSkipReason.NO_COORDINATE)
         assertThat(loaded("37.6238", "127.02604", "강북구청", "1").lng).isEqualTo(127.02604)
     }
 }

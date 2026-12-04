@@ -1,6 +1,6 @@
 package io.soo.bueongi.core.admin.safetyspot.domain.csv.format
 
-import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCoordSystem
+import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCsvCoordSystem
 import io.soo.bueongi.core.enums.SafetySpotType
 
 fun csvFormatOf(type: SafetySpotType): SafetySpotCsvFormat {
@@ -31,7 +31,7 @@ fun csvFormatOf(type: SafetySpotType): SafetySpotCsvFormat {
         SafetySpotType.POLICE ->
             SafetySpotCsvFormat(
                 type,
-                xyCoordSystem = SafetySpotCoordSystem.EPSG5179,
+                xyCoordSystem = SafetySpotCsvCoordSystem.EPSG5179,
                 nameHeaders = listOf("시설명", "관서명"),
                 addressHeaders = listOf("주소", "소재지도로명주소"),
                 phoneHeaders = listOf("전화번호"),
@@ -40,7 +40,7 @@ fun csvFormatOf(type: SafetySpotType): SafetySpotCsvFormat {
         SafetySpotType.BELL ->
             SafetySpotCsvFormat(
                 type,
-                xyCoordSystem = SafetySpotCoordSystem.EPSG5174,
+                xyCoordSystem = SafetySpotCsvCoordSystem.EPSG5174,
                 latHeaders = listOf("WGS84위도", "위도"),
                 lngHeaders = listOf("WGS84경도", "경도"),
                 nameHeaders = listOf("설치위치", "설치장소"),

@@ -2,7 +2,7 @@ package io.soo.bueongi.core.admin.safetyspot.domain.csv.reader
 
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.format.SafetySpotCsvFormat
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.format.csvFormatOf
-import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvRowResult
+import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCsvRowResult
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCsvReadResult
 import io.soo.bueongi.core.enums.SafetySpotType
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
@@ -15,15 +15,15 @@ class SafetySpotCsv private constructor(
     val header: List<String> = table.header
     val rows: List<List<String>> = table.rows
 
-    fun judge(row: List<String>): CsvRowResult {
+    fun judge(row: List<String>): SafetySpotCsvRowResult {
         return format.readRow(table, row)
     }
 
     fun readPoints(): SafetySpotCsvReadResult {
         val points: ArrayList<SafetySpotPoint> = ArrayList()
         for (row in rows) {
-            val result: CsvRowResult = judge(row)
-            if (result is CsvRowResult.Loaded) {
+            val result: SafetySpotCsvRowResult = judge(row)
+            if (result is SafetySpotCsvRowResult.Loaded) {
                 points.add(result.point)
             }
         }

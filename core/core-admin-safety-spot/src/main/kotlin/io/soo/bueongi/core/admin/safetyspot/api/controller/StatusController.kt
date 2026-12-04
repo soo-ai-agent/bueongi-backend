@@ -3,7 +3,7 @@ package io.soo.bueongi.core.admin.safetyspot.api.controller
 import io.soo.bueongi.core.admin.safetyspot.api.response.RegionResponse
 import io.soo.bueongi.core.admin.safetyspot.api.response.RegionSpotsResponse
 import io.soo.bueongi.core.admin.safetyspot.api.response.StatusResponse
-import io.soo.bueongi.core.admin.safetyspot.domain.status.service.RegionStatusService
+import io.soo.bueongi.core.admin.safetyspot.domain.status.service.StatusRegionService
 import io.soo.bueongi.core.admin.safetyspot.domain.status.service.StatusService
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RestController
 @RestController
 class StatusController(
     private val statusService: StatusService,
-    private val regionStatusService: RegionStatusService,
+    private val regionStatusService: StatusRegionService,
 ) {
     @GetMapping("/api/admin/safety-spot-status")
     fun find(): StatusResponse {

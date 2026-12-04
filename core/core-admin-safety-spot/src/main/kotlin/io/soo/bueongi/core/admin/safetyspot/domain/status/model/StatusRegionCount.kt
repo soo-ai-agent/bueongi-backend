@@ -4,7 +4,7 @@ import io.soo.bueongi.core.enums.SafetySpotType
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.GeoPoint
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.RegionTypeCount
 
-data class RegionSafetySpotCount(
+data class StatusRegionCount(
     val code: String,
     val sido: String,
     val name: String,
@@ -21,7 +21,7 @@ data class RegionSafetySpotCount(
     companion object {
         const val UNKNOWN_CODE: String = "unknown"
 
-        fun from(code: String, region: RegionName, typeCounts: List<RegionTypeCount>): RegionSafetySpotCount {
+        fun from(code: String, region: StatusRegionName, typeCounts: List<RegionTypeCount>): StatusRegionCount {
             val countsByType: LinkedHashMap<SafetySpotType, Int> = LinkedHashMap()
             var fileCount: Int = 0
             var apiCount: Int = 0
@@ -43,7 +43,7 @@ data class RegionSafetySpotCount(
                 center = GeoPoint(lat = latSum / locatedCount, lng = lngSum / locatedCount)
             }
 
-            return RegionSafetySpotCount(
+            return StatusRegionCount(
                 code = code,
                 sido = region.sido,
                 name = region.name,

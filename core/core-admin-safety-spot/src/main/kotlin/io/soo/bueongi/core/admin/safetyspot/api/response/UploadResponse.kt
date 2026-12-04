@@ -1,12 +1,12 @@
 package io.soo.bueongi.core.admin.safetyspot.api.response
 
-import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCoordSystem
+import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCsvCoordSystem
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCsvReadResult
 import io.soo.bueongi.core.enums.SafetySpotType
 
 data class UploadResponse(
     val type: SafetySpotType,
-    val coordSystem: SafetySpotCoordSystem,
+    val coordSystem: SafetySpotCsvCoordSystem,
     val received: Int,
     val saved: Int,
     val skipped: Int,

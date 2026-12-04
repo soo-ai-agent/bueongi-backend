@@ -4,7 +4,7 @@ import io.soo.bueongi.core.enums.SafetySpotType
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
 import io.soo.bueongi.support.util.pickEvenly
 
-data class RegionSafetySpots(
+data class StatusRegionSpots(
     val code: String,
     val sido: String,
     val name: String,
@@ -14,10 +14,10 @@ data class RegionSafetySpots(
     companion object {
         fun from(
             code: String,
-            region: RegionName,
+            region: StatusRegionName,
             pointsByType: Map<SafetySpotType, List<SafetySpotPoint>>,
             maxCount: Int,
-        ): RegionSafetySpots {
+        ): StatusRegionSpots {
             val showCountByType: Map<SafetySpotType, Int> = shareByType(pointsByType, maxCount)
             val shownSpots: ArrayList<SafetySpotPoint> = ArrayList(maxCount)
             var total: Int = 0
@@ -26,7 +26,7 @@ data class RegionSafetySpots(
                 shownSpots.addAll(points.pickEvenly(showCount))
                 total += points.size
             }
-            return RegionSafetySpots(code = code, sido = region.sido, name = region.name, total = total, spots = shownSpots)
+            return StatusRegionSpots(code = code, sido = region.sido, name = region.name, total = total, spots = shownSpots)
         }
 
         // 수가 많은 종류가 자리를 다 차지하지 않게, 종류마다 돌아가며 하나씩 준다.

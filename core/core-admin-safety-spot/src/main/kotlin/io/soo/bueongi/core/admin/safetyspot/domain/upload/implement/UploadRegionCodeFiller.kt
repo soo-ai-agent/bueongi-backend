@@ -4,7 +4,7 @@ import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
 import io.soo.bueongi.storage.db.core.safetyspot.common.store.RegionCodeFinder
 
 // 지역 코드가 있어야 업로드가 그 지역에서 외부 API 로 받은 행을 지우고, 관리자 지역별 현황에 잡힌다.
-class RegionCodeFiller(
+class UploadRegionCodeFiller(
     private val regionCodeFinder: RegionCodeFinder,
 ) {
     private val regionCodeByCell: HashMap<String, String?> = HashMap()

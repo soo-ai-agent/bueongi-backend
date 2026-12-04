@@ -3,7 +3,7 @@ package io.soo.bueongi.core.admin.safetyspot.domain.status.service
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import io.soo.bueongi.core.admin.safetyspot.api.response.RegionSpotsResponse
 import io.soo.bueongi.core.admin.safetyspot.domain.error.InvalidSpotLimitException
-import io.soo.bueongi.core.admin.safetyspot.domain.status.implement.RegionNameCatalog
+import io.soo.bueongi.core.admin.safetyspot.domain.status.implement.StatusRegionNameCatalog
 import io.soo.bueongi.core.enums.SafetySpotType
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
 import io.soo.bueongi.storage.db.core.safetyspot.common.store.FakeSafetySpotSource
@@ -11,9 +11,9 @@ import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
 
-class RegionStatusServiceSpotsTest {
-    private fun service(points: Map<SafetySpotType, List<SafetySpotPoint>>): RegionStatusService =
-        RegionStatusService(FakeSafetySpotSource(points), RegionNameCatalog(jacksonObjectMapper()))
+class StatusRegionServiceSpotsTest {
+    private fun service(points: Map<SafetySpotType, List<SafetySpotPoint>>): StatusRegionService =
+        StatusRegionService(FakeSafetySpotSource(points), StatusRegionNameCatalog(jacksonObjectMapper()))
 
     private fun points(type: SafetySpotType, count: Int, region: String = MAPO): List<SafetySpotPoint> {
         val made: ArrayList<SafetySpotPoint> = ArrayList(count)
@@ -94,7 +94,7 @@ class RegionStatusServiceSpotsTest {
 
     @Test
     fun `표시 개수가 0 이하면 거부한다`() {
-        val service: RegionStatusService =
+        val service: StatusRegionService =
             service(
                 mapOf(SafetySpotType.CCTV to points(SafetySpotType.CCTV, 3)),
             )

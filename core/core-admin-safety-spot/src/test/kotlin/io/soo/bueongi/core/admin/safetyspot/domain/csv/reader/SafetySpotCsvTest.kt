@@ -1,9 +1,9 @@
 package io.soo.bueongi.core.admin.safetyspot.domain.csv.reader
 
-import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCoordSystem
+import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCsvCoordSystem
 import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCsvReadResult
-import io.soo.bueongi.core.admin.safetyspot.domain.csvfile.implement.CsvPageBuilder
-import io.soo.bueongi.core.admin.safetyspot.domain.upload.implement.RegionCodeFiller
+import io.soo.bueongi.core.admin.safetyspot.domain.csvfile.implement.CsvFilePageBuilder
+import io.soo.bueongi.core.admin.safetyspot.domain.upload.implement.UploadRegionCodeFiller
 import io.soo.bueongi.core.enums.SafetySpotType
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
 import io.soo.bueongi.storage.db.core.safetyspot.common.store.FakeSafetySpotSource
@@ -36,7 +36,7 @@ class SafetySpotCsvTest {
 
         val result = read(bytes(csv), SafetySpotType.CCTV)
 
-        assertThat(result.coordSystem).isEqualTo(SafetySpotCoordSystem.WGS84)
+        assertThat(result.coordSystem).isEqualTo(SafetySpotCsvCoordSystem.WGS84)
         assertThat(result.received).isEqualTo(4)
         assertThat(result.points).hasSize(2)
         assertThat(result.skipped).isEqualTo(2)
@@ -72,7 +72,7 @@ class SafetySpotCsvTest {
 
         val result = read(bytes(csv), SafetySpotType.SAFEHOUSE)
 
-        assertThat(result.coordSystem).isEqualTo(SafetySpotCoordSystem.WGS84)
+        assertThat(result.coordSystem).isEqualTo(SafetySpotCsvCoordSystem.WGS84)
         assertThat(result.points).hasSize(1)
         assertThat(result.points.first().name).isEqualTo("안심약국")
         assertThat(result.points.first().address).isEqualTo("서울 종로구 대로 1")
@@ -104,7 +104,7 @@ class SafetySpotCsvTest {
 
         val result = read(bytes(csv), SafetySpotType.POLICE)
 
-        assertThat(result.coordSystem).isEqualTo(SafetySpotCoordSystem.EPSG5179)
+        assertThat(result.coordSystem).isEqualTo(SafetySpotCsvCoordSystem.EPSG5179)
         assertThat(result.points).hasSize(1)
         assertThat(result.points.first().lat).isCloseTo(37.5665, org.assertj.core.api.Assertions.within(1e-4))
         assertThat(result.points.first().name).isEqualTo("종로파출소")
@@ -121,7 +121,7 @@ class SafetySpotCsvTest {
 
         val result = read(bytes(csv), SafetySpotType.BELL)
 
-        assertThat(result.coordSystem).isEqualTo(SafetySpotCoordSystem.EPSG5174)
+        assertThat(result.coordSystem).isEqualTo(SafetySpotCsvCoordSystem.EPSG5174)
         assertThat(result.points).hasSize(1)
         assertThat(result.points.first().lat).isCloseTo(37.4981, org.assertj.core.api.Assertions.within(1e-4))
         assertThat(result.points.first().name).isEqualTo("강남역 3번출구")
@@ -151,7 +151,7 @@ class SafetySpotCsvTest {
 
         val nearbyCctv: SafetySpotPoint = SafetySpotPoint(SafetySpotType.CCTV, lat = 35.13, lng = 128.2775, regionCode = "5340000")
         val source = FakeSafetySpotSource(mapOf(SafetySpotType.CCTV to listOf(nearbyCctv)))
-        val regionCodeFiller = RegionCodeFiller(RegionCodeFinder(source))
+        val regionCodeFiller = UploadRegionCodeFiller(RegionCodeFinder(source))
 
         val result = read(bytes(csv), SafetySpotType.SECURITY_LAMP)
         val points: List<SafetySpotPoint> = regionCodeFiller.fill(result.points)
@@ -185,7 +185,7 @@ class SafetySpotCsvTest {
 
         val result = read(bytes(csv), SafetySpotType.POLICE)
 
-        assertThat(result.coordSystem).isEqualTo(SafetySpotCoordSystem.WGS84)
+        assertThat(result.coordSystem).isEqualTo(SafetySpotCsvCoordSystem.WGS84)
         assertThat(result.points).hasSize(1)
         assertThat(result.points.first().lat).isEqualTo(37.5)
     }
@@ -205,7 +205,7 @@ class SafetySpotCsvTest {
     fun `줄 끝이 CRLF 여도 행 수와 마지막 칸이 그대로다`() {
         val csv: String = "위도,경도,업소명,소재지도로명주소\r\n37.5,127.0,가게1,서울 종로구 11\r\n37.6,127.1,가게2,서울 종로구 12\r\n"
 
-        val page = CsvPageBuilder(0, 50, false, "").read(SafetySpotCsv.open(bytes(csv), SafetySpotType.SAFEHOUSE))
+        val page = CsvFilePageBuilder(0, 50, false, "").read(SafetySpotCsv.open(bytes(csv), SafetySpotType.SAFEHOUSE))
 
         assertThat(page.totalRows).isEqualTo(2)
         assertThat(page.rows.first().cells.last()).isEqualTo("서울 종로구 11")

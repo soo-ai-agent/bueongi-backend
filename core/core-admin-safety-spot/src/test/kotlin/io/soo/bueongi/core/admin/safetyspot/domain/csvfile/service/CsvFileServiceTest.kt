@@ -2,7 +2,7 @@ package io.soo.bueongi.core.admin.safetyspot.domain.csvfile.service
 
 import io.soo.bueongi.core.admin.safetyspot.api.response.CsvPageResponse
 import io.soo.bueongi.core.admin.safetyspot.api.response.CsvRowStatus
-import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvSkipReason
+import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCsvSkipReason
 import io.soo.bueongi.core.admin.safetyspot.domain.error.InvalidCsvPageException
 import io.soo.bueongi.core.admin.safetyspot.domain.error.SafetySpotCsvFileNotFoundException
 import io.soo.bueongi.core.enums.SafetySpotType
@@ -40,7 +40,7 @@ class CsvFileServiceTest {
         assertThat(page.rows[0].status).isEqualTo(CsvRowStatus.LOADED)
         assertThat(page.rows[0].cells[2]).isEqualTo("종로구청(본관, 1층)")
         assertThat(page.rows[1].status).isEqualTo(CsvRowStatus.SKIPPED)
-        assertThat(page.rows[1].skipReason).isEqualTo(CsvSkipReason.NOT_SECURITY_PURPOSE)
+        assertThat(page.rows[1].skipReason).isEqualTo(SafetySpotCsvSkipReason.NOT_SECURITY_PURPOSE)
     }
 
     @Test
@@ -57,7 +57,7 @@ class CsvFileServiceTest {
         assertThat(page.header).containsExactly("위도", "경도", "관리기관명", "설치목적구분")
         assertThat(page.rows[0].status).isEqualTo(CsvRowStatus.LOADED)
         assertThat(page.rows[1].status).isEqualTo(CsvRowStatus.SKIPPED)
-        assertThat(page.rows[1].skipReason).isEqualTo(CsvSkipReason.NOT_SECURITY_PURPOSE)
+        assertThat(page.rows[1].skipReason).isEqualTo(SafetySpotCsvSkipReason.NOT_SECURITY_PURPOSE)
     }
 
     @Test

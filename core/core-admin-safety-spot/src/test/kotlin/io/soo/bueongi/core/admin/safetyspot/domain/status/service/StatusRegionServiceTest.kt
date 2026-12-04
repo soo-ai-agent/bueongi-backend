@@ -3,7 +3,7 @@ package io.soo.bueongi.core.admin.safetyspot.domain.status.service
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import io.soo.bueongi.core.admin.safetyspot.api.response.RegionCenterResponse
 import io.soo.bueongi.core.admin.safetyspot.api.response.RegionResponse
-import io.soo.bueongi.core.admin.safetyspot.domain.status.implement.RegionNameCatalog
+import io.soo.bueongi.core.admin.safetyspot.domain.status.implement.StatusRegionNameCatalog
 import io.soo.bueongi.core.enums.SafetySpotType
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
 import io.soo.bueongi.storage.db.core.safetyspot.common.store.FakeSafetySpotSource
@@ -11,9 +11,9 @@ import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.within
 import org.junit.jupiter.api.Test
 
-class RegionStatusServiceTest {
-    private fun service(points: Map<SafetySpotType, List<SafetySpotPoint>>): RegionStatusService =
-        RegionStatusService(FakeSafetySpotSource(points), RegionNameCatalog(jacksonObjectMapper()))
+class StatusRegionServiceTest {
+    private fun service(points: Map<SafetySpotType, List<SafetySpotPoint>>): StatusRegionService =
+        StatusRegionService(FakeSafetySpotSource(points), StatusRegionNameCatalog(jacksonObjectMapper()))
 
     @Test
     fun `자치단체별로 종류를 나눠 세고 많은 곳부터 보여 준다`() {
@@ -56,7 +56,7 @@ class RegionStatusServiceTest {
             )
 
         val summary =
-            RegionStatusService(source, RegionNameCatalog(jacksonObjectMapper())).list()
+            StatusRegionService(source, StatusRegionNameCatalog(jacksonObjectMapper())).list()
 
         val mapo: RegionResponse = summary.single()
         assertThat(mapo.total).isEqualTo(3)

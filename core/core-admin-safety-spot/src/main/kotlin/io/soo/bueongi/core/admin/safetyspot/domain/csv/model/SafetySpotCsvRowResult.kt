@@ -2,12 +2,12 @@ package io.soo.bueongi.core.admin.safetyspot.domain.csv.model
 
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
 
-sealed interface CsvRowResult {
+sealed interface SafetySpotCsvRowResult {
     data class Loaded(
         val point: SafetySpotPoint,
-    ) : CsvRowResult
+    ) : SafetySpotCsvRowResult
 
     data class Skipped(
-        val reason: CsvSkipReason,
-    ) : CsvRowResult
+        val reason: SafetySpotCsvSkipReason,
+    ) : SafetySpotCsvRowResult
 }

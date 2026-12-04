@@ -42,7 +42,7 @@ val result: SafetySpotCsvReadResult = reader.read(csvBytes, type)          // 1,
 if (result.points.isEmpty()) {
     throw EmptySafetySpotUploadException(received = result.received)
 }
-val regionCodeFiller = RegionCodeFiller(regionCodeFinder)
+val regionCodeFiller = UploadRegionCodeFiller(regionCodeFinder)
 val points: List<SafetySpotPoint> = regionCodeFiller.fill(result.points)    // 3. 지역 코드 채우기
 safetySpotWriter.replaceUpload(type, points)                                // 4. DB 교체
 uploadStore.saveOriginal(type, csvBytes)                                    // 5. 원본 저장
@@ -59,7 +59,7 @@ sequenceDiagram
     participant R as SafetySpotCsv
     participant T as CsvTable
     participant F as SafetySpotCsvFormat
-    participant L as CsvLocationReader
+    participant L as SafetySpotCsvLocationReader
 
     A->>C: POST /api/admin/safety-spots/(type)/upload
     Note right of C: (type)은 StringToSafetySpotTypeConverter 가 바꾼다.<br/>모르는 종류면 400 UNKNOWN_SAFETY_SPOT_TYPE
@@ -77,12 +77,12 @@ sequenceDiagram
         F->>L: read(table, row)
         L->>T: text(row, 위도와 경도 머리글)
         alt 좌표가 없거나 범위 밖
-            F-->>R: CsvRowResult.Skipped(NO_COORDINATE)
+            F-->>R: SafetySpotCsvRowResult.Skipped(NO_COORDINATE)
         else 좌표가 있음
             F->>T: text(row, 목적 머리글)
             F->>F: isSecurityPurpose(purpose)
             F->>T: text(row, 이름, 주소, 전화, 카메라대수, 지역 코드 머리글)
-            F-->>R: CsvRowResult.Loaded(SafetySpotPoint) 또는 Skipped
+            F-->>R: SafetySpotCsvRowResult.Loaded(SafetySpotPoint) 또는 Skipped
         end
     end
     R-->>U: SafetySpotCsvReadResult(coordSystem, received, points)
@@ -99,12 +99,12 @@ sequenceDiagram
 
 ### 2. 위치를 하나로 맞추기
 
-CSV 마다 좌표가 담긴 칸과 좌표계가 다르다. `CsvLocationReader.read`가 줄마다 좌표를 **WGS84 위경도 하나로** 맞추고, DB 는 그 위경도로
+CSV 마다 좌표가 담긴 칸과 좌표계가 다르다. `SafetySpotCsvLocationReader.read`가 줄마다 좌표를 **WGS84 위경도 하나로** 맞추고, DB 는 그 위경도로
 공간 질의용 열과 겹침 판단용 열을 만든다.
 
 ```mermaid
 flowchart TD
-    A["CSV 한 줄"] --> R["CsvLocationReader.read"]
+    A["CSV 한 줄"] --> R["SafetySpotCsvLocationReader.read"]
     R --> B{"readLatLng<br/>hasLatLng: 위도, 경도 칸이 있는가"}
     B -- "예: CCTV, 비상벨, 보안등, 가로등" --> C["numberAt(위도), numberAt(경도)<br/>WGS84 그대로 읽는다"]
     B -- "아니오" --> D{"X좌표, Y좌표 값이 있는가"}
@@ -139,12 +139,12 @@ flowchart TD
 sequenceDiagram
     autonumber
     participant U as UploadService
-    participant RF as RegionCodeFiller
+    participant RF as UploadRegionCodeFiller
     participant RC as RegionCodeFinder
     participant P as PostgisSafetySpotStore
     participant J as SafetySpotRepository
 
-    U->>RF: RegionCodeFiller(regionCodeFinder).fill(points)
+    U->>RF: UploadRegionCodeFiller(regionCodeFinder).fill(points)
     loop 시설마다
         alt regionCode 가 있음
             RF->>RF: 그대로 둔다
@@ -247,8 +247,8 @@ sequenceDiagram
 파일마다 실제 CSV 의 필드를 먼저 적고, 그 뒤에 순서도를 둔다. 표의 "첫 줄의 값"은 그 파일의 첫 데이터 줄이고, `safety_spot` 열이 `-`인
 필드는 서버가 읽지 않는다.
 
-CSV 마다 갈리는 곳은 다섯 군데다. 형식(`csvFormatOf`), 좌표를 읽는 길(`CsvLocationReader.read`), 종류별로 빼는 줄
-(`isSecurityPurpose`), 지역 코드 채우기(`RegionCodeFiller.fill`), 그리고 넘길 줄이 없을 때의 400 이다. 순서도는 그 갈래만 메서드 이름으로
+CSV 마다 갈리는 곳은 다섯 군데다. 형식(`csvFormatOf`), 좌표를 읽는 길(`SafetySpotCsvLocationReader.read`), 종류별로 빼는 줄
+(`isSecurityPurpose`), 지역 코드 채우기(`UploadRegionCodeFiller.fill`), 그리고 넘길 줄이 없을 때의 400 이다. 순서도는 그 갈래만 메서드 이름으로
 그리고, 나머지 공통 호출은 한 칸으로 줄였다.
 
 | CSV                       | 형식(`SafetySpotCsvFormat`)  | `location`이 읽는 칸     | 목적으로 빼는 줄       | 지역 코드 채우기    |
@@ -289,12 +289,12 @@ flowchart TD
     A["CCTV정보.csv.gz 377,278줄"] --> B["csvFormatOf(CCTV)"]
     B --> C["읽는 머리글<br/>WGS84위도, WGS84경도, 관리기관명, 소재지지번주소,<br/>설치목적구분, 카메라대수, 개방자치단체코드"]
     C --> D["SafetySpotCsvFormat.readRow"]
-    D --> E{"CsvLocationReader.read<br/>위경도 칸, 한국 범위 안인가"}
-    E -- "null 28줄" --> S1["CsvRowResult.Skipped(NO_COORDINATE)"]
+    D --> E{"SafetySpotCsvLocationReader.read<br/>위경도 칸, 한국 범위 안인가"}
+    E -- "null 28줄" --> S1["SafetySpotCsvRowResult.Skipped(NO_COORDINATE)"]
     E -- "좌표" --> F{"isSecurityPurpose<br/>목적이 securityPurposes 에 있는가"}
-    F -- "아니오 58,110줄" --> S2["CsvRowResult.Skipped(NOT_SECURITY_PURPOSE)"]
-    F -- "예 319,140줄" --> G["CsvRowResult.Loaded(SafetySpotPoint)<br/>regionCode = 개방자치단체코드"]
-    G --> H["RegionCodeFiller.fill<br/>모두 regionCode 가 있어 그대로"]
+    F -- "아니오 58,110줄" --> S2["SafetySpotCsvRowResult.Skipped(NOT_SECURITY_PURPOSE)"]
+    F -- "예 319,140줄" --> G["SafetySpotCsvRowResult.Loaded(SafetySpotPoint)<br/>regionCode = 개방자치단체코드"]
+    G --> H["UploadRegionCodeFiller.fill<br/>모두 regionCode 가 있어 그대로"]
     H --> I["PostgisSafetySpotStore.replaceUpload"]
     I --> J{"withoutTakenCoords<br/>findCoordKeys, SafetySpotCoordKey.of"}
     J -- "겹침 106,225줄" --> S3["persist 하지 않는다"]
@@ -344,10 +344,10 @@ flowchart TD
     A["안전비상벨위치정보.csv.gz 88,634줄"] --> B["csvFormatOf(BELL)"]
     B --> C["읽는 머리글<br/>WGS84위도, WGS84경도, 설치위치, 소재지지번주소,<br/>개방자치단체코드"]
     C --> D["SafetySpotCsvFormat.readRow"]
-    D --> E{"CsvLocationReader.read<br/>위경도 칸, 한국 범위 안인가"}
-    E -- "null 32줄" --> S1["CsvRowResult.Skipped(NO_COORDINATE)"]
-    E -- "좌표 88,602줄" --> F["isSecurityPurpose: 거르는 목적 없음, true<br/>CsvRowResult.Loaded(SafetySpotPoint)"]
-    F --> G["RegionCodeFiller.fill<br/>모두 regionCode 가 있어 그대로"]
+    D --> E{"SafetySpotCsvLocationReader.read<br/>위경도 칸, 한국 범위 안인가"}
+    E -- "null 32줄" --> S1["SafetySpotCsvRowResult.Skipped(NO_COORDINATE)"]
+    E -- "좌표 88,602줄" --> F["isSecurityPurpose: 거르는 목적 없음, true<br/>SafetySpotCsvRowResult.Loaded(SafetySpotPoint)"]
+    F --> G["UploadRegionCodeFiller.fill<br/>모두 regionCode 가 있어 그대로"]
     G --> H["PostgisSafetySpotStore.replaceUpload"]
     H --> I{"withoutTakenCoords"}
     I -- "겹침 13,557줄" --> S2["persist 하지 않는다"]
@@ -387,10 +387,10 @@ flowchart TD
     A["보안등_통합.csv 60,550줄<br/>전국 + 고성군 + 칠곡군"] --> B["csvFormatOf(SECURITY_LAMP)"]
     B --> C["읽는 머리글<br/>위도, 경도, 보안등위치명, 소재지지번주소, 제공기관코드"]
     C --> D["SafetySpotCsvFormat.readRow"]
-    D --> E{"CsvLocationReader.read<br/>위경도 칸, 한국 범위 안인가"}
-    E -- "null 5,091줄, 모두 전국 파일" --> S1["CsvRowResult.Skipped(NO_COORDINATE)"]
-    E -- "좌표 55,459줄" --> F["isSecurityPurpose: 거르는 목적 없음, true<br/>CsvRowResult.Loaded(SafetySpotPoint)"]
-    F --> G{"RegionCodeFiller.fill<br/>regionCode 가 있는가"}
+    D --> E{"SafetySpotCsvLocationReader.read<br/>위경도 칸, 한국 범위 안인가"}
+    E -- "null 5,091줄, 모두 전국 파일" --> S1["SafetySpotCsvRowResult.Skipped(NO_COORDINATE)"]
+    E -- "좌표 55,459줄" --> F["isSecurityPurpose: 거르는 목적 없음, true<br/>SafetySpotCsvRowResult.Loaded(SafetySpotPoint)"]
+    F --> G{"UploadRegionCodeFiller.fill<br/>regionCode 가 있는가"}
     G -- "전국 파일: 제공기관코드" --> H["그대로"]
     G -- "고성군, 칠곡군: null" --> R["findByCell<br/>RegionCodeFinder.find<br/>findNearestWithRegion(CCTV, 20km)"]
     H --> I["PostgisSafetySpotStore.replaceUpload"]
@@ -464,10 +464,10 @@ flowchart TD
     A["가로등_통합.csv 32,030줄<br/>서울 + 스마트가로등"] --> B["csvFormatOf(STREET_LAMP)"]
     B --> C["읽는 머리글<br/>위도, 경도, 관리번호, 소재지지번주소, 제공기관코드"]
     C --> D["SafetySpotCsvFormat.readRow"]
-    D --> E{"CsvLocationReader.read<br/>위경도 칸, 한국 범위 안인가"}
-    E -- "null 25줄, 모두 서울 파일" --> S1["CsvRowResult.Skipped(NO_COORDINATE)"]
-    E -- "좌표 32,005줄" --> F["isSecurityPurpose: 거르는 목적 없음, true<br/>CsvRowResult.Loaded(SafetySpotPoint)"]
-    F --> G{"RegionCodeFiller.fill<br/>regionCode 가 있는가"}
+    D --> E{"SafetySpotCsvLocationReader.read<br/>위경도 칸, 한국 범위 안인가"}
+    E -- "null 25줄, 모두 서울 파일" --> S1["SafetySpotCsvRowResult.Skipped(NO_COORDINATE)"]
+    E -- "좌표 32,005줄" --> F["isSecurityPurpose: 거르는 목적 없음, true<br/>SafetySpotCsvRowResult.Loaded(SafetySpotPoint)"]
+    F --> G{"UploadRegionCodeFiller.fill<br/>regionCode 가 있는가"}
     G -- "스마트가로등: 제공기관코드" --> H["그대로"]
     G -- "서울: null" --> R["findByCell<br/>RegionCodeFinder.find<br/>findNearestWithRegion(CCTV, 20km)"]
     H --> I["PostgisSafetySpotStore.replaceUpload"]
@@ -506,8 +506,8 @@ flowchart TD
     A["지구대 파출소 주소 현황.csv.gz 2,047줄"] --> B["csvFormatOf(POLICE)"]
     B --> C["읽는 머리글<br/>관서명, 주소 만 있음<br/>위도, 경도, X좌표, Y좌표 칸 없음"]
     C --> D["SafetySpotCsvFormat.readRow"]
-    D --> E{"CsvLocationReader.read<br/>readLatLng: 위경도 칸도 X, Y 칸도 없음"}
-    E -- "null 2,047줄" --> S1["CsvRowResult.Skipped(NO_COORDINATE)"]
+    D --> E{"SafetySpotCsvLocationReader.read<br/>readLatLng: 위경도 칸도 X, Y 칸도 없음"}
+    E -- "null 2,047줄" --> S1["SafetySpotCsvRowResult.Skipped(NO_COORDINATE)"]
     S1 --> F["SafetySpotCsvReadResult<br/>points 0개"]
     F --> G["UploadService.upload<br/>EmptySafetySpotUploadException"]
     G --> H["400 VALIDATION_FAILED<br/>replaceUpload, saveOriginal 모두 부르지 않는다"]
@@ -524,12 +524,12 @@ flowchart TD
 |    1 | 요청 받기, 종류 확인         | `UploadController`, `StringToSafetySpotTypeConverter` | `upload`, `convert`                                |
 |    2 | 순서 조립                    | `UploadService`                                       | `upload`                                           |
 |    3 | 압축 풀기, 글자로 바꾸기     | `CsvText.kt`                                          | `unzipIfNeeded`, `toCsvText`                       |
-|    4 | CSV 열기, 종류의 형식 고르기 | `SafetySpotCsv`, `CsvFormatByType.kt`                 | `open`, `csvFormatOf`                              |
+|    4 | CSV 열기, 종류의 형식 고르기 | `SafetySpotCsv`, `SafetySpotCsvFormatByType.kt`                 | `open`, `csvFormatOf`                              |
 |    5 | 줄과 칸 나누기, 빈 줄 빼기   | `CsvTable`, `CsvRowSplitter`                          | `CsvTable.read`, `CsvRowSplitter.split`            |
 |    6 | 머리글 이름으로 칸 읽기      | `CsvTable`                                            | `text`, `hasColumn`                                |
-|    7 | 줄 하나를 시설 하나로        | `SafetySpotCsvFormat`, `CsvLocationReader`            | `readRow`, `read`                                  |
+|    7 | 줄 하나를 시설 하나로        | `SafetySpotCsvFormat`, `SafetySpotCsvLocationReader`            | `readRow`, `read`                                  |
 |    8 | 종류별로 빼는 줄             | `SafetySpotCsvFormat`                                 | `isSecurityPurpose`                                |
-|    9 | 지역 코드가 빈 시설 채우기   | `RegionCodeFiller`, `RegionCodeFinder`                | `fill`, `find`                                     |
+|    9 | 지역 코드가 빈 시설 채우기   | `UploadRegionCodeFiller`, `RegionCodeFinder`                | `fill`, `find`                                     |
 |   10 | DB 교체(한 트랜잭션)         | `PostgisSafetySpotStore`                              | `replaceUpload`, `insertNew`, `withoutTakenCoords` |
 |   11 | 지우기, 이미 있는 좌표 읽기  | `SafetySpotRepository`                                | `deleteByTypeAndOrigin`, `findCoordKeys` 등        |
 |   12 | 업로드 기록                  | `SafetySpotUploadRecordRepository`                    | `save`                                             |
@@ -538,7 +538,7 @@ flowchart TD
 
 1~9 번과 14 번은 `core/core-admin-safety-spot`에 있다. 다만 3, 5 번의 범용 파서(`CsvText.kt`, `CsvTable`, `CsvRowSplitter`)는
 `support/util`에, 9 번의 `RegionCodeFinder`는 `storage/db-core`에 있다. 10~13 번은 `storage/db-core`에 있다.
-종류별 형식 값은 `CsvFormatByType.kt`의 `csvFormatOf` 한 곳에 있다.
+종류별 형식 값은 `SafetySpotCsvFormatByType.kt`의 `csvFormatOf` 한 곳에 있다.
 
 폴더 이름이 역할이다. `service/`에는 `@Service` 클래스만 있다.
 
@@ -556,13 +556,13 @@ flowchart TD
 | `UploadController`                 | `core/core-admin-safety-spot/.../api/controller/UploadController.kt`               |
 | `UploadService`                    | `core/core-admin-safety-spot/.../domain/upload/service/UploadService.kt`           |
 | `SafetySpotCsv`                    | `core/core-admin-safety-spot/.../domain/csv/reader/SafetySpotCsv.kt`               |
-| `RegionCodeFiller`                 | `core/core-admin-safety-spot/.../domain/upload/implement/RegionCodeFiller.kt`      |
+| `UploadRegionCodeFiller`                 | `core/core-admin-safety-spot/.../domain/upload/implement/UploadRegionCodeFiller.kt`      |
 | `CsvText.kt`                       | `support/util/.../support/util/csv/CsvText.kt`                                     |
 | `CsvTable`                         | `support/util/.../support/util/csv/CsvTable.kt`                                    |
 | `CsvRowSplitter`                   | `support/util/.../support/util/csv/CsvRowSplitter.kt`                              |
 | `SafetySpotCsvFormat`              | `core/core-admin-safety-spot/.../domain/csv/format/SafetySpotCsvFormat.kt`         |
-| `CsvFormatByType.kt`               | `core/core-admin-safety-spot/.../domain/csv/format/CsvFormatByType.kt`             |
-| `CsvLocationReader`                | `core/core-admin-safety-spot/.../domain/csv/format/CsvLocationReader.kt`           |
+| `SafetySpotCsvFormatByType.kt`               | `core/core-admin-safety-spot/.../domain/csv/format/SafetySpotCsvFormatByType.kt`             |
+| `SafetySpotCsvLocationReader`                | `core/core-admin-safety-spot/.../domain/csv/format/SafetySpotCsvLocationReader.kt`           |
 | `RegionCodeFinder`                 | `storage/db-core/.../safetyspot/common/store/RegionCodeFinder.kt`                  |
 | `PostgisSafetySpotStore`           | `storage/db-core/.../safetyspot/postgis/store/PostgisSafetySpotStore.kt`           |
 | `SafetySpotRepository`             | `storage/db-core/.../safetyspot/postgis/store/SafetySpotRepository.kt`             |

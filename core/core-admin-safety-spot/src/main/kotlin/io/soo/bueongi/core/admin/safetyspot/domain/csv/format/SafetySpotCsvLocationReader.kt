@@ -1,6 +1,6 @@
 package io.soo.bueongi.core.admin.safetyspot.domain.csv.format
 
-import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCoordSystem
+import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCsvCoordSystem
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.GeoPoint
 import io.soo.bueongi.support.util.Epsg5174
 import io.soo.bueongi.support.util.Epsg5179
@@ -8,14 +8,14 @@ import io.soo.bueongi.support.util.Wgs84Point
 import io.soo.bueongi.support.util.csv.CsvTable
 import io.soo.bueongi.support.util.isInKorea
 
-class CsvLocationReader(
-    private val xyCoordSystem: SafetySpotCoordSystem,
+class SafetySpotCsvLocationReader(
+    private val xyCoordSystem: SafetySpotCsvCoordSystem,
     private val latHeaders: List<String>,
     private val lngHeaders: List<String>,
 ) {
-    fun coordSystemOf(table: CsvTable): SafetySpotCoordSystem {
+    fun coordSystemOf(table: CsvTable): SafetySpotCsvCoordSystem {
         if (hasLatLng(table)) {
-            return SafetySpotCoordSystem.WGS84
+            return SafetySpotCsvCoordSystem.WGS84
         }
         return xyCoordSystem
     }
@@ -46,9 +46,9 @@ class CsvLocationReader(
             return null
         }
         return when (xyCoordSystem) {
-            SafetySpotCoordSystem.EPSG5179 -> Epsg5179.toWgs84(x, y)
-            SafetySpotCoordSystem.EPSG5174 -> Epsg5174.toWgs84(x, y)
-            SafetySpotCoordSystem.WGS84 -> null
+            SafetySpotCsvCoordSystem.EPSG5179 -> Epsg5179.toWgs84(x, y)
+            SafetySpotCsvCoordSystem.EPSG5174 -> Epsg5174.toWgs84(x, y)
+            SafetySpotCsvCoordSystem.WGS84 -> null
         }
     }
 

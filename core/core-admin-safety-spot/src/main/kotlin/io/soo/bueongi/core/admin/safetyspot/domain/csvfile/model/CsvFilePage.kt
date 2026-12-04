@@ -1,8 +1,8 @@
 package io.soo.bueongi.core.admin.safetyspot.domain.csvfile.model
 
-data class CsvPage(
+data class CsvFilePage(
     val header: List<String>,
-    val rows: List<CsvRow>,
+    val rows: List<CsvFileRow>,
     val totalRows: Int,
     val loadedRows: Int,
     val skippedRows: Int,
