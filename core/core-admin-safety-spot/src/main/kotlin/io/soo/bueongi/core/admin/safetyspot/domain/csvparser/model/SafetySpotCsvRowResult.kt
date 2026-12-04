@@ -1,4 +1,4 @@
-package io.soo.bueongi.core.admin.safetyspot.domain.csv.model
+package io.soo.bueongi.core.admin.safetyspot.domain.csvparser.model
 
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
 

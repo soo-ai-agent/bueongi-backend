@@ -1,10 +1,10 @@
-package io.soo.bueongi.core.admin.safetyspot.domain.csvfile.service
+package io.soo.bueongi.core.admin.safetyspot.domain.csvviewer.service
 
 import io.soo.bueongi.core.admin.safetyspot.api.response.CsvFileResponse
 import io.soo.bueongi.core.admin.safetyspot.api.response.CsvPageResponse
-import io.soo.bueongi.core.admin.safetyspot.domain.csv.reader.SafetySpotCsv
-import io.soo.bueongi.core.admin.safetyspot.domain.csvfile.implement.CsvFilePageBuilder
-import io.soo.bueongi.core.admin.safetyspot.domain.csvfile.model.CsvFilePage
+import io.soo.bueongi.core.admin.safetyspot.domain.csvparser.reader.SafetySpotCsv
+import io.soo.bueongi.core.admin.safetyspot.domain.csvviewer.implement.CsvViewerPageBuilder
+import io.soo.bueongi.core.admin.safetyspot.domain.csvviewer.model.CsvViewerPage
 import io.soo.bueongi.core.admin.safetyspot.domain.error.InvalidCsvPageException
 import io.soo.bueongi.core.admin.safetyspot.domain.error.SafetySpotCsvFileNotFoundException
 import io.soo.bueongi.storage.db.core.safetyspot.file.model.SafetySpotCsvFile
@@ -13,7 +13,7 @@ import io.soo.bueongi.storage.db.core.safetyspot.file.store.SafetySpotCsvFileSto
 import org.springframework.stereotype.Service
 
 @Service
-class CsvFileService(
+class CsvViewerService(
     private val fileStore: SafetySpotCsvFileStore,
 ) {
     fun list(): List<CsvFileResponse> {
@@ -38,7 +38,7 @@ class CsvFileService(
         }
         val bytes: ByteArray = fileStore.read(file)
         val csv: SafetySpotCsv = SafetySpotCsv.open(bytes, file.type)
-        val csvPage: CsvFilePage = CsvFilePageBuilder(page, size, skippedOnly, keyword).read(csv)
+        val csvPage: CsvViewerPage = CsvViewerPageBuilder(page, size, skippedOnly, keyword).read(csv)
         return CsvPageResponse.from(csvPage)
     }
 

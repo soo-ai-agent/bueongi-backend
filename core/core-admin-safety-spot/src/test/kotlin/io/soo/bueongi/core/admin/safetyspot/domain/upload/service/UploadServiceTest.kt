@@ -1,6 +1,6 @@
 package io.soo.bueongi.core.admin.safetyspot.domain.upload.service
 
-import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCsvCoordSystem
+import io.soo.bueongi.core.admin.safetyspot.domain.csvparser.model.SafetySpotCsvCoordSystem
 import io.soo.bueongi.core.admin.safetyspot.domain.error.EmptySafetySpotUploadException
 import io.soo.bueongi.core.enums.SafetySpotType
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint

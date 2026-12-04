@@ -1,7 +1,7 @@
 package io.soo.bueongi.core.admin.safetyspot.api.response
 
-import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCsvCoordSystem
-import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCsvReadResult
+import io.soo.bueongi.core.admin.safetyspot.domain.csvparser.model.SafetySpotCsvCoordSystem
+import io.soo.bueongi.core.admin.safetyspot.domain.csvparser.model.SafetySpotCsvReadResult
 import io.soo.bueongi.core.enums.SafetySpotType
 
 data class UploadResponse(

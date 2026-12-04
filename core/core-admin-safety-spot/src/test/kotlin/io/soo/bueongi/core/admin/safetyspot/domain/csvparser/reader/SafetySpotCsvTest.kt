@@ -1,8 +1,8 @@
-package io.soo.bueongi.core.admin.safetyspot.domain.csv.reader
+package io.soo.bueongi.core.admin.safetyspot.domain.csvparser.reader
 
-import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCsvCoordSystem
-import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCsvReadResult
-import io.soo.bueongi.core.admin.safetyspot.domain.csvfile.implement.CsvFilePageBuilder
+import io.soo.bueongi.core.admin.safetyspot.domain.csvparser.model.SafetySpotCsvCoordSystem
+import io.soo.bueongi.core.admin.safetyspot.domain.csvparser.model.SafetySpotCsvReadResult
+import io.soo.bueongi.core.admin.safetyspot.domain.csvviewer.implement.CsvViewerPageBuilder
 import io.soo.bueongi.core.admin.safetyspot.domain.upload.implement.UploadRegionCodeFiller
 import io.soo.bueongi.core.enums.SafetySpotType
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
@@ -205,7 +205,7 @@ class SafetySpotCsvTest {
     fun `줄 끝이 CRLF 여도 행 수와 마지막 칸이 그대로다`() {
         val csv: String = "위도,경도,업소명,소재지도로명주소\r\n37.5,127.0,가게1,서울 종로구 11\r\n37.6,127.1,가게2,서울 종로구 12\r\n"
 
-        val page = CsvFilePageBuilder(0, 50, false, "").read(SafetySpotCsv.open(bytes(csv), SafetySpotType.SAFEHOUSE))
+        val page = CsvViewerPageBuilder(0, 50, false, "").read(SafetySpotCsv.open(bytes(csv), SafetySpotType.SAFEHOUSE))
 
         assertThat(page.totalRows).isEqualTo(2)
         assertThat(page.rows.first().cells.last()).isEqualTo("서울 종로구 11")

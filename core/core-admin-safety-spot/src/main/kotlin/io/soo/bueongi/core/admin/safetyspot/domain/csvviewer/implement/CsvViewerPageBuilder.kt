@@ -1,23 +1,23 @@
-package io.soo.bueongi.core.admin.safetyspot.domain.csvfile.implement
+package io.soo.bueongi.core.admin.safetyspot.domain.csvviewer.implement
 
-import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCsvRowResult
-import io.soo.bueongi.core.admin.safetyspot.domain.csv.reader.SafetySpotCsv
-import io.soo.bueongi.core.admin.safetyspot.domain.csvfile.model.CsvFilePage
-import io.soo.bueongi.core.admin.safetyspot.domain.csvfile.model.CsvFileRow
+import io.soo.bueongi.core.admin.safetyspot.domain.csvparser.model.SafetySpotCsvRowResult
+import io.soo.bueongi.core.admin.safetyspot.domain.csvparser.reader.SafetySpotCsv
+import io.soo.bueongi.core.admin.safetyspot.domain.csvviewer.model.CsvViewerPage
+import io.soo.bueongi.core.admin.safetyspot.domain.csvviewer.model.CsvViewerRow
 
-class CsvFilePageBuilder(
+class CsvViewerPageBuilder(
     private val page: Int,
     private val size: Int,
     private val skippedOnly: Boolean,
     private val keyword: String,
 ) {
-    private val rows: ArrayList<CsvFileRow> = ArrayList()
+    private val rows: ArrayList<CsvViewerRow> = ArrayList()
     private var totalRows: Int = 0
     private var loadedRows: Int = 0
     private var skippedRows: Int = 0
     private var matchedRows: Int = 0
 
-    fun read(csv: SafetySpotCsv): CsvFilePage {
+    fun read(csv: SafetySpotCsv): CsvViewerPage {
         for (index in csv.rows.indices) {
             val row: List<String> = csv.rows[index]
             add(rowNumber = index + 1, cells = row, result = csv.judge(row))
@@ -33,12 +33,12 @@ class CsvFilePageBuilder(
         val matchedIndex: Int = matchedRows
         matchedRows++
         if (isOnPage(matchedIndex)) {
-            rows.add(CsvFileRow(rowNumber, cells, result))
+            rows.add(CsvViewerRow(rowNumber, cells, result))
         }
     }
 
-    fun build(header: List<String>): CsvFilePage {
-        return CsvFilePage(
+    fun build(header: List<String>): CsvViewerPage {
+        return CsvViewerPage(
             header = header,
             rows = rows.toList(),
             totalRows = totalRows,

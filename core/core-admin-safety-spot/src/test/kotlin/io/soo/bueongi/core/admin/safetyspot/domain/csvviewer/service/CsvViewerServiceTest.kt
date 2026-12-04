@@ -1,8 +1,8 @@
-package io.soo.bueongi.core.admin.safetyspot.domain.csvfile.service
+package io.soo.bueongi.core.admin.safetyspot.domain.csvviewer.service
 
 import io.soo.bueongi.core.admin.safetyspot.api.response.CsvPageResponse
 import io.soo.bueongi.core.admin.safetyspot.api.response.CsvRowStatus
-import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCsvSkipReason
+import io.soo.bueongi.core.admin.safetyspot.domain.csvparser.model.SafetySpotCsvSkipReason
 import io.soo.bueongi.core.admin.safetyspot.domain.error.InvalidCsvPageException
 import io.soo.bueongi.core.admin.safetyspot.domain.error.SafetySpotCsvFileNotFoundException
 import io.soo.bueongi.core.enums.SafetySpotType
@@ -17,7 +17,7 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.zip.GZIPOutputStream
 
-class CsvFileServiceTest {
+class CsvViewerServiceTest {
     @Test
     fun `서버 원본 gz CSV 도 업로드와 같은 판정으로 행을 보여 준다`(
         @TempDir tmp: File,
@@ -32,7 +32,7 @@ class CsvFileServiceTest {
         File(cctvDir, "CCTV정보.csv.gz").writeBytes(buffer.toByteArray())
         val uploadStore = SafetySpotUploadStore(File(tmp, "uploads").path)
         val fileStore = SafetySpotCsvFileStore(uploadStore, File(tmp, "source").path)
-        val service = CsvFileService(fileStore)
+        val service = CsvViewerService(fileStore)
 
         val page: CsvPageResponse =
             service.readPage(SafetySpotCsvOrigin.SOURCE, "CCTV정보.csv.gz", 0, 50, false, "")
@@ -90,8 +90,8 @@ class CsvFileServiceTest {
     private fun service(
         tmp: File,
         uploadStore: SafetySpotUploadStore = SafetySpotUploadStore(File(tmp, "uploads").path),
-    ): CsvFileService {
+    ): CsvViewerService {
         val fileStore = SafetySpotCsvFileStore(uploadStore, File(tmp, "none").path)
-        return CsvFileService(fileStore)
+        return CsvViewerService(fileStore)
     }
 }

@@ -1,6 +1,6 @@
-package io.soo.bueongi.core.admin.safetyspot.domain.csv.format
+package io.soo.bueongi.core.admin.safetyspot.domain.csvparser.format
 
-import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCsvCoordSystem
+import io.soo.bueongi.core.admin.safetyspot.domain.csvparser.model.SafetySpotCsvCoordSystem
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.GeoPoint
 import io.soo.bueongi.support.util.Epsg5174
 import io.soo.bueongi.support.util.Epsg5179

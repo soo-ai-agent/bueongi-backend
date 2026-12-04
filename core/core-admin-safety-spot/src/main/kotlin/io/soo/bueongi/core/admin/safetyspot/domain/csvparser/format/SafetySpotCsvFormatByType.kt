@@ -1,6 +1,6 @@
-package io.soo.bueongi.core.admin.safetyspot.domain.csv.format
+package io.soo.bueongi.core.admin.safetyspot.domain.csvparser.format
 
-import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCsvCoordSystem
+import io.soo.bueongi.core.admin.safetyspot.domain.csvparser.model.SafetySpotCsvCoordSystem
 import io.soo.bueongi.core.enums.SafetySpotType
 
 fun csvFormatOf(type: SafetySpotType): SafetySpotCsvFormat {

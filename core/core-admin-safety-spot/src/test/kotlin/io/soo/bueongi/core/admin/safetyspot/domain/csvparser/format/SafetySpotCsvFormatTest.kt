@@ -1,7 +1,7 @@
-package io.soo.bueongi.core.admin.safetyspot.domain.csv.format
+package io.soo.bueongi.core.admin.safetyspot.domain.csvparser.format
 
-import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCsvRowResult
-import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCsvSkipReason
+import io.soo.bueongi.core.admin.safetyspot.domain.csvparser.model.SafetySpotCsvRowResult
+import io.soo.bueongi.core.admin.safetyspot.domain.csvparser.model.SafetySpotCsvSkipReason
 import io.soo.bueongi.core.enums.SafetySpotType
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
 import io.soo.bueongi.support.util.csv.CsvTable
