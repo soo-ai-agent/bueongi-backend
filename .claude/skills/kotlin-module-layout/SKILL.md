@@ -68,12 +68,12 @@ core/core-<도메인>/…/core/<도메인>/
 ```
 domain/
   upload/   service/ · implement/              업로드 — 서비스, 그 서비스만 쓰는 도구
-  csvfile/  service/ · implement/ · model/     저장된 CSV 보기
+  csvviewer/ service/ · implement/ · model/    저장된 CSV 보기
   status/   service/ · implement/ · model/     현황
-  csv/      format/ · reader/ · model/           시설 CSV 해석 도구. 서비스가 없다
+  csvparser/ format/ · reader/ · model/          시설 CSV 해석 도구. 서비스가 없다
 ```
 
-주제끼리(`upload`·`csvfile`·`status`)는 서로 참조하지 않고, 도구(`csv`)는 주제를 모른다.
+주제끼리(`upload`·`csvviewer`·`status`)는 서로 참조하지 않고, 도구(`csvparser`)는 주제를 모른다.
 시설을 모르는 범용 CSV 파서는 `support:util` 의 `csv` 패키지에 있다.
 이 방향과 "`service/` 에는 `@Service` 만", "응답 DTO 는 `service/` 만 안다"는 `AdminSafetySpotPackageRuleTest` 가 검사한다.
 

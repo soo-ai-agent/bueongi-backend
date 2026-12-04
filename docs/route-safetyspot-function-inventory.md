@@ -341,7 +341,7 @@ Tmap이 중복해서 주는 비슷한 경로를 하나로 뭉친다.
 
 `data/source/` 아래 종류 폴더(`cctv`, `bell`, `lamp`, `street-lamp`, `police`)의 원본 CSV와 업로드 원본을 목록과 바이트로 내준다.
 폴더 위치는 `BUEONGI_FACILITY_SOURCE_DIR`(기본 `data/source`)다. 행 판정은 `core-admin-safety-spot`의
-`domain/csv/format/SafetySpotCsvFormat`이 하고, 쪽으로 자르는 것은 `domain/csvfile/implement/CsvPageBuilder`가 한다.
+`domain/csvparser/format/SafetySpotCsvFormat`이 하고, 쪽으로 자르는 것은 `domain/csvviewer/implement/CsvViewerPageBuilder`가 한다.
 
 | 함수                                                   | 공개   | 유형 | 역할                                                 |
 |--------------------------------------------------------|--------|------|------------------------------------------------------|

@@ -1,20 +1,20 @@
 package io.soo.bueongi.core.admin.safetyspot.api.response
 
-import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvRowResult
-import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.CsvSkipReason
-import io.soo.bueongi.core.admin.safetyspot.domain.csvfile.model.CsvRow
+import io.soo.bueongi.core.admin.safetyspot.domain.csvparser.model.SafetySpotCsvRowResult
+import io.soo.bueongi.core.admin.safetyspot.domain.csvparser.model.SafetySpotCsvSkipReason
+import io.soo.bueongi.core.admin.safetyspot.domain.csvviewer.model.CsvViewerRow
 
 data class CsvRowResponse(
     val rowNumber: Int,
     val cells: List<String>,
     val status: CsvRowStatus,
-    val skipReason: CsvSkipReason?,
+    val skipReason: SafetySpotCsvSkipReason?,
 ) {
     companion object {
-        fun from(row: CsvRow): CsvRowResponse =
-            when (val result: CsvRowResult = row.result) {
-                is CsvRowResult.Loaded -> CsvRowResponse(row.rowNumber, row.cells, CsvRowStatus.LOADED, null)
-                is CsvRowResult.Skipped -> CsvRowResponse(row.rowNumber, row.cells, CsvRowStatus.SKIPPED, result.reason)
+        fun from(row: CsvViewerRow): CsvRowResponse =
+            when (val result: SafetySpotCsvRowResult = row.result) {
+                is SafetySpotCsvRowResult.Loaded -> CsvRowResponse(row.rowNumber, row.cells, CsvRowStatus.LOADED, null)
+                is SafetySpotCsvRowResult.Skipped -> CsvRowResponse(row.rowNumber, row.cells, CsvRowStatus.SKIPPED, result.reason)
             }
     }
 }

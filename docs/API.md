@@ -515,7 +515,7 @@ POST /api/admin/safety-spots/security_lamp/fill?scope=3860000&maxCalls=2
 | `WATCHED_FOR_SECONDS`          |     12 | 초   | `ShareSessionStore`       |
 | `MAX_ROUTE_PATH_POINTS`        |   4000 | 개   | `SaveRouteRequest`        |
 | `MAX_ROUTE_MARKERS`            |    300 | 개   | `SaveRouteRequest`        |
-| `MAX_PAGE_SIZE`(CSV 쪽)        |    200 | 행   | `CsvFileService`          |
+| `MAX_PAGE_SIZE`(CSV 쪽)        |    200 | 행   | `CsvViewerService`          |
 
 ## `GET /api/admin/safety-spot-fills`: 시설 외부 API 받기 진행 현황
 

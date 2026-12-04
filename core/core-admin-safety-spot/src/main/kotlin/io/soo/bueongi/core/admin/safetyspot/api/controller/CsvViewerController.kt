@@ -1,0 +1,31 @@
+package io.soo.bueongi.core.admin.safetyspot.api.controller
+
+import io.soo.bueongi.core.admin.safetyspot.api.response.CsvFileResponse
+import io.soo.bueongi.core.admin.safetyspot.api.response.CsvPageResponse
+import io.soo.bueongi.core.admin.safetyspot.domain.csvviewer.service.CsvViewerService
+import io.soo.bueongi.storage.db.core.safetyspot.file.model.SafetySpotCsvOrigin
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.RequestParam
+import org.springframework.web.bind.annotation.RestController
+
+@RestController
+class CsvViewerController(
+    private val csvViewerService: CsvViewerService,
+) {
+    @GetMapping("/api/admin/safety-spot-csv-files")
+    fun list(): List<CsvFileResponse> {
+        return csvViewerService.list()
+    }
+
+    @GetMapping("/api/admin/safety-spot-csv-rows")
+    fun readPage(
+        @RequestParam origin: SafetySpotCsvOrigin,
+        @RequestParam name: String,
+        @RequestParam(defaultValue = "0") page: Int,
+        @RequestParam(defaultValue = "50") size: Int,
+        @RequestParam(defaultValue = "false") skippedOnly: Boolean,
+        @RequestParam(defaultValue = "") keyword: String,
+    ): CsvPageResponse {
+        return csvViewerService.readPage(origin, name, page, size, skippedOnly, keyword)
+    }
+}

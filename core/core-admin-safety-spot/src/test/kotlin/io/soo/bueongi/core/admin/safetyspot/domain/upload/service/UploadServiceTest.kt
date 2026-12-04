@@ -1,6 +1,6 @@
 package io.soo.bueongi.core.admin.safetyspot.domain.upload.service
 
-import io.soo.bueongi.core.admin.safetyspot.domain.csv.model.SafetySpotCoordSystem
+import io.soo.bueongi.core.admin.safetyspot.domain.csvparser.model.SafetySpotCsvCoordSystem
 import io.soo.bueongi.core.admin.safetyspot.domain.error.EmptySafetySpotUploadException
 import io.soo.bueongi.core.enums.SafetySpotType
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
@@ -40,7 +40,7 @@ class UploadServiceTest {
         val result = service(tmp, safetySpotWriter).upload(SafetySpotType.CCTV, csv.toByteArray())
 
         assertThat(result.type).isEqualTo(SafetySpotType.CCTV)
-        assertThat(result.coordSystem).isEqualTo(SafetySpotCoordSystem.WGS84)
+        assertThat(result.coordSystem).isEqualTo(SafetySpotCsvCoordSystem.WGS84)
         assertThat(result.received).isEqualTo(3)
         assertThat(result.saved).isEqualTo(2)
         assertThat(result.skipped).isEqualTo(1)

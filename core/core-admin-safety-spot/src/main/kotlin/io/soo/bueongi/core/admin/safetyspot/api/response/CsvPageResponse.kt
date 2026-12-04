@@ -1,7 +1,7 @@
 package io.soo.bueongi.core.admin.safetyspot.api.response
 
-import io.soo.bueongi.core.admin.safetyspot.domain.csvfile.model.CsvPage
-import io.soo.bueongi.core.admin.safetyspot.domain.csvfile.model.CsvRow
+import io.soo.bueongi.core.admin.safetyspot.domain.csvviewer.model.CsvViewerPage
+import io.soo.bueongi.core.admin.safetyspot.domain.csvviewer.model.CsvViewerRow
 
 data class CsvPageResponse(
     val header: List<String>,
@@ -14,9 +14,9 @@ data class CsvPageResponse(
     val size: Int,
 ) {
     companion object {
-        fun from(page: CsvPage): CsvPageResponse {
+        fun from(page: CsvViewerPage): CsvPageResponse {
             val rows: ArrayList<CsvRowResponse> = ArrayList(page.rows.size)
-            for (row: CsvRow in page.rows) {
+            for (row: CsvViewerRow in page.rows) {
                 rows.add(CsvRowResponse.from(row))
             }
             return CsvPageResponse(
