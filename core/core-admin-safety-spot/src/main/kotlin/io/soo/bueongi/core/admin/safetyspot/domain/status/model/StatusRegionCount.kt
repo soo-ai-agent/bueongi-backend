@@ -19,9 +19,7 @@ data class StatusRegionCount(
         }
 
     companion object {
-        const val UNKNOWN_CODE: String = "unknown"
-
-        fun from(code: String, region: StatusRegionName, typeCounts: List<RegionTypeCount>): StatusRegionCount {
+        fun from(code: StatusRegionCode, region: StatusRegionName, typeCounts: List<RegionTypeCount>): StatusRegionCount {
             val countsByType: LinkedHashMap<SafetySpotType, Int> = LinkedHashMap()
             var fileCount: Int = 0
             var apiCount: Int = 0
@@ -39,12 +37,12 @@ data class StatusRegionCount(
             }
 
             var center: GeoPoint? = null
-            if (code != UNKNOWN_CODE && locatedCount > 0) {
+            if (!code.isUnknown && locatedCount > 0) {
                 center = GeoPoint(lat = latSum / locatedCount, lng = lngSum / locatedCount)
             }
 
             return StatusRegionCount(
-                code = code,
+                code = code.shown,
                 sido = region.sido,
                 name = region.name,
                 countsByType = countsByType,
