@@ -248,7 +248,7 @@ support/
 docs/                        # API 계약, 외부 서비스, 저장 구조, 안심시설 종류별 문서
 deploy/                      # 운영 배포(docker-compose, Caddy)
 data/source/                 # 안심시설 원본 CSV(gzip) 보관
-.claude/skills/              # 에이전트가 읽는 코딩 규칙 스킬(kotlin-*)
+.claude/skills/              # 에이전트가 읽는 스킬: 코딩 규칙(kotlin-*), 객체 설계, 일하는 방식, 문서 형식
 .github/workflows/           # CI, 스킬 리뷰, 이미지 배포
 compose.yaml                 # 로컬 개발용 PostGIS, Redis
 ```
