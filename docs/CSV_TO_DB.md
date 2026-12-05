@@ -38,7 +38,7 @@ CSV 는 서버가 스스로 읽지 않는다. 관리자가 `POST /api/admin/safe
 
 ```kotlin
 val csvBytes: ByteArray = unzipIfNeeded(bytes)
-val result: SafetySpotCsvReadResult = reader.read(csvBytes, type)          // 1, 2. CSV 를 시설 목록으로
+val result: SafetySpotCsvReadResult = SafetySpotCsv.open(csvBytes, type).readPoints() // 1, 2. CSV 를 시설 목록으로
 if (result.points.isEmpty()) {
     throw EmptySafetySpotUploadException(received = result.received)
 }

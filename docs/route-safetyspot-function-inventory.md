@@ -130,7 +130,7 @@ Tmap이 중복해서 주는 비슷한 경로를 하나로 뭉친다.
 예전에 이 클래스에 있던 함수 둘은 응답 DTO 쪽으로 옮겨졌다.
 
 - 점수 문구(`describe`)는 `api/response/RouteOption.kt`의 비공개 함수다.
-- 데이터 출처 표기(예전 `buildProvenance`)는 `api/response/DataSource.from(generatedAt)`이 만든다.
+- 데이터 출처 표기(예전 `buildProvenance`)는 `api/response/DataSource.kt`의 상수 `DataSource.LIVE`다.
 
 전부 조립 계열로 통일되어 있다.
 
@@ -388,7 +388,7 @@ Tmap이 중복해서 주는 비슷한 경로를 하나로 뭉친다.
 - `SafetySpotWaypointPlanner.cluster`: `clusterSafetySpots`를 거쳐 `cluster`로 바꿨다. 클래스도 `SafeWaypointFinder`에서
   `SafetySpotWaypointPlanner`로 바꿨다.
 - `SafetySpotWaypointPlanner.pick`: 비공개 `filterMiddleClusters`와 `buildPlans`로 분리했다. combo 낱말은 plan으로 통일했다.
-- `SafetyScorer`: 공개 함수 유형은 계산 하나로 통일돼 있고, 나눠도 쓰는 곳이 이 클래스뿐이라 지금은 얻는 게 없다. 세기(`countNearby`)를 다른 곳이 또 쓰게 되면 그때 분리한다.
+- `SafetyScorer`: 공개 함수 유형은 계산 하나로 통일돼 있고, 나눠도 쓰는 곳이 이 클래스뿐이라 지금은 얻는 게 없다. 세기(`countAlong`)를 다른 곳이 또 쓰게 되면 그때 분리한다.
 - `PostgisSafetySpotStore`: 읽기와 쓰기 두 창구를 한 클래스가 구현한다. 둘 다 같은 테이블과 출처 규칙을 써서 나누면 SQL과 좌표 중복 규칙이 두 파일로 갈린다.
 - `SafetyWeightsCatalog.isNight`: 일출, 일몰 경계 판정 자체가 테스트로 검증할 규칙이라 공개로 둔다. 비공개로 내리고 `weightsAt` 결과로 우회 검증하면 테스트가 더 흐려진다.
 
