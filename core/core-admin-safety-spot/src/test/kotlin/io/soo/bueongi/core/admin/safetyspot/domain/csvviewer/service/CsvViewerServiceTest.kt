@@ -3,8 +3,8 @@ package io.soo.bueongi.core.admin.safetyspot.domain.csvviewer.service
 import io.soo.bueongi.core.admin.safetyspot.api.response.CsvPageResponse
 import io.soo.bueongi.core.admin.safetyspot.api.response.CsvRowStatus
 import io.soo.bueongi.core.admin.safetyspot.domain.csvparser.model.SafetySpotCsvSkipReason
-import io.soo.bueongi.core.admin.safetyspot.domain.error.InvalidCsvPageException
-import io.soo.bueongi.core.admin.safetyspot.domain.error.SafetySpotCsvFileNotFoundException
+import io.soo.bueongi.core.admin.safetyspot.domain.csvviewer.error.InvalidCsvPageException
+import io.soo.bueongi.core.admin.safetyspot.domain.csvviewer.error.SafetySpotCsvFileNotFoundException
 import io.soo.bueongi.core.enums.SafetySpotType
 import io.soo.bueongi.storage.db.core.safetyspot.file.model.SafetySpotCsvOrigin
 import io.soo.bueongi.storage.db.core.safetyspot.file.store.SafetySpotCsvFileStore

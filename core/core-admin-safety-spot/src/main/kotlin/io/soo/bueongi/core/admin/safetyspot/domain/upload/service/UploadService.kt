@@ -3,7 +3,7 @@ package io.soo.bueongi.core.admin.safetyspot.domain.upload.service
 import io.soo.bueongi.core.admin.safetyspot.api.response.UploadResponse
 import io.soo.bueongi.core.admin.safetyspot.domain.csvparser.model.SafetySpotCsvReadResult
 import io.soo.bueongi.core.admin.safetyspot.domain.csvparser.reader.SafetySpotCsv
-import io.soo.bueongi.core.admin.safetyspot.domain.error.EmptySafetySpotUploadException
+import io.soo.bueongi.core.admin.safetyspot.domain.upload.error.EmptySafetySpotUploadException
 import io.soo.bueongi.core.admin.safetyspot.domain.upload.implement.UploadRegionCodeFiller
 import io.soo.bueongi.core.enums.SafetySpotType
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint

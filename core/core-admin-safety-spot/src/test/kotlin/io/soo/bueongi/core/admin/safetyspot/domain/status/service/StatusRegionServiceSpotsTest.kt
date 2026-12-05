@@ -2,7 +2,7 @@ package io.soo.bueongi.core.admin.safetyspot.domain.status.service
 
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import io.soo.bueongi.core.admin.safetyspot.api.response.RegionSpotsResponse
-import io.soo.bueongi.core.admin.safetyspot.domain.error.InvalidSpotLimitException
+import io.soo.bueongi.core.admin.safetyspot.domain.status.error.InvalidSpotLimitException
 import io.soo.bueongi.core.admin.safetyspot.domain.status.implement.StatusRegionNameCatalog
 import io.soo.bueongi.core.enums.SafetySpotType
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint

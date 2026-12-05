@@ -2,7 +2,7 @@ package io.soo.bueongi.core.admin.safetyspot.domain.status.service
 
 import io.soo.bueongi.core.admin.safetyspot.api.response.RegionResponse
 import io.soo.bueongi.core.admin.safetyspot.api.response.RegionSpotsResponse
-import io.soo.bueongi.core.admin.safetyspot.domain.error.InvalidSpotLimitException
+import io.soo.bueongi.core.admin.safetyspot.domain.status.error.InvalidSpotLimitException
 import io.soo.bueongi.core.admin.safetyspot.domain.status.implement.StatusRegionNameCatalog
 import io.soo.bueongi.core.admin.safetyspot.domain.status.model.StatusRegionCode
 import io.soo.bueongi.core.admin.safetyspot.domain.status.model.StatusRegionCount

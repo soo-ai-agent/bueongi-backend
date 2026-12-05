@@ -88,6 +88,7 @@ fun handleApi(ex: ApiException): ProblemDetail {
 | `storage`·`clients`·`support`                  | **`ApiException` 을 던지지 않는다** — `core-common` 을 의존하지 않기 때문이다 |
 
 `api/request` 에서 던지는 예외도 `domain/error` 에 둔다(`api/` → `domain/` 은 허용 방향).
+`domain/` 을 주제로 나눈 모듈(`core-safety-spot`, `core-admin-safety-spot`)은 던지는 주제 밑 `domain/<주제>/error/` 에 둔다.
 **옮긴 뒤 "다른 도메인이 이 예외를 import 하는가"를 세어 0인지 확인한다.**
 
 **storage·clients 의 실패는 core 가 번역한다.** 그 모듈들은 `null`, 표준 예외(`check`·`require` → `IllegalStateException`),
