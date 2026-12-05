@@ -55,6 +55,12 @@ Kotlin 1.9.25 + Spring Boot 3.4.0 + Java 21, Gradle 멀티모듈 백엔드의 �
 | [kotlin-test](kotlin-test/SKILL.md)                   | 한 메서드 = 한 기능, mockito-kotlin 범위, 계층별 테스트 대상, `context` 태그  |
 | [kotlin-minimal-tests](kotlin-minimal-tests/SKILL.md) | 쓸지 말지, 몇 개 쓸지, 무엇을 확인할지, 가짜를 언제 쓸지: 하나부터, 결과 확인 |
 
+## 책임을 누구에게 줄지
+
+판단과 계산을 어느 객체에 둘지는 [oop-responsibility-design](oop-responsibility-design/SKILL.md) 이 정한다. 서비스가 길어질 때,
+종류별 분기가 늘 때, 값을 꺼내 바깥에서 계산하는 코드를 볼 때 읽는다. 8단계 상세 과정은 같은 폴더의 `reference.md` 에 있다.
+Kotlin 규칙 24종과 별개이고, 어긋나면 5대 원칙을 따른다.
+
 ## 기능 하나를 만들 때: 아래에서 위로
 
 새 도메인은 이 순서로 만든다. 아래에서 위로 쌓아야 상위 계층이 이미 있는 것을 조립하게 된다.
