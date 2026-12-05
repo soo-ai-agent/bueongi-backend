@@ -1,4 +1,4 @@
-package io.soo.bueongi.core.admin.safetyspot.domain.error
+package io.soo.bueongi.core.admin.safetyspot.domain.csvviewer.error
 
 import io.soo.bueongi.core.common.error.ApiException
 import org.springframework.http.HttpStatus
