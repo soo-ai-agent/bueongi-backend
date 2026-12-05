@@ -2,8 +2,8 @@ package io.soo.bueongi.core.admin.safetyspot.domain.csvparser.reader
 
 import io.soo.bueongi.core.admin.safetyspot.domain.csvparser.format.SafetySpotCsvFormat
 import io.soo.bueongi.core.admin.safetyspot.domain.csvparser.format.csvFormatOf
-import io.soo.bueongi.core.admin.safetyspot.domain.csvparser.model.SafetySpotCsvRowResult
 import io.soo.bueongi.core.admin.safetyspot.domain.csvparser.model.SafetySpotCsvReadResult
+import io.soo.bueongi.core.admin.safetyspot.domain.csvparser.model.SafetySpotCsvRowResult
 import io.soo.bueongi.core.enums.SafetySpotType
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
 import io.soo.bueongi.support.util.csv.CsvTable
