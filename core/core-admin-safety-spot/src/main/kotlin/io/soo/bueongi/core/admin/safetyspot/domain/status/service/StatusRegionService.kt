@@ -4,8 +4,8 @@ import io.soo.bueongi.core.admin.safetyspot.api.response.RegionResponse
 import io.soo.bueongi.core.admin.safetyspot.api.response.RegionSpotsResponse
 import io.soo.bueongi.core.admin.safetyspot.domain.error.InvalidSpotLimitException
 import io.soo.bueongi.core.admin.safetyspot.domain.status.implement.StatusRegionNameCatalog
-import io.soo.bueongi.core.admin.safetyspot.domain.status.model.StatusRegionName
 import io.soo.bueongi.core.admin.safetyspot.domain.status.model.StatusRegionCount
+import io.soo.bueongi.core.admin.safetyspot.domain.status.model.StatusRegionName
 import io.soo.bueongi.core.admin.safetyspot.domain.status.model.StatusRegionSpots
 import io.soo.bueongi.core.enums.SafetySpotType
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.RegionTypeCount
