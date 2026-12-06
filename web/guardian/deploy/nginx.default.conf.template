@@ -1,0 +1,77 @@
+# 공개 문 - 보호자 뷰어 서빙 + 앱이 부르는 API 를 백엔드로 넘긴다.
+# vite dev 프록시 규칙(vite.config.ts server.proxy)의 운영 미러.
+# ${BACKEND_ORIGIN} 은 컨테이너 기동 시 nginx 이미지의 envsubst 가 치환한다(트레일링 슬래시 금지).
+
+# 요청 제한 키 - Caddy(tls 프로필) 뒤에서는 $remote_addr 가 전부 caddy IP 라 X-Forwarded-For 를 우선한다.
+# ponytail: 직접 노출 배포에서 XFF 는 위조 가능 - 우회가 실측되면 set_real_ip_from 으로 교체.
+map $http_x_forwarded_for $client_ip {
+    "" $remote_addr;
+    default $http_x_forwarded_for;
+}
+
+# 백엔드와 외부 API 쿼터를 소모하는 경로의 IP 당 상한. 실사용 최대(장소검색 2r/s + 위치공유 1r/3s)의 수 배.
+limit_req_zone $client_ip zone=api:10m rate=10r/s;
+limit_req_status 429;
+
+server {
+    listen 80;
+    server_name _;
+    root /usr/share/nginx/html;
+
+    gzip on;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+    gzip_min_length 1024;
+
+    # 백엔드 프록시 공통 헤더(location 상속).
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+
+    # 관리자 API 와 관리자 로그인은 공개 문에서 닫는다. 관리자 웹(다른 포트)으로만 닿는다.
+    location /api/admin/ {
+        return 404;
+    }
+    location /api/v1/auth/ {
+        return 404;
+    }
+
+    # 장소 검색, 경로, 헬스 API -> 백엔드.
+    location /api/ {
+        limit_req zone=api burst=20 nodelay;
+        proxy_pass ${BACKEND_ORIGIN};
+    }
+
+    # 위치 공유 API - vite 프록시와 동일 매칭.
+    location = /share/create {
+        limit_req zone=api burst=20 nodelay;
+        proxy_pass ${BACKEND_ORIGIN};
+    }
+    location ~ ^/share/[^/]+/(location|end|watching|route)$ {
+        limit_req zone=api burst=20 nodelay;
+        proxy_pass ${BACKEND_ORIGIN};
+    }
+    # 보호자 뷰어 - /share/{token}(단일 세그먼트)은 guardian.html 로 서빙한다.
+    location ~ ^/share/[^/]+$ {
+        try_files $uri /guardian.html;
+    }
+    # 위 try_files 가 내부적으로 이 주소로 다시 찾는다. 없으면 맨 아래 404 에 걸린다.
+    location = /guardian.html {
+        add_header Cache-Control "no-cache";
+    }
+
+    # 해시 파일명 자산은 불변 장기 캐시.
+    location /assets/ {
+        add_header Cache-Control "public, max-age=31536000, immutable";
+        try_files $uri =404;
+    }
+
+    location = /favicon.svg {
+        try_files $uri =404;
+    }
+
+    # 그 밖의 경로는 없다. 사용자 화면은 모바일 앱이 맡는다.
+    location / {
+        return 404;
+    }
+}

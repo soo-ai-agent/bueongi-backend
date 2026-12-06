@@ -1,4 +1,4 @@
-# bueongi 운영 스택 — 프론트(nginx SPA+프록시) + 백엔드(Spring 8119) + redis [+ caddy TLS]
+# bueongi 운영 스택 — 보호자 웹(공개 문) + 관리자 웹(별도 포트) + 백엔드(Spring 8119) + db + redis [+ caddy TLS]
 #
 # 사용:
 #   cp .env.example .env  # 값 채우기
@@ -25,7 +25,8 @@ services:
       SAFETYDATA_SERVICE_KEY: ${SAFETYDATA_SERVICE_KEY:-}
       # 보호자 공유 URL base = 사용자에게 보이는 공개 origin (share_url = {base}/share/{token})
       BUEONGI_SHARE_BASE_URL: ${PUBLIC_ORIGIN:-http://localhost:8080}
-      BUEONGI_CORS_ORIGINS: ${PUBLIC_ORIGIN:-http://localhost:8080}
+      # 관리자 웹은 포트가 달라 origin 이 다르다. 둘 다 허용해야 관리자 로그인(POST)이 CORS 에 막히지 않는다.
+      BUEONGI_CORS_ORIGINS: ${PUBLIC_ORIGIN:-http://localhost:8080},${ADMIN_ORIGIN:-http://localhost:8081}
       # 위치공유 저장소(필수)
       BUEONGI_REDIS_URL: ${BUEONGI_REDIS_URL:-redis://redis:6379}
       # 안심시설 저장소(필수, PostgreSQL + PostGIS)
@@ -50,8 +51,9 @@ services:
       start_period: 40s
       retries: 3
 
-  frontend:
-    image: ghcr.io/soo-ai-agent/bueongi-web:${FRONTEND_TAG:-latest}
+  # 공개 문: 보호자 화면과 앱이 부르는 API. 관리자 API 는 여기서 404 로 닫혀 있다.
+  guardian:
+    image: ghcr.io/soo-ai-agent/bueongi-web-guardian:${FRONTEND_TAG:-latest}
     restart: unless-stopped
     depends_on:
       backend:
@@ -60,6 +62,19 @@ services:
       BACKEND_ORIGIN: http://backend:8119
     ports:
       - '${HTTP_PORT:-8080}:80'
+
+  # 관리자 문: 관리자 화면과 관리자 API. 이 포트는 방화벽으로 접속처를 제한한다.
+  # 서버 안에서만 열려면 ADMIN_HTTP_PORT=127.0.0.1:8081 처럼 주소를 붙인다.
+  admin:
+    image: ghcr.io/soo-ai-agent/bueongi-web-admin:${FRONTEND_TAG:-latest}
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      BACKEND_ORIGIN: http://backend:8119
+    ports:
+      - '${ADMIN_HTTP_PORT:-8081}:80'
 
   # 안심시설 저장소. postgis 이미지는 postgis 확장을 미리 만들어 둔다.
   db:
@@ -91,10 +106,13 @@ services:
     profiles: ['tls']
     restart: unless-stopped
     depends_on:
-      - frontend
+      - guardian
+      - admin
     ports:
       - '80:80'
       - '443:443'
+      # 관리자 웹(https://<DOMAIN>:8443)
+      - '8443:8443'
     environment:
       # tls 프로필 사용 시 필수(.env 의 DOMAIN). 비어 있으면 Caddy 가 기동 로그로 알려준다.
       DOMAIN: ${DOMAIN:-}

@@ -1,0 +1,7 @@
+dist
+playwright-report
+test-results
+screenshots
+public
+package-lock.json
+pnpm-lock.yaml
