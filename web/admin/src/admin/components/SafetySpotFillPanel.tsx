@@ -3,14 +3,14 @@ import { AlertCircle, CheckCircle2, Download, Loader2 } from 'lucide-react';
 import { cn } from '../../common/components/ui/utils';
 import { SafetySpotFillMessages } from '../enums/safetySpotFill';
 import { MAX_MAX_CALLS, MIN_MAX_CALLS, NATIONWIDE_SCOPE } from '../services/safetySpotFill';
-import type { SafetySpotFillsView } from '../hooks/useSafetySpotFills';
+import type { SafetySpotFills } from '../hooks/useSafetySpotFills';
 import type {
   SafetySpotFillProgress, SafetySpotFillResult, SafetySpotFillStatus
 } from '../types/safetySpotFill';
 import { AdminResourceStatus } from '../enums/resourceStatus';
 
 interface SafetySpotFillPanelProps {
-  view: SafetySpotFillsView;
+  view: SafetySpotFills;
 }
 
 const INPUT_CLASS: string =
@@ -53,7 +53,7 @@ function FillResult({ result, label }: { result: SafetySpotFillResult; label: st
   );
 }
 
-function FillForm({ view, selected }: { view: SafetySpotFillsView; selected: SafetySpotFillStatus }): ReactElement {
+function FillForm({ view, selected }: { view: SafetySpotFills; selected: SafetySpotFillStatus }): ReactElement {
   const typeButtons: ReactNode[] = [];
   for (const status of view.statuses) {
     typeButtons.push(
@@ -125,7 +125,7 @@ function FillForm({ view, selected }: { view: SafetySpotFillsView; selected: Saf
         <button
           type="button"
           data-testid="admin-fill-submit"
-          onClick={view.startFill}
+          onClick={() => void view.startFill()}
           disabled={!selected.enabled || view.running}
           className="inline-flex items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-5 py-2.5 text-sm font-bold text-emerald-950 hover:bg-emerald-400 disabled:cursor-not-allowed disabled:bg-slate-600 disabled:text-slate-400"
         >

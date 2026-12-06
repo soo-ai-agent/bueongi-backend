@@ -50,12 +50,22 @@ export interface RouteMapState {
   poiCardStyle: CSSProperties;
   placeQuery: string;
   recenter: () => void;
-  toggleHeading: () => void;
+  toggleHeading: () => Promise<void>;
   closePoiCard: () => void;
 }
 
 interface CompassOrientationEvent extends DeviceOrientationEvent {
   webkitCompassHeading?: number; // iOS 사파리에만 있는 비표준 필드
+}
+
+function compassHeadingOf(event: CompassOrientationEvent): number | null {
+  if (typeof event.webkitCompassHeading === 'number') {
+    return event.webkitCompassHeading; // iOS: 0=북, 시계방향
+  }
+  if (typeof event.alpha === 'number') {
+    return 360 - event.alpha; // 안드로이드/표준 alpha 보정
+  }
+  return null;
 }
 
 // iOS 13+ 에만 있는 권한 요청 함수.
@@ -149,17 +159,17 @@ export function useRouteMap({
   const cardRef: RefObject<HTMLDivElement> = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
-    const el: HTMLDivElement | null = cardRef.current;
-    if (!el) {
+    const card: HTMLDivElement | null = cardRef.current;
+    if (!card) {
       setCardHeight(0);
       return;
     }
-    const measure = (): void => setCardHeight(el.offsetHeight);
+    const measure = (): void => setCardHeight(card.offsetHeight);
     measure();
-    const ro: ResizeObserver | null =
+    const resizeObserver: ResizeObserver | null =
       typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
-    ro?.observe(el);
-    return () => ro?.disconnect();
+    resizeObserver?.observe(card);
+    return () => resizeObserver?.disconnect();
   }, [selectedPoi]);
 
   useEffect(() => {
@@ -170,12 +180,12 @@ export function useRouteMap({
   useEffect(() => {
     let cancelled: boolean = false;
     let observer: ResizeObserver | null = null;
-    (async () => {
-      const ok: boolean = await loadKakaoMaps();
+    async function initMap(): Promise<void> {
+      const loaded: boolean = await loadKakaoMaps();
       if (cancelled) {
         return;
       }
-      if (!ok || !window.kakao?.maps || !containerRef.current) {
+      if (!loaded || !window.kakao?.maps || !containerRef.current) {
         // 실지도를 못 띄우면 MapMock 폴백으로 화면은 유지하되, 실패를 숨기지 않고 사용자에게 알린다.
         if (!mapLoadFailureNotified) {
           mapLoadFailureNotified = true;
@@ -199,7 +209,8 @@ export function useRouteMap({
         observer = new ResizeObserver(() => refreshMap());
         observer.observe(containerRef.current);
       }
-    })();
+    }
+    void initMap();
     return () => {
       cancelled = true;
       observer?.disconnect();
@@ -214,7 +225,7 @@ export function useRouteMap({
       return;
     }
 
-    overlaysRef.current.forEach((o) => o.setMap(null));
+    overlaysRef.current.forEach((overlay) => overlay.setMap(null));
     overlaysRef.current = [];
     if (polylineRef.current) {
       polylineRef.current.setMap(null);
@@ -227,7 +238,8 @@ export function useRouteMap({
     setSelectedPoi((prev) =>
       prev &&
       pois.some(
-        (p) => hasLatLng(p) && p.type === prev.type && p.lat === prev.lat && p.lng === prev.lng,
+        (poi) =>
+          hasLatLng(poi) && poi.type === prev.type && poi.lat === prev.lat && poi.lng === prev.lng,
       )
         ? prev
         : null,
@@ -248,16 +260,16 @@ export function useRouteMap({
       const safetySpot: boolean = isSafetySpotType(type);
       let content: string | HTMLElement = poiMarkerHtml(type);
       if (safetySpot && typeof document !== 'undefined') {
-        const el: HTMLDivElement = document.createElement('div');
-        el.innerHTML = poiMarkerHtml(type);
-        el.style.cursor = 'pointer';
-        el.addEventListener('click', () =>
+        const marker: HTMLDivElement = document.createElement('div');
+        marker.innerHTML = poiMarkerHtml(type);
+        marker.style.cursor = 'pointer';
+        marker.addEventListener('click', () =>
           setSelectedPoi({
             type, name: info?.name, lat, lng, purpose: info?.purpose,
             cameraCount: info?.cameraCount, address: info?.address, phone: info?.phone
           }),
         );
-        content = el;
+        content = marker;
       }
       const overlay: KakaoMapOverlay = new kakao.maps.CustomOverlay({
         position, content, yAnchor: 0.5, xAnchor: 0.5, clickable: safetySpot
@@ -272,10 +284,10 @@ export function useRouteMap({
     if (destination && hasLatLng(destination)) {
       addMarker(destination.lat, destination.lng, RouteMapPoiType.END);
     }
-    pois.filter(hasLatLng).forEach((p) =>
-      addMarker(p.lat, p.lng, p.type, {
-        name: p.name, purpose: p.purpose, cameraCount: p.cameraCount, address: p.address,
-        phone: p.phone
+    pois.filter(hasLatLng).forEach((poi) =>
+      addMarker(poi.lat, poi.lng, poi.type, {
+        name: poi.name, purpose: poi.purpose, cameraCount: poi.cameraCount, address: poi.address,
+        phone: poi.phone
       }),
     );
 
@@ -293,9 +305,9 @@ export function useRouteMap({
       extendBounds(destination.lat, destination.lng);
     }
     if (path) {
-      for (const pt of path) {
-        if (hasLatLng(pt)) {
-          extendBounds(pt.lat, pt.lng);
+      for (const point of path) {
+        if (hasLatLng(point)) {
+          extendBounds(point.lat, point.lng);
         }
       }
     }
@@ -304,15 +316,15 @@ export function useRouteMap({
     // 길안내 새로고침 시 null이 되는데, 진행 중 경로선까지 사라지면 안 된다.
     // 상세 path가 없을 때만 출발→목적지 직선 폴백(이때는 origin이 필요).
     if (showRoute && destination && hasLatLng(destination)) {
-      const polylinePath: KakaoMapsLatLng[] | null =
-        path && path.length >= 2
-          ? path.map((p) => new kakao.maps.LatLng(p.lat, p.lng))
-          : origin && hasLatLng(origin)
-            ? [
-                new kakao.maps.LatLng(origin.lat, origin.lng),
-                new kakao.maps.LatLng(destination.lat, destination.lng),
-              ]
-            : null;
+      let polylinePath: KakaoMapsLatLng[] | null = null;
+      if (path && path.length >= 2) {
+        polylinePath = path.map((point) => new kakao.maps.LatLng(point.lat, point.lng));
+      } else if (origin && hasLatLng(origin)) {
+        polylinePath = [
+          new kakao.maps.LatLng(origin.lat, origin.lng),
+          new kakao.maps.LatLng(destination.lat, destination.lng),
+        ];
+      }
       if (polylinePath) {
         const polyline: KakaoMapOverlay = new kakao.maps.Polyline({
           path: polylinePath, strokeWeight: 5, strokeColor: ROUTE_COLORS[routeType],
@@ -379,13 +391,7 @@ export function useRouteMap({
       return;
     }
     const onOrient = (event: Event): void => {
-      const e: CompassOrientationEvent = event as CompassOrientationEvent;
-      const compass: number | null =
-        typeof e.webkitCompassHeading === 'number'
-          ? e.webkitCompassHeading // iOS: 0=북, 시계방향
-          : typeof e.alpha === 'number'
-            ? 360 - e.alpha // 안드로이드/표준 alpha 보정
-            : null;
+      const compass: number | null = compassHeadingOf(event as CompassOrientationEvent);
       if (compass != null && Number.isFinite(compass)) {
         setHeading(((compass % 360) + 360) % 360);
       }
@@ -446,7 +452,7 @@ export function useRouteMap({
   // 외부 지도(네이버/카카오) 검색어 — 업소명 + 주소(여성안심지킴이집 정보 링크용).
   const placeQuery: string = selectedPoi
     ? [selectedPoi.name, selectedPoi.address]
-        .map((s) => s?.trim())
+        .map((part) => part?.trim())
         .filter(Boolean)
         .join(' ')
     : '';

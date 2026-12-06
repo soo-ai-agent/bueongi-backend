@@ -2,11 +2,11 @@ import { AdminPage } from './AdminPage';
 import { SafetySpotFillPanel } from '../components/SafetySpotFillPanel';
 import { useSafetySpotFills } from '../hooks/useSafetySpotFills';
 import type { ReactElement } from 'react';
-import type { SafetySpotFillsView } from '../hooks/useSafetySpotFills';
+import type { SafetySpotFills } from '../hooks/useSafetySpotFills';
 import { AdminResourceStatus } from '../enums/resourceStatus';
 
 export function SafetySpotFillsPage(): ReactElement {
-  const view: SafetySpotFillsView = useSafetySpotFills();
+  const view: SafetySpotFills = useSafetySpotFills();
 
   return (
     <AdminPage

@@ -27,7 +27,7 @@ function presentTypes(files: SafetySpotCsvFile[]): string[] {
   return [...ordered, ...present];
 }
 
-export interface SafetySpotCsvFilesView {
+export interface SafetySpotCsvFiles {
   files: SafetySpotCsvFile[];
   filesStatus: AdminResourceStatus;
   // 실패했을 때만 채워진다.
@@ -58,7 +58,7 @@ export interface SafetySpotCsvFilesView {
   applyKeyword: () => void;
 }
 
-export function useSafetySpotCsvFiles(): SafetySpotCsvFilesView {
+export function useSafetySpotCsvFiles(): SafetySpotCsvFiles {
   const [type, setTypeState] = useState<string>('');
   const [selected, setSelected] = useState<SafetySpotCsvFile | null>(null);
   const [pageNumber, setPageNumber] = useState<number>(0);
@@ -69,13 +69,13 @@ export function useSafetySpotCsvFiles(): SafetySpotCsvFilesView {
   const loadFiles: (signal: AbortSignal) => Promise<SafetySpotCsvFile[]> = useCallback((signal: AbortSignal) => getSafetySpotCsvFiles({ signal }), []);
   const files: AdminResource<SafetySpotCsvFile[]> = useAdminResource(loadFiles, EMPTY_FILES, SafetySpotCsvMessages.FILES_LOAD_FAILED);
 
-  const shownFiles: SafetySpotCsvFile[] = useMemo(() => {
+  const shownFiles: SafetySpotCsvFile[] = useMemo<SafetySpotCsvFile[]>((): SafetySpotCsvFile[] => {
     if (type === '') {
       return files.data;
     }
     return files.data.filter((file) => file.type === type);
   }, [files.data, type]);
-  const typeOptions: string[] = useMemo(() => presentTypes(files.data), [files.data]);
+  const typeOptions: string[] = useMemo<string[]>((): string[] => presentTypes(files.data), [files.data]);
 
   const loadPage: (signal: AbortSignal) => Promise<SafetySpotCsvPage | null> = useCallback(
     async function loadSelectedPage(signal: AbortSignal): Promise<SafetySpotCsvPage | null> {

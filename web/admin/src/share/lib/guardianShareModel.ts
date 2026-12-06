@@ -4,9 +4,11 @@ import type { RouteMapPoi } from '../../common/types/route';
 import type { LatLng } from '../../common/types/geo';
 import type { ShareLocationResponse, ShareRouteContext } from '../types/shareSession';
 import { RouteMapRouteType } from '../../common/enums/route';
-import { GuardianState } from '../enums/guardian';
+import { GuardianState, StaleBannerKind } from '../enums/guardian';
 
 export const GUARDIAN_POLL_INTERVAL_MS: number = 5000;
+/** '3초 전' 같은 상대 시간 표기를 다시 그리는 주기. */
+export const RELATIVE_TIME_TICK_MS: number = 1000;
 
 export function deriveState(
   res: Pick<ShareLocationResponse, 'expired' | 'lat' | 'lng' | 'updated_at'>,
@@ -37,6 +39,37 @@ export function isArrivalLikelyStopped(displayState: GuardianState, status: stri
   return displayState === GuardianState.STALE && status === 'arrival_likely';
 }
 
+/** 갱신이 끊겼을 때 띄울 배너를 고른다 — 안심 안내(도착 추정)가 경고를 덮는다. */
+export function staleBannerOf(displayState: GuardianState, status: string): StaleBannerKind {
+  if (isArrivalLikelyStopped(displayState, status)) {
+    return StaleBannerKind.ARRIVAL_LIKELY;
+  }
+  if (isMissedArrivalStopped(displayState, status)) {
+    return StaleBannerKind.MISSED_ARRIVAL;
+  }
+  return StaleBannerKind.STALE;
+}
+
+/** 리센터 버튼은 되돌아갈 위치가 있는 상태에서만 보인다. */
+export const RECENTER_BUTTON_SHOWN: Record<GuardianState, boolean> = {
+  [GuardianState.LOADING]: false,
+  [GuardianState.LIVE]: true,
+  [GuardianState.STALE]: true,
+  [GuardianState.WAITING]: false,
+  [GuardianState.EXPIRED]: false,
+  [GuardianState.ERROR]: false,
+};
+
+/** 하단 요약(목적지·남은 시간)은 공유가 이어지는 상태에서만 보인다. */
+export const TRIP_FOOTER_SHOWN: Record<GuardianState, boolean> = {
+  [GuardianState.LOADING]: false,
+  [GuardianState.LIVE]: true,
+  [GuardianState.STALE]: true,
+  [GuardianState.WAITING]: true,
+  [GuardianState.EXPIRED]: false,
+  [GuardianState.ERROR]: false,
+};
+
 /**
  * 헤더 부제 문구를 상태에 맞춰 돌려준다.
  * '5초마다 갱신'(실시간 약속)은 실제로 갱신이 흐르는 live에서만 노출한다.
@@ -56,7 +89,6 @@ export function headerSubtitle(state: GuardianState): string {
     case GuardianState.WAITING:
       return '공유자의 위치를 기다리는 중입니다';
     case GuardianState.LOADING:
-    default:
       return '공유된 안심귀가 위치를 불러오는 중입니다';
   }
 }

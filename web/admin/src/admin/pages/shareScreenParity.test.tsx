@@ -3,10 +3,10 @@ import { renderToString } from 'react-dom/server';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { AdminSharePreview } from './AdminSharePreview';
 import { GuardianShare } from '../../share/pages/GuardianShare';
-import type { ShareTrackingScreen } from '../../share/hooks/useShareTracking';
+import type { ShareTracking } from '../../share/hooks/useShareTracking';
 import type { ShareRouteContext } from '../../share/types/shareSession';
 import { RouteMapRouteType, RouteMapPoiType } from '../../common/enums/route';
-import { GuardianState } from '../../share/enums/guardian';
+import { GuardianState, StaleBannerKind } from '../../share/enums/guardian';
 
 /**
  * 보호자 화면과 관리자 미리보기는 **각자의 화면**이지만(조회 경로·집계 정책이 다르다) 겉모습은 같아야 한다.
@@ -29,7 +29,7 @@ const ROUTE: ShareRouteContext = {
   type: RouteMapRouteType.SAFE,
 };
 
-function screen(): ShareTrackingScreen {
+function screen(): ShareTracking {
   return {
     view: {
       state: GuardianState.LIVE, lat: 37.52, lng: 127.02, updatedAt: '2026-06-19T09:00:00Z',
@@ -47,8 +47,7 @@ function screen(): ShareTrackingScreen {
     },
     destinationName: '집',
     effectiveState: GuardianState.LIVE,
-    missedArrivalStopped: false,
-    arrivalLikelyStopped: false,
+    staleBanner: StaleBannerKind.STALE,
     remainingIsStale: false,
     remainingText: '15분 · 1.2km 남음',
     pollOnce: async () => {},

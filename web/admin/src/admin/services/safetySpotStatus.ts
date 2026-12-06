@@ -25,15 +25,14 @@ function parseSafetySpot(raw: unknown): SafetySpotStatus | null {
   if (!isRecord(raw)) {
     return null;
   }
-  const r: Record<string, unknown> = raw;
-  if (typeof r.type !== 'string' || !isKnownSafetySpotType(r.type)) {
+  if (typeof raw.type !== 'string' || !isKnownSafetySpotType(raw.type)) {
     return null;
   }
   return {
-    type: r.type, loadedCount: num(r.loadedCount),
-    lastRefreshAtMs: nullableNum(r.lastRefreshAtMs),
-    lastRefreshCount: nullableNum(r.lastRefreshCount),
-    fileCount: num(r.fileCount), apiCount: num(r.apiCount)
+    type: raw.type, loadedCount: num(raw.loadedCount),
+    lastRefreshAtMs: nullableNum(raw.lastRefreshAtMs),
+    lastRefreshCount: nullableNum(raw.lastRefreshCount),
+    fileCount: num(raw.fileCount), apiCount: num(raw.apiCount)
   };
 }
 
@@ -45,6 +44,6 @@ export async function getSafetySpotStatus(
   const body: Record<string, unknown> = isRecord(data) ? data : {};
   const rows: unknown[] = Array.isArray(body.safetySpots) ? body.safetySpots : [];
   return {
-    safetySpots: rows.map(parseSafetySpot).filter((r): r is SafetySpotStatus => r !== null),
+    safetySpots: rows.map(parseSafetySpot).filter((spot): spot is SafetySpotStatus => spot !== null),
   };
 }

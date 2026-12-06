@@ -35,7 +35,7 @@ export function useAdminResource<T>(
   useEffect(() => {
     const controller: AbortController = new AbortController();
     setStatus(AdminResourceStatus.LOADING);
-    load(controller.signal)
+    void load(controller.signal)
       .then((result) => {
         setData(result);
         setStatus(AdminResourceStatus.READY);
@@ -46,7 +46,7 @@ export function useAdminResource<T>(
         }
         if (err instanceof ApiError && err.status === 401) {
           tokenStore.clear();
-          navigate('/admin/login', { replace: true });
+          void navigate('/admin/login', { replace: true });
           return;
         }
         setError(err instanceof ApiError ? err.userMessage : fallbackMessage);

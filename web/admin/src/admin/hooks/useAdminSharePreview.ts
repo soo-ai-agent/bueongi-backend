@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { useShareTracking, type ShareTrackingScreen } from '../../share/hooks/useShareTracking';
+import { useShareTracking, type ShareTracking } from '../../share/hooks/useShareTracking';
 import { getAdminShareLocation, getAdminShareRoute } from '../services/shareStatus';
 import { useAdminErrorHandler } from './useAdminErrorHandler';
 import { AdminResultMessages } from '../enums/admin';
@@ -12,7 +12,7 @@ import { AdminResultMessages } from '../enums/admin';
  * 조회 실패는 관리자 화면 공용 창구(useAdminErrorHandler)로 넘긴다 — 세션 만료(401)는
  * 재시도로 풀리지 않으므로 "일시적으로 끊겼어요" 배너로 덮지 않고 로그인으로 되돌린다.
  */
-export function useAdminSharePreview(): ShareTrackingScreen {
+export function useAdminSharePreview(): ShareTracking {
   const handleAdminError: (error: unknown, fallbackMessage: string) => string = useAdminErrorHandler();
   // 반환 문구는 쓰지 않는다 — 일시적 실패 안내는 화면(ShareTrackingView)의 재시도 배너가 이미 맡는다.
   const onFetchError: (error: unknown) => void = useCallback(

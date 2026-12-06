@@ -12,7 +12,7 @@ import type { AdminResourceStatus } from '../enums/resourceStatus';
 
 const EMPTY_STATUSES: SafetySpotFillStatus[] = [];
 
-export interface SafetySpotFillsView {
+export interface SafetySpotFills {
   statuses: SafetySpotFillStatus[];
   status: AdminResourceStatus;
   // 목록을 못 불러왔을 때만 채워진다.
@@ -32,7 +32,7 @@ export interface SafetySpotFillsView {
   result: SafetySpotFillResult | null;
   // 실행이 실패했을 때만 채워진다.
   runError?: string;
-  startFill: () => void;
+  startFill: () => Promise<void>;
 }
 
 function loadFills(signal: AbortSignal): Promise<SafetySpotFillStatus[]> {
@@ -48,7 +48,7 @@ function findSelected(statuses: SafetySpotFillStatus[], type: string): SafetySpo
   return statuses.length > 0 ? statuses[0] : null;
 }
 
-export function useSafetySpotFills(): SafetySpotFillsView {
+export function useSafetySpotFills(): SafetySpotFills {
   const resource: AdminResource<SafetySpotFillStatus[]> = useAdminResource(loadFills, EMPTY_STATUSES, SafetySpotFillMessages.LIST_LOAD_FAILED);
   const handleAdminError: (error: unknown, fallbackMessage: string) => string = useAdminErrorHandler();
   const [type, setType] = useState<string>('');

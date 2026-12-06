@@ -71,7 +71,7 @@ export function MapMock({ pois, active }: MapMockProps): ReactElement {
             <div className="w-3 h-3 bg-slate-100 rounded-full" />
           </div>
         );
-      default:
+      case RouteMapPoiType.SECURITY_LAMP:
         return null;
     }
   };

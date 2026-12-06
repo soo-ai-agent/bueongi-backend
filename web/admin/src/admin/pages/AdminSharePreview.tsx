@@ -2,7 +2,7 @@ import { ChevronLeft } from 'lucide-react';
 import { Link } from 'react-router';
 import { ShareTrackingView } from '../../share/components/ShareTrackingView';
 import { useAdminSharePreview } from '../hooks/useAdminSharePreview';
-import type { ShareTrackingScreen } from '../../share/hooks/useShareTracking';
+import type { ShareTracking } from '../../share/hooks/useShareTracking';
 import type { ReactElement } from 'react';
 
 /**
@@ -15,7 +15,7 @@ import type { ReactElement } from 'react';
  * 명시적 높이 컨테이너로 감싼다.
  */
 export function AdminSharePreview(): ReactElement {
-  const screen: ShareTrackingScreen = useAdminSharePreview();
+  const screen: ShareTracking = useAdminSharePreview();
 
   return (
     <div data-testid="admin-share-preview" className="flex flex-col gap-4">

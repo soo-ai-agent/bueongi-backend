@@ -4,7 +4,7 @@ import { Tag, type TagBadge } from '../../common/components/ui/Tag';
 import { cn } from '../../common/components/ui/utils';
 import { FACILITY_TYPES, safetySpotLabel } from '../lib/safetySpotLabels';
 import { CsvRowStatus, CsvSkipReason, SafetySpotCsvMessages, SafetySpotCsvOrigin } from '../enums/safetySpotCsv';
-import type { SafetySpotCsvFilesView } from '../hooks/useSafetySpotCsvFiles';
+import type { SafetySpotCsvFiles } from '../hooks/useSafetySpotCsvFiles';
 import type { SafetySpotCsvFile, SafetySpotCsvPage, SafetySpotCsvRow } from '../types/safetySpotCsvFile';
 import type { SafetySpotType } from '../enums/safetySpot';
 import { AdminResourceStatus } from '../enums/resourceStatus';
@@ -75,7 +75,7 @@ function groupFilesByType(files: SafetySpotCsvFile[]): Map<SafetySpotType, Safet
   return ordered;
 }
 
-function FileTable({ view }: { view: SafetySpotCsvFilesView }): ReactElement {
+function FileTable({ view }: { view: SafetySpotCsvFiles }): ReactElement {
   const rows: ReactNode[] = [];
   for (const [type, files] of groupFilesByType(view.files)) {
     rows.push(
@@ -162,7 +162,7 @@ function CsvRowLine({ row }: { row: SafetySpotCsvRow }): ReactElement {
   );
 }
 
-function FileContent({ view }: { view: SafetySpotCsvFilesView }): ReactElement {
+function FileContent({ view }: { view: SafetySpotCsvFiles }): ReactElement {
   if (view.selected === null) {
     return <p className="text-sm text-slate-400">{SafetySpotCsvMessages.PICK_FILE_HINT}</p>;
   }
@@ -244,7 +244,7 @@ function FileContent({ view }: { view: SafetySpotCsvFilesView }): ReactElement {
   );
 }
 
-export function SafetySpotCsvFilePanel({ view }: { view: SafetySpotCsvFilesView }): ReactElement {
+export function SafetySpotCsvFilePanel({ view }: { view: SafetySpotCsvFiles }): ReactElement {
   return (
     <div className="flex flex-col gap-4">
       {view.typeOptions.length > 0 && (

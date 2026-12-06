@@ -116,48 +116,48 @@ function SafetySpotCoverageOverview({ coverage }: { coverage: CoverageSummary })
 }
 
 function SafetySpotCard({ item }: { item: SafetySpotCoverage }): ReactElement {
-  const f: SafetySpotStatus = item.safetySpot;
-  const badge: TagBadge = refreshBadge(f.lastRefreshAtMs);
+  const spot: SafetySpotStatus = item.safetySpot;
+  const badge: TagBadge = refreshBadge(spot.lastRefreshAtMs);
   const empty: boolean = item.health === SafetySpotHealth.EMPTY;
   const stale: boolean = item.health === SafetySpotHealth.STALE;
   return (
     <div
-      data-testid={`admin-safetySpot-card-${f.type}`}
+      data-testid={`admin-safetySpot-card-${spot.type}`}
       className={cn(
         'flex flex-col gap-3 rounded-2xl border bg-slate-800/60 p-4',
         cardBorderClass(item.health),
       )}
     >
       <div className="flex items-center justify-between gap-2">
-        <Tag variant={TagVariant.BLUE}>{safetySpotLabel(f.type)}</Tag>
+        <Tag variant={TagVariant.BLUE}>{safetySpotLabel(spot.type)}</Tag>
         <Tag variant={badge.variant}>{badge.label}</Tag>
       </div>
 
       <div className="flex flex-wrap items-baseline gap-2">
         <span
-          data-testid={`admin-safetySpot-loaded-${f.type}`}
+          data-testid={`admin-safetySpot-loaded-${spot.type}`}
           className={cn(
             'text-2xl font-bold tabular-nums',
             empty ? 'text-red-300' : 'text-emerald-300',
           )}
         >
-          {f.loadedCount.toLocaleString('ko-KR')}
+          {spot.loadedCount.toLocaleString('ko-KR')}
         </span>
         <span className="text-xs text-slate-400">건 적재</span>
-        {f.loadedCount > 0 && (
-          <span data-testid={`admin-safetySpot-share-${f.type}`} className="text-xs text-slate-400">
+        {spot.loadedCount > 0 && (
+          <span data-testid={`admin-safetySpot-share-${spot.type}`} className="text-xs text-slate-400">
             {formatShare(item.share)}
           </span>
         )}
         {empty && (
-          <span data-testid={`admin-safetySpot-empty-${f.type}`}>
+          <span data-testid={`admin-safetySpot-empty-${spot.type}`}>
             <Tag variant={TagVariant.RED} icon={<AlertTriangle />} className="whitespace-nowrap">
               데이터 없음
             </Tag>
           </span>
         )}
         {stale && (
-          <span data-testid={`admin-safetySpot-stale-${f.type}`}>
+          <span data-testid={`admin-safetySpot-stale-${spot.type}`}>
             <Tag variant={TagVariant.YELLOW} icon={<Clock />} className="whitespace-nowrap">
               오래됨
             </Tag>
@@ -168,14 +168,14 @@ function SafetySpotCard({ item }: { item: SafetySpotCoverage }): ReactElement {
       <dl className="flex flex-col gap-1.5 text-xs">
         <div className="flex justify-between gap-2">
           <dt className="text-slate-400">출처</dt>
-          <dd data-testid={`admin-safetySpot-origin-${f.type}`} className="text-right tabular-nums text-slate-200">
-            {`파일 ${f.fileCount.toLocaleString('ko-KR')} · API ${f.apiCount.toLocaleString('ko-KR')}`}
+          <dd data-testid={`admin-safetySpot-origin-${spot.type}`} className="text-right tabular-nums text-slate-200">
+            {`파일 ${spot.fileCount.toLocaleString('ko-KR')} · API ${spot.apiCount.toLocaleString('ko-KR')}`}
           </dd>
         </div>
         <div className="flex justify-between gap-2">
           <dt className="text-slate-400">마지막 갱신</dt>
           <dd className="text-right tabular-nums text-slate-300">
-            {formatRefresh(f.lastRefreshAtMs, f.lastRefreshCount)}
+            {formatRefresh(spot.lastRefreshAtMs, spot.lastRefreshCount)}
           </dd>
         </div>
       </dl>

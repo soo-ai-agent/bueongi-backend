@@ -3,11 +3,11 @@ import { AlertCircle, ChevronRight, Inbox, Loader2, MapPinOff, RefreshCw, X } fr
 import { StatusOverlay } from '../../common/components/banner/StatusOverlay';
 import { RegionMapLevel, RegionMapMessages, RegionMapStatus } from '../enums/regionMap';
 import { safetySpotLabel } from '../lib/safetySpotLabels';
-import type { RegionSafetySpotMapView } from '../hooks/useRegionSafetySpotMap';
+import type { RegionSafetySpotMap } from '../hooks/useRegionSafetySpotMap';
 import { AdminResourceStatus } from '../enums/resourceStatus';
 
 interface RegionSafetySpotMapPanelProps {
-  map: RegionSafetySpotMapView;
+  map: RegionSafetySpotMap;
 }
 
 const HINT_BY_LEVEL: Record<RegionMapLevel, RegionMapMessages> = {

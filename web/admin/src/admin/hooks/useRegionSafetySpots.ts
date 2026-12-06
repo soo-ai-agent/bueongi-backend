@@ -4,14 +4,14 @@ import {
   filterBySido, filterRegions, sidoOptions, sortRegionsByCity
 } from '../lib/regionSafetySpots';
 import { useAdminResource } from './useAdminResource';
-import { useRegionSafetySpotMap, type RegionSafetySpotMapView } from './useRegionSafetySpotMap';
+import { useRegionSafetySpotMap, type RegionSafetySpotMap } from './useRegionSafetySpotMap';
 import type { RegionSafetySpotRow } from '../types/regionSafetySpot';
 import type { AdminResource } from './useAdminResource';
 import type { AdminResourceStatus } from '../enums/resourceStatus';
 
 const EMPTY_REGIONS: RegionSafetySpotRow[] = [];
 
-export interface RegionSafetySpotsView {
+export interface RegionSafetySpotsState {
   regions: RegionSafetySpotRow[];
   /** 자료가 있는 시도 목록 — 큰 도시부터. */
   sidos: string[];
@@ -25,7 +25,7 @@ export interface RegionSafetySpotsView {
   setKeyword: (keyword: string) => void;
   /** 표와 지도를 함께 다시 불러온다(화면 상단 새로고침 버튼). */
   reload: () => void;
-  map: RegionSafetySpotMapView;
+  map: RegionSafetySpotMap;
 }
 
 /**
@@ -35,7 +35,7 @@ export interface RegionSafetySpotsView {
  * 시도 값은 하나뿐이다 — 화면 위 select 와 지도의 시도 단계가 같은 상태를 읽고 쓴다.
  * 둘이 각자 상태를 가지면 "select 는 부산인데 지도는 서울"이 되고, 그때 표와 지도가 어긋난다.
  */
-export function useRegionSafetySpots(): RegionSafetySpotsView {
+export function useRegionSafetySpots(): RegionSafetySpotsState {
   const [keyword, setKeyword] = useState<string>('');
   const [sido, setSidoFilter] = useState<string>('');
   const load: (signal: AbortSignal) => Promise<RegionSafetySpotRow[]> = useCallback((signal: AbortSignal) => getRegionSafetySpots({ signal }), []);
@@ -44,13 +44,13 @@ export function useRegionSafetySpots(): RegionSafetySpotsView {
     EMPTY_REGIONS,
     '지역별 시설 현황을 불러오지 못했어요.',
   );
-  const sidos: string[] = useMemo(() => sidoOptions(data), [data]);
-  const regions: RegionSafetySpotRow[] = useMemo(
-    () => sortRegionsByCity(filterRegions(filterBySido(data, sido), keyword)),
+  const sidos: string[] = useMemo<string[]>((): string[] => sidoOptions(data), [data]);
+  const regions: RegionSafetySpotRow[] = useMemo<RegionSafetySpotRow[]>(
+    (): RegionSafetySpotRow[] => sortRegionsByCity(filterRegions(filterBySido(data, sido), keyword)),
     [data, sido, keyword],
   );
 
-  const map: RegionSafetySpotMapView = useRegionSafetySpotMap(data, regions, sido, setSidoFilter);
+  const map: RegionSafetySpotMap = useRegionSafetySpotMap(data, regions, sido, setSidoFilter);
   const clearSelection: () => void = map.clearSelection;
   const setSido: (next: string) => void = useCallback(
     function changeSido(next: string): void {

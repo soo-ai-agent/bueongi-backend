@@ -8,14 +8,13 @@ import { ClientEnvKey } from './clientEnv';
 
 function readEnv(key: ClientEnvKey): string | undefined {
   // import.meta.env 우선(Vite 정적 주입), 없으면 process.env(테스트/Node).
-  // 번들러 밖(노드 테스트)에서는 import.meta.env 가 없다.
-  const fromMeta: string | undefined = import.meta.env?.[key];
+  const fromMeta: string | undefined = import.meta.env[key];
   if (typeof fromMeta === 'string' && fromMeta.length > 0) {
     return fromMeta;
   }
 
   // 브라우저에는 process 가 없다.
-  const fromProc: string | undefined = typeof process !== 'undefined' ? process.env?.[key] : undefined;
+  const fromProc: string | undefined = typeof process !== 'undefined' ? process.env[key] : undefined;
   if (typeof fromProc === 'string' && fromProc.length > 0) {
     return fromProc;
   }

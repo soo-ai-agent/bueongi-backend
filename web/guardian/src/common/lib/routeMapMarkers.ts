@@ -51,9 +51,9 @@ function isFiniteCoord(value: unknown): value is number {
 
 // 좌표가 아직 안 붙은 POI 를 걸러내려는 판정이라 없을 수 있는 채로 받는다.
 export function hasLatLng<T extends { lat?: number | null; lng?: number | null }>(
-  p: T,
-): p is T & { lat: number; lng: number } {
-  return isFiniteCoord(p.lat) && isFiniteCoord(p.lng);
+  point: T,
+): point is T & { lat: number; lng: number } {
+  return isFiniteCoord(point.lat) && isFiniteCoord(point.lng);
 }
 
 /**
@@ -63,7 +63,7 @@ export function hasLatLng<T extends { lat?: number | null; lng?: number | null }
 export function poiMarkerHtml(type: RouteMapPoiType): string {
   const color: string = POI_BORDER[type];
   const glyph: string | undefined = POI_GLYPH[type];
-  if (type === RouteMapPoiType.START || type === RouteMapPoiType.END) {
+  if (isRouteEndpointType(type)) {
     return labelPinHtml(type);
   }
   if (!glyph) {
@@ -86,14 +86,14 @@ export function poiMarkerHtml(type: RouteMapPoiType): string {
  */
 export function labelPinHtml(type: RouteMapPoiType.START | RouteMapPoiType.END): string {
   const text: string = type === RouteMapPoiType.START ? '출발' : '도착';
-  const bg: string = type === RouteMapPoiType.START ? '#10b981' : '#3b82f6';
+  const background: string = type === RouteMapPoiType.START ? '#10b981' : '#3b82f6';
   return (
     `<div data-poi="${type}" style="transform:translate(-50%,calc(-100% + 6px));display:flex;` +
     `flex-direction:column;align-items:center;filter:drop-shadow(0 2px 4px rgba(0,0,0,.45))">` +
-    `<div style="background:${bg};color:#fff;font-size:12px;font-weight:800;letter-spacing:.04em;` +
+    `<div style="background:${background};color:#fff;font-size:12px;font-weight:800;letter-spacing:.04em;` +
     `padding:4px 11px;border-radius:9999px;white-space:nowrap">${text}</div>` +
-    `<div style="width:2px;height:7px;background:${bg}"></div>` +
-    `<div style="width:8px;height:8px;border-radius:9999px;background:#fff;border:2.5px solid ${bg}"></div>` +
+    `<div style="width:2px;height:7px;background:${background}"></div>` +
+    `<div style="width:8px;height:8px;border-radius:9999px;background:#fff;border:2.5px solid ${background}"></div>` +
     `</div>`
   );
 }
@@ -149,5 +149,9 @@ export const POI_HINT: Partial<Record<RouteMapPoiType, string>> = {
 
 /** 시설 마커(클릭 시 정보 제공 대상)인지 — 출발/도착은 제외. */
 export function isSafetySpotType(type: RouteMapPoiType): boolean {
-  return type !== RouteMapPoiType.START && type !== RouteMapPoiType.END;
+  return !isRouteEndpointType(type);
+}
+
+function isRouteEndpointType(type: RouteMapPoiType): type is RouteMapPoiType.START | RouteMapPoiType.END {
+  return type === RouteMapPoiType.START || type === RouteMapPoiType.END;
 }

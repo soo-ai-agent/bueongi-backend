@@ -79,7 +79,7 @@ export function loadKakaoMaps(): Promise<boolean> {
     let settled: boolean = false;
     let timeoutId: number | null = null;
 
-    const finish = (ok: boolean): void => {
+    const finish = (loaded: boolean): void => {
       if (settled) {
         return;
       }
@@ -88,10 +88,10 @@ export function loadKakaoMaps(): Promise<boolean> {
         window.clearTimeout(timeoutId);
       }
       // 실패 시 다음 호출이 재시도할 수 있도록 in-flight Promise를 비운다.
-      if (!ok) {
+      if (!loaded) {
         mapsLoading = null;
       }
-      resolve(ok);
+      resolve(loaded);
     };
 
     const armTimeout = (): void => {

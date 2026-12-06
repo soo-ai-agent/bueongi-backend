@@ -1,6 +1,6 @@
 import { AlertCircle, CheckCircle2, Loader2, Upload } from 'lucide-react';
 import { cn } from '../../common/components/ui/utils';
-import { useSafetySpotUpload, type SafetySpotUploadState, type UploadCsv } from '../hooks/useSafetySpotUpload';
+import { useSafetySpotUpload, type SafetySpotUpload, type UploadCsv } from '../hooks/useSafetySpotUpload';
 import { FACILITY_TYPES, safetySpotLabel } from '../lib/safetySpotLabels';
 import type { ReactElement } from 'react';
 import { UploadStatus } from '../enums/safetySpot';
@@ -24,7 +24,7 @@ export function SafetySpotUploadPanel({ onUploaded, upload }: SafetySpotUploadPa
     selectType,
     selectFile,
     startUpload,
-  }: SafetySpotUploadState = useSafetySpotUpload({ onUploaded, upload });
+  }: SafetySpotUpload = useSafetySpotUpload({ onUploaded, upload });
 
   return (
     <section
@@ -79,7 +79,7 @@ export function SafetySpotUploadPanel({ onUploaded, upload }: SafetySpotUploadPa
         <button
           type="button"
           data-testid="safety-spot-upload-submit"
-          onClick={startUpload}
+          onClick={() => void startUpload()}
           disabled={!file || status === UploadStatus.UPLOADING}
           className="inline-flex items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-5 py-2.5 text-sm font-bold text-emerald-950 hover:bg-emerald-400 disabled:cursor-not-allowed disabled:bg-slate-600 disabled:text-slate-400"
         >

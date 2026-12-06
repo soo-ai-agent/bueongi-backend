@@ -137,7 +137,7 @@ export const RouteMap: React.ForwardRefExoticComponent<RouteMapProps & React.Ref
           <button
             type="button"
             data-testid="map-heading-btn"
-            onClick={toggleHeading}
+            onClick={() => void toggleHeading()}
             aria-label="휴대폰 방향으로 지도 회전"
             aria-pressed={headingUp}
             className={cn(

@@ -4,7 +4,7 @@ import { AdminResultMessages } from '../enums/admin';
 import { loginAdmin, resolveLoginErrorMessage } from '../services/adminAuth';
 import type { NavigateFunction } from 'react-router';
 
-export interface AdminLoginScreen {
+export interface AdminLoginState {
   loginId: string;
   password: string;
   submitting: boolean;
@@ -16,7 +16,7 @@ export interface AdminLoginScreen {
   submit: (event: FormEvent) => Promise<void>;
 }
 
-export function useAdminLogin(): AdminLoginScreen {
+export function useAdminLogin(): AdminLoginState {
   const navigate: NavigateFunction = useNavigate();
   const [loginId, setLoginId] = useState<string>('');
   const [password, setPassword] = useState<string>('');
@@ -42,7 +42,7 @@ export function useAdminLogin(): AdminLoginScreen {
     setSubmitting(true);
     try {
       await loginAdmin(loginId.trim(), password);
-      navigate('/admin', { replace: true });
+      void navigate('/admin', { replace: true });
     } catch (err) {
       setError(resolveLoginErrorMessage(err, AdminResultMessages.LOGIN_FAILED));
     } finally {

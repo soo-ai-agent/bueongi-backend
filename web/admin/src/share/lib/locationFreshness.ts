@@ -25,22 +25,22 @@ export function isLocationStale(
   if (!updatedAt) {
     return true;
   }
-  const ts: number = Date.parse(updatedAt);
-  if (!Number.isFinite(ts)) {
+  const updatedAtMs: number = Date.parse(updatedAt);
+  if (!Number.isFinite(updatedAtMs)) {
     return true;
   }
-  return now - ts > thresholdMs;
+  return now - updatedAtMs > thresholdMs;
 }
 
 export function formatUpdatedAt(updatedAt: string | null, now: number): string {
   if (!updatedAt) {
     return '아직 위치 없음';
   }
-  const ts: number = Date.parse(updatedAt);
-  if (!Number.isFinite(ts)) {
+  const updatedAtMs: number = Date.parse(updatedAt);
+  if (!Number.isFinite(updatedAtMs)) {
     return '갱신 시각 미상';
   }
-  const diffSec: number = Math.max(0, Math.round((now - ts) / 1000));
+  const diffSec: number = Math.max(0, Math.round((now - updatedAtMs) / 1000));
   if (diffSec < 10) {
     return '방금 전';
   }

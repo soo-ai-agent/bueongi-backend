@@ -2,13 +2,13 @@ import { ShieldCheck } from 'lucide-react';
 import { Button } from '../../common/components/ui/Button';
 import { useAdminLogin } from '../hooks/useAdminLogin';
 import type { ReactElement } from 'react';
-import type { AdminLoginScreen } from '../hooks/useAdminLogin';
+import type { AdminLoginState } from '../hooks/useAdminLogin';
 
 /**
  * 관리자 로그인 화면(`/admin/login`). 성공 시 토큰을 저장한 뒤 `/admin`으로 이동한다.
  */
 export function AdminLogin(): ReactElement {
-  const { loginId, password, submitting, canSubmit, error, changeLoginId, changePassword, submit }: AdminLoginScreen =
+  const { loginId, password, submitting, canSubmit, error, changeLoginId, changePassword, submit }: AdminLoginState =
     useAdminLogin();
 
   return (
@@ -22,13 +22,13 @@ export function AdminLogin(): ReactElement {
           <p className="text-sm text-slate-400">외부 API 접속 내역을 확인하려면 로그인하세요.</p>
         </div>
 
-        <form onSubmit={submit} className="space-y-3" data-testid="admin-login-form">
+        <form onSubmit={(event) => void submit(event)} className="space-y-3" data-testid="admin-login-form">
           <input
             type="text"
             autoComplete="username"
             placeholder="관리자 아이디"
             value={loginId}
-            onChange={(e) => changeLoginId(e.target.value)}
+            onChange={(event) => changeLoginId(event.target.value)}
             className="w-full rounded-2xl border border-slate-600 bg-slate-900 px-4 py-3 text-slate-50 placeholder:text-slate-500 outline-none focus:border-blue-400"
           />
           <input
@@ -36,7 +36,7 @@ export function AdminLogin(): ReactElement {
             autoComplete="current-password"
             placeholder="비밀번호"
             value={password}
-            onChange={(e) => changePassword(e.target.value)}
+            onChange={(event) => changePassword(event.target.value)}
             className="w-full rounded-2xl border border-slate-600 bg-slate-900 px-4 py-3 text-slate-50 placeholder:text-slate-500 outline-none focus:border-blue-400"
           />
 

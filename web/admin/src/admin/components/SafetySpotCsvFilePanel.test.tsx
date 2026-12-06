@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import { SafetySpotCsvFilePanel } from './SafetySpotCsvFilePanel';
 import { CsvRowStatus, CsvSkipReason, SafetySpotCsvOrigin } from '../enums/safetySpotCsv';
-import type { SafetySpotCsvFilesView } from '../hooks/useSafetySpotCsvFiles';
+import type { SafetySpotCsvFiles } from '../hooks/useSafetySpotCsvFiles';
 import type { SafetySpotCsvFile, SafetySpotCsvPage } from '../types/safetySpotCsvFile';
 import { AdminResourceStatus } from '../enums/resourceStatus';
 import { SafetySpotType } from '../enums/safetySpot';
@@ -14,7 +14,7 @@ const cctvSource: SafetySpotCsvFile = {
   modifiedAtMs: 1720000000000, readByServer: true, replacedByUpload: false,
 };
 
-function view(overrides: Partial<SafetySpotCsvFilesView>): SafetySpotCsvFilesView {
+function view(overrides: Partial<SafetySpotCsvFiles>): SafetySpotCsvFiles {
   return {
     files: [cctvSource], filesStatus: AdminResourceStatus.READY, reload: noop,
     type: '', setType: noop, typeOptions: ['cctv'],

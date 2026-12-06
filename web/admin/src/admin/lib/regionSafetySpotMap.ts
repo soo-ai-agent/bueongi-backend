@@ -1,7 +1,8 @@
 import { POI_BORDER } from '../../common/lib/routeMapMarkers';
-import { safetySpotLabel } from './safetySpotLabels';
+import { isKnownSafetySpotType, safetySpotLabel } from './safetySpotLabels';
 import { sidoRank } from './regionSafetySpots';
 import { RegionMapLevel } from '../enums/regionMap';
+import { SafetySpotType } from '../enums/safetySpot';
 import type { KoreaDistrict, KoreaDistrictMap } from '../types/koreaDistrict';
 import type { RegionSafetySpot, RegionSafetySpotRow, RegionSafetySpots } from '../types/regionSafetySpot';
 import { RouteMapPoiType } from '../../common/enums/route';
@@ -273,26 +274,20 @@ const CRIME_PRONE_COLOR: string = '#fb7185';
 /** 백엔드가 종류를 늘렸는데 이름표·색이 아직 없을 때 쓰는 중립색. */
 const UNKNOWN_SPOT_COLOR: string = '#94a3b8';
 
-// 관리자 화면의 와이어 종류 ↔ 사용자 지도 마커 종류. 색 토큰을 한 곳(POI_BORDER)에서만 관리한다.
-const POI_TYPE_BY_SPOT_TYPE: Record<string, RouteMapPoiType> = {
-  cctv: RouteMapPoiType.CCTV,
-  lamp: RouteMapPoiType.LAMP,
-  security_lamp: RouteMapPoiType.SECURITY_LAMP,
-  emergency_bell: RouteMapPoiType.BELL,
-  safehouse: RouteMapPoiType.SAFEHOUSE,
-  police: RouteMapPoiType.POLICE,
-  pedestrian_signal: RouteMapPoiType.PEDESTRIAN_SIGNAL,
+// 색 토큰은 사용자 지도 마커(POI_BORDER) 한 곳에서만 관리한다.
+const SPOT_COLORS: Record<SafetySpotType, string> = {
+  [SafetySpotType.CCTV]: POI_BORDER[RouteMapPoiType.CCTV],
+  [SafetySpotType.LAMP]: POI_BORDER[RouteMapPoiType.LAMP],
+  [SafetySpotType.SECURITY_LAMP]: POI_BORDER[RouteMapPoiType.SECURITY_LAMP],
+  [SafetySpotType.EMERGENCY_BELL]: POI_BORDER[RouteMapPoiType.BELL],
+  [SafetySpotType.SAFEHOUSE]: POI_BORDER[RouteMapPoiType.SAFEHOUSE],
+  [SafetySpotType.POLICE]: POI_BORDER[RouteMapPoiType.POLICE],
+  [SafetySpotType.PEDESTRIAN_SIGNAL]: POI_BORDER[RouteMapPoiType.PEDESTRIAN_SIGNAL],
+  [SafetySpotType.CRIME_PRONE_AREA]: CRIME_PRONE_COLOR,
 };
 
 export function spotColor(type: string): string {
-  const poiType: RouteMapPoiType | undefined = POI_TYPE_BY_SPOT_TYPE[type];
-  if (poiType) {
-    return POI_BORDER[poiType];
-  }
-  if (type === 'crime_prone_area') {
-    return CRIME_PRONE_COLOR;
-  }
-  return UNKNOWN_SPOT_COLOR;
+  return isKnownSafetySpotType(type) ? SPOT_COLORS[type] : UNKNOWN_SPOT_COLOR;
 }
 
 export interface SpotMark {

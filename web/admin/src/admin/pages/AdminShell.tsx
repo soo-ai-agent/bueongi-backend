@@ -37,7 +37,7 @@ export function AdminShell(): ReactElement {
 
   const handleLogout = (): void => {
     tokenStore.clear();
-    navigate('/admin/login', { replace: true });
+    void navigate('/admin/login', { replace: true });
   };
 
   return (

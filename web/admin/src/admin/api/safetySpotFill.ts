@@ -5,13 +5,11 @@ import type { SafetySpotStatusQuery } from './safetySpotStatus';
 import type { SafetySpotFillParams, SafetySpotFillResult, SafetySpotFillStatus } from '../types/safetySpotFill';
 import type { AxiosResponse } from 'axios';
 
-export const SAFETY_SPOT_FILL_ENDPOINT: string = '/api/admin/safety-spot-fills';
-
 /** GET /api/admin/safety-spot-fills — 응답은 DTO 와 1:1 이다. */
 export async function requestSafetySpotFills(query: SafetySpotStatusQuery = {}): Promise<SafetySpotFillStatus[]> {
   const client: AxiosInstance = query.httpClient ?? adminHttpClient;
   const response: AxiosResponse<SafetySpotFillStatus[]> = await client.request<SafetySpotFillStatus[]>({
-    url: SAFETY_SPOT_FILL_ENDPOINT,
+    url: '/api/admin/safety-spot-fills',
     method: 'GET',
     headers: { Accept: 'application/json' },
     errorMessage: SafetySpotFillMessages.LIST_LOAD_FAILED,

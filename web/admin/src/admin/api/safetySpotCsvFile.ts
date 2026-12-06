@@ -5,13 +5,11 @@ import type { SafetySpotStatusQuery } from './safetySpotStatus';
 import type { SafetySpotCsvFile, SafetySpotCsvPage, SafetySpotCsvRowsParams } from '../types/safetySpotCsvFile';
 import type { AxiosResponse } from 'axios';
 
-export const SAFETY_SPOT_CSV_FILE_ENDPOINT: string = '/api/admin/safety-spot-csv-files';
-
 /** GET /api/admin/safety-spot-csv-files — 서버가 가진 원천 CSV 와 업로드 원본 목록. 응답은 DTO 와 1:1 이다. */
 export async function requestSafetySpotCsvFiles(query: SafetySpotStatusQuery = {}): Promise<SafetySpotCsvFile[]> {
   const client: AxiosInstance = query.httpClient ?? adminHttpClient;
   const response: AxiosResponse<SafetySpotCsvFile[]> = await client.request<SafetySpotCsvFile[]>({
-    url: SAFETY_SPOT_CSV_FILE_ENDPOINT,
+    url: '/api/admin/safety-spot-csv-files',
     method: 'GET',
     headers: { Accept: 'application/json' },
     errorMessage: SafetySpotCsvMessages.FILES_LOAD_FAILED,
@@ -27,7 +25,7 @@ export async function requestSafetySpotCsvRows(
 ): Promise<SafetySpotCsvPage> {
   const client: AxiosInstance = query.httpClient ?? adminHttpClient;
   const response: AxiosResponse<SafetySpotCsvPage> = await client.request<SafetySpotCsvPage>({
-    url: `${SAFETY_SPOT_CSV_FILE_ENDPOINT}/rows`,
+    url: `/api/admin/safety-spot-csv-files/rows`,
     method: 'GET',
     params,
     headers: { Accept: 'application/json' },

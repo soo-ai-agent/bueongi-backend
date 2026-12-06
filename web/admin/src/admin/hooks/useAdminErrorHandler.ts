@@ -18,7 +18,7 @@ export function useAdminErrorHandler(): (error: unknown, fallbackMessage: string
       const resolution: AdminErrorResolution = resolveAdminError(error, fallbackMessage);
       if (resolution.action === AdminErrorAction.SESSION_EXPIRED) {
         tokenStore.clear();
-        navigate('/admin/login', { replace: true });
+        void navigate('/admin/login', { replace: true });
         return '';
       }
       if (resolution.action === AdminErrorAction.IGNORE) {

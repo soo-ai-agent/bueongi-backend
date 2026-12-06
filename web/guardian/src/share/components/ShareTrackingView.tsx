@@ -2,11 +2,12 @@ import { Loader2, Clock, ShieldAlert, WifiOff, AlertTriangle, CheckCircle2 } fro
 import { RouteMap } from '../../common/components/map/RouteMap';
 import { StatusOverlay } from '../../common/components/banner/StatusOverlay';
 import { formatUpdatedAt } from '../lib/locationFreshness';
+import { RECENTER_BUTTON_SHOWN, TRIP_FOOTER_SHOWN } from '../lib/guardianShareModel';
 import { GuardianShareHeader } from './GuardianShareHeader';
 import { GuardianErrorBanner } from './GuardianErrorBanner';
 import { GuardianRecenterButton } from './GuardianRecenterButton';
 import { GuardianTripFooter } from './GuardianTripFooter';
-import type { ShareTrackingScreen } from '../hooks/useShareTracking';
+import type { ShareTracking } from '../hooks/useShareTracking';
 import type { ReactElement } from 'react';
 import { StaleBannerKind, GuardianState } from '../enums/guardian';
 
@@ -18,19 +19,11 @@ import { StaleBannerKind, GuardianState } from '../enums/guardian';
  * 여기 한 곳에서만 결정되므로 두 화면이 어긋날 수 없다(같은 데이터 → 같은 DOM).
  * 상태는 전부 훅이 소유한다 — 이 컴포넌트는 props 만 그린다.
  */
-export function ShareTrackingView({ screen }: { screen: ShareTrackingScreen }): ReactElement {
+export function ShareTrackingView({ screen }: { screen: ShareTracking }): ReactElement {
   const {
     view, now, routeMapRef, staleBannerRef, staleBannerHeight, location, framing,
-    destinationName, effectiveState, missedArrivalStopped, arrivalLikelyStopped, remainingIsStale, remainingText, pollOnce
-  }: ShareTrackingScreen = screen;
-
-  // stale 배너는 셋 중 하나다 — 안심 안내(도착 추정)가 경고를 덮는다. testid 와 렌더가 같은 값에서 나온다.
-  let staleBanner: StaleBannerKind = StaleBannerKind.STALE;
-  if (arrivalLikelyStopped) {
-    staleBanner = StaleBannerKind.ARRIVAL_LIKELY;
-  } else if (missedArrivalStopped) {
-    staleBanner = StaleBannerKind.MISSED_ARRIVAL;
-  }
+    destinationName, effectiveState, staleBanner, remainingIsStale, remainingText, pollOnce
+  }: ShareTracking = screen;
 
   return (
     <div className="flex flex-col h-full bg-slate-800" data-testid="guardian-share">
@@ -124,14 +117,12 @@ export function ShareTrackingView({ screen }: { screen: ShareTrackingScreen }): 
         {/* 공유 위치 리센터 — 보호자가 지도를 옮겨도 한 번의 탭으로 공유자의 최신 위치로 되돌린다.
             우하단 플로팅(상단 stale 배너·하단 error 배너와 겹치지 않는 자리).
             위치가 있는 live/stale에서만 노출한다(loading·waiting·expired·error엔 숨김 — 리센터 대상 없음). */}
-        {(effectiveState === GuardianState.LIVE || effectiveState === GuardianState.STALE) && location && (
+        {RECENTER_BUTTON_SHOWN[effectiveState] && location && (
           <GuardianRecenterButton onClick={() => routeMapRef.current?.panTo(location)} />
         )}
       </div>
 
-      {(effectiveState === GuardianState.LIVE ||
-        effectiveState === GuardianState.STALE ||
-        effectiveState === GuardianState.WAITING) && (
+      {TRIP_FOOTER_SHOWN[effectiveState] && (
         <GuardianTripFooter
           destinationName={destinationName}
           remainingText={remainingText}

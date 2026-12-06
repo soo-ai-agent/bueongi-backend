@@ -3,7 +3,7 @@ import { renderToString } from 'react-dom/server';
 import { RegionSafetySpotMapPanel } from './RegionSafetySpotMapPanel';
 import { RegionMapMessages, RegionMapStatus } from '../enums/regionMap';
 import { regionMapLevel, type DrawnDistrict, type DrawnSido } from '../lib/regionSafetySpotMap';
-import type { RegionSafetySpotMapView } from '../hooks/useRegionSafetySpotMap';
+import type { RegionSafetySpotMap } from '../hooks/useRegionSafetySpotMap';
 import type { RegionSafetySpot } from '../types/regionSafetySpot';
 import { AdminResourceStatus } from '../enums/resourceStatus';
 
@@ -15,7 +15,7 @@ function drawnSido(sido: string, count: number): DrawnSido {
   return { sido, path: 'M0,0L1,0L1,1Z', count, hasData: count > 0 };
 }
 
-function view(over: Partial<RegionSafetySpotMapView> = {}): RegionSafetySpotMapView {
+function view(over: Partial<RegionSafetySpotMap> = {}): RegionSafetySpotMap {
   const sido: string = over.sido ?? '';
   const selectedCode: string = over.selectedCode ?? '';
   return {

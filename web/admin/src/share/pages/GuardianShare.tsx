@@ -1,4 +1,4 @@
-import { useShareTracking, type ShareTrackingScreen } from '../hooks/useShareTracking';
+import { useShareTracking, type ShareTracking } from '../hooks/useShareTracking';
 import { getShareLocation, getShareRoute } from '../services/shareSession';
 import { ShareTrackingView } from '../components/ShareTrackingView';
 import type { ReactElement } from 'react';
@@ -16,6 +16,6 @@ import type { ReactElement } from 'react';
  * 관리자 미리보기는 자기 훅으로 관리자 오리진을 부르고, 겉모습만 [ShareTrackingView] 를 함께 쓴다.
  */
 export function GuardianShare(): ReactElement {
-  const screen: ShareTrackingScreen = useShareTracking(getShareLocation, getShareRoute);
+  const screen: ShareTracking = useShareTracking(getShareLocation, getShareRoute);
   return <ShareTrackingView screen={screen} />;
 }

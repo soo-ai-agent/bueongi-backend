@@ -19,8 +19,10 @@ const EMPTY_SPOTS: RegionSafetySpots = {
 };
 const NO_REGIONS: RegionSafetySpotRow[] = [];
 const NO_DISTRICT_MAP: KoreaDistrictMap = { districts: [], aliases: {} };
+// 점 반지름은 보이는 지도 너비의 1/250 이다 — 확대해도 화면에서 같은 크기로 보인다.
+const VIEW_WIDTHS_PER_SPOT_RADIUS: number = 250;
 
-export interface RegionSafetySpotMapView {
+export interface RegionSafetySpotMap {
   status: RegionMapStatus;
   /** 지금 보고 있는 단계(전국 → 시도 → 시설 점). */
   level: RegionMapLevel;
@@ -81,7 +83,7 @@ export function useRegionSafetySpotMap(
   tableRegions: RegionSafetySpotRow[],
   sido: string,
   setSido: (sido: string) => void,
-): RegionSafetySpotMapView {
+): RegionSafetySpotMap {
   const [districtMap, setDistrictMap] = useState<KoreaDistrictMap>(NO_DISTRICT_MAP);
   const [status, setStatus] = useState<RegionMapStatus>(RegionMapStatus.LOADING);
   const [type, setType] = useState<string>('');
@@ -108,16 +110,19 @@ export function useRegionSafetySpotMap(
     };
   }, []);
 
-  const districtByCode: Map<string, KoreaDistrict> = useMemo(() => {
-    const byCode: Map<string, KoreaDistrict> = new Map();
-    for (const district of districtMap.districts) {
-      byCode.set(district.code, district);
-    }
-    return byCode;
-  }, [districtMap]);
+  const districtByCode: Map<string, KoreaDistrict> = useMemo<Map<string, KoreaDistrict>>(
+    (): Map<string, KoreaDistrict> => {
+      const byCode: Map<string, KoreaDistrict> = new Map();
+      for (const district of districtMap.districts) {
+        byCode.set(district.code, district);
+      }
+      return byCode;
+    },
+    [districtMap],
+  );
 
   // 경계 230곳의 path 는 자료를 받을 때 한 번만 만든다(시도·종류를 바꿀 때마다 다시 만들지 않는다).
-  const paths: Map<string, string> = useMemo(() => {
+  const paths: Map<string, string> = useMemo<Map<string, string>>((): Map<string, string> => {
     const byCode: Map<string, string> = new Map();
     for (const district of districtMap.districts) {
       byCode.set(district.code, districtPath(district));
@@ -125,12 +130,12 @@ export function useRegionSafetySpotMap(
     return byCode;
   }, [districtMap]);
 
-  const grouped: Map<string, RegionSafetySpotRow[]> = useMemo(
-    () => groupRegionsByDistrict(districtMap, allRegions),
+  const grouped: Map<string, RegionSafetySpotRow[]> = useMemo<Map<string, RegionSafetySpotRow[]>>(
+    (): Map<string, RegionSafetySpotRow[]> => groupRegionsByDistrict(districtMap, allRegions),
     [districtMap, allRegions],
   );
 
-  const selectedRegionCodes: string[] = useMemo(() => {
+  const selectedRegionCodes: string[] = useMemo<string[]>((): string[] => {
     const codes: string[] = [];
     for (const region of grouped.get(selectedCode) ?? NO_REGIONS) {
       codes.push(region.code);
@@ -191,17 +196,17 @@ export function useRegionSafetySpotMap(
   const { data: spots, status: spotsStatus, error: spotsError, reload: reloadSpots }: AdminResource<RegionSafetySpots> =
     useAdminResource(loadSpots, EMPTY_SPOTS, RegionMapMessages.SPOTS_FAILED);
 
-  const sidos: DrawnSido[] = useMemo(
-    () => drawSidos(districtMap.districts, paths, grouped, type),
+  const sidos: DrawnSido[] = useMemo<DrawnSido[]>(
+    (): DrawnSido[] => drawSidos(districtMap.districts, paths, grouped, type),
     [districtMap, paths, grouped, type],
   );
 
-  const districts: DrawnDistrict[] = useMemo(
-    () => drawDistricts(districtMap.districts, paths, grouped, { type, sido, selectedCode }),
+  const districts: DrawnDistrict[] = useMemo<DrawnDistrict[]>(
+    (): DrawnDistrict[] => drawDistricts(districtMap.districts, paths, grouped, { type, sido, selectedCode }),
     [districtMap, paths, grouped, type, sido, selectedCode],
   );
 
-  const viewBox: MapViewBox = useMemo(() => {
+  const viewBox: MapViewBox = useMemo<MapViewBox>((): MapViewBox => {
     const selected: KoreaDistrict | undefined = districtByCode.get(selectedCode);
     if (selected !== undefined) {
       return viewBoxOf([selected]);
@@ -216,7 +221,7 @@ export function useRegionSafetySpotMap(
     return viewBoxOf(shown);
   }, [districtByCode, districts, selectedCode]);
 
-  const selectedMissingFromTable: boolean = useMemo(() => {
+  const selectedMissingFromTable: boolean = useMemo<boolean>((): boolean => {
     if (selectedRegionCodes.length === 0) {
       return false;
     }
@@ -228,21 +233,27 @@ export function useRegionSafetySpotMap(
     return true;
   }, [selectedRegionCodes, tableRegions]);
 
-  const typeOptions: string[] = useMemo(() => sortedTypeKeys(allRegions), [allRegions]);
-  const emptyNames: string[] = useMemo(
-    () => (sido === '' ? emptySidoNames(sidos) : emptyDistrictNames(districts)),
+  const typeOptions: string[] = useMemo<string[]>((): string[] => sortedTypeKeys(allRegions), [allRegions]);
+  const emptyNames: string[] = useMemo<string[]>(
+    (): string[] => (sido === '' ? emptySidoNames(sidos) : emptyDistrictNames(districts)),
     [sido, sidos, districts],
   );
-  const unmapped: string = useMemo(() => unmappedNotice(grouped.get('') ?? NO_REGIONS, type), [grouped, type]);
-  const marks: SpotMark[] = useMemo(() => spotMarks(spots.spots, type), [spots, type]);
-  const legend: RegionMapLegendItem[] = useMemo(() => spotLegend(spots.spots, type), [spots, type]);
+  const unmapped: string = useMemo<string>(
+    (): string => unmappedNotice(grouped.get('') ?? NO_REGIONS, type),
+    [grouped, type],
+  );
+  const marks: SpotMark[] = useMemo<SpotMark[]>((): SpotMark[] => spotMarks(spots.spots, type), [spots, type]);
+  const legend: RegionMapLegendItem[] = useMemo<RegionMapLegendItem[]>(
+    (): RegionMapLegendItem[] => spotLegend(spots.spots, type),
+    [spots, type],
+  );
   const selectedName: string = districtByCode.get(selectedCode)?.name ?? '';
 
   return {
     status, level: regionMapLevel(sido, selectedCode), sido, sidos, districts, viewBox, type, setType, typeOptions,
     emptyNames, unmapped, selectSido, selectedCode, selectedName, selectedRegionCodes, selectedMissingFromTable,
     notOnMap, selectDistrict, selectRegion, clearSelection, clearSido, spots, spotMarks: marks,
-    spotRadius: viewBox.width / 250, spotsStatus, spotsError, legend,
+    spotRadius: viewBox.width / VIEW_WIDTHS_PER_SPOT_RADIUS, spotsStatus, spotsError, legend,
     truncation: truncationNotice(spots.total, spots.returned), reloadSpots,
   };
 }

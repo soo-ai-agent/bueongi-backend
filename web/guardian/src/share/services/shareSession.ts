@@ -82,7 +82,7 @@ export function toShareRouteContext(route: ShareRouteContextResponse | null): Sh
   if (route === null) {
     return null;
   }
-  const path: LatLng[] = route.path.map((p) => ({ lat: p.lat, lng: p.lng }));
+  const path: LatLng[] = route.path.map((point) => ({ lat: point.lat, lng: point.lng }));
   const markers: RouteMapPoi[] = route.markers
     .map(toRouteMapPoi)
     .filter((poi): poi is RouteMapPoi => poi !== null);

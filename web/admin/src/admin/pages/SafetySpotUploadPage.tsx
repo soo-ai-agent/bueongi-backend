@@ -10,7 +10,7 @@ export function SafetySpotUploadPage(): ReactElement {
 
   return (
     <AdminPage title="시설 현황 — CSV 업로드">
-      <SafetySpotUploadPanel onUploaded={() => navigate('/admin/safetySpots')} />
+      <SafetySpotUploadPanel onUploaded={() => void navigate('/admin/safetySpots')} />
     </AdminPage>
   );
 }

@@ -4,7 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router';
 import { GuardianShare } from './GuardianShare';
 import {
   deriveState, headerSubtitle, isArrivalLikelyStopped, isMissedArrivalStopped, isSameRoute, resolveGuardianFraming,
-  resolveGuardianMapConfig
+  resolveGuardianMapConfig, staleBannerOf
 } from '../lib/guardianShareModel';
 import { formatRemaining } from '../../common/utils/tripEta';
 import { formatUpdatedAt, isLocationStale } from '../lib/locationFreshness';
@@ -12,7 +12,7 @@ import type { ShareRouteContext } from '../types/shareSession';
 import type { GuardianFraming, GuardianMapConfig } from '../lib/guardianShareModel';
 import type { LatLng } from '../../common/types/geo';
 import { RouteMapRouteType, RouteMapPoiType } from '../../common/enums/route';
-import { GuardianState } from '../enums/guardian';
+import { GuardianState, StaleBannerKind } from '../enums/guardian';
 
 describe('deriveState', () => {
   it('만료면 expired', () => {
@@ -143,6 +143,14 @@ describe('isArrivalLikelyStopped', () => {
   });
   it('arrival_likely 여도 stale 이 아니면(아직 갱신 중) 안내하지 않는다(false)', () => {
     expect(isArrivalLikelyStopped(GuardianState.LIVE, 'arrival_likely')).toBe(false);
+  });
+});
+
+describe('staleBannerOf', () => {
+  it('서버 판정에 따라 배너 하나를 고른다', () => {
+    expect(staleBannerOf(GuardianState.STALE, 'arrival_likely')).toBe(StaleBannerKind.ARRIVAL_LIKELY);
+    expect(staleBannerOf(GuardianState.STALE, 'missed_arrival_suspect')).toBe(StaleBannerKind.MISSED_ARRIVAL);
+    expect(staleBannerOf(GuardianState.STALE, 'in_progress')).toBe(StaleBannerKind.STALE);
   });
 });
 

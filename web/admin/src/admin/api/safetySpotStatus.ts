@@ -8,8 +8,6 @@ export interface SafetySpotStatusQuery {
   signal?: AbortSignal; // 취소할 화면만 넘김
 }
 
-export const SAFETY_SPOT_STATUS_ENDPOINT: string = '/api/admin/safety-spot-status';
-
 /** GET /api/admin/safety-spot-status — 비2xx 는 인터셉터가 ApiError 로 던진다. 응답 해석은 services 담당. */
 export async function requestSafetySpotStatus(query: SafetySpotStatusQuery = {}): Promise<unknown> {
   const client: AxiosInstance = query.httpClient ?? adminHttpClient;

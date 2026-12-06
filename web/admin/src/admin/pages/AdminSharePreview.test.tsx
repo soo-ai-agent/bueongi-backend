@@ -5,16 +5,16 @@ import { AdminSharePreview } from './AdminSharePreview';
 import { getAdminShareLocation, getAdminShareRoute } from '../services/shareStatus';
 import { ApiError } from '../../common/utils/apiError';
 import { tokenStore } from '../lib/tokenStore';
-import type { ShareTrackingScreen } from '../../share/hooks/useShareTracking';
+import type { ShareTracking } from '../../share/hooks/useShareTracking';
 import { RouteMapRouteType } from '../../common/enums/route';
-import { GuardianState } from '../../share/enums/guardian';
+import { GuardianState, StaleBannerKind } from '../../share/enums/guardian';
 
 const useShareTracking: Mock = vi.hoisted(() => vi.fn());
 
 vi.mock('../../share/hooks/useShareTracking', () => ({ useShareTracking }));
 
 /** 훅이 폴링을 실제로 돌리지 않도록, 화면이 그릴 수 있는 최소 상태만 돌려준다. */
-function stubScreen(): ShareTrackingScreen {
+function stubScreen(): ShareTracking {
   return {
     view: {
       state: GuardianState.LOADING, lat: null, lng: null, updatedAt: null, remainingMeters: null,
@@ -32,8 +32,7 @@ function stubScreen(): ShareTrackingScreen {
     },
     destinationName: null,
     effectiveState: GuardianState.LOADING,
-    missedArrivalStopped: false,
-    arrivalLikelyStopped: false,
+    staleBanner: StaleBannerKind.STALE,
     remainingIsStale: false,
     remainingText: null,
     pollOnce: async () => {},

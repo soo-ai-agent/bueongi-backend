@@ -36,7 +36,7 @@ export const SERVER_ONLY_ENV_PATTERNS: readonly RegExp[] = [
 
 /** 이름만으로 server-only credential로 판별되면 true(클라이언트 번들 금지 대상). */
 export function isServerOnlyEnvName(name: string): boolean {
-  return SERVER_ONLY_ENV_PATTERNS.some((re) => re.test(name));
+  return SERVER_ONLY_ENV_PATTERNS.some((pattern) => pattern.test(name));
 }
 
 /** 키가 클라이언트 번들에 주입돼도 되는지(allowlist 소속 + server-only 아님). */
@@ -58,9 +58,7 @@ export function assertClientEnvSafe(names: readonly string[]): void {
       `server-side credential이 클라이언트 번들에 노출될 수 있습니다(금지): ${serverOnly.join(', ')}`,
     );
   }
-  const notAllowed: string[] = names.filter(
-    (n) => !CLIENT_ENV_ALLOWLIST.includes(n),
-  );
+  const notAllowed: string[] = names.filter((name) => !CLIENT_ENV_ALLOWLIST.includes(name));
   if (notAllowed.length > 0) {
     throw new Error(
       `허용 목록(CLIENT_ENV_ALLOWLIST)에 없는 클라이언트 env 키: ${notAllowed.join(', ')}`,

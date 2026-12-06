@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import { SafetySpotFillPanel } from './SafetySpotFillPanel';
-import type { SafetySpotFillsView } from '../hooks/useSafetySpotFills';
+import type { SafetySpotFills } from '../hooks/useSafetySpotFills';
 import type { SafetySpotFillStatus } from '../types/safetySpotFill';
 import { AdminResourceStatus } from '../enums/resourceStatus';
 import { SafetySpotType } from '../enums/safetySpot';
@@ -19,7 +19,7 @@ const SAFEHOUSE: SafetySpotFillStatus = {
   type: SafetySpotType.SAFEHOUSE, label: '아동안전지킴이집', enabled: false, nationwideOnly: false, fills: [],
 };
 
-function view(overrides: Partial<SafetySpotFillsView> = {}): SafetySpotFillsView {
+function view(overrides: Partial<SafetySpotFills> = {}): SafetySpotFills {
   return {
     statuses: [POLICE, SAFEHOUSE], status: AdminResourceStatus.READY, reload: vi.fn(),
     selected: POLICE, selectType: vi.fn(), scopeInput: '', setScopeInput: vi.fn(),

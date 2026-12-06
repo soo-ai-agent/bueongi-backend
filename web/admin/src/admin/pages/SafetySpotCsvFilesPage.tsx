@@ -2,11 +2,11 @@ import { AdminPage } from './AdminPage';
 import { SafetySpotCsvFilePanel } from '../components/SafetySpotCsvFilePanel';
 import { useSafetySpotCsvFiles } from '../hooks/useSafetySpotCsvFiles';
 import type { ReactElement } from 'react';
-import type { SafetySpotCsvFilesView } from '../hooks/useSafetySpotCsvFiles';
+import type { SafetySpotCsvFiles } from '../hooks/useSafetySpotCsvFiles';
 import { AdminResourceStatus } from '../enums/resourceStatus';
 
 export function SafetySpotCsvFilesPage(): ReactElement {
-  const view: SafetySpotCsvFilesView = useSafetySpotCsvFiles();
+  const view: SafetySpotCsvFiles = useSafetySpotCsvFiles();
 
   return (
     <AdminPage

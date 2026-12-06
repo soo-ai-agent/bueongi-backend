@@ -15,7 +15,7 @@ export function useAdminSessionExpiry(): void {
   useEffect(() => {
     return tokenStore.onExpired(function autoLogout(): void {
       notify.error(AdminResultMessages.SESSION_EXPIRED);
-      navigate('/admin/login', { replace: true });
+      void navigate('/admin/login', { replace: true });
     });
   }, [navigate]);
 }

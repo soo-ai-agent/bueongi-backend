@@ -11,7 +11,7 @@ export interface SafetySpotUploadParams {
   upload?: UploadCsv; // 안 넘기면 실제 uploadSafetySpotCsv
 }
 
-export interface SafetySpotUploadState {
+export interface SafetySpotUpload {
   type: SafetySpotType;
   file: File | null;
   status: UploadStatus;
@@ -19,7 +19,7 @@ export interface SafetySpotUploadState {
   errorMessage?: string; // 업로드가 실패했을 때만 채워짐
   selectType: (type: SafetySpotType) => void;
   selectFile: (file: File | null) => void;
-  startUpload: () => void;
+  startUpload: () => Promise<void>;
 }
 
 const UPLOAD_FAILED_MESSAGE: string = 'CSV 업로드에 실패했어요. 파일 형식을 확인해 주세요.';
@@ -27,7 +27,7 @@ const UPLOAD_FAILED_MESSAGE: string = 'CSV 업로드에 실패했어요. 파일 
 export function useSafetySpotUpload({
   onUploaded,
   upload = uploadSafetySpotCsv,
-}: SafetySpotUploadParams): SafetySpotUploadState {
+}: SafetySpotUploadParams): SafetySpotUpload {
   const [type, setType] = useState<SafetySpotType>(SafetySpotType.CCTV);
   const [file, setFile] = useState<File | null>(null);
   const [status, setStatus] = useState<UploadStatus>(UploadStatus.IDLE);
