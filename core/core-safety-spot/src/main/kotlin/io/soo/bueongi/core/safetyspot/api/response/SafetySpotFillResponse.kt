@@ -1,7 +1,7 @@
 package io.soo.bueongi.core.safetyspot.api.response
 
 import io.soo.bueongi.core.enums.SafetySpotType
-import io.soo.bueongi.storage.db.core.safetyspot.postgis.model.SafetySpotFill
+import io.soo.bueongi.core.safetyspot.domain.fill.model.SafetySpotFillResult
 
 data class SafetySpotFillResponse(
     val type: SafetySpotType,
@@ -16,18 +16,17 @@ data class SafetySpotFillResponse(
     val completed: Boolean,
 ) {
     companion object {
-        // calls·received·saved 는 이번 실행의 값이고, nextPage·totalPages·completed 는 실행 뒤의 진행 위치다.
-        fun from(fill: SafetySpotFill, calls: Int, received: Int, saved: Int): SafetySpotFillResponse {
+        fun from(result: SafetySpotFillResult): SafetySpotFillResponse {
             return SafetySpotFillResponse(
-                type = fill.type,
-                scope = fill.scope,
-                calls = calls,
-                received = received,
-                saved = saved,
-                duplicated = received - saved,
-                nextPage = fill.nextPage,
-                totalPages = fill.totalPages,
-                completed = fill.completed,
+                type = result.fill.type,
+                scope = result.fill.scope,
+                calls = result.calls,
+                received = result.received,
+                saved = result.saved,
+                duplicated = result.duplicated,
+                nextPage = result.fill.nextPage,
+                totalPages = result.fill.totalPages,
+                completed = result.fill.completed,
             )
         }
     }

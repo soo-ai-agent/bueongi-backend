@@ -1,7 +1,8 @@
 package io.soo.bueongi.core.admin.safetyspot.api.controller
 
 import io.soo.bueongi.core.admin.safetyspot.api.response.UploadResponse
-import io.soo.bueongi.core.admin.safetyspot.domain.upload.service.UploadService
+import io.soo.bueongi.core.admin.safetyspot.application.upload.service.UploadService
+import io.soo.bueongi.core.admin.safetyspot.domain.upload.model.UploadResult
 import io.soo.bueongi.core.enums.SafetySpotType
 import org.springframework.http.MediaType
 import org.springframework.web.bind.annotation.PathVariable
@@ -19,6 +20,7 @@ class UploadController(
         @PathVariable type: SafetySpotType,
         @RequestParam("file") file: MultipartFile,
     ): UploadResponse {
-        return uploadService.upload(type, file.bytes)
+        val result: UploadResult = uploadService.upload(type, file.bytes)
+        return UploadResponse.from(result)
     }
 }

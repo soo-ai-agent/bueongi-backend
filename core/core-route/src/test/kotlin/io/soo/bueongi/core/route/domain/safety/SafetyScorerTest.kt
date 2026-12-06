@@ -321,7 +321,8 @@ class SafetyScorerTest {
         return FakeSafetySpotSource(byType)
     }
 
-    private fun scorer(source: FakeSafetySpotSource, clock: Clock): SafetyScorer = SafetyScorer(source, SafetyWeightsCatalog(), clock)
+    private fun scorer(source: FakeSafetySpotSource, clock: Clock): SafetyScorer =
+        SafetyScorer(source, SafetyScoreCalculator(), SafetyWeightsCatalog(), clock)
 
     private companion object {
         val NIGHT: Clock = Clock.fixed(Instant.parse("2026-08-15T13:00:00Z"), ZoneOffset.UTC)

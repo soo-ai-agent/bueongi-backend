@@ -2,10 +2,10 @@ package io.soo.bueongi.core.admin.safetyspot.domain.csvviewer.error
 
 import io.soo.bueongi.core.common.error.ApiException
 import io.soo.bueongi.core.common.error.ApiFieldError
-import org.springframework.http.HttpStatus
+import io.soo.bueongi.core.common.error.ErrorKind
 
 class InvalidCsvPageException(page: Int, size: Int, maxSize: Int) : ApiException(
-    status = HttpStatus.BAD_REQUEST,
+    kind = ErrorKind.BAD_INPUT,
     code = "INVALID_CSV_PAGE",
     title = "Bad Request",
     detail = "쪽 번호는 0 이상, 쪽 크기는 1~$maxSize 이어야 합니다.",

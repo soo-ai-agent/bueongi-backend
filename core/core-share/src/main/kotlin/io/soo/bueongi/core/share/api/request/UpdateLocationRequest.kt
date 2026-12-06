@@ -2,7 +2,7 @@ package io.soo.bueongi.core.share.api.request
 
 import com.fasterxml.jackson.annotation.JsonAlias
 import com.fasterxml.jackson.annotation.JsonProperty
-import io.soo.bueongi.core.share.domain.model.LocationReport
+import io.soo.bueongi.core.share.application.command.LocationUpdateCommand
 import jakarta.validation.constraints.DecimalMax
 import jakarta.validation.constraints.DecimalMin
 import jakarta.validation.constraints.NotBlank
@@ -30,8 +30,8 @@ data class UpdateLocationRequest(
     @param:JsonAlias("remaining_s")
     val remainingSeconds: Double? = null,
 ) {
-    fun toReport(): LocationReport {
-        return LocationReport(
+    fun toCommand(): LocationUpdateCommand {
+        return LocationUpdateCommand(
             lat = requireNotNull(lat) { "lat 은 @NotNull 검증을 통과했어야 한다" },
             lng = requireNotNull(lng) { "lng 도 동일" },
             remainingMeters = remainingMeters,

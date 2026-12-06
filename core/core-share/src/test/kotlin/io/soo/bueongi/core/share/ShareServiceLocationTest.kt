@@ -1,6 +1,7 @@
 package io.soo.bueongi.core.share
 
 import io.soo.bueongi.core.enums.ShareProgressStatus
+import io.soo.bueongi.core.share.api.response.LocationView
 import io.soo.bueongi.core.share.domain.error.ShareSessionNotFoundException
 import io.soo.bueongi.storage.redis.core.share.model.StoredCoord
 import io.soo.bueongi.storage.redis.core.share.model.StoredRoute
@@ -18,7 +19,7 @@ class ShareServiceLocationTest : ShareServiceTestSupport() {
     fun `위치 갱신 후 조회로 같은 좌표 회수(왕복)`() {
         val s = service.create(null)
         service.updateLocation(s.token, s.ownerSecret, report(37.5, 127.04))
-        val view = service.getLocation(s.token)
+        val view = LocationView.from(service.getLocation(s.token))
         assertEquals(37.5, view.lat)
         assertEquals(127.04, view.lng)
         assertFalse(view.expired)
@@ -28,7 +29,7 @@ class ShareServiceLocationTest : ShareServiceTestSupport() {
     @Test
     fun `생성됐으나 첫 위치 전이면 조회는 expired=false 에 좌표 null`() {
         val token = service.create(null).token
-        val view = service.getLocation(token)
+        val view = LocationView.from(service.getLocation(token))
         assertFalse(view.expired)
         assertNull(view.lat)
         assertNull(view.lng)
@@ -48,7 +49,7 @@ class ShareServiceLocationTest : ShareServiceTestSupport() {
         val created = service.create(1)
         service.updateLocation(created.token, created.ownerSecret, report())
         clock.advanceSeconds(3600)
-        val view = service.getLocation(created.token)
+        val view = LocationView.from(service.getLocation(created.token))
         assertTrue(view.expired)
         assertNull(view.lat)
         assertNull(view.lng)
@@ -56,7 +57,7 @@ class ShareServiceLocationTest : ShareServiceTestSupport() {
 
     @Test
     fun `없는 token 조회는 expired=true`() {
-        val view = service.getLocation("nonexistent")
+        val view = LocationView.from(service.getLocation("nonexistent"))
         assertTrue(view.expired)
     }
 
@@ -81,8 +82,8 @@ class ShareServiceLocationTest : ShareServiceTestSupport() {
         assertNotEquals(a.token, b.token)
         service.updateLocation(a.token, a.ownerSecret, report(37.1, 127.1))
         service.updateLocation(b.token, b.ownerSecret, report(38.2, 128.2))
-        assertEquals(37.1, service.getLocation(a.token).lat)
-        assertEquals(38.2, service.getLocation(b.token).lat)
+        assertEquals(37.1, LocationView.from(service.getLocation(a.token)).lat)
+        assertEquals(38.2, LocationView.from(service.getLocation(b.token)).lat)
     }
 
     @Test
@@ -105,7 +106,7 @@ class ShareServiceLocationTest : ShareServiceTestSupport() {
     fun `remaining_meters·remaining_seconds 는 위치 조회로 왕복된다`() {
         val s = service.create(null)
         service.updateLocation(s.token, s.ownerSecret, report(remainingMeters = 500.0, remainingSeconds = 360.0))
-        val view = service.getLocation(s.token)
+        val view = LocationView.from(service.getLocation(s.token))
         assertEquals(500.0, view.remainingMeters)
         assertEquals(360.0, view.remainingSeconds)
     }
@@ -114,7 +115,7 @@ class ShareServiceLocationTest : ShareServiceTestSupport() {
     fun `remaining 미보고 시 위치 조회의 remaining 은 null`() {
         val s = service.create(null)
         service.updateLocation(s.token, s.ownerSecret, report())
-        val view = service.getLocation(s.token)
+        val view = LocationView.from(service.getLocation(s.token))
         assertNull(view.remainingMeters)
         assertNull(view.remainingSeconds)
     }
@@ -123,7 +124,7 @@ class ShareServiceLocationTest : ShareServiceTestSupport() {
     fun `정상 진행 중이면 status 는 in_progress 다`() {
         val s = service.create(1, etaSeconds = 600)
         service.updateLocation(s.token, s.ownerSecret, report(37.5, 127.04))
-        val view = service.getLocation(s.token)
+        val view = LocationView.from(service.getLocation(s.token))
         assertEquals(ShareProgressStatus.IN_PROGRESS, view.status)
     }
 
@@ -134,7 +135,7 @@ class ShareServiceLocationTest : ShareServiceTestSupport() {
         service.updateLocation(s.token, s.ownerSecret, report(37.5, 127.04))
         // eta(10) + 여유(60) + 초과 임계(300) 를 넘기고, 위치 보고도 같은 시간만큼 멈춘 상태.
         clock.advanceSeconds(10 + 60 + 300 + 1)
-        val view = service.getLocation(s.token)
+        val view = LocationView.from(service.getLocation(s.token))
         assertEquals(ShareProgressStatus.ARRIVAL_LIKELY, view.status)
     }
 
@@ -144,7 +145,7 @@ class ShareServiceLocationTest : ShareServiceTestSupport() {
         service.saveRoute(s.token, s.ownerSecret, routeTo(lat = 37.6, lng = 127.04))
         service.updateLocation(s.token, s.ownerSecret, report(37.5, 127.04))
         clock.advanceSeconds(10 + 60 + 300 + 1)
-        val view = service.getLocation(s.token)
+        val view = LocationView.from(service.getLocation(s.token))
         assertEquals(ShareProgressStatus.MISSED_ARRIVAL_SUSPECT, view.status)
     }
 
@@ -154,7 +155,7 @@ class ShareServiceLocationTest : ShareServiceTestSupport() {
         service.saveRoute(s.token, s.ownerSecret, routeTo(lat = 37.5, lng = 127.04))
         service.updateLocation(s.token, s.ownerSecret, report(37.5, 127.04, remainingMeters = 500.0))
         clock.advanceSeconds(10 + 60 + 300 + 1)
-        val view = service.getLocation(s.token)
+        val view = LocationView.from(service.getLocation(s.token))
         assertEquals(ShareProgressStatus.MISSED_ARRIVAL_SUSPECT, view.status)
     }
 

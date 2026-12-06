@@ -1,9 +1,9 @@
 package io.soo.bueongi.core.route.domain.service
 
-import io.soo.bueongi.core.route.api.response.DataSource
-import io.soo.bueongi.core.route.api.response.RouteOption
 import io.soo.bueongi.core.route.domain.marker.model.SafetySpotPoi
 import io.soo.bueongi.core.route.domain.marker.service.RouteMarkerBuilder
+import io.soo.bueongi.core.route.domain.model.RouteCandidate
+import io.soo.bueongi.core.route.domain.model.RouteOptionResult
 import io.soo.bueongi.core.route.domain.model.RouteTag
 import io.soo.bueongi.core.route.domain.model.RouteTagVariant
 import io.soo.bueongi.core.route.domain.model.ScoredRoute
@@ -16,18 +16,27 @@ class RouteOptionAssembler(
     private val markerBuilder: RouteMarkerBuilder,
     private val routeTypeCatalog: RouteTypeCatalog,
 ) {
-    internal fun assemble(scoredRoutes: List<ScoredRoute>, origin: GeoPoint, destination: GeoPoint): List<RouteOption> {
-        val source: DataSource = DataSource.LIVE
+    internal fun assemble(scoredRoutes: List<ScoredRoute>, origin: GeoPoint, destination: GeoPoint): List<RouteOptionResult> {
         val ordered: List<ScoredRoute> = scoredRoutes.sortedByDescending { it.score.rank }
-        val options: ArrayList<RouteOption> = ArrayList(ordered.size)
+        val results: ArrayList<RouteOptionResult> = ArrayList(ordered.size)
         for ((index, scoredRoute) in ordered.withIndex()) {
+            val candidate: RouteCandidate = scoredRoute.candidate
             val name: String = routeTypeCatalog.displayOf(scoredRoute.type).scoredName
             val tags: List<RouteTag> = buildTags(scoredRoute)
-            val markers: List<SafetySpotPoi> = markerBuilder.build(origin, destination, scoredRoute.candidate.path)
-            val option: RouteOption = RouteOption.from(index, scoredRoute, name, tags, markers, source)
-            options.add(option)
+            val markers: List<SafetySpotPoi> = markerBuilder.build(origin, destination, candidate.path)
+            val result: RouteOptionResult =
+                RouteOptionResult(
+                    id = "tmap-${candidate.searchOption}-$index",
+                    name = name,
+                    type = scoredRoute.type,
+                    tags = tags,
+                    candidate = candidate,
+                    score = scoredRoute.score,
+                    markers = markers,
+                )
+            results.add(result)
         }
-        return options
+        return results
     }
 
     private fun buildTags(scoredRoute: ScoredRoute): List<RouteTag> {

@@ -2,12 +2,8 @@ package io.soo.bueongi.core.admin.safetyspot.domain.csvparser.reader
 
 import io.soo.bueongi.core.admin.safetyspot.domain.csvparser.model.SafetySpotCsvCoordSystem
 import io.soo.bueongi.core.admin.safetyspot.domain.csvparser.model.SafetySpotCsvReadResult
-import io.soo.bueongi.core.admin.safetyspot.domain.csvviewer.implement.CsvViewerPageBuilder
-import io.soo.bueongi.core.admin.safetyspot.domain.upload.implement.UploadRegionCodeFiller
 import io.soo.bueongi.core.enums.SafetySpotType
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
-import io.soo.bueongi.storage.db.core.safetyspot.common.store.FakeSafetySpotSource
-import io.soo.bueongi.storage.db.core.safetyspot.common.store.RegionCodeFinder
 import io.soo.bueongi.support.util.Epsg5174
 import io.soo.bueongi.support.util.Epsg5179
 import org.assertj.core.api.Assertions.assertThat
@@ -142,24 +138,6 @@ class SafetySpotCsvTest {
     }
 
     @Test
-    fun `지역 코드 칸이 없는 보안등 CSV 는 좌표로 찾은 지역 코드를 붙인다`() {
-        val csv =
-            """
-            보안등위치명,소재지지번주소,위도,경도
-            개천면0132,경상남도 고성군 개천면 가천리 1000-2,35.129938,128.2775089937
-            """.trimIndent()
-
-        val nearbyCctv: SafetySpotPoint = SafetySpotPoint(SafetySpotType.CCTV, lat = 35.13, lng = 128.2775, regionCode = "5340000")
-        val source = FakeSafetySpotSource(mapOf(SafetySpotType.CCTV to listOf(nearbyCctv)))
-        val regionCodeFiller = UploadRegionCodeFiller(RegionCodeFinder(source))
-
-        val result = read(bytes(csv), SafetySpotType.SECURITY_LAMP)
-        val points: List<SafetySpotPoint> = regionCodeFiller.fill(result.points)
-
-        assertThat(points.single().regionCode).isEqualTo("5340000")
-    }
-
-    @Test
     fun `police 주소만 있고 좌표가 없으면 전부 skip(에러 아님)`() {
         val csv =
             """
@@ -205,10 +183,10 @@ class SafetySpotCsvTest {
     fun `줄 끝이 CRLF 여도 행 수와 마지막 칸이 그대로다`() {
         val csv: String = "위도,경도,업소명,소재지도로명주소\r\n37.5,127.0,가게1,서울 종로구 11\r\n37.6,127.1,가게2,서울 종로구 12\r\n"
 
-        val page = CsvViewerPageBuilder(0, 50, false, "").read(SafetySpotCsv.open(bytes(csv), SafetySpotType.SAFEHOUSE))
+        val opened: SafetySpotCsv = SafetySpotCsv.open(bytes(csv), SafetySpotType.SAFEHOUSE)
 
-        assertThat(page.totalRows).isEqualTo(2)
-        assertThat(page.rows.first().cells.last()).isEqualTo("서울 종로구 11")
+        assertThat(opened.rows).hasSize(2)
+        assertThat(opened.rows.first().last()).isEqualTo("서울 종로구 11")
     }
 
     @Test

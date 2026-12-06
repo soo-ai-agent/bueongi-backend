@@ -2,6 +2,7 @@ package io.soo.bueongi.core.share.api.response
 
 import com.fasterxml.jackson.annotation.JsonProperty
 import io.soo.bueongi.core.enums.ShareProgressStatus
+import io.soo.bueongi.core.share.domain.model.ShareLocationResult
 import io.soo.bueongi.storage.redis.core.share.model.StoredLocation
 import java.time.Instant
 
@@ -19,13 +20,20 @@ data class LocationView(
 ) {
     companion object {
         // 좌표 필드는 와이어 계약상 null 로 나간다. 만료 판정은 expired 칸이 계약이라 status 는 기본값으로 둔다.
-        val EXPIRED = LocationView(lat = null, lng = null, updatedAt = null, expired = true)
+        private val EXPIRED: LocationView = LocationView(lat = null, lng = null, updatedAt = null, expired = true)
 
-        fun waiting(status: ShareProgressStatus): LocationView {
+        fun from(result: ShareLocationResult): LocationView =
+            when (result) {
+                is ShareLocationResult.Expired -> EXPIRED
+                is ShareLocationResult.Waiting -> waiting(result.status)
+                is ShareLocationResult.Reported -> reported(result.location, result.status)
+            }
+
+        private fun waiting(status: ShareProgressStatus): LocationView {
             return LocationView(lat = null, lng = null, updatedAt = null, expired = false, status = status)
         }
 
-        fun from(location: StoredLocation, status: ShareProgressStatus): LocationView {
+        private fun reported(location: StoredLocation, status: ShareProgressStatus): LocationView {
             return LocationView(
                 lat = location.lat,
                 lng = location.lng,

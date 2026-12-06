@@ -1,23 +1,22 @@
 package io.soo.bueongi.core.admin.safetyspot.api.response
 
-import io.soo.bueongi.core.admin.safetyspot.domain.csvparser.model.SafetySpotCsvCoordSystem
-import io.soo.bueongi.core.admin.safetyspot.domain.csvparser.model.SafetySpotCsvReadResult
+import io.soo.bueongi.core.admin.safetyspot.domain.upload.model.UploadResult
 import io.soo.bueongi.core.enums.SafetySpotType
 
 data class UploadResponse(
     val type: SafetySpotType,
-    val coordSystem: SafetySpotCsvCoordSystem,
+    val coordSystem: String,
     val received: Int,
     val saved: Int,
     val skipped: Int,
 ) {
     companion object {
-        fun from(type: SafetySpotType, result: SafetySpotCsvReadResult, saved: Int): UploadResponse {
+        fun from(result: UploadResult): UploadResponse {
             return UploadResponse(
-                type = type,
-                coordSystem = result.coordSystem,
+                type = result.type,
+                coordSystem = result.coordSystem.wireName,
                 received = result.received,
-                saved = saved,
+                saved = result.saved,
                 skipped = result.skipped,
             )
         }

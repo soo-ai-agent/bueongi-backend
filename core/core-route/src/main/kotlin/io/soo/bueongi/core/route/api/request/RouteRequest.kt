@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonProperty
 import io.soo.bueongi.core.common.request.LatLng
 import io.soo.bueongi.core.common.request.NamedLatLng
 import io.soo.bueongi.core.enums.RouteType
+import io.soo.bueongi.core.route.application.command.RouteFindCommand
 import io.soo.bueongi.core.route.domain.error.CoordinateOutOfRangeException
 import io.soo.bueongi.core.route.domain.error.SameOriginDestinationException
 import io.soo.bueongi.core.route.domain.error.TripTooFarException
@@ -38,6 +39,16 @@ class RouteRequest
                     maxMeters = MAX_TRIP_DISTANCE_METERS.roundToInt(),
                 )
             }
+        }
+
+        fun toCommand(): RouteFindCommand {
+            return RouteFindCommand(
+                origin = origin,
+                destination = destination,
+                destinationName = destinationName,
+                safetyPreference = safetyPreference,
+                reroute = reroute,
+            )
         }
 
         private fun requireInRange(lat: Double, lng: Double, field: String): GeoPoint {

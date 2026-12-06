@@ -2,13 +2,13 @@ package io.soo.bueongi.core.safetyspot.domain.fill.error
 
 import io.soo.bueongi.core.common.error.ApiException
 import io.soo.bueongi.core.common.error.ApiFieldError
-import org.springframework.http.HttpStatus
+import io.soo.bueongi.core.common.error.ErrorKind
 
 class InvalidMaxCallsException(
     maxCalls: Int,
     limit: Int,
 ) : ApiException(
-        status = HttpStatus.BAD_REQUEST,
+        kind = ErrorKind.BAD_INPUT,
         code = "INVALID_MAX_CALLS",
         title = "Bad Request",
         detail = "한 번에 부를 횟수는 1 이상 $limit 이하여야 합니다.",

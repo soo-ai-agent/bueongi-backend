@@ -2,10 +2,10 @@ package io.soo.bueongi.core.admin.safetyspot.domain.status.error
 
 import io.soo.bueongi.core.common.error.ApiException
 import io.soo.bueongi.core.common.error.ApiFieldError
-import org.springframework.http.HttpStatus
+import io.soo.bueongi.core.common.error.ErrorKind
 
 class InvalidSpotLimitException(limit: Int) : ApiException(
-    status = HttpStatus.BAD_REQUEST,
+    kind = ErrorKind.BAD_INPUT,
     code = "INVALID_SPOT_LIMIT",
     title = "Bad Request",
     detail = "표시 개수는 1 이상이어야 합니다.",

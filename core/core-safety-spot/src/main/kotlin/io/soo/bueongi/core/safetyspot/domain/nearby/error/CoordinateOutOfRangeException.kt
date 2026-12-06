@@ -2,13 +2,13 @@ package io.soo.bueongi.core.safetyspot.domain.nearby.error
 
 import io.soo.bueongi.core.common.error.ApiException
 import io.soo.bueongi.core.common.error.ApiFieldError
-import org.springframework.http.HttpStatus
+import io.soo.bueongi.core.common.error.ErrorKind
 
 class CoordinateOutOfRangeException(
     field: String,
     rejectedValue: Double,
 ) : ApiException(
-        status = HttpStatus.BAD_REQUEST,
+        kind = ErrorKind.BAD_INPUT,
         code = "VALIDATION_FAILED",
         title = "Validation Failed",
         detail = "요청 파라미터 검증에 실패했습니다.",

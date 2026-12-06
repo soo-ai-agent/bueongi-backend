@@ -10,9 +10,12 @@ import io.soo.bueongi.core.share.api.response.LocationView
 import io.soo.bueongi.core.share.api.response.RouteView
 import io.soo.bueongi.core.share.api.response.UpdateLocationResponse
 import io.soo.bueongi.core.share.api.response.WatchResponse
-import io.soo.bueongi.core.share.domain.model.LocationReport
-import io.soo.bueongi.core.share.domain.service.ShareService
-import io.soo.bueongi.storage.redis.core.share.model.StoredRoute
+import io.soo.bueongi.core.share.application.service.ShareService
+import io.soo.bueongi.core.share.domain.model.ShareCreateResult
+import io.soo.bueongi.core.share.domain.model.ShareLocationResult
+import io.soo.bueongi.core.share.domain.model.ShareRouteResult
+import io.soo.bueongi.core.share.domain.model.ShareUpdateResult
+import io.soo.bueongi.core.share.domain.model.ShareWatchResult
 import jakarta.validation.Valid
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -28,7 +31,8 @@ class ShareController(
     fun create(
         @Valid @RequestBody(required = false) request: CreateShareRequest?,
     ): CreateShareResponse {
-        return service.create(request?.expiresInHours, request?.etaSeconds)
+        val result: ShareCreateResult = service.create(request?.expiresInHours, request?.etaSeconds)
+        return CreateShareResponse.from(result)
     }
 
     @PostMapping("/share/{token}/location")
@@ -36,15 +40,16 @@ class ShareController(
         @PathVariable token: String,
         @Valid @RequestBody request: UpdateLocationRequest,
     ): UpdateLocationResponse {
-        val report: LocationReport = request.toReport()
-        return service.updateLocation(token, request.ownerSecret, report)
+        val result: ShareUpdateResult = service.updateLocation(token, request.ownerSecret, request.toCommand())
+        return UpdateLocationResponse.from(result)
     }
 
     @GetMapping("/share/{token}/location")
     fun getLocation(
         @PathVariable token: String,
     ): LocationView {
-        return service.getLocation(token)
+        val result: ShareLocationResult = service.getLocation(token)
+        return LocationView.from(result)
     }
 
     @PostMapping("/share/{token}/route")
@@ -52,15 +57,16 @@ class ShareController(
         @PathVariable token: String,
         @Valid @RequestBody request: SaveRouteRequest,
     ): UpdateLocationResponse {
-        val route: StoredRoute = request.toStoredRoute()
-        return service.saveRoute(token, request.ownerSecret, route)
+        val result: ShareUpdateResult = service.saveRoute(token, request.ownerSecret, request.toStoredRoute())
+        return UpdateLocationResponse.from(result)
     }
 
     @GetMapping("/share/{token}/route")
     fun getRoute(
         @PathVariable token: String,
     ): RouteView {
-        return service.getRoute(token)
+        val result: ShareRouteResult = service.getRoute(token)
+        return RouteView.from(result)
     }
 
     @PostMapping("/share/{token}/end")
@@ -76,6 +82,7 @@ class ShareController(
         @PathVariable token: String,
         @Valid @RequestBody request: WatchRequest,
     ): WatchResponse {
-        return service.getWatchingStatus(token, request.ownerSecret)
+        val result: ShareWatchResult = service.getWatchingStatus(token, request.ownerSecret)
+        return WatchResponse.from(result)
     }
 }

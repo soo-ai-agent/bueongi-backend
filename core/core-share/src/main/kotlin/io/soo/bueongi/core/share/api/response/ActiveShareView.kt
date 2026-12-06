@@ -1,6 +1,6 @@
 package io.soo.bueongi.core.share.api.response
 
-import io.soo.bueongi.storage.redis.core.share.model.ShareSession
+import io.soo.bueongi.core.share.domain.model.ActiveShare
 import io.soo.bueongi.storage.redis.core.share.model.StoredLocation
 
 // 어드민 응답 계약은 camelCase — 보호자용 snake_case 결과들과 달리 @JsonProperty 를 붙이지 않는다.
@@ -15,17 +15,25 @@ data class ActiveShareView(
     val viewerActive: Boolean,
 ) {
     companion object {
-        fun from(session: ShareSession, shareUrl: String, ttlSeconds: Long, viewerActive: Boolean): ActiveShareView {
-            val location: StoredLocation? = session.location
+        fun from(share: ActiveShare): ActiveShareView {
+            val location: StoredLocation? = share.location
             return ActiveShareView(
-                token = session.token,
-                shareUrl = shareUrl,
+                token = share.token,
+                shareUrl = share.shareUrl,
                 lat = location?.lat,
                 lng = location?.lng,
-                updatedAtMs = location?.updatedAt?.toEpochMilli(),
-                ttlSeconds = ttlSeconds,
-                viewerActive = viewerActive,
+                updatedAtMs = share.updatedAtMs(),
+                ttlSeconds = share.ttlSeconds,
+                viewerActive = share.viewerActive,
             )
+        }
+
+        fun from(shares: List<ActiveShare>): List<ActiveShareView> {
+            val views: ArrayList<ActiveShareView> = ArrayList(shares.size)
+            for (share in shares) {
+                views.add(from(share))
+            }
+            return views
         }
     }
 }

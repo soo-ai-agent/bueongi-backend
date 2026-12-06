@@ -1,27 +1,20 @@
 package io.soo.bueongi.core.safetyspot.api.response
 
-import io.soo.bueongi.core.enums.SafetySpotType
-import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
+import io.soo.bueongi.core.safetyspot.domain.nearby.model.NearbySafetySpotResult
 
 data class NearbySafetySpotsResponse(
     val counts: List<NearbySafetySpotCountResponse>,
     val spots: List<NearbySafetySpotResponse>,
 ) {
     companion object {
-        fun from(
-            countsByType: Map<SafetySpotType, Int>,
-            spotsByType: Map<SafetySpotType, List<SafetySpotPoint>>,
-        ): NearbySafetySpotsResponse {
-            val counts: ArrayList<NearbySafetySpotCountResponse> = ArrayList(countsByType.size)
+        fun from(results: List<NearbySafetySpotResult>): NearbySafetySpotsResponse {
+            val counts: ArrayList<NearbySafetySpotCountResponse> = ArrayList(results.size)
             val spots: ArrayList<NearbySafetySpotResponse> = ArrayList()
-            for ((type, count) in countsByType) {
-                val wire: String? = type.markerWire
-                // 지도 마커로 안 내보내는 종류(범죄주의구간)는 이 응답에도 싣지 않는다.
-                if (wire == null) {
-                    continue
-                }
-                counts.add(NearbySafetySpotCountResponse(type = wire, count = count))
-                for (point in spotsByType[type].orEmpty()) {
+            for (result in results) {
+                // NearbySafetySpotFinder 가 지도 마커로 내보내는 종류만 돌려준다.
+                val wire: String = checkNotNull(result.type.markerWire)
+                counts.add(NearbySafetySpotCountResponse(type = wire, count = result.count))
+                for (point in result.closestSpots) {
                     spots.add(
                         NearbySafetySpotResponse(
                             type = wire,

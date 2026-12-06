@@ -2,13 +2,13 @@ package io.soo.bueongi.core.place.domain.error
 
 import io.soo.bueongi.core.common.error.ApiException
 import io.soo.bueongi.core.common.error.ApiFieldError
-import org.springframework.http.HttpStatus
+import io.soo.bueongi.core.common.error.ErrorKind
 
 class InvalidKeywordException(
     maxLength: Int,
     actualLength: Int,
 ) : ApiException(
-        status = HttpStatus.BAD_REQUEST,
+        kind = ErrorKind.BAD_INPUT,
         code = "INVALID_KEYWORD",
         title = "Invalid Keyword",
         detail = "검색어가 허용된 최대 길이를 초과했습니다.",

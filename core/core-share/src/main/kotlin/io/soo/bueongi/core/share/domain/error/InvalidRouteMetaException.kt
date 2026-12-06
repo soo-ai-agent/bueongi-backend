@@ -2,14 +2,14 @@ package io.soo.bueongi.core.share.domain.error
 
 import io.soo.bueongi.core.common.error.ApiException
 import io.soo.bueongi.core.common.error.ApiFieldError
-import org.springframework.http.HttpStatus
+import io.soo.bueongi.core.common.error.ErrorKind
 
 class InvalidRouteMetaException(
     field: String,
     override val message: String,
     rejectedValue: String,
 ) : ApiException(
-        status = HttpStatus.UNPROCESSABLE_ENTITY,
+        kind = ErrorKind.NOT_POSSIBLE,
         code = "INVALID_ROUTE_META",
         title = "Invalid Route Metadata",
         detail = message,

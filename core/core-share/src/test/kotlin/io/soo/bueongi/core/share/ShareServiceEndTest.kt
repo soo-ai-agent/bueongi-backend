@@ -1,5 +1,6 @@
 package io.soo.bueongi.core.share
 
+import io.soo.bueongi.core.share.api.response.LocationView
 import io.soo.bueongi.core.share.domain.error.ShareSessionNotFoundException
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertThrows
@@ -12,7 +13,7 @@ class ShareServiceEndTest : ShareServiceTestSupport() {
         val s = service.create(null)
         service.updateLocation(s.token, s.ownerSecret, report())
         service.end(s.token, s.ownerSecret)
-        assertTrue(service.getLocation(s.token).expired)
+        assertTrue(LocationView.from(service.getLocation(s.token)).expired)
     }
 
     @Test
@@ -22,13 +23,13 @@ class ShareServiceEndTest : ShareServiceTestSupport() {
         assertThrows(ShareSessionNotFoundException::class.java) {
             service.end(s.token, "wrong")
         }
-        assertEquals(37.1, service.getLocation(s.token).lat)
+        assertEquals(37.1, LocationView.from(service.getLocation(s.token)).lat)
     }
 
     @Test
     fun `없는 token end 는 멱등(no-op)`() {
         service.end("nonexistent", "x")
 
-        assertTrue(service.getLocation("nonexistent").expired)
+        assertTrue(LocationView.from(service.getLocation("nonexistent")).expired)
     }
 }

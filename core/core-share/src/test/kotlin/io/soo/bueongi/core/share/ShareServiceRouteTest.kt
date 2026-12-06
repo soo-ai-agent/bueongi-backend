@@ -1,5 +1,7 @@
 package io.soo.bueongi.core.share
 
+import io.soo.bueongi.core.share.api.response.LocationView
+import io.soo.bueongi.core.share.api.response.RouteView
 import io.soo.bueongi.core.share.domain.error.ShareSessionNotFoundException
 import io.soo.bueongi.storage.redis.core.share.model.StoredCoord
 import io.soo.bueongi.storage.redis.core.share.model.StoredMarker
@@ -33,7 +35,7 @@ class ShareServiceRouteTest : ShareServiceTestSupport() {
     fun `경로 저장 후 조회로 같은 컨텍스트 회수(왕복)`() {
         val s = service.create(null)
         service.saveRoute(s.token, s.ownerSecret, route())
-        val view = service.getRoute(s.token)
+        val view = RouteView.from(service.getRoute(s.token))
         assertFalse(view.expired)
         val r = view.route!!
         assertEquals("집", r.destination.name)
@@ -49,7 +51,7 @@ class ShareServiceRouteTest : ShareServiceTestSupport() {
     @Test
     fun `경로 미저장 시 조회는 expired=false 에 route null`() {
         val s = service.create(null)
-        val view = service.getRoute(s.token)
+        val view = RouteView.from(service.getRoute(s.token))
         assertFalse(view.expired)
         assertNull(view.route)
     }
@@ -59,14 +61,14 @@ class ShareServiceRouteTest : ShareServiceTestSupport() {
         val s = service.create(1)
         service.saveRoute(s.token, s.ownerSecret, route())
         clock.advanceSeconds(3600)
-        val view = service.getRoute(s.token)
+        val view = RouteView.from(service.getRoute(s.token))
         assertTrue(view.expired)
         assertNull(view.route)
     }
 
     @Test
     fun `없는 token 경로 조회는 expired=true`() {
-        assertTrue(service.getRoute("nonexistent").expired)
+        assertTrue(RouteView.from(service.getRoute("nonexistent")).expired)
     }
 
     @Test
@@ -89,8 +91,8 @@ class ShareServiceRouteTest : ShareServiceTestSupport() {
         val s = service.create(null)
         service.updateLocation(s.token, s.ownerSecret, report(37.1, 127.1))
         service.saveRoute(s.token, s.ownerSecret, route())
-        assertEquals(37.1, service.getLocation(s.token).lat)
+        assertEquals(37.1, LocationView.from(service.getLocation(s.token)).lat)
         service.updateLocation(s.token, s.ownerSecret, report(37.2, 127.2))
-        assertEquals("집", service.getRoute(s.token).route!!.destination.name)
+        assertEquals("집", RouteView.from(service.getRoute(s.token)).route!!.destination.name)
     }
 }

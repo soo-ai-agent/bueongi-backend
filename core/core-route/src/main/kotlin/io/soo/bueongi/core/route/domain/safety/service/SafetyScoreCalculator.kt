@@ -4,12 +4,14 @@ import io.soo.bueongi.core.route.domain.safety.model.SafetyDataCoverage
 import io.soo.bueongi.core.route.domain.safety.model.SafetyItem
 import io.soo.bueongi.core.route.domain.safety.model.SafetySpotCounts
 import io.soo.bueongi.core.route.domain.safety.model.SafetyWeights
+import org.springframework.stereotype.Component
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
 // 경로 근처 시설 수로 안전 점수(0~100)를 계산한다. 시설 저장소를 모르는 순수 계산이다.
 // 항목마다 0~1 로 "얼마나 채웠나"를 구하고, 자료가 있는 항목의 가중 평균을 낸 뒤, 범죄주의구간만큼 깎는다.
+@Component
 class SafetyScoreCalculator {
     // 점수 낼 항목이 하나도 없으면 0점과 구분해 null 이다.
     fun calculate(counts: SafetySpotCounts, km: Double, weights: SafetyWeights, coverage: SafetyDataCoverage): Int? {

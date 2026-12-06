@@ -41,16 +41,16 @@ class JwtTokenVerifier(
         if (userId == null) {
             throw InvalidTokenException("missing or non-numeric sub claim")
         }
-        if (userId != TokenService.ACCOUNT_ID) {
+        if (userId != TokenIssuer.ACCOUNT_ID) {
             throw InvalidTokenException("token not issued to this account")
         }
 
         val roles: List<String> =
-            (claims["roles"] as? List<*>)
+            (claims[TokenIssuer.ROLES_CLAIM] as? List<*>)
                 ?.filterIsInstance<String>()
                 ?: emptyList()
 
-        if (claims["tokenKind"] != TokenKind.ACCESS.name) {
+        if (claims[TokenIssuer.TOKEN_KIND_CLAIM] != TokenKind.ACCESS.name) {
             throw InvalidTokenException("access token required")
         }
 

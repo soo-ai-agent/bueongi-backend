@@ -1,5 +1,6 @@
 package io.soo.bueongi.core.share
 
+import io.soo.bueongi.core.share.api.response.LocationView
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -11,7 +12,7 @@ class ShareServiceAdminLocationTest : ShareServiceTestSupport() {
     fun `getLocationForAdmin 은 활성 세션의 위치를 공개 조회와 동일한 뷰로 반환한다`() {
         val s = service.create(null)
         service.updateLocation(s.token, s.ownerSecret, report(37.5, 127.04, remainingMeters = 500.0, remainingSeconds = 360.0))
-        val view = service.getLocationForAdmin(s.token)
+        val view = LocationView.from(service.getLocationForAdmin(s.token))
         assertEquals(37.5, view.lat)
         assertEquals(127.04, view.lng)
         assertEquals(clock.now, view.updatedAt)
@@ -42,7 +43,7 @@ class ShareServiceAdminLocationTest : ShareServiceTestSupport() {
         val s = service.create(1)
         service.updateLocation(s.token, s.ownerSecret, report())
         clock.advanceSeconds(3600)
-        val view = service.getLocationForAdmin(s.token)
+        val view = LocationView.from(service.getLocationForAdmin(s.token))
         assertTrue(view.expired)
         assertNull(view.lat)
         assertNull(view.lng)
@@ -50,7 +51,7 @@ class ShareServiceAdminLocationTest : ShareServiceTestSupport() {
 
     @Test
     fun `없는 token 의 getLocationForAdmin 은 expired=true(공개 조회와 동일 규약)`() {
-        val view = service.getLocationForAdmin("nonexistent")
+        val view = LocationView.from(service.getLocationForAdmin("nonexistent"))
         assertTrue(view.expired)
         assertNull(view.lat)
         assertFalse(store.isWatched("nonexistent"))
@@ -59,7 +60,7 @@ class ShareServiceAdminLocationTest : ShareServiceTestSupport() {
     @Test
     fun `생성됐으나 첫 위치 전이면 getLocationForAdmin 은 expired=false 에 좌표 null`() {
         val token = service.create(null).token
-        val view = service.getLocationForAdmin(token)
+        val view = LocationView.from(service.getLocationForAdmin(token))
         assertFalse(view.expired)
         assertNull(view.lat)
         assertNull(view.lng)

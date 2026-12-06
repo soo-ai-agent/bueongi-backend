@@ -1,5 +1,6 @@
 package io.soo.bueongi.core.route.domain.safety.service
 import io.soo.bueongi.core.enums.SafetySpotType
+import io.soo.bueongi.core.route.domain.safety.model.PlacedCluster
 import io.soo.bueongi.core.route.domain.safety.model.SafetySpotCluster
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.GeoPoint
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.LinePosition

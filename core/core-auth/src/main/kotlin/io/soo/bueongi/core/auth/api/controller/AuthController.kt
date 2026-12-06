@@ -4,9 +4,10 @@ import io.soo.bueongi.core.auth.api.request.LoginRequest
 import io.soo.bueongi.core.auth.api.request.TokenRefreshRequest
 import io.soo.bueongi.core.auth.api.response.IdentityResponse
 import io.soo.bueongi.core.auth.api.response.TokenResponse
-import io.soo.bueongi.core.auth.domain.service.AuthService
+import io.soo.bueongi.core.auth.application.service.AuthService
+import io.soo.bueongi.core.auth.domain.model.TokenBundle
 import jakarta.validation.Valid
-import org.springframework.security.core.Authentication
+import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
@@ -20,18 +21,24 @@ class AuthController(
     fun login(
         @Valid @RequestBody request: LoginRequest,
     ): TokenResponse {
-        return authService.login(request)
+        val token: TokenBundle = authService.login(request.toCommand())
+        return TokenResponse.from(token)
     }
 
     @PostMapping("/api/v1/auth/local/token/refresh")
     fun refresh(
         @Valid @RequestBody request: TokenRefreshRequest,
     ): TokenResponse {
-        return authService.refresh(request)
+        val token: TokenBundle = authService.refresh(request.refreshToken)
+        return TokenResponse.from(token)
     }
 
     @GetMapping("/api/admin/me")
-    fun me(authentication: Authentication): IdentityResponse {
-        return IdentityResponse.from(authentication)
+    fun me(
+        // 인증 정보에 든 것이 관리자 계정 번호(Long)가 아니면 null 이 가능함
+        @AuthenticationPrincipal userId: Long?,
+    ): IdentityResponse {
+        val loggedInUserId: Long = authService.identify(userId)
+        return IdentityResponse.from(loggedInUserId)
     }
 }

@@ -2,13 +2,13 @@ package io.soo.bueongi.core.route.domain.error
 
 import io.soo.bueongi.core.common.error.ApiException
 import io.soo.bueongi.core.common.error.ApiFieldError
-import org.springframework.http.HttpStatus
+import io.soo.bueongi.core.common.error.ErrorKind
 
 class TripTooFarException(
     val distanceMeters: Int,
     val maxMeters: Int,
 ) : ApiException(
-        status = HttpStatus.UNPROCESSABLE_ENTITY,
+        kind = ErrorKind.NOT_POSSIBLE,
         code = "TRIP_TOO_FAR",
         title = "Trip Too Far",
         detail = "출발지에서 도착지까지 거리가 너무 멉니다. 가까운 도착지를 선택해 주세요.",

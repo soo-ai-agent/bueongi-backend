@@ -20,11 +20,10 @@ import java.time.Clock
 @Component
 class SafetyScorer(
     private val safetySpots: SafetySpotSource,
+    private val calculator: SafetyScoreCalculator,
     private val weightsCatalog: SafetyWeightsCatalog = SafetyWeightsCatalog(),
     private val clock: Clock = Clock.systemUTC(),
 ) {
-    private val calculator: SafetyScoreCalculator = SafetyScoreCalculator()
-
     // 경로들 주변에 자료가 실린 점수 항목. 자료가 아예 없는 항목은 점수에서 빼야 0점으로 깎이지 않는다.
     // 후보 경로를 같은 기준으로 비교하려고 후보 전체에 대해 한 번 구한다.
     fun findCoverage(paths: List<List<GeoPoint>>): SafetyDataCoverage {

@@ -1,7 +1,7 @@
 package io.soo.bueongi.core.share.api.response
 
 import com.fasterxml.jackson.annotation.JsonProperty
-import io.soo.bueongi.storage.redis.core.share.model.ShareSession
+import io.soo.bueongi.core.share.domain.model.ShareUpdateResult
 import java.time.Instant
 
 data class UpdateLocationResponse(
@@ -11,8 +11,8 @@ data class UpdateLocationResponse(
     val expiresAt: Instant,
 ) {
     companion object {
-        fun from(session: ShareSession, updatedAt: Instant): UpdateLocationResponse {
-            return UpdateLocationResponse(updatedAt = updatedAt, expiresAt = session.expiresAt)
+        fun from(result: ShareUpdateResult): UpdateLocationResponse {
+            return UpdateLocationResponse(updatedAt = result.updatedAt, expiresAt = result.expiresAt)
         }
     }
 }

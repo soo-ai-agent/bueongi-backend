@@ -1,6 +1,7 @@
 package io.soo.bueongi.core.share.api.response
 
 import com.fasterxml.jackson.annotation.JsonProperty
+import io.soo.bueongi.core.share.domain.model.ShareWatchResult
 import io.soo.bueongi.storage.redis.core.share.model.StoredLocation
 import java.time.Instant
 
@@ -17,10 +18,16 @@ data class WatchResponse(
     val remainingSeconds: Double? = null,
 ) {
     companion object {
-        val EXPIRED = WatchResponse(watching = false, expired = true)
+        private val EXPIRED: WatchResponse = WatchResponse(watching = false, expired = true)
+
+        fun from(result: ShareWatchResult): WatchResponse =
+            when (result) {
+                is ShareWatchResult.Expired -> EXPIRED
+                is ShareWatchResult.Active -> active(result.watching, result.location)
+            }
 
         // 보호자가 보고 있어도 아직 위치를 한 번도 올리지 않았으면 location 은 null.
-        fun from(watching: Boolean, location: StoredLocation?): WatchResponse {
+        private fun active(watching: Boolean, location: StoredLocation?): WatchResponse {
             return WatchResponse(
                 watching = watching,
                 lat = location?.lat,

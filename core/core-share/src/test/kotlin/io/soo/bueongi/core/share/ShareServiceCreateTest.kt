@@ -1,6 +1,7 @@
 package io.soo.bueongi.core.share
 
 import io.soo.bueongi.core.enums.ShareProgressStatus
+import io.soo.bueongi.core.share.api.response.LocationView
 import io.soo.bueongi.core.share.domain.model.DEFAULT_EXPIRES_HOURS
 import io.soo.bueongi.core.share.domain.model.MISSED_ARRIVAL_GRACE_SECONDS
 import io.soo.bueongi.core.share.domain.model.OVERDUE_SECONDS
@@ -40,14 +41,14 @@ class ShareServiceCreateTest : ShareServiceTestSupport() {
         val res = service.create(3, etaSeconds = 60)
         service.updateLocation(res.token, res.ownerSecret, report())
         clock.advanceSeconds(60 + MISSED_ARRIVAL_GRACE_SECONDS + OVERDUE_SECONDS + 1)
-        assertEquals(ShareProgressStatus.MISSED_ARRIVAL_SUSPECT, service.getLocation(res.token).status)
+        assertEquals(ShareProgressStatus.MISSED_ARRIVAL_SUSPECT, LocationView.from(service.getLocation(res.token)).status)
     }
 
     @Test
     fun `getLocation 은 예정 도착 전이면 status 가 in_progress 다`() {
         val res = service.create(3, etaSeconds = 600)
         service.updateLocation(res.token, res.ownerSecret, report())
-        assertEquals(ShareProgressStatus.IN_PROGRESS, service.getLocation(res.token).status)
+        assertEquals(ShareProgressStatus.IN_PROGRESS, LocationView.from(service.getLocation(res.token)).status)
     }
 
     @Test

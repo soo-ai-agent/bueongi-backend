@@ -7,4 +7,11 @@ data class SafetyScore(
 ) {
     val rank: Int
         get() = score ?: 0
+
+    fun describe(): String {
+        if (score == null) {
+            return "이 지역 안심시설 자료가 없어 안전 점수를 낼 수 없습니다"
+        }
+        return "안전 점수 ${score}점 · CCTV ${scoreDetail.cctvDensity}/km"
+    }
 }

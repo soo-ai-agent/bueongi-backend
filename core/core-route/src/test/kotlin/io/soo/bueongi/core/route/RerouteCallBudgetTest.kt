@@ -3,18 +3,19 @@ package io.soo.bueongi.core.route
 import io.soo.bueongi.client.tmap.TmapCoord
 import io.soo.bueongi.client.tmap.TmapRoute
 import io.soo.bueongi.client.tmap.TmapRouteClient
-import io.soo.bueongi.core.common.request.LatLng
-import io.soo.bueongi.core.common.request.NamedLatLng
 import io.soo.bueongi.core.enums.SafetySpotType
-import io.soo.bueongi.core.route.api.request.RouteRequest
+import io.soo.bueongi.core.route.application.command.RouteFindCommand
+import io.soo.bueongi.core.route.application.service.RouteOptionService
 import io.soo.bueongi.core.route.domain.marker.service.RouteMarkerBuilder
+import io.soo.bueongi.core.route.domain.model.SafetyPreference
 import io.soo.bueongi.core.route.domain.safety.service.SafetySpotWaypointPlanner
+import io.soo.bueongi.core.route.domain.service.DetourRouteFinder
 import io.soo.bueongi.core.route.domain.service.RouteCandidateMerger
 import io.soo.bueongi.core.route.domain.service.RouteFinder
 import io.soo.bueongi.core.route.domain.service.RouteOptionAssembler
-import io.soo.bueongi.core.route.domain.service.RouteOptionService
 import io.soo.bueongi.core.route.domain.service.RouteTypeAssigner
 import io.soo.bueongi.core.route.domain.service.RouteTypeCatalog
+import io.soo.bueongi.storage.db.core.safetyspot.common.model.GeoPoint
 import io.soo.bueongi.storage.db.core.safetyspot.common.model.SafetySpotPoint
 import io.soo.bueongi.storage.db.core.safetyspot.common.store.FakeSafetySpotSource
 import org.assertj.core.api.Assertions.assertThat
@@ -28,12 +29,12 @@ import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 
 class RerouteCallBudgetTest {
-    private fun queryOf(reroute: Boolean): RouteRequest {
-        return RouteRequest(
-            rawOrigin = LatLng(37.5, 127.0),
-            rawDestination = NamedLatLng(37.5, 127.01),
-            rawRouteType = "safe",
-            rawSafetyPreference = "safe",
+    private fun commandOf(reroute: Boolean): RouteFindCommand {
+        return RouteFindCommand(
+            origin = GeoPoint(37.5, 127.0),
+            destination = GeoPoint(37.5, 127.01),
+            destinationName = "",
+            safetyPreference = SafetyPreference.SAFE,
             reroute = reroute,
         )
     }
@@ -62,20 +63,22 @@ class RerouteCallBudgetTest {
         return tmap
     }
 
-    private fun serviceOf(tmap: TmapRouteClient): RouteOptionService =
-        RouteOptionService(
-            routeFinder = RouteFinder(tmap),
-            waypointPlanner = SafetySpotWaypointPlanner(source),
+    private fun serviceOf(tmap: TmapRouteClient): RouteOptionService {
+        val routeFinder = RouteFinder(tmap)
+        return RouteOptionService(
+            routeFinder = routeFinder,
+            detourRouteFinder = DetourRouteFinder(routeFinder, SafetySpotWaypointPlanner(source)),
             candidateMerger = RouteCandidateMerger(),
             typeAssigner = RouteTypeAssigner(nightScorer(source)),
             assembler = RouteOptionAssembler(RouteMarkerBuilder(source), RouteTypeCatalog()),
         )
+    }
 
     @Test
     fun `재탐색은 우회 후보를 부르지 않는다`() {
         val tmap = tmapReturning()
 
-        serviceOf(tmap).find(queryOf(reroute = true))
+        serviceOf(tmap).find(commandOf(reroute = true))
 
         verify(tmap, never()).fetch(any(), any(), any(), any(), argThat { isNotEmpty() })
     }
@@ -84,16 +87,16 @@ class RerouteCallBudgetTest {
     fun `처음 찾는 요청은 우회 후보를 그대로 부른다`() {
         val tmap = tmapReturning()
 
-        serviceOf(tmap).find(queryOf(reroute = false))
+        serviceOf(tmap).find(commandOf(reroute = false))
 
         verify(tmap, org.mockito.kotlin.atLeastOnce()).fetch(any(), any(), any(), any(), argThat { isNotEmpty() })
     }
 
     @Test
     fun `재탐색도 걸을 수 있는 경로를 돌려준다`() {
-        val result = serviceOf(tmapReturning()).find(queryOf(reroute = true))
+        val result = serviceOf(tmapReturning()).find(commandOf(reroute = true))
 
         assertThat(result).isNotEmpty()
-        assertThat(result.first().path).isNotNull()
+        assertThat(result.first().candidate.path).isNotEmpty()
     }
 }
