@@ -28,6 +28,7 @@ export const ADMIN_NAV: readonly AdminNavItem[] = [
       { to: '/admin/safetySpots/regions', label: '지역별' },
       { to: '/admin/safetySpots/upload', label: 'CSV 업로드' },
       { to: '/admin/safetySpots/csv-files', label: 'CSV 파일' },
+      { to: '/admin/safetySpots/fills', label: '외부 수집' },
     ],
   },
   { to: '/admin/active-users', label: '이동 중 사용자', icon: Navigation },

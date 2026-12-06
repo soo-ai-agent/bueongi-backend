@@ -6,6 +6,7 @@ import { AdminPage } from './AdminPage';
 import { ActiveUsersPage } from './ActiveUsersPage';
 import { AdminOverview } from './AdminOverview';
 import { OpsPage } from './OpsPage';
+import { SafetySpotFillsPage } from './SafetySpotFillsPage';
 import { SafetySpotPage } from './SafetySpotPage';
 import { SafetySpotRegionsPage } from './SafetySpotRegionsPage';
 
@@ -76,6 +77,7 @@ const DATA_PAGES: [string, () => ReactElement][] = [
   ['개요', () => <AdminOverview />],
   ['시설 현황 종류별', () => <SafetySpotPage />],
   ['시설 현황 지역별', () => <SafetySpotRegionsPage />],
+  ['시설 현황 외부 수집', () => <SafetySpotFillsPage />],
   ['이동 중 사용자', () => <ActiveUsersPage />],
   ['위치공유', () => <OpsPage />],
 ];

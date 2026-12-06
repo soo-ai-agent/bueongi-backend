@@ -9,6 +9,7 @@ import { ActiveUsersPage } from '../admin/pages/ActiveUsersPage';
 import { SafetySpotRegionsPage } from '../admin/pages/SafetySpotRegionsPage';
 import { SafetySpotUploadPage } from '../admin/pages/SafetySpotUploadPage';
 import { SafetySpotCsvFilesPage } from '../admin/pages/SafetySpotCsvFilesPage';
+import { SafetySpotFillsPage } from '../admin/pages/SafetySpotFillsPage';
 import { SafetySpotPage } from '../admin/pages/SafetySpotPage';
 import { OpsPage } from '../admin/pages/OpsPage';
 import { AdminSharePreview } from '../admin/pages/AdminSharePreview';
@@ -38,6 +39,7 @@ export const adminRouter = createBrowserRouter([
           { path: 'safetySpots/regions', Component: SafetySpotRegionsPage },
           { path: 'safetySpots/upload', Component: SafetySpotUploadPage },
           { path: 'safetySpots/csv-files', Component: SafetySpotCsvFilesPage },
+          { path: 'safetySpots/fills', Component: SafetySpotFillsPage },
           { path: 'active-users', Component: ActiveUsersPage },
           { path: 'share', Component: OpsPage },
           { path: 'share/sessions/:token', Component: AdminSharePreview },
