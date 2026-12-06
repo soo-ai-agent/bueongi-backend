@@ -1,5 +1,4 @@
 @import 'tailwindcss' source(none);
-/* 이 파일 기준 상대경로다 — `../` 면 src/common 만 훑어 admin·route 등의 클래스가 통째로 빠진다. */
 @source '../../**/*.{js,ts,jsx,tsx}';
 
 @import 'tw-animate-css';

@@ -128,11 +128,6 @@
     @apply bg-background text-foreground;
   }
 
-  /**
-  * Default typography styles for HTML elements (h1-h4, p, label, button, input).
-  * These are in @layer base, so Tailwind utility classes (like text-sm, text-lg) automatically override them.
-  */
-
   html {
     font-size: var(--font-size);
   }
@@ -180,7 +175,6 @@
   }
 }
 
-/* 실지도 위 부엉이 마커(사용자 앱·보호자 공유 공용) — 이미지 자체 애니메이션에 부유·그림자를 얹는다. */
 @keyframes owl-marker-float {
   0%, 100% { transform: translateY(0) rotate(-3deg); }
   50% { transform: translateY(-6px) rotate(3deg); }
