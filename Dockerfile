@@ -2,7 +2,7 @@
 # bueongi 백엔드(Kotlin/Spring Boot 멀티모듈, 포트 8119) 컨테이너 이미지.
 #
 # 빌드 컨텍스트는 저장소 루트다:
-#   docker build -f Dockerfile -t bueongi-service .
+#   docker build -f Dockerfile -t bueongi-backend .
 #
 # 부팅 모듈은 core:core-app 하나뿐이라 루트 `bootJar` 가 정확히 그 모듈만 패키징한다
 # (라이브러리 모듈들은 bootJar 비활성). 안심시설 데이터는 이미지에 넣지 않는다 —

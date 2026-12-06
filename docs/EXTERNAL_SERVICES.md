@@ -2,7 +2,6 @@
 
 처음 보는 사람을 위한 지도다. 이 서버가 바깥과 주고받는 모든 접점을 **켜질 때, 켜진 뒤 백그라운드, 요청이 올 때** 세 시점으로 나눠 적는다.
 
-> 원천별 상세(인증, 쿼터, 필드)는 bueongi-service 저장소의 `docs/external-api-catalog.md`,
 > 위치 공유 설계는 [`LOCATION_SHARING_DESIGN.md`](LOCATION_SHARING_DESIGN.md), 저장 구조는
 > [`DATA_STORAGE.md`](DATA_STORAGE.md).
 

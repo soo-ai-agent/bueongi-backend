@@ -22,7 +22,7 @@ Actions 이미지 발행, 서버 배포 절차와 배포 때 주의할 점을 �
 ```
 
 - 이미지는 `ghcr.io/soo-ai-agent/bueongi`(관리자, 보호자 웹)와 `ghcr.io/soo-ai-agent/bueongi-backend`(백엔드)입니다.
-- 사용자 화면은 모바일 앱(`mobile/`, Expo)이 담당합니다. 웹에는 관리자와 보호자 두 번들만 있고, 그 외 경로는 `/admin`으로 보냅니다.
+- 사용자 화면은 모바일 앱(bueongi-mobile 저장소, Expo)이 담당합니다. 웹에는 관리자와 보호자 두 번들만 있고, 그 외 경로는 `/admin`으로 보냅니다.
 - compose는 백엔드 포트를 호스트에 열지 않습니다. 바깥 요청은 모두 프론트 nginx를 거쳐 백엔드로 갑니다.
 - compose와 `Dockerfile`은 백엔드 주소를 8119로 잡습니다(`BACKEND_ORIGIN: http://backend:8119`, `EXPOSE 8119`, 헬스체크
   `http://localhost:8119/api/health`).
