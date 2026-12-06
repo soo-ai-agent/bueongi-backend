@@ -5,7 +5,6 @@ export enum AdminErrorAction {
 }
 
 export enum AdminResultMessages {
-  SLACK_SAVE_FAILED = 'Slack 설정을 저장하지 못했어요.',
   API_LOGS_LOAD_FAILED = '접속 내역을 불러오지 못했어요.',
   LOGIN_FAILED = '로그인에 실패했어요. 아이디와 비밀번호를 확인해 주세요.',
   SHARE_PREVIEW_LOAD_FAILED = '공유 세션 정보를 불러오지 못했어요.',

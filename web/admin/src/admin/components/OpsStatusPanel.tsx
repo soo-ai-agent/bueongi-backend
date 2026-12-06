@@ -1,28 +1,16 @@
-import { AlertCircle, Inbox, Loader2, RefreshCw, Share2 } from 'lucide-react';
-import { Tag } from '../../common/components/ui/Tag';
+import { AlertCircle, Loader2, RefreshCw, Share2 } from 'lucide-react';
 import { cn } from '../../common/components/ui/utils';
-import { BarGroup, type BarDatum } from './StatBars';
 import { ActiveSharesList } from './ActiveSharesList';
-import { AlertsTimeline } from './AlertsTimeline';
-import {
-  ALERT_SEVERITY_LABEL, ALERT_SEVERITY_ORDER, SEVERITY_TAG_VARIANT, summarizeAlertCategories, summarizeAlertSeverities
-} from '../lib/alertCategory';
-import type { AdminAlert } from '../types/alerts';
 import type { ActiveShareSession, ShareStatus } from '../types/shareStatus';
 
-/** 데이터 화면 3상태(로딩·에러·정상). 빈 알림은 정상 상태의 하위 케이스(정상 신호 안내). */
+/** 데이터 화면 3상태(로딩·에러·정상). */
 export type OpsStatusPanelStatus = 'loading' | 'error' | 'ready';
 
-export type OpsSection = 'all' | 'share' | 'alerts';
-
 interface OpsStatusPanelProps {
-  /** URL 로 나뉜 화면 중 어느 쪽인가. 'all' 은 한 화면에 다 그린다(개요 등). */
-  section?: OpsSection;
   status: OpsStatusPanelStatus;
   share: ShareStatus;
   // 세션 목록은 별도 조회라 아직 안 왔을 수 있다.
   sessions?: ActiveShareSession[];
-  alerts: AdminAlert[];
   // 실패했을 때만 채워진다.
   errorMessage?: string;
   onRetry: () => void;
@@ -62,74 +50,17 @@ function ShareGauge({ share }: { share: ShareStatus }) {
   );
 }
 
-/** 장애 알림이 하나도 없을 때의 정상 신호 안내(에러가 아님). */
-function AlertsEmpty() {
-  return (
-    <div
-      data-testid="admin-alerts-empty"
-      className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-slate-700 bg-slate-800/60 py-10 text-center text-slate-400"
-    >
-      <Inbox className="h-6 w-6" />
-      <p className="text-sm">최근 장애 알림 없음</p>
-      <p className="text-xs text-slate-500">외부 API·서비스 이상이 감지되면 여기에 쌓여요.</p>
-    </div>
-  );
-}
-
 /**
- * 심각도 한눈 요약 스트립 — 즉시 확인(critical)·부분 장애(degraded)·기타(unknown) 건수를 색 태그로 묶어
- * "지금 조치가 필요한가?"를 카테고리 막대보다 먼저 답한다. 0건 버킷은 생략한다.
- */
-function AlertSeverityStrip({ alerts }: { alerts: AdminAlert[] }) {
-  const summary = summarizeAlertSeverities(alerts);
-  const rows = ALERT_SEVERITY_ORDER.filter((severity) => summary[severity] > 0);
-  return (
-    <div data-testid="admin-alerts-severity-summary" className="flex flex-wrap items-center gap-2">
-      {rows.map((severity) => (
-        <Tag key={severity} variant={SEVERITY_TAG_VARIANT[severity]}>
-          {`${ALERT_SEVERITY_LABEL[severity]} ${summary[severity].toLocaleString('ko-KR')}`}
-        </Tag>
-      ))}
-    </div>
-  );
-}
-
-/** 장애 알림 요약 — 심각도 스트립 + 카테고리별 발생 건수 분포(막대) + 최근순 타임라인. 알림이 1건 이상일 때만 렌더한다. */
-function AlertsSection({ alerts }: { alerts: AdminAlert[] }) {
-  const distributionRows: BarDatum[] = summarizeAlertCategories(alerts).map((category) => ({
-    key: category.id,
-    label: category.label,
-    count: category.count,
-  }));
-  return (
-    <div data-testid="admin-alerts-section" className="flex flex-col gap-3">
-      <AlertSeverityStrip alerts={alerts} />
-      <BarGroup title="장애 유형별 발생 건수" rows={distributionRows} />
-      <div className="flex flex-col gap-2">
-        <div className="flex items-baseline justify-between gap-2">
-          <h3 className="text-xs font-semibold text-slate-400">최근 장애 알림</h3>
-          <span className="text-xs tabular-nums text-slate-400">{`총 ${alerts.length.toLocaleString('ko-KR')}건`}</span>
-        </div>
-        <AlertsTimeline alerts={alerts} />
-      </div>
-    </div>
-  );
-}
-
-/**
- * 위치공유 현황 + 장애 알림 이력 패널(관리자). 프레젠테이션 전용 — 데이터/상태는 부모가 소유하고 props로 내린다.
- * 활성 세션 수 게이지 + 장애 알림(유형별 분포 막대 + 최근순 타임라인). 알림 0건이면 "최근 장애 알림 없음"(정상 신호).
+ * 위치공유 현황 패널(관리자). 프레젠테이션 전용 — 데이터/상태는 부모가 소유하고 props로 내린다.
  * 3상태를 반드시 그린다.
  */
 export function OpsStatusPanel({
   status,
   share,
   sessions = [],
-  alerts,
   errorMessage,
   onRetry,
   showSessions = true,
-  section = 'all',
 }: OpsStatusPanelProps) {
   if (status === 'loading') {
     return (
@@ -166,10 +97,8 @@ export function OpsStatusPanel({
 
   return (
     <div data-testid="admin-ops-status-panel" className="flex flex-col gap-3">
-      {section !== 'alerts' && <ShareGauge share={share} />}
-      {section !== 'alerts' && showSessions && <ActiveSharesList sessions={sessions} />}
-      {section !== 'share' &&
-        (alerts.length === 0 ? <AlertsEmpty /> : <AlertsSection alerts={alerts} />)}
+      <ShareGauge share={share} />
+      {showSessions && <ActiveSharesList sessions={sessions} />}
     </div>
   );
 }

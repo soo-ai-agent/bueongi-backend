@@ -60,7 +60,7 @@ describe('adminHttpClient — 401 재발급 흐름과 세션 저장소', () => {
     mocks.refreshAdminToken.mockResolvedValue({ accessToken: 'acc2', refreshToken: 'ref2' });
 
     const response = await adminHttpClient.request({
-      url: '/api/admin/alerts', method: 'GET', adapter: retryAwareAdapter()
+      url: '/api/admin/share-status', method: 'GET', adapter: retryAwareAdapter()
     });
 
     expect(response.status).toBe(200);
@@ -79,7 +79,7 @@ describe('adminHttpClient — 401 재발급 흐름과 세션 저장소', () => {
     const unsubscribe = tokenStore.onExpired(expiredListener);
 
     const error: unknown = await adminHttpClient
-      .request({ url: '/api/admin/alerts', method: 'GET', adapter: retryAwareAdapter() })
+      .request({ url: '/api/admin/share-status', method: 'GET', adapter: retryAwareAdapter() })
       .catch((err: unknown) => err);
 
     expect(error).toBeInstanceOf(ApiError);

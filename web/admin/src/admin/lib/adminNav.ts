@@ -1,6 +1,4 @@
-import {
-  Bell, LayoutDashboard, MapPin, Navigation, Route, Share2,
-} from 'lucide-react';
+import { LayoutDashboard, MapPin, Navigation, Share2 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 export interface AdminNavChild {
@@ -30,18 +28,8 @@ export const ADMIN_NAV: readonly AdminNavItem[] = [
       { to: '/admin/safetySpots/regions', label: '지역별' },
       { to: '/admin/safetySpots/upload', label: 'CSV 업로드' },
       { to: '/admin/safetySpots/csv-files', label: 'CSV 파일' },
-      { to: '/admin/safetySpots/fetches', label: '외부 수집' },
     ],
   },
-  { to: '/admin/slack', label: 'Slack 설정', icon: Bell },
   { to: '/admin/active-users', label: '이동 중 사용자', icon: Navigation },
-  {
-    to: '/admin/share',
-    label: '위치공유·알림',
-    icon: Share2,
-    children: [
-      { to: '/admin/share', label: '위치공유' },
-      { to: '/admin/share/alerts', label: '장애 알림' },
-    ],
-  },
+  { to: '/admin/share', label: '위치공유', icon: Share2 },
 ];

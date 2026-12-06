@@ -5,11 +5,9 @@ import { MemoryRouter } from 'react-router';
 import { AdminPage } from './AdminPage';
 import { ActiveUsersPage } from './ActiveUsersPage';
 import { AdminOverview } from './AdminOverview';
-import { OpsAlertsPage } from './OpsAlertsPage';
 import { OpsPage } from './OpsPage';
 import { SafetySpotPage } from './SafetySpotPage';
 import { SafetySpotRegionsPage } from './SafetySpotRegionsPage';
-import { SlackPage } from './SlackPage';
 
 interface ReloadButtonProps {
   onClick: () => void;
@@ -80,8 +78,6 @@ const DATA_PAGES: [string, () => ReactElement][] = [
   ['시설 현황 지역별', () => <SafetySpotRegionsPage />],
   ['이동 중 사용자', () => <ActiveUsersPage />],
   ['위치공유', () => <OpsPage />],
-  ['장애 알림', () => <OpsAlertsPage />],
-  ['Slack 알림 설정', () => <SlackPage />],
 ];
 
 // renderToString 은 useEffect 를 실행하지 않으므로 네트워크 없이 초기 로딩 상태만 그린다.

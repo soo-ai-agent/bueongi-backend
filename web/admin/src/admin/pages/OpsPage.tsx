@@ -4,7 +4,7 @@ import { AdminPage } from './AdminPage';
 import { OpsStatusPanel } from '../components/OpsStatusPanel';
 import { useOpsStatus } from '../hooks/useOpsStatus';
 
-/** 위치공유 — 활성 세션 수. 장애 알림은 하위 화면, 이동 중 상세는 전용 페이지가 소유한다. */
+/** 위치공유 — 활성 세션 수. 이동 중 상세는 전용 페이지가 소유한다. */
 export function OpsPage() {
   const { data, status, error, reload } = useOpsStatus();
 
@@ -20,9 +20,7 @@ export function OpsPage() {
       </Link>
       <OpsStatusPanel
         status={status}
-        share={data.share}
-        alerts={data.alerts}
-        section="share"
+        share={data}
         showSessions={false}
         errorMessage={error}
         onRetry={reload}

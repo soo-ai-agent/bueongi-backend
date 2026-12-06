@@ -91,7 +91,7 @@ export function AdminOverview() {
             label="활성 공유 세션"
             value={data.activeSessions}
             to="/admin/share"
-            cta="위치공유·알림"
+            cta="위치공유"
           />
         </div>
       )}
