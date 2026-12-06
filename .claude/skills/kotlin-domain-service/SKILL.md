@@ -36,8 +36,10 @@ description: 도메인 서비스 작성과 리뷰 규칙. domain/service/ 의 Fi
 class TodoFinder(
     private val todoRepository: TodoRepository,
 ) {
-    fun listByMember(memberId: Long, pageable: Pageable): List<TodoResult> {
-        val entities: List<TodoEntity> = todoRepository.findAllByMemberIdOrderByIdDesc(memberId, pageable)
+    fun listByMember(memberId: Long, page: Int, size: Int): List<TodoResult> {
+        // 저장소가 요구하는 타입은 저장소를 부르는 이 줄에서 만든다 — 시그니처로 내보내지 않는다
+        val entities: List<TodoEntity> =
+            todoRepository.findAllByMemberIdOrderByIdDesc(memberId, PageRequest.of(page, size))
         val results: ArrayList<TodoResult> = ArrayList(entities.size)
         for (entity in entities) {
             results.add(entity.toResult())
@@ -79,6 +81,11 @@ class TodoFinder(
 
 - `@Component` 로 등록하고 생성자 주입만 쓴다.
 
+- **Spring 은 거기까지만 안다.** 공개 함수의 파라미터·반환에 Spring 타입(`Pageable`·`Page`·`ApplicationEventPublisher`)이
+  나오지 않는다 — 값과 도메인 모델만 주고받는다. 페이징은 `page`·`size` 값으로 받는다.
+  이벤트를 발행하지 않는다 — 발행은 애플리케이션 계층의 발행기가 한다(**kotlin-application-service**).
+  이 선을 지켜야 도메인 서비스를 Spring 없이 `TodoFinder(fakeStore)` 로 만들어 테스트할 수 있다.
+
 - `@Transactional` 을 붙이지 않는다. 트랜잭션 경계는 애플리케이션 서비스가 소유한다.
 
 - 애플리케이션 서비스, 유스케이스 입력(`Command`), `api/`(요청·응답 DTO)를 import 하지 않는다. 참조는 `application` → `domain` 한 방향이다.
@@ -112,6 +119,7 @@ class TodoFinder(
 | 유스케이스 흐름(여러 단계 조립)이 여기 들어옴 | 애플리케이션 서비스 책임 침범 | Important |
 | 애플리케이션 서비스·`Command`·`api/` DTO 를 import | 역방향 의존 | Critical |
 | `HttpStatus`·`ResponseEntity`·`ProblemDetail` 사용 | HTTP 번역은 컨트롤러 계층의 일 | Critical |
+| 시그니처에 Spring 타입(`Pageable`·`Page`) / `ApplicationEventPublisher` 주입 | 도메인이 프레임워크에 묶인다 | Important |
 | 도메인 서비스 이름이 `XxxService` | 애플리케이션 서비스와 구분되지 않는다 | Important |
 | 판단하는 도메인 서비스가 저장소·외부를 직접 부름 | 값만 넣어 테스트할 수 없다 | Important |
 | 외부 호출 상세(HTTP 조립)가 여기 있음 | 어댑터 책임 침범 | Important |
@@ -123,5 +131,7 @@ class TodoFinder(
 - [ ] 반환이 도메인 모델인가
 
 - [ ] 트랜잭션 애너테이션이 없고, `application/`·`api/`·`org.springframework.http` 를 import 하지 않는가
+
+- [ ] 시그니처에 Spring 타입이 없고, Spring 은 `@Component` 등록과 생성자 주입에만 쓰는가
 
 - [ ] `get`/`find` 이름과 없음 처리가 일치하는가

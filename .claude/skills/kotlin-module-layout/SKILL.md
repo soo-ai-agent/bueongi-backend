@@ -57,7 +57,7 @@ JPA **엔티티**는 변경 감지 문맥에 묶여 있어 도메인 서비스 �
 ```
 core/core-<도메인>/…/core/<도메인>/
   api/          controller/ · request/ · response/
-  application/  service/ · command/                 애플리케이션 서비스(XxxService) — 유스케이스, 트랜잭션 · 유스케이스 입력(Command)
+  application/  service/ · command/ · (event/)      애플리케이션 서비스(XxxService) — 유스케이스, 트랜잭션 · 유스케이스 입력(Command) · 이벤트 발행기·리스너
   domain/       service/ · model/ · error/          도메인 서비스(Finder·Appender·Calculator…) · 도메인 모델
   (config/)                                         Spring 설정(@Configuration). 세 겹 밖 — 필요한 모듈에만 둔다
 ```
@@ -85,14 +85,13 @@ domain/
 주제끼리(`upload`·`csvviewer`·`status`)는 서로 참조하지 않고, 도구(`csvparser`)는 주제를 모른다.
 예외는 그것을 던지는 주제 밑 `error/` 에 둔다.
 도메인을 모르는 범용 CSV 파서는 `support:util` 에 둔다.
-이 방향과 "`application/service/` 에는 `@Service` 만", "응답 DTO 는 `application/` 만 안다", "`domain/` 은 `application/` 을 모른다"는
+이 방향과 "`application/service/` 에는 `@Service` 만", "`api/` 는 아무도 import 하지 않는다", "`domain/` 은 `application/` 을 모른다"는
 패키지 규칙 테스트로 검사한다(아래 「모듈을 접을 때 — 방향 테스트를 남긴다」).
 
-컨트롤러는 `application/service` 만 부른다. **응답 DTO 는 애플리케이션 서비스가 만든다** — `application/service/` 는 `api/response` 를
-import 하고 `XxxResponse.from(...)` 으로 만들어 돌려준다(예: `TodoService` 가 `TodoResponse` 를 돌려줌).
-변환 함수는 그 DTO 의 `companion` 이 갖는다.
+컨트롤러는 `application/service` 만 부른다. **응답 DTO 는 컨트롤러가 만든다** — 애플리케이션 서비스는 도메인 모델을 돌려주고,
+컨트롤러가 `XxxResponse.from(result)` 으로 바꿔 내보낸다. 변환 함수는 그 DTO 의 `companion` 이 갖는다.
 
-`api/` 를 아는 것은 `application/service/` 뿐이다. 도메인 서비스, 도메인 모델, 그 밖의 도구 폴더가 `api/` 의 DTO 를 알면 위반이다.
+**`api/` 는 맨 위다 — 아무도 올려다보지 않는다.** `application/`, 도메인 서비스, 도메인 모델, 그 밖의 도구 폴더가 `api/` 의 DTO 를 알면 위반이다.
 
 ### storage 모듈 안은 도메인 → 매체 → 역할 순이다
 
@@ -270,9 +269,11 @@ Controller  →  Application Service  →  Domain Service  →  Repository / Cli
 
 - 요청 DTO 는 `api/` 밖으로 나가지 않는다 — 컨트롤러가 `toCommand()` 로 유스케이스 입력(`application/command/` 의 `Command`)으로 바꿔 넘긴다.
   `Command` 는 애플리케이션 서비스까지만 안다. 도메인 서비스에는 값이나 도메인 모델을 풀어 넘긴다.
-  응답 DTO 는 애플리케이션 서비스까지만 안다. 도메인 서비스·도메인 모델·storage 로는 내려가지 않는다.
+  응답 DTO 도 `api/` 밖으로 나가지 않는다 — 컨트롤러가 돌려받은 도메인 모델을 `from` 으로 바꾼다.
 
 - 도메인 모델은 JPA·Spring Web 애너테이션을 갖지 않는다. 프레임워크 의존은 엔티티·컨트롤러·어댑터에만 둔다.
+  도메인 서비스가 아는 Spring 은 `@Component` 등록과 생성자 주입뿐이다 — 시그니처에 Spring 타입(`Pageable`·`Page`)을 쓰지 않고,
+  이벤트 발행기·리스너는 `application/event/` 에 둔다(**kotlin-domain-service**).
 
 - **HTTP 번역은 컨트롤러 계층의 일이다.** `application/`·`domain/` 과 예외는 `HttpStatus`·`ResponseEntity`·`ProblemDetail` 을
   모른다. 실패 → 상태코드는 `ApiControllerAdvice` 가 옮긴다(**kotlin-error**).
@@ -305,6 +306,8 @@ Controller  →  Application Service  →  Domain Service  →  Repository / Cli
 | 도메인 모듈 안에서 `api/`·`application/`·`domain/` 구분 없이 파일 누적        | 경계 흐려짐                                | Important |
 | 애플리케이션 서비스와 도메인 서비스가 한 폴더에 섞임                          | 유스케이스와 재사용 단위가 구분되지 않는다 | Important |
 | `domain/` 이 `application/`·`api/` 를 import                                  | 역방향 의존                                | Critical  |
+| `application/` 이 `api/` 를 import (응답 DTO 를 만들어 반환)                  | 역방향 의존                                | Critical  |
+| 도메인 서비스 시그니처에 Spring 타입, `domain/` 아래 이벤트 발행기·리스너     | 도메인이 프레임워크에 묶인다               | Important |
 | `Command` 가 `domain/model/` 에 있음                                          | 유스케이스 입력이 도메인에 산다            | Important |
 | `config/` 가 `domain/` 아래에 있음                                            | 프레임워크 배선이 도메인에 섞인다          | Important |
 | `application/`·`domain/` 이 `org.springframework.http` 를 import              | HTTP 번역은 컨트롤러 계층의 일             | Critical  |
@@ -314,7 +317,7 @@ Controller  →  Application Service  →  Domain Service  →  Repository / Cli
 
 - [ ] 새 파일이 위 배치표의 자리에 있는가
 
-- [ ] import 방향이 상위 → 하위 단방향인가 (`api` → `application` → `domain`, 응답 DTO 만 `application` 이 안다)
+- [ ] import 방향이 상위 → 하위 단방향인가 (`api` → `application` → `domain`, 거꾸로 가는 import 가 하나도 없다)
 
 - [ ] 엔티티가 도메인 서비스 위(애플리케이션 서비스 시그니처·도메인 모델·컨트롤러)로 새지 않았는가
 

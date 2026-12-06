@@ -2,20 +2,22 @@
 paths:
   - "core/**/api/controller/**"
 name: kotlin-controller
-description: 컨트롤러 작성과 리뷰 규칙. core-<도메인> 의 api/controller 패키지, @RestController, 요청 DTO → 유스케이스 입력(Command) 변환, 인증 정보 추출, 애플리케이션 서비스 위임, HTTP 번역(동사·상태코드), REST 경로 규약을 다룰 때 사용한다. "엔드포인트 추가", "API 만들어줘" 요청에도 사용할 것.
+description: 컨트롤러 작성과 리뷰 규칙. core-<도메인> 의 api/controller 패키지, @RestController, 요청 DTO → 유스케이스 입력(Command) 변환, 인증 정보 추출, 애플리케이션 서비스 위임, 도메인 모델 → 응답 DTO 변환, HTTP 번역(동사·상태코드), REST 경로 규약을 다룰 때 사용한다. "엔드포인트 추가", "API 만들어줘" 요청에도 사용할 것.
 ---
 
 # Controller
 
 **자리:** `core/core-<도메인>/…/core/<도메인>/api/controller/XxxController.kt`
 
-## 하는 일은 셋뿐
+## 하는 일은 넷뿐
 
 1. 요청 DTO → 유스케이스 입력(`Command`) 변환 (변환 메서드는 DTO 가 가진다)
 
 2. 인증 정보 추출 (`@AuthenticationPrincipal` 등)
 
-3. 애플리케이션 서비스 위임. 애플리케이션 서비스가 만든 응답 DTO 를 **그대로** 돌려준다 —
+3. 애플리케이션 서비스 위임
+
+4. 돌려받은 도메인 모델 → 응답 DTO 변환 (`XxxResponse.from(result)` — 변환 함수는 DTO 가 가진다).
    `{result, data, error}` 같은 응답 래퍼를 쓰지 않는다. 실패는 `ApiControllerAdvice` 가 `ApiException` 을 `ProblemDetail` 로 번역한다(**kotlin-error**).
    래퍼를 새로 씌우면 웹·모바일 클라이언트가 읽는 와이어 계약(API 계약 문서)이 깨진다.
 
@@ -25,8 +27,9 @@ description: 컨트롤러 작성과 리뷰 규칙. core-<도메인> 의 api/cont
 `ApiControllerAdvice` 가 예외의 실패 종류를 옮겨 붙인다(**kotlin-error**). 애플리케이션 서비스·도메인 서비스·예외는
 `HttpStatus`·`ResponseEntity`·`ProblemDetail` 을 모른다.
 
-**응답 DTO 는 애플리케이션 서비스가 만든다.** 애플리케이션 서비스가 `XxxResponse.from(...)` 으로 만들어 돌려주고, 컨트롤러는 변환하지 않는다
-(**kotlin-application-service**). 컨트롤러 메서드의 몸통은 애플리케이션 서비스 호출 한 줄이 기본이다.
+**응답 DTO 는 컨트롤러가 만든다.** 애플리케이션 서비스는 도메인 모델을 돌려주고 `api/` 를 모른다(**kotlin-application-service**).
+컨트롤러는 `XxxResponse.from(result)` 한 번만 부른다 — 필드를 손으로 옮기거나 `map`·`for` 를 쓰지 않는다(**kotlin-dto**).
+웹 타입(`Pageable` 등)도 여기서 값으로 풀어 넘긴다.
 
 ```kotlin
 @RestController
@@ -38,7 +41,8 @@ class TodoController(
         @AuthenticationPrincipal member: MemberPrincipal,
         pageable: Pageable,
     ): List<TodoResponse> {
-        return todoService.list(member.id, pageable)
+        val results: List<TodoResult> = todoService.list(member.id, pageable.pageNumber, pageable.pageSize)
+        return TodoResponse.from(results)
     }
 
     // 생성은 201 — 상태코드 계약 (아래 "URL 은 REST 를 지킨다")
@@ -48,7 +52,8 @@ class TodoController(
         @AuthenticationPrincipal member: MemberPrincipal,
         @Valid @RequestBody request: TodoCreateRequest,
     ): TodoResponse {
-        return todoService.create(member.id, request.toCommand())
+        val result: TodoResult = todoService.create(member.id, request.toCommand())
+        return TodoResponse.from(result)
     }
 }
 ```
@@ -141,14 +146,16 @@ fun create(@RequestBody request: TodoCreateRequest): TodoEntity {   // 엔티티
 | 필드 주입 | 테스트·불변성 저해 | Important |
 | 클래스 `@RequestMapping` | 경로가 두 곳에 나뉜다 | Important |
 | 응답 DTO 없이 `Map`·도메인 모델을 그대로 반환 | 응답 형식 불일치 | Important |
+| 응답 필드를 컨트롤러가 손으로 조립 (`from` 을 쓰지 않음) | 응답 모양을 아는 곳이 둘이 된다 | Important |
+| `Pageable` 같은 웹 타입을 애플리케이션 서비스에 그대로 넘김 | 웹 사정이 아래로 샌다 | Important |
 
 ## 체크리스트
 
-- [ ] 변환·인증추출·위임 외의 로직이 없는가
+- [ ] 변환(요청 → `Command`, 도메인 모델 → 응답 DTO)·인증추출·위임 외의 로직이 없는가
 
 - [ ] 엔티티·저장 모델이 시그니처에 없는가
 
-- [ ] 응답 DTO 를 컨트롤러가 만들지 않고, 애플리케이션 서비스가 돌려준 것을 그대로 내보내는가
+- [ ] 응답 DTO 를 `XxxResponse.from(result)` 으로 만들어 내보내는가 (애플리케이션 서비스가 응답 DTO 를 돌려주지 않는가)
 
 - [ ] 본문에 `@Valid` 가 있는가
 
