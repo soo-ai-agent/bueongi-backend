@@ -11,18 +11,16 @@ description: 멀티모듈 배치와 레이어 의존 방향 규칙. 새 파일�
 
 ## 왜 한 덩어리로 안 만드나
 
-이 프로젝트는 폴더가 아니라 **Gradle 모듈**로 나뉘어 있다. 모듈은 폴더와 달리 **서로 참조할 수 있는 방향이 빌드 설정으로 강제된다.**
+백엔드는 폴더가 아니라 **Gradle 모듈**로 나눈다. 모듈은 폴더와 달리 **서로 참조할 수 있는 방향이 빌드 설정으로 강제된다.**
 
-`storage:db-core` 는 `core:core-route` 를 참조할 수 없다. 실수로 참조하면 컴파일이 안 된다. 규칙을 사람이 기억하는 대신 빌드가 지켜 주는 것이다.
+`storage:db-core` 는 `core:core-todo` 를 참조할 수 없다. 실수로 참조하면 컴파일이 안 된다. 규칙을 사람이 기억하는 대신 빌드가 지켜 주는 것이다.
 
-모듈 목록은 `settings.gradle.kts` 가 정본이다. 2026-11 기준:
+모듈 목록은 `settings.gradle.kts` 가 정본이다. 모양은 이렇다.
 
 ```
-core/     core-app(부팅) · core-route · core-share · core-place · core-safety-spot
-          core-auth · core-admin-safety-spot · core-common · core-enum
+core/     core-app(부팅) · core-<도메인> … · core-auth · core-common · core-enum
 storage/  db-core(PostGIS) · redis-core(Redis)
-clients/  client-place(계약) · client-tmap-place · client-tmap · client-safemap
-          client-safe182 · client-datagokr-security-lamp · client-safetydata-street-lamp
+clients/  client-<계약>(계약) · client-<공급자>-<계약>(구현) · client-<공급자>
 support/  logging · util
 ```
 
@@ -32,7 +30,7 @@ support/  logging · util
 
 |                                                              | 무엇인가                                                                                                                                      | 어디 사나                                  |
 |--------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------|
-| `TodoEntity` 또는 저장 모델(`SafetySpot` 류 불변 data class) | **DB 테이블의 한 행.** JPA 엔티티라면 애너테이션이 붙고 영속성 문맥에 묶인다. JdbcTemplate·Redis 를 쓰는 storage 는 불변 저장 모델을 돌려준다 | `storage` 모듈 소유                        |
+| `TodoEntity` 또는 저장 모델(`TodoRecord` 류 불변 data class) | **DB 테이블의 한 행.** JPA 엔티티라면 애너테이션이 붙고 영속성 문맥에 묶인다. JdbcTemplate·Redis 를 쓰는 storage 는 불변 저장 모델을 돌려준다 | `storage` 모듈 소유                        |
 | `Todo`                                                       | **업무 개념.** 프레임워크를 모르는 순수한 데이터                                                                                              | `core:core-todo` 의 도메인·서비스·컨트롤러 |
 
 storage 의 **불변 저장 모델**은 Store 인터페이스의 반환 타입이라 core 가 읽을 수 있다(**kotlin-repository** 「Store 인터페이스」).
@@ -44,15 +42,15 @@ JPA **엔티티**는 변경 감지 문맥에 묶여 있어 구현 레이어 위�
 
 ## 모듈
 
-| 모듈                                   | 담는 것                                                                                                                                                 | 담지 않는 것                                   |
-|----------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------|
-| `core:core-app`                        | **유일한 부팅 모듈.** 부팅 클래스, `application.yml`·`application-local.yml`, `/api/health`·`/api/app-info`, 웹 테스트(`@WebMvcTest`·`@SpringBootTest`) | 특정 도메인의 Controller·Service               |
-| `core:core-<도메인>`                   | 한 도메인을 통째로 — 그 도메인의 Controller·DTO·Service·구현체·도메인 모델                                                                              | 다른 도메인의 코드, 저장 구현, 외부 호출       |
-| `core:core-common`                     | **둘 이상의 도메인이** 쓰는 것만 — `ApiException`·`ApiControllerAdvice`, 사건 타입, 공용 요청 DTO, 전역 웹 설정(CORS·필터)                              | 한 도메인만 쓰는 것                            |
-| `core:core-enum`                       | **여러 모듈이** 공유하는 enum                                                                                                                           | 한 모듈만 쓰는 enum, 값·로직                   |
-| `storage:db-core`·`storage:redis-core` | 저장·조회. 저장 기술마다 모듈 하나(PostGIS·Redis). Store 인터페이스와 구현, 저장 모델, Flyway 마이그레이션                                              | 비즈니스 흐름, HTTP, `core-common` 의존        |
-| `clients:client-*`                     | 외부 시스템 호출 어댑터                                                                                                                                 | 비즈니스 판단, 저장소 접근, `core-common` 의존 |
-| `support:*`                            | 로깅·도메인 지식 없는 범용 함수                                                                                                                         | 도메인 코드 일체                               |
+| 모듈                                   | 담는 것                                                                                                                                 | 담지 않는 것                                   |
+|----------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------|
+| `core:core-app`                        | **유일한 부팅 모듈.** 부팅 클래스, `application.yml`·`application-local.yml`, `/api/health`, 웹 테스트(`@WebMvcTest`·`@SpringBootTest`) | 특정 도메인의 Controller·Service               |
+| `core:core-<도메인>`                   | 한 도메인을 통째로 — 그 도메인의 Controller·DTO·Service·구현체·도메인 모델                                                              | 다른 도메인의 코드, 저장 구현, 외부 호출       |
+| `core:core-common`                     | **둘 이상의 도메인이** 쓰는 것만 — `ApiException`·`ApiControllerAdvice`, 사건 타입, 공용 요청 DTO, 전역 웹 설정(CORS·필터)              | 한 도메인만 쓰는 것                            |
+| `core:core-enum`                       | **여러 모듈이** 공유하는 enum                                                                                                           | 한 모듈만 쓰는 enum, 값·로직                   |
+| `storage:db-core`·`storage:redis-core` | 저장·조회. 저장 기술마다 모듈 하나(PostGIS·Redis). Store 인터페이스와 구현, 저장 모델, Flyway 마이그레이션                              | 비즈니스 흐름, HTTP, `core-common` 의존        |
+| `clients:client-*`                     | 외부 시스템 호출 어댑터                                                                                                                 | 비즈니스 판단, 저장소 접근, `core-common` 의존 |
+| `support:*`                            | 로깅·도메인 지식 없는 범용 함수                                                                                                         | 도메인 코드 일체                               |
 
 ### 도메인 모듈 안은 두 겹이다
 
@@ -63,27 +61,27 @@ core/core-<도메인>/…/core/<도메인>/
 ```
 
 `service/` 에 서비스와 도구가 섞여 무엇이 서비스인지 안 보이면, `service/` 에는 `@Service` 만 두고 도구는 **역할 이름 폴더**로 옮긴다.
-`core-admin-safety-spot` 이 그 모양이다.
+업로드, 저장된 CSV 보기, 현황 세 주제를 가진 관리 도메인이라면 이런 모양이다.
 
 ```
 domain/
   upload/   service/ · implement/ · error/     업로드 — 서비스, 그 서비스만 쓰는 도구
   csvviewer/ service/ · implement/ · model/ · error/    저장된 CSV 보기
   status/   service/ · implement/ · model/ · error/     현황
-  csvparser/ format/ · reader/ · model/          시설 CSV 해석 도구. 서비스가 없다
+  csvparser/ format/ · reader/ · model/          CSV 해석 도구. 서비스가 없다
 ```
 
 주제끼리(`upload`·`csvviewer`·`status`)는 서로 참조하지 않고, 도구(`csvparser`)는 주제를 모른다.
 예외는 그것을 던지는 주제 밑 `error/` 에 둔다.
-시설을 모르는 범용 CSV 파서는 `support:util` 의 `csv` 패키지에 있다.
-이 방향과 "`service/` 에는 `@Service` 만", "응답 DTO 는 `service/` 만 안다"는 `AdminSafetySpotPackageRuleTest` 가 검사한다.
+도메인을 모르는 범용 CSV 파서는 `support:util` 에 둔다.
+이 방향과 "`service/` 에는 `@Service` 만", "응답 DTO 는 `service/` 만 안다"는 패키지 규칙 테스트로 검사한다
+(아래 「모듈을 접을 때 — 방향 테스트를 남긴다」).
 
-컨트롤러는 `domain/service` 만 부른다. **응답 DTO 는 도메인 서비스가 만든다**(README 1조) — `service/` 는 `api/response` 를
-import 하고 `XxxResponse.from(...)` 으로 만들어 돌려준다(예: `PlaceSearchService` 가 `PlaceResponse` 를 돌려줌).
+컨트롤러는 `domain/service` 만 부른다. **응답 DTO 는 도메인 서비스가 만든다** — `service/` 는 `api/response` 를
+import 하고 `XxxResponse.from(...)` 으로 만들어 돌려준다(예: `TodoService` 가 `TodoResponse` 를 돌려줌).
 변환 함수는 그 DTO 의 `companion` 이 갖는다.
 
-`api/` 를 아는 것은 `service/` 뿐이다. 구현 레이어, 도메인 모델, 그 밖의 도구 폴더가 `api/` 의 DTO 를 알면 위반이다
-(`core-admin-safety-spot` 은 `AdminSafetySpotPackageRuleTest` 가 검사한다).
+`api/` 를 아는 것은 `service/` 뿐이다. 구현 레이어, 도메인 모델, 그 밖의 도구 폴더가 `api/` 의 DTO 를 알면 위반이다.
 
 ### storage 모듈 안은 도메인 → 매체 → 역할 순이다
 
@@ -114,7 +112,7 @@ storage/redis-core/…/storage/redis/core/<도메인>/
 
 **1. 요구사항을 한 문장으로 쓰고 주어를 찾는다.**
 
-"경로의 안전 점수를 매긴다" 의 주어는 경로다 → 경로 도메인이 갖는다. 시설 정보를 읽어 쓰더라도, **읽는 쪽이 아니라 그 일의 주인이 소유자다.**
+"주문의 배송비를 매긴다" 의 주어는 주문이다 → 주문 도메인이 갖는다. 상품 정보를 읽어 쓰더라도, **읽는 쪽이 아니라 그 일의 주인이 소유자다.**
 
 목적어가 주어로 바뀌는지 본다: "관리자가 사용자를 차단한다" → `user.block(...)` — 차단은 사용자 도메인의 일이다.
 
@@ -206,26 +204,26 @@ grep -rl "@WebMvcTest\|@SpringBootTest" --include='*.kt' src/test | wc -l
 
 ## 템플릿과 다른 점 — 여기가 성장형이다
 
-레이어 이름과 패키지 규약은 `team-dodn/spring-boot-kotlin-template` 을 따르지만(README 「프로젝트 구조」), 템플릿의
+레이어 이름과 패키지 규약은 `team-dodn/spring-boot-kotlin-template` 을 따르지만, 템플릿의
 `core/domain/` 평면 구조는 따르지 않는다. 템플릿 README 가 직접 밝히고 있다 — "This is not the best structure...
-**your structure must grow too**". 도메인 모듈과 구현 레이어가 그 성장형이고, 이 문서의 배치표가 이 저장소의 기준이다.
+**your structure must grow too**". 도메인 모듈과 구현 레이어가 그 성장형이고, 이 문서의 배치표가 기준이다.
 
 ## 새 도메인 하나를 추가할 때의 파일 자리
 
 ```
-core/core-enum/…/io/soo/bueongi/core/enums/TodoStatus.kt                 enum (여러 모듈이 쓸 때만)
-storage/db-todo/src/main/resources/db/migration/V…__create_todo.sql      마이그레이션
-storage/db-todo/…/io/soo/bueongi/storage/db/todo/TodoStore.kt            Store 인터페이스 또는 리포지토리
-storage/db-todo/…/io/soo/bueongi/storage/db/todo/TodoRecord.kt           저장 모델 (JPA 면 TodoEntity)
-storage/db-todo/src/main/resources/db-todo.yml                           모듈 설정
-core/core-todo/…/io/soo/bueongi/core/todo/domain/model/Todo.kt           도메인 모델
-core/core-todo/…/io/soo/bueongi/core/todo/domain/service/TodoFinder.kt   구현 레이어
-core/core-todo/…/io/soo/bueongi/core/todo/domain/service/TodoAppender.kt
-core/core-todo/…/io/soo/bueongi/core/todo/domain/service/TodoService.kt  도메인 서비스
-core/core-todo/…/io/soo/bueongi/core/todo/api/request/TodoCreateRequest.kt
-core/core-todo/…/io/soo/bueongi/core/todo/api/response/TodoResponse.kt
-core/core-todo/…/io/soo/bueongi/core/todo/api/controller/TodoController.kt
-core/core-app/src/test/…/TodoControllerTest.kt                           웹 테스트(부팅 모듈)
+core/core-enum/…/core/enums/TodoStatus.kt                            enum (여러 모듈이 쓸 때만)
+storage/db-todo/src/main/resources/db/migration/V…__create_todo.sql  마이그레이션
+storage/db-todo/…/storage/db/todo/TodoStore.kt                       Store 인터페이스 또는 리포지토리
+storage/db-todo/…/storage/db/todo/TodoRecord.kt                      저장 모델 (JPA 면 TodoEntity)
+storage/db-todo/src/main/resources/db-todo.yml                       모듈 설정
+core/core-todo/…/core/todo/domain/model/Todo.kt                      도메인 모델
+core/core-todo/…/core/todo/domain/service/TodoFinder.kt              구현 레이어
+core/core-todo/…/core/todo/domain/service/TodoAppender.kt
+core/core-todo/…/core/todo/domain/service/TodoService.kt             도메인 서비스
+core/core-todo/…/core/todo/api/request/TodoCreateRequest.kt
+core/core-todo/…/core/todo/api/response/TodoResponse.kt
+core/core-todo/…/core/todo/api/controller/TodoController.kt
+core/core-app/src/test/…/TodoControllerTest.kt                       웹 테스트(부팅 모듈)
 ```
 
 새 모듈이면 `settings.gradle.kts` 의 `include` 와 `core-app/build.gradle.kts` 의 `implementation`, `application.yml` 의
@@ -248,13 +246,13 @@ Controller  →  Domain Service  →  Implement  →  Repository / Client
 - **엔티티는 구현 레이어 위로 올라가지 않는다.** 구현 레이어가 지역변수로 다루고
   도메인 모델로 바꿔 올린다. 변환은 구현 레이어 소유의 `internal` 확장 함수다(`kotlin-implement`).
   Store 가 돌려주는 불변 저장 모델도 같은 자리에서 도메인 모델로 바꾸는 것이 기본이다 — 도메인 모델과 모양이 같아
-  바꿀 것이 없을 때만 그대로 쓴다(지금 `SafetySpot` 류가 그렇다).
+  바꿀 것이 없을 때만 그대로 쓴다.
 
 - **변환을 storage 에 둘 수는 없다.** 변환 결과(도메인 모델)가 core 소유라, storage 가
   core 를 import 하게 되어 방향이 뒤집힌다. 타입을 생산하는 쪽이 소유자다.
 
 - **storage 가 올려다볼 수 있는 것은 `core:core-enum` 하나뿐이다** — 저장 모델·엔티티의 enum 값이
-  공유 enum 일 때다(`storage/db-core/build.gradle.kts` 의 `SafetySpotType`). `core-common` 은 금지다: 저장 모델·엔티티는
+  공유 enum 일 때다(`TodoStatus`). `core-common` 은 금지다: 저장 모델·엔티티는
   `ApiException` 을 던질 수 없고, 불변식 위반은 표준 예외(`check`·`require`)로 던진다.
   도메인 판정(404·409)은 core 가 그것을 받아 자기 예외로 바꾼다.
 
@@ -265,11 +263,11 @@ Controller  →  Domain Service  →  Implement  →  Repository / Client
 
 ## 도메인 경계
 
-- **도메인 모듈끼리는 서로 의존하지 않는다**(README 「프로젝트 구조」). `core-route` 의 `build.gradle.kts` 에
-  `project(":core:core-share")` 가 보이면 위반이다.
+- **도메인 모듈끼리는 서로 의존하지 않는다.** `core-todo` 의 `build.gradle.kts` 에
+  `project(":core:core-user")` 가 보이면 위반이다.
 
 - 다른 도메인의 데이터가 필요하면 둘 중 하나로 푼다 —
-  ① 그 데이터를 가진 **storage 의 Store 인터페이스**를 직접 의존한다(`core-route` → `storage:db-core`),
+  ① 그 데이터를 가진 **storage 의 Store 인터페이스**를 직접 의존한다(`core-todo` → `storage:db-core`),
   ② 답을 기다리지 않는 통지라면 **`core-common` 의 사건 타입**으로 이벤트를 발행한다(**kotlin-domain-service**).
 
 - 애그리게이트 경계를 넘는 상태 변경은 루트 엔티티를 통해 수행한다 (kotlin-entity 참고).

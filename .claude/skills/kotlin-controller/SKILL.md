@@ -2,12 +2,12 @@
 paths:
   - "core/**/api/controller/**"
 name: kotlin-controller
-description: 컨트롤러 작성과 리뷰 규칙. core-<도메인> 의 api/controller 패키지, @RestController, 요청 DTO → 도메인 입력 변환, 인증 정보 추출, 서비스 위임, HTTP 동사와 상태코드, REST 경로 규약(README 18조)을 다룰 때 사용한다. "엔드포인트 추가", "API 만들어줘" 요청에도 사용할 것.
+description: 컨트롤러 작성과 리뷰 규칙. core-<도메인> 의 api/controller 패키지, @RestController, 요청 DTO → 도메인 입력 변환, 인증 정보 추출, 서비스 위임, HTTP 동사와 상태코드, REST 경로 규약을 다룰 때 사용한다. "엔드포인트 추가", "API 만들어줘" 요청에도 사용할 것.
 ---
 
 # Controller
 
-**자리:** `core/core-<도메인>/…/io/soo/bueongi/core/<도메인>/api/controller/XxxController.kt`
+**자리:** `core/core-<도메인>/…/core/<도메인>/api/controller/XxxController.kt`
 
 ## 하는 일은 셋뿐
 
@@ -16,12 +16,12 @@ description: 컨트롤러 작성과 리뷰 규칙. core-<도메인> 의 api/cont
 2. 인증 정보 추출 (`@AuthenticationPrincipal` 등)
 
 3. 서비스 위임. 서비스가 만든 응답 DTO 를 **그대로** 돌려준다 —
-   이 저장소에는 `{result, data, error}` 같은 응답 래퍼가 없다. 실패는 `ApiException` → `ProblemDetail` 이 맡는다(**kotlin-error**).
-   래퍼를 새로 씌우면 웹·모바일 클라이언트가 읽는 와이어 계약([docs/API.md](../../../docs/API.md))이 깨진다.
+   `{result, data, error}` 같은 응답 래퍼를 쓰지 않는다. 실패는 `ApiException` → `ProblemDetail` 이 맡는다(**kotlin-error**).
+   래퍼를 새로 씌우면 웹·모바일 클라이언트가 읽는 와이어 계약(API 계약 문서)이 깨진다.
 
 그 밖의 판단은 전부 도메인 서비스의 몫이다. 컨트롤러에 `if` 로 된 업무 규칙이 보이면 위반이다.
 
-**응답 DTO 는 서비스가 만든다**(README 1조). 서비스가 `XxxResponse.from(...)` 으로 만들어 돌려주고, 컨트롤러는 변환하지 않는다
+**응답 DTO 는 서비스가 만든다.** 서비스가 `XxxResponse.from(...)` 으로 만들어 돌려주고, 컨트롤러는 변환하지 않는다
 (**kotlin-domain-service**). 컨트롤러 메서드의 몸통은 서비스 호출 한 줄이 기본이다.
 
 ```kotlin
@@ -68,21 +68,21 @@ fun create(@RequestBody request: TodoCreateRequest): TodoEntity {   // 엔티티
 
 - 생성자 주입만 쓴다. `@Autowired` 필드 주입 금지.
 
-- 경로 규약은 아래 "URL 은 REST 를 지킨다"(README 18조)를 따른다. **`/api/v1` 같은 버전 접두는 요구하지 않는다** —
-  기존 경로(`/api/routes`, `/api/safety-spots/nearby`, `/share/...`)가 버전 없이 쓰이고 있고, 클라이언트가 이미 부른다.
+- 경로 규약은 아래 "URL 은 REST 를 지킨다"를 따른다. **`/api/v1` 같은 버전 접두는 요구하지 않는다** —
+  기존 경로가 버전 없이 쓰이고 있으면 클라이언트가 이미 그 주소를 부른다.
   관리자 API 는 `/api/admin/**` 아래에 둔다(경로 규약이지 모듈이 아니다).
 
 - HTTP 동사 의미론을 지킨다: 조회 GET, 생성 POST, 전체 교체 PUT, 부분 변경 PATCH, 삭제 DELETE. 조회를 POST 로 하지 않고, 상태를 바꾸는 GET 을 만들지 않는다.
-  (기존 `POST /api/routes` 처럼 본문이 큰 경로 비교는 이 규칙 전에 만든 것이다 — 새로 같은 꼴을 만들지 않는다.)
+  (이 규칙 전에 만든 `POST` 조회가 있더라도 새로 같은 꼴을 만들지 않는다.)
 
 - **경로는 메서드의 매핑에 전체를 적는다.** 클래스에 `@RequestMapping` 을 두지 않는다 — 경로가 클래스와 메서드 두 곳에 나뉘면
   한 엔드포인트의 주소를 알려고 두 줄을 이어 읽어야 하고, 경로 문자열로 검색해도 나오지 않는다.
 
-- 요청 본문은 `@Valid` 를 붙여 검증한다. 쿼리 파라미터는 `toValidatedQuery`·`toValidatedGeoPoint` 같은 스키마 계층 함수로 검증한다(README 1조).
+- 요청 본문은 `@Valid` 를 붙여 검증한다. 쿼리 파라미터는 `toValidatedQuery` 같은 스키마 계층 함수로 검증한다.
 
 - **컨트롤러에서 예외를 던지지 않는다**(`if (...) { throw ... }`). 경로 변수·쿼리 파라미터를 enum 으로 바꾸는 일은
-  스프링 `Converter` 가 한다 — 파라미터를 그 타입으로 선언하면 된다(`@PathVariable type: SafetySpotType`,
-  변환기는 `core-common` 의 `StringToSafetySpotTypeConverter`).
+  스프링 `Converter` 가 한다 — 파라미터를 그 타입으로 선언하면 된다(`@PathVariable status: TodoStatus`,
+  변환기는 `core-common` 의 `StringToTodoStatusConverter`).
   변환기가 던진 `ApiException` 은 `ApiControllerAdvice` 가 그대로 응답으로 바꾼다.
 
 - 예외를 `try/catch` 로 잡지 않는다. `ApiControllerAdvice`(`core-common`)가 한 곳에서 `ProblemDetail` 로 번역한다.
@@ -95,7 +95,7 @@ fun create(@RequestBody request: TodoCreateRequest): TodoEntity {   // 엔티티
 
 - 컨트롤러 테스트(`@WebMvcTest`)는 부팅 모듈 `core-app` 의 `src/test` 에 둔다(**kotlin-test**).
 
-## URL 은 REST 를 지킨다 — README 18조
+## URL 은 REST 를 지킨다
 
 **경로는 자원을 가리키고, 행위는 HTTP 동사가 말한다.** 경로에 동사가 들어갔다면 그 동사는 이미 메서드 자리에 있어야 할 말이다.
 
@@ -107,7 +107,7 @@ fun create(@RequestBody request: TodoCreateRequest): TodoEntity {   // 엔티티
 | 단건은 식별자로 | `GET /api/users/findById?id=1` | `GET /api/users/1` |
 | 걸러 보기는 질의 문자열로 | `GET /api/users/active` | `GET /api/users?status=active` |
 | 소속은 중첩으로 | `GET /api/orderItems?orderId=1` | `GET /api/orders/1/items` |
-| 낱말 구분은 하이픈 | `/api/safetySpots` `/api/safety_spots` | `/api/safety-spots` |
+| 낱말 구분은 하이픈 | `/api/orderItems` `/api/order_items` | `/api/order-items` |
 
 **중첩은 한 겹까지.** `/orders/1/items/2/options` 처럼 깊어지면 아래 자원을 최상위로 올린다 — `/order-items/2/options`. 식별자가 이미 유일하면 부모를 경로에 다시 쓸 이유가 없다.
 
@@ -115,8 +115,8 @@ fun create(@RequestBody request: TodoCreateRequest): TodoEntity {   // 엔티티
 
 **동사를 도저히 뺄 수 없는 요청**(검색·일괄 처리처럼 자원 하나로 안 떨어지는 것)은 그 행위를 **자원으로 이름 붙인다** — `POST /api/searches` 처럼. 그래도 안 되면 예외임을 컨트롤러에 한 줄로 남긴다.
 
-**이미 어긋난 기존 경로는 그대로 둔다.** `/share/create`·`/share/{token}/end`·`/api/places/search` 등은 웹·모바일이 이미 부르고 있어,
-클라이언트와 한 번에, **사람 승인 후에만** 바꾼다(README 18조). 새 엔드포인트만 처음부터 이 규칙대로 만든다.
+**이미 어긋난 기존 경로는 그대로 둔다.** `/api/users/create`·`/api/users/search` 같은 경로를 웹·모바일이 이미 부르고 있다면,
+클라이언트와 한 번에, **사람 승인 후에만** 바꾼다. 새 엔드포인트만 처음부터 이 규칙대로 만든다.
 
 ## 적발 신호
 

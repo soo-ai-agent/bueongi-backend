@@ -8,8 +8,8 @@ description: 실패를 표현하는 규칙. 예외가 자기 응답(status·code
 
 # 에러 설계
 
-**자리:** 베이스는 `core/core-common/…/io/soo/bueongi/core/common/error/`(`ApiException`·`ApiFieldError`·`ApiControllerAdvice`),
-구체 예외는 **던지는 도메인**의 `domain/error/`(예: `core-share/…/domain/error/ShareSessionNotFoundException.kt`)
+**자리:** 베이스는 `core/core-common/…/core/common/error/`(`ApiException`·`ApiFieldError`·`ApiControllerAdvice`),
+구체 예외는 **던지는 도메인**의 `domain/error/`(예: `core-todo/…/domain/error/TodoNotFoundException.kt`)
 
 ## 응답 모양 — `ProblemDetail` + `code`
 
@@ -18,24 +18,24 @@ description: 실패를 표현하는 규칙. 예외가 자기 응답(status·code
 ```json
 {
   "type": "about:blank",
-  "title": "Share Session Not Found",
+  "title": "Todo Not Found",
   "status": 404,
-  "detail": "공유 세션을 찾을 수 없거나 만료되었습니다.",
-  "instance": "/share/abc/location",
-  "code": "SHARE_SESSION_NOT_FOUND"
+  "detail": "할 일을 찾을 수 없습니다.",
+  "instance": "/api/todos/1",
+  "code": "TODO_NOT_FOUND"
 }
 ```
 
 검증 실패는 여기에 `errors`(필드별 `field`·`message`·`rejectedValue`)가 더해진다. **`code`·`errors` 는 클라이언트가 분기에 쓰는 와이어 계약이다** —
-이름을 바꾸거나 래퍼로 감싸지 않는다([docs/API.md](../../../docs/API.md)).
+이름을 바꾸거나 래퍼로 감싸지 않는다.
 
 ## 예외가 자기 응답을 안다 — 핸들러를 늘리지 않는다
 
 `@RestControllerAdvice` 에 예외 종류마다 핸들러를 더하고 있다면, advice 가 종류를 확인해
-대신 결정하고 있는 것이다. 그 값을 **예외가 들고 오게** 한다. 지금 베이스가 그 모양이다.
+대신 결정하고 있는 것이다. 그 값을 **예외가 들고 오게** 한다. 베이스가 그 모양이다.
 
 ```kotlin
-// core-common/…/common/error/ApiException.kt (현행)
+// core-common/…/common/error/ApiException.kt
 abstract class ApiException(
     val status: HttpStatus,
     val code: String,
@@ -64,10 +64,10 @@ fun handleApi(ex: ApiException): ProblemDetail {
 }
 ```
 
-**원인(`cause`)을 넘길 자리가 아직 베이스에 없다.** 외부 예외를 감싸는 하위 예외가 처음 생길 때 베이스에
+**베이스에 원인(`cause`)을 넘길 자리가 없다면,** 외부 예외를 감싸는 하위 예외가 처음 생길 때 베이스에
 `cause: Throwable? = null` 파라미터를 더하고 `RuntimeException(message, cause)` 로 넘긴다 — 기존 하위 예외는 그대로 컴파일된다.
 
-**프레임워크 예외**는 `ApiException` 을 상속할 수 없어 개별 핸들러가 남는다. 지금 `ApiControllerAdvice` 에 있는 것이 그 목록이고
+**프레임워크 예외**는 `ApiException` 을 상속할 수 없어 개별 핸들러가 남는다. `ApiControllerAdvice` 에 있는 것이 그 목록이고
 (`MethodArgumentNotValidException`·`HttpMessageNotReadableException`·`MethodArgumentTypeMismatchException`·`MissingServletRequestParameterException` 등),
 모두 같은 `ProblemDetail` + `code`(`VALIDATION_FAILED`·`MALFORMED_REQUEST` 등) 모양으로 낸다. 프레임워크 예외가 새로 문제를 일으킬 때만 늘린다.
 
@@ -88,11 +88,11 @@ fun handleApi(ex: ApiException): ProblemDetail {
 | `storage`·`clients`·`support`                  | **`ApiException` 을 던지지 않는다** — `core-common` 을 의존하지 않기 때문이다 |
 
 `api/request` 에서 던지는 예외도 `domain/error` 에 둔다(`api/` → `domain/` 은 허용 방향).
-`domain/` 을 주제로 나눈 모듈(`core-safety-spot`, `core-admin-safety-spot`)은 던지는 주제 밑 `domain/<주제>/error/` 에 둔다.
+`domain/` 을 주제로 나눈 모듈은 던지는 주제 밑 `domain/<주제>/error/` 에 둔다.
 **옮긴 뒤 "다른 도메인이 이 예외를 import 하는가"를 세어 0인지 확인한다.**
 
 **storage·clients 의 실패는 core 가 번역한다.** 그 모듈들은 `null`, 표준 예외(`check`·`require` → `IllegalStateException`),
-또는 자기 모듈의 예외(`TmapCallFailedException` 같은 `RuntimeException`)로 알린다. 그것을 받는 core 의 구현 레이어가
+또는 자기 모듈의 예외(`AcmeCallFailedException` 같은 `RuntimeException`)로 알린다. 그것을 받는 core 의 구현 레이어가
 `ApiException` 하위 예외로 바꿔 던진다(**kotlin-implement**).
 
 ## 새 실패를 만났을 때 — 순서대로

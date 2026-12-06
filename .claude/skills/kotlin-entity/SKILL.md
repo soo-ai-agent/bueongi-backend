@@ -7,19 +7,19 @@ description: JPA 엔티티 작성과 리뷰 규칙. storage/db-core 의 @Entity 
 
 # Entity
 
-**자리:** `storage/db-core/…/io/soo/bueongi/storage/db/core/<도메인>/postgis/model/XxxEntity.kt` (예: `storage/db-core/…/storage/db/core/safetyspot/postgis/model/`)
+**자리:** `storage/db-core/…/storage/db/core/<도메인>/postgis/model/XxxEntity.kt` (예: `storage/db-core/…/storage/db/core/station/postgis/model/`)
 
 ## 엔티티가 필요한가부터 본다
 
-이 저장소의 DB 는 **PostgreSQL 16 + PostGIS** 다. JPA 엔티티는 **읽기 매핑이 편할 때만** 둔다.
+DB 는 **PostgreSQL 16 + PostGIS** 다. JPA 엔티티는 **읽기 매핑이 편할 때만** 둔다.
 
-- 안심시설(`safety_spot`)은 엔티티 `SafetySpotPoint` 로 읽고 넣는다(2026-11-30). 공간 조회(경로 30m 안, 반경 500m)만 리포지토리의 네이티브 `@Query` 다.
-  필드가 전부 `val` 이고 바꾸지 않고 지우고 다시 넣기만 해서, 창구(`SafetySpotSource`)의 반환 타입으로 core 까지 올라간다 —
+- 읽고 넣기만 하는 행(예: 정류장 `station`)은 엔티티(`StationPoint`)로 읽고 넣되, 공간 조회(경로 30m 안, 반경 500m)만 리포지토리의 네이티브 `@Query` 로 둔다.
+  필드가 전부 `val` 이고 바꾸지 않고 지우고 다시 넣기만 한다면, 창구(`StationSource`)의 반환 타입으로 core 까지 올라가도 된다 —
   **kotlin-module-layout** 의 "엔티티는 구현 레이어 위로 올리지 않는다"의 예외다.
 - 수십만 건을 넣는 엔티티는 키를 `IDENTITY` 가 아니라 시퀀스(`allocationSize` = `hibernate.jdbc.batch_size`)로 받는다 —
   `IDENTITY` 는 JDBC 배치를 끈다(**kotlin-repository** 「대량 적재」).
 - `@Id` 에는 `AttributeConverter` 가 걸리지 않는다(JPA 규격, `autoApply` 도 마찬가지). enum 키는 와이어 값 문자열로 두고
-  enum 은 계산 프로퍼티로 읽는다(`SafetySpotFill.typeCode` -> `type`).
+  enum 은 계산 프로퍼티로 읽는다(`StationFill.typeCode` -> `type`).
 - 상태가 바뀌고 불변식이 있는 행(관리자 설정, 세션 등)에 엔티티가 값을 한다. 아래 규칙은 엔티티를 두기로 했을 때의 규칙이다.
 
 ## 빌드 설정 — 엔티티를 소유한 storage 모듈에서

@@ -13,7 +13,7 @@ description: 유닛 테스트 작성과 리뷰 규칙. 테스트 메서드 하�
 > 쓸지 말지, 몇 개 쓸지, 무엇을 확인할지, 가짜를 언제 쓸지는 **kotlin-minimal-tests** 가 정한다. 두 문서가 다르면 그 문서를 따른다.
 
 **자리:** 대상과 같은 패키지의 `src/test/kotlin/...`, 파일명은 `<대상>Test.kt`. 웹 테스트(`@WebMvcTest`·`@SpringBootTest`)만 예외로 부팅 모듈
-`core/core-app/src/test/` 에 둔다. 모듈을 넘나드는 테스트 대역은 `java-test-fixtures` 로 노출한다(`storage:redis-core` 의 `InMemoryShareSessionStore`).
+`core/core-app/src/test/` 에 둔다. 모듈을 넘나드는 테스트 대역은 `java-test-fixtures` 로 노출한다(`storage:redis-core` 의 `InMemorySessionStore`).
 
 **실행:** `./gradlew unitTest` 는 `context` 태그를 뺀 테스트만, `./gradlew test` 는 전부 돈다(루트 `build.gradle.kts`).
 유닛 테스트는 DB·스프링 컨텍스트 없이 돌아야 한다.
@@ -120,7 +120,7 @@ fun `todo 생성 테스트`() {
 - 최상위·확장 함수(예: Spring Data 의 `findByIdOrNull`)는 그 자체를 스텁하지 않는다. 확장 함수가 안에서 부르는
   인터페이스 메서드(`findById`)를 스텁하면 된다 — 리포지토리 이름 규약은 **kotlin-repository**.
 
-- 인터페이스 하나에 대역이 반복해서 필요하면 목보다 **testFixtures 의 인메모리 구현**이 읽기 쉽다(`InMemoryShareSessionStore` 처럼).
+- 인터페이스 하나에 대역이 반복해서 필요하면 목보다 **testFixtures 의 인메모리 구현**이 읽기 쉽다(`InMemorySessionStore` 처럼).
 
 - 반복되는 픽스처는 파일 하단의 작은 팩토리 함수로 만든다(`private fun todoRecord(...)`). 프레임워크를 도입하지 않는다.
 

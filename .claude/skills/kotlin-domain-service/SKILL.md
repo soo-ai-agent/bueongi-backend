@@ -8,7 +8,7 @@ description: 도메인 서비스 작성과 리뷰 규칙. core/domain 의 Servic
 
 # Domain Service
 
-**자리:** `core/core-<도메인>/…/io/soo/bueongi/core/<도메인>/domain/service/XxxService.kt` (예: `ShareService`, `RouteOptionService`)
+**자리:** `core/core-<도메인>/…/core/<도메인>/domain/service/XxxService.kt` (예: `TodoService`)
 
 ## 역할 — 흐름과 트랜잭션 경계만
 
@@ -70,18 +70,18 @@ class TodoService(
   return todoUpdater.rename(todoId, command.title)
   ```
 
-- **반환은 응답 DTO 다**(README 1조). 구현 레이어가 올려 준 도메인 모델(`Result`)을 서비스가 `XxxResponse.from(...)` 으로 바꿔
+- **반환은 응답 DTO 다.** 구현 레이어가 올려 준 도메인 모델(`Result`)을 서비스가 `XxxResponse.from(...)` 으로 바꿔
   돌려준다. 컨트롤러는 변환하지 않는다(**kotlin-controller**). 엔티티는 반환하지 않는다.
   응답 DTO 를 아는 것은 `service/` 뿐이다 — 구현 레이어, 도메인 모델, storage 는 `api/` 를 import 하지 않는다.
 
 - 상세 로직(쿼리 조립, 엔티티 변환, 외부 호출 형식)을 서비스에 쓰지 않는다. 커지면 구현 레이어로 내린다.
 
 - 도메인 모듈끼리는 의존하지 않는다. 다른 도메인의 **데이터가 필요한 조회**는 그 데이터를 가진 storage 의 Store 인터페이스를 구현 레이어가 읽는다
-  (`core-route` 가 `storage:db-core` 를 읽듯). 답을 기다리지 않는 통지·명령은 아래 "이벤트로만 말한다"로 보낸다.
+  (`core-todo` 가 `storage:db-core` 를 읽듯). 답을 기다리지 않는 통지·명령은 아래 "이벤트로만 말한다"로 보낸다.
 
 - 같은 트랜잭션 안에서 외부 시스템 호출(메일·SMS·결제)을 하지 않는다. 실패 시 롤백 범위가 뒤엉킨다 — 커밋 후 이벤트로 분리한다.
 
-- 메서드명은 유스케이스를 동사 하나로 나타낸다: `list`, `create`, `toggle`, `reissue`. 대상은 서비스 이름이 말한다(`tokenService.reissue()`) — 정본은 README 8조.
+- 메서드명은 유스케이스를 동사 하나로 나타낸다: `list`, `create`, `toggle`, `reissue`. 대상은 서비스 이름이 말한다(`tokenService.reissue()`) — 정본은 **kotlin-common** 「이름」.
 
 ## 도메인끼리는 이벤트로만 말한다
 

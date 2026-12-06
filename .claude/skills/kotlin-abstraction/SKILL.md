@@ -127,7 +127,7 @@ val savings: AllSavings = allSavingsCache.get(requestId)
 외부 규격을 다루는 것이라, 우리 말로 바꾸면 요청·응답을 조립하는 줄과 변수 이름이 어긋난다.
 
 ```kotlin
-// O — Tmap 이 passList 라 부르니 이 모듈 안에서도 passList 다
+// O — 외부 API 가 passList 라 부르니 이 모듈 안에서도 passList 다
 body["passList"] = passList.joinToString("_") { "${it.lng},${it.lat}" }
 ```
 
@@ -144,7 +144,6 @@ body["passList"] = waypoints.joinToString("_") { "${it.lng},${it.lat}" }
 
 낱말이 세 개를 넘으면 머리로 기억하지 말고 **저장소에 어휘 사전을 둔다.**
 새 이름을 짓기 전에 사전을 보고, 사전에 없는 낱말이 필요하면 사전에 먼저 적는다.
-이 저장소의 도메인 낱말은 README 10조(route·place·share·safetySpot)가 고정한다 — 새 낱말이 생기면 그 조문에 먼저 더한다.
 
 ### 동사가 함수의 유형을 말하게 한다
 
@@ -160,7 +159,7 @@ body["passList"] = waypoints.joinToString("_") { "${it.lng},${it.lat}" }
 | 저장 | `save`·`replace`·`append`·`record` | 상태를 바꾼다 |
 
 판정은 하나다 — **동사가 약속한 유형 밖의 일을 본문이 하고 있는가.**
-`find` 로 시작하는데 묶고 평균 내고 정렬한다면 계산이다 → 동사를 바꾼다(`clusterSafetySpots`).
+`find` 로 시작하는데 묶고 평균 내고 정렬한다면 계산이다 → 동사를 바꾼다(`clusterStations`).
 `to` 로 시작하는데 중복을 거른다면 변환+선별이다 → 이름을 바꾸거나 단계를 나눈다.
 
 두 유형이 순차로 겹치는데 호출부가 한 곳뿐이면, 공개 함수는 그대로 두고 본문을 유형별 비공개 함수로 나눈다 —
@@ -181,7 +180,7 @@ fun isValidToken(tokenId: String): Boolean
 
 같은 이유로 `get` 은 값을 돌려주는 자리에만 쓴다.
 
-**`get`·`find` 규약은 이 저장소에서 뜻이 다르다** — `getXxx` 는 없으면 예외를 던지고, `findXxx` 는 없으면 `null` 을 낸다 (**kotlin-implement**).
+**`get`·`find` 규약은 뜻이 다르다** — `getXxx` 는 없으면 예외를 던지고, `findXxx` 는 없으면 `null` 을 낸다 (**kotlin-implement**).
 이름을 고를 때 둘을 바꿔 쓰지 않는다.
 
 ---
@@ -195,9 +194,9 @@ fun isValidToken(tokenId: String): Boolean
 판정: **이름을 짓기 어렵다면 십중팔구 두 가지 일을 하고 있다.** 이름을 고민하지 말고 쪼갠다.
 
 **이름이 쉽게 붙어도 본문에 위 「동사가 함수의 유형을 말하게 한다」 표의 유형이 둘 이상 섞이면 두 가지 일이다.**
-`clusterSafetySpots` 는 이름이 바로 붙었지만 본문이 조회(시설 저장소에서 경로 근처 시설 읽기)와 계산(격자로 묶기·정렬)이었다 —
-공개 함수는 두고 본문을 조회 단계와 계산 단계로 나눴다. 메서드 이름은 `find`·`save` 처럼 동사 하나이고
-대상은 클래스 이름이 말한다는 규칙의 정본은 README 8조다.
+`clusterStations` 는 이름이 바로 붙지만 본문이 조회(저장소에서 경로 근처 정류장 읽기)와 계산(격자로 묶기·정렬)이라면 —
+공개 함수는 두고 본문을 조회 단계와 계산 단계로 나눈다. 메서드 이름은 `find`·`save` 처럼 동사 하나이고
+대상은 클래스 이름이 말한다는 규칙의 정본은 **kotlin-common** 「이름」이다.
 
 쪼갤 때는 **지역적으로 자르지 말고 전체 맥락을 담는 주제**로 자른다.
 `processStep2` 는 자른 위치의 이름이고, `refreshFromPaymentGateway` 는 주제의 이름이다.
@@ -288,7 +287,7 @@ fun getList(query: OrderListQuery, actor: Actor): OrderListResult {
 
 Kotlin 에서 잡히는 모양: 서비스·Finder·컨트롤러 클래스 안의 `private fun` 이 그 클래스 필드(협력 객체)를 하나도 쓰지 않고 인자만으로 계산한다 — 그 인자 타입의 메서드·확장 함수 자리다.
 
-이 저장소는 **파일 하나에 최상위 선언 하나**다(README 17조). 그래서 이 규칙은 대개 "이 클래스가 한 층에 있는가"로 나타난다.
+**파일 하나에 최상위 선언 하나**다(**kotlin-common**). 그래서 이 규칙은 대개 "이 클래스가 한 층에 있는가"로 나타난다.
 
 판정: **파일 이름을 듣고 떠올린 것과 다른 층의 메서드가 그 안에 있는가.**
 `OrderService.kt` 를 열었는데 날짜 포맷 함수가 있으면 어긋난 것이다.
@@ -389,7 +388,7 @@ Kotlin 은 `?.let {}.map {}.filter {}` 로 여러 층을 한 줄에 눌러 담�
 
 - **비공개 메서드** — 공개 메서드에서 불린 순서대로 그 아래에. 공용이면 가장 아래.
 
-이 저장소의 "위에서 아래로" 규칙(**kotlin-common** 코드 스타일)이 같은 말이다.
+"위에서 아래로" 규칙(**kotlin-common** 코드 스타일)이 같은 말이다.
 
 ### 패키지 경로가 문맥을 준다
 
@@ -410,10 +409,10 @@ Kotlin 은 `?.let {}.map {}.filter {}` 로 여러 층을 한 줄에 눌러 담�
 | 자료형·불변성·람다 체이닝·주석 | **kotlin-common** |
 | `when` 소진 검사, sealed 상태 표현, guard clause | **kotlin-style** |
 | `get`/`find` 규약, 구현 레이어 분리 | **kotlin-implement** |
-| 주석은 "왜"만, 이름으로 풀 수 있으면 이름으로 | **kotlin-common** 「주석」, README 15조 |
-| 값을 꺼내 밖에서 바꾸지 않기, 세터 대신 도메인 메서드 | **kotlin-entity**, README 11조 |
+| 주석은 "왜"만, 이름으로 풀 수 있으면 이름으로 | **kotlin-common** 「주석」 |
+| 값을 꺼내 밖에서 바꾸지 않기, 세터 대신 도메인 메서드 | **kotlin-entity** |
 | 책임 배치, 소유자 찾기 | **kotlin-common** 「data class 도 메서드를 갖는다」, **kotlin-module-layout** 「소유 판정」 |
-| 모듈 경계와 의존 방향 | **kotlin-module-layout**, README 5조 |
+| 모듈 경계와 의존 방향 | **kotlin-module-layout** |
 | 구현체 하나뿐인 인터페이스, 이른 추상화 | **ponytail** (예외는 **kotlin-repository** 「Store 인터페이스」) |
 
 ---
@@ -425,7 +424,7 @@ Kotlin 은 `?.let {}.map {}.filter {}` 로 여러 층을 한 줄에 눌러 담�
 구현체가 하나뿐인 인터페이스, 아직 안 쓰는 확장 지점, 이른 계층 분리는 읽는 사람에게
 "왜 이렇게 했지"라는 질문만 남긴다. 상세 판정은 **ponytail** 이 한다.
 
-이 저장소에서는 **구현이 하나뿐인데 확장 지점을 통째로 신설한 것이 차단 사유**다 — 참고 코멘트가 아니라 머지가 막힌다.
+**구현이 하나뿐인데 확장 지점을 통째로 신설한 것은 차단 사유**다 — 참고 코멘트가 아니라 머지가 막힌다.
 
 그리고 **클린 코드도 만능이 아니다.** 지금 급히 나가야 하는 배포 앞에서 스타일 지적을 붙드는 것은
 우선순위를 못 읽은 것이다. 기술 부채를 지기로 했다면 `ponytail:` 주석으로 한계와 업그레이드 경로를 남긴다.

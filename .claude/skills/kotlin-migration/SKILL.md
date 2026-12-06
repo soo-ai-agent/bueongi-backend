@@ -9,7 +9,6 @@ description: DB 스키마 변경 규칙(PostgreSQL 16 + PostGIS, Flyway). 마이
 # DB 마이그레이션 (PostgreSQL + PostGIS, Flyway)
 
 **자리:** 그 테이블을 소유한 storage 모듈 — `storage/db-core/src/main/resources/db/migration/V<YYYYMMDDHHmm>__<설명>.sql`
-(안심시설 테이블도 여기에 있다)
 
 ## 왜 필요한가 — 스키마의 원본은 마이그레이션 파일이다
 
@@ -100,8 +99,8 @@ CREATE EXTENSION IF NOT EXISTS postgis;
 **좌표는 `geometry(Point,4326)` 한 컬럼으로 둔다.** 위도·경도 두 숫자 컬럼에 거리 계산을 맡기지 않는다 — 인덱스를 못 탄다.
 
 ```sql
--- V202611250910__create_safety_spot.sql
-CREATE TABLE safety_spot (
+-- V202611250910__create_station.sql
+CREATE TABLE station (
     id          BIGINT               GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     type        VARCHAR(40)          NOT NULL,
     source      VARCHAR(40)          NOT NULL,
@@ -110,8 +109,8 @@ CREATE TABLE safety_spot (
     imported_at TIMESTAMPTZ          NOT NULL DEFAULT now()
 );
 
-CREATE INDEX idx_safety_spot_location ON safety_spot USING GIST (location);
-CREATE INDEX idx_safety_spot_type_source ON safety_spot (type, source);
+CREATE INDEX idx_station_location ON station USING GIST (location);
+CREATE INDEX idx_station_type_source ON station (type, source);
 ```
 
 - 공간 조회(`ST_DWithin`·`ST_Intersects`)를 하는 컬럼에는 **GIST 인덱스**를 반드시 만든다. 없으면 전 행을 훑는다.

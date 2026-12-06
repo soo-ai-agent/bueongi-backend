@@ -116,7 +116,7 @@ val totalPrice: Int
     }
 ```
 
-이 저장소의 예: `StatusTypeSummary.loadedCount` 는 `fileCount + apiCount` 를 저장하지 않고 계산한다.
+예: `TodoSummary.totalCount` 는 `openCount + doneCount` 를 저장하지 않고 계산한다.
 
 판단 기준: 이 값을 고칠 때 맞춰야 하는 다른 값이 있는가. 있으면 둘 중 하나는 계산으로 바꾼다.
 
