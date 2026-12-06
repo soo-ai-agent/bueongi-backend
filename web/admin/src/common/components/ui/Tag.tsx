@@ -18,10 +18,8 @@ export interface TagBadge {
 
 interface TagProps {
   children: React.ReactNode;
-  /** 텍스트 앞 작은 아이콘 — 필요한 배지만 전달한다. */
   icon?: React.ReactNode;
   variant: TagVariant;
-  /** 호출부별 크기/간격 미세 조정용 — 대부분 미전달. */
   className?: string;
 }
 

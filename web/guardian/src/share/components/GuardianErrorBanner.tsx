@@ -1,4 +1,3 @@
-/** 하단 연결 오류 배너 — 마지막 위치(지도)는 유지한 채 수동 새로고침을 유도한다. */
 import { RefreshCw } from 'lucide-react';
 import type { ReactElement } from 'react';
 

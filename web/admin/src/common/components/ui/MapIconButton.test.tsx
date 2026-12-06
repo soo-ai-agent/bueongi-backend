@@ -18,7 +18,6 @@ describe('MapIconButton', () => {
     expect(html).toContain('type="button"');
     expect(html).toContain('aria-label="뒤로 가기"');
     expect(html).toContain('data-testid="x-btn"');
-    // 공통 셸(원형·테두리·그림자·블러·눌림)과 사용처 className이 함께 적용된다.
     expect(html).toContain('rounded-full');
     expect(html).toContain('active:scale-95');
     expect(html).toContain('p-3');

@@ -3,12 +3,10 @@ import { adminHttpClient } from './adminClient';
 import type { SafetySpotType } from '../enums/safetySpot';
 
 export interface SafetySpotUploadQuery {
-  /** 주입 가능한 axios 클라이언트(테스트는 목 어댑터 인스턴스를 주입). 기본은 adminHttpClient. */
   httpClient?: AxiosInstance;
-  signal?: AbortSignal; // 취소할 화면만 넘김
+  signal?: AbortSignal;
 }
 
-/** POST /api/admin/safety-spots/{type}/upload — 표준 CSV 를 올려 해당 종류의 파일 데이터를 교체한다(API 지역 데이터는 유지). */
 export async function requestSafetySpotUpload(
   type: SafetySpotType,
   file: File,

@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-/** 인메모리 localStorage 목(테스트 격리용). */
 interface MemoryStorage {
   getItem: (key: string) => string | null;
   setItem: (key: string, value: string) => void;
@@ -17,7 +16,6 @@ function memoryStorage(): MemoryStorage {
   };
 }
 
-/** 모듈 내부 memoize(cached)를 초기화한 새 getClientId를 얻는다. */
 async function freshGetClientId(): Promise<() => string> {
   vi.resetModules();
   const mod: typeof import('./clientId') = await import('./clientId');
@@ -63,7 +61,6 @@ describe('getClientId — 익명 사용자수 관측용(비PII)', () => {
     const getClientId: () => string = await freshGetClientId();
     const id: string = getClientId();
     expect(id).toBeTruthy();
-    // 폴백값도 세션(모듈 로드) 내에서는 안정적이다.
     expect(getClientId()).toBe(id);
   });
 });

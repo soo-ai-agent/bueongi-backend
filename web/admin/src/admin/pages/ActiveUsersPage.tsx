@@ -10,11 +10,6 @@ import { AdminResourceStatus } from '../enums/resourceStatus';
 
 const EMPTY_SESSIONS: ActiveShareSession[] = [];
 
-/**
- * 이동 중 사용자 페이지 — 지금 위치공유(안심귀가) 중인 사용자 목록(GET /api/admin/share-sessions)을
- * 전용 화면으로 보여준다. 목록의 각 사용자를 누르면 관리자 전용 공유 화면(/admin/share/sessions/:token,
- * 비집계 미리보기)으로 이동한다. ActiveUsersPanel이 로딩·에러·빈(이동 중 없음) 3상태를 그린다.
- */
 export function ActiveUsersPage(): ReactElement {
   const loadSessions: (signal: AbortSignal) => Promise<ActiveShareSession[]> = useCallback((signal: AbortSignal) => getShareSessions({ signal }), []);
   const sessions: AdminResource<ActiveShareSession[]> = useAdminResource(

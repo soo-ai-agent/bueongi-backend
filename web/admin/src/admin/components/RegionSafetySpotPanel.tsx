@@ -13,17 +13,14 @@ interface RegionSafetySpotPanelProps {
   sidos: string[];
   sido: string;
   onSidoChange: (sido: string) => void;
-  // 실패했을 때만 채워진다.
   errorMessage?: string;
   onRetry: () => void;
-  /** 지도에서 고른 시군구로 이어지는 지역 코드. 한 시군구에 여러 행이 이어질 수 있다. */
   selectedCodes: string[];
   onSelectRegion: (code: string) => void;
 }
 
 const UNKNOWN_REGION_CODE: string = 'unknown';
 
-/** 건수 셀 — 0은 '·' 로 눌러 데이터 없는 칸이 한눈에 비어 보이게 한다. */
 function CountCell({ value, valueClassName }: { value: number; valueClassName: string }): ReactElement {
   return (
     <td className={`px-3 py-2.5 text-right tabular-nums ${valueClassName}`}>
@@ -32,10 +29,6 @@ function CountCell({ value, valueClassName }: { value: number; valueClassName: s
   );
 }
 
-/**
- * 자치단체별 적재 건수 표. 어느 지역이 비었는지 찾는 화면이라 검색과 합계를 함께 둔다.
- * 나열은 큰 도시부터(특별시·광역시 → 도), 같은 시도 안에서는 적재가 많은 곳부터다.
- */
 export function RegionSafetySpotPanel({
   status, regions, keyword, onKeywordChange, sidos, sido, onSidoChange, errorMessage, onRetry,
   selectedCodes, onSelectRegion,
@@ -114,7 +107,6 @@ export function RegionSafetySpotPanel({
           {keyword || sido ? '조건에 맞는 지역이 없어요.' : '적재된 지역 데이터가 없어요.'}
         </p>
       ) : (
-        // 262행이라 표만 스크롤시킨다 — 페이지가 1만 픽셀이 되면 헤더·검색이 화면 밖으로 나간다.
         <div className="max-h-[32rem] overflow-auto">
           <table className="w-full min-w-4xl text-sm">
             <thead>
@@ -145,7 +137,6 @@ export function RegionSafetySpotPanel({
                     }
                   >
                     <th scope="row" className="px-6 py-2.5 text-left font-normal">
-                      {/* 이름을 누르면 지도가 그 지역으로 간다 — 표와 지도가 같은 선택을 공유한다. */}
                       <button
                         type="button"
                         onClick={() => onSelectRegion(region.code)}

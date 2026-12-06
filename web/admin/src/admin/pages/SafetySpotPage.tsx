@@ -10,7 +10,6 @@ import { AdminResourceStatus } from '../enums/resourceStatus';
 
 const EMPTY_FACILITIES: SafetySpotStatus[] = [];
 
-/** 시설 현황 — 종류별 적재·갱신(GET /api/admin/safety-spot-status). 지역별·업로드는 하위 화면이다. */
 export function SafetySpotPage(): ReactElement {
   const load: (signal: AbortSignal) => Promise<SafetySpotStatus[]> = useCallback(
     (signal: AbortSignal) => getSafetySpotStatus({ signal }).then((result) => result.safetySpots),

@@ -31,8 +31,6 @@ function fireScriptError(script: TestScriptElement): void {
   script.onerror?.();
 }
 
-// vitest 환경은 node(브라우저 전역 없음)이므로 window/document를 stubGlobal로 주입해
-// SDK 로더 계약을 검증한다(triplan loadKakaoMaps 계약과 동형).
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllEnvs();
@@ -49,7 +47,6 @@ describe('getKakaoJsKey', () => {
 
 describe('loadKakaoMaps', () => {
   it('비브라우저(window 없음)에서는 스크립트를 만들지 않고 false', async () => {
-    // node 기본: window/document 전역이 없다.
     await expect(loadKakaoMaps()).resolves.toBe(false);
   });
 
@@ -86,13 +83,11 @@ describe('loadKakaoMaps', () => {
     });
 
     const promise: Promise<boolean> = loadKakaoMaps();
-    // 스크립트가 주입되고 autoload=false로 dapi SDK를 가리킨다.
     expect(appendChild).toHaveBeenCalledWith(script);
     expect(script.src).toContain('dapi.kakao.com/v2/maps/sdk.js');
     expect(script.src).toContain('appkey=js-key-123');
     expect(script.src).toContain('autoload=false');
 
-    // 브라우저가 스크립트를 로드한 것을 시뮬레이션.
     fireScriptLoad(script);
     await expect(promise).resolves.toBe(true);
   });

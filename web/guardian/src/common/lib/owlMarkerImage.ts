@@ -1,12 +1,3 @@
-/**
- * 현재 위치 마커의 부엉이 애니메이션 — Google Noto Animated Emoji(🦉 U+1F989, CC BY 4.0)를
- * 1.25배 빠르게(2.04초 루프) · 128px · 15fps 애니메이션 webp 로 인코딩해 base64 로 박아 둔
- * 생성물이다(49KB). Kakao CustomOverlay 는 HTML 문자열이라 자산 경로 대신 data URI 로 넣는다.
- * 브라우저가 webp 애니메이션을 그대로 재생한다(런타임 의존성 없음). 모바일 앱과 같은 자산이다.
- * 출처 표기는 ATTRIBUTIONS.md 에 있다.
- * 재생성: fonts.gstatic.com/s/e/notoemoji/latest/1f989/512.gif
- *   → ffmpeg(setpts=0.8*PTS, fps=15, scale=128, palettegen/paletteuse) → sharp-cli(--animated -q 72).
- */
 export const OWL_MARKER_DATA_URI: string =
   "data:image/webp;base64," +
   "UklGRrzEAABXRUJQVlA4WAoAAAASAAAAfwAAfwAAQU5JTQYAAAD/////AABBTk1GaggAAAoAAAMAAFUAAHUAAEYAAAJBTFBI" +

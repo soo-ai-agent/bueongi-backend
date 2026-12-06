@@ -11,7 +11,6 @@ import { AdminResourceStatus } from '../enums/resourceStatus';
 
 const EMPTY_SHARE_STATUS: ShareStatus = { activeSessions: 0 };
 
-/** 개요 요약 카드 한 장 — 라벨 + 큰 수치 + 상세 페이지 링크. */
 function OverviewCard({
   label,
   value,
@@ -40,10 +39,6 @@ function OverviewCard({
   );
 }
 
-/**
- * 개요(index) — 기존 서비스(getShareStatus)에서 이미 오는 값만 요약 카드로 보여주고 상세 페이지로 링크한다.
- * 신규 백엔드 호출 없이 가볍게 시작점만 제공한다(이후 페이지별로 확장). 3상태(로딩·에러·정상)를 그린다.
- */
 export function AdminOverview(): ReactElement {
   const load: (signal: AbortSignal) => Promise<ShareStatus> = useCallback((signal: AbortSignal) => getShareStatus({ signal }), []);
   const { data, status, error, reload }: AdminResource<ShareStatus> = useAdminResource(

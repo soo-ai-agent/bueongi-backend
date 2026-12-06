@@ -4,20 +4,12 @@ import type { ReactElement } from 'react';
 
 interface AdminPageProps {
   title: string;
-  // 제목만으로 충분한 화면은 설명을 안 준다.
   description?: string;
-  // 데이터를 불러오는 화면만 새로고침 버튼을 단다(업로드 폼 등은 다시 부를 것이 없다).
   onReload?: () => void;
-  // 불러오는 중이면 버튼을 잠그고 아이콘을 돌린다.
   reloading?: boolean;
   children: ReactNode;
 }
 
-/**
- * 관리자 개별 페이지 공용 프레임 — 페이지 타이틀(h2) + 옵션 설명 + 콘텐츠 영역.
- * 각 페이지가 이걸로 감싸 제목·간격을 통일한다(콘텐츠는 기존 패널이 그대로 채운다).
- * onReload 를 주면 제목 옆에 공용 새로고침 버튼이 붙는다 — 화면마다 따로 만들지 않는다.
- */
 export function AdminPage({ title, description, onReload, reloading, children }: AdminPageProps): ReactElement {
   return (
     <section aria-label={title} className="flex flex-col gap-4">

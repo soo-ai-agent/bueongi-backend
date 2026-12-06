@@ -8,7 +8,6 @@ describe('메뉴 펼침 판정', () => {
     expect(isNavItemOpen('/admin/safetySpots/regions', '/admin/safetySpots')).toBe(true);
   });
 
-  /** '/admin/share' 가 '/admin/shareholders' 까지 열면 엉뚱한 메뉴가 펼쳐진다. */
   it('접두만 같은 다른 경로는 펼치지 않는다', () => {
     expect(isNavItemOpen('/admin/shareholders', '/admin/share')).toBe(false);
     expect(isNavItemOpen('/admin/share', '/admin/safetySpots')).toBe(false);

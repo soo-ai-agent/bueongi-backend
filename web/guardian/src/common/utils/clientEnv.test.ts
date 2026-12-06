@@ -5,9 +5,8 @@ import { describe, expect, it } from 'vitest';
 import { CLIENT_ENV_ALLOWLIST, assertClientEnvSafe, isClientEnvAllowed, isServerOnlyEnvName } from './clientEnv';
 
 const here: string = path.dirname(fileURLToPath(import.meta.url));
-const srcRoot: string = path.resolve(here, '../..'); // .../src (이 테스트는 src/common/utils 에 있다)
+const srcRoot: string = path.resolve(here, '../..');
 
-/** src 트리에서 `VITE_*` 식별자를 모두 수집(테스트 파일 제외). */
 function collectViteEnvNamesInSrc(dir: string): Set<string> {
   const found: Set<string> = new Set<string>();
   for (const entry of readdirSync(dir)) {

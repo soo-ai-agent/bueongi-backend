@@ -2,8 +2,6 @@ import { describe, expect, it, vi } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import { useRegionSafetySpots, type RegionSafetySpotsState } from './useRegionSafetySpots';
 
-// 표와 지도가 각각 부르는 로더를 가짜로 세워 "새로고침 한 번에 둘 다 다시 부르는지"만 본다.
-// (renderToString 은 useEffect 를 실행하지 않으므로 실제 요청은 나가지 않는다.)
 interface LoaderCalls {
   reloadCalls: string[];
   count: number;
@@ -42,7 +40,6 @@ describe('지역별 시설 화면 조립', () => {
 
     view.reload();
 
-    // loader-0 = 지역별 건수(표), loader-1 = 고른 지역의 시설 지점(지도)
     expect(loaders.reloadCalls).toEqual(['loader-0', 'loader-1']);
   });
 

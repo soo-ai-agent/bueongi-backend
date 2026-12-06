@@ -6,14 +6,10 @@ import type { ReactElement } from 'react';
 import { UploadStatus } from '../enums/safetySpot';
 
 interface SafetySpotUploadPanelProps {
-  onUploaded?: () => void; // 갱신 뒤 다시 부를 것이 없는 화면은 안 넘김
-  upload?: UploadCsv; // 테스트만 주입 — 안 넘기면 실제 업로드
+  onUploaded?: () => void;
+  upload?: UploadCsv;
 }
 
-/**
- * 안심시설 공공데이터 표준 CSV 업로드 패널(관리자) — 종류 선택 + 파일 선택 + 업로드.
- * 백엔드가 종류별 헤더 매핑·좌표변환·디스크 영속·인메모리 교체를 수행한다(재업로드=해당 종류의 파일 데이터 교체, API 지역 데이터는 유지).
- */
 export function SafetySpotUploadPanel({ onUploaded, upload }: SafetySpotUploadPanelProps): ReactElement {
   const {
     type,
@@ -40,7 +36,6 @@ export function SafetySpotUploadPanel({ onUploaded, upload }: SafetySpotUploadPa
         좌표계·인코딩은 자동 처리되며, 업로드분은 디스크에 저장돼 재기동 후에도 유지됩니다.
       </p>
 
-      {/* 종류 선택 */}
       <div className="flex flex-col gap-2">
         <span className="text-xs font-semibold text-slate-400">시설 종류</span>
         <div className="flex flex-wrap gap-2" role="group" aria-label="시설 종류 선택">
@@ -64,7 +59,6 @@ export function SafetySpotUploadPanel({ onUploaded, upload }: SafetySpotUploadPa
         </div>
       </div>
 
-      {/* 파일 선택 + 업로드 */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <label className="flex-1">
           <span className="sr-only">CSV 파일 선택</span>
@@ -92,7 +86,6 @@ export function SafetySpotUploadPanel({ onUploaded, upload }: SafetySpotUploadPa
         </button>
       </div>
 
-      {/* 결과 */}
       {status === UploadStatus.SUCCESS && result && (
         <div
           data-testid="safety-spot-upload-result"

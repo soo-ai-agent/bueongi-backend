@@ -3,12 +3,10 @@ import { adminHttpClient } from './adminClient';
 import type { AxiosResponse } from 'axios';
 
 export interface SafetySpotStatusQuery {
-  /** 주입 가능한 axios 클라이언트(테스트는 목 어댑터 인스턴스를 주입). 기본은 adminHttpClient. */
   httpClient?: AxiosInstance;
-  signal?: AbortSignal; // 취소할 화면만 넘김
+  signal?: AbortSignal;
 }
 
-/** GET /api/admin/safety-spot-status — 비2xx 는 인터셉터가 ApiError 로 던진다. 응답 해석은 services 담당. */
 export async function requestSafetySpotStatus(query: SafetySpotStatusQuery = {}): Promise<unknown> {
   const client: AxiosInstance = query.httpClient ?? adminHttpClient;
   const response: AxiosResponse<unknown> = await client.request<unknown>({

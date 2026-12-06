@@ -5,8 +5,8 @@ import { RouteMapPoiType } from '../../enums/route';
 
 interface POI {
   type: RouteMapPoiType;
-  x: number; // percentage 0-100
-  y: number; // percentage 0-100
+  x: number;
+  y: number;
 }
 
 interface MapMockProps {
@@ -95,8 +95,6 @@ export function MapMock({ pois, active }: MapMockProps): ReactElement {
       <div className="absolute bottom-20 right-10 w-48 h-32 bg-slate-600/40 rounded-2xl border border-slate-500/30" />
       <div className="absolute top-40 right-20 w-24 h-24 bg-blue-800/30 rounded-full blur-2xl" />
 
-      {/* 지도 SDK 미가용 안내 — 실 지도를 못 불러왔음을 정직하게 알린다.
-          가짜(실 좌표 아님) 경로선은 그리지 않는다 — 실 경로선은 Kakao 실지도(RouteMap)에서만 실 좌표로 그린다. */}
       <div className="absolute inset-x-0 top-3 z-20 flex justify-center px-4 pointer-events-none">
         <span className="rounded-full border border-slate-600 bg-slate-800/85 px-3 py-1 text-[11px] font-medium text-slate-300 backdrop-blur-sm">
           지도를 불러올 수 없어요
@@ -118,8 +116,6 @@ export function MapMock({ pois, active }: MapMockProps): ReactElement {
         </motion.div>
       )}
 
-      {/* POIs — x/y(퍼센트 좌표)가 있는 항목만 그린다. 실지도용 lat/lng 마커(x/y 없음)는 여기서 위치를 못 잡으므로
-          가짜 위치(0%)로 찍지 않고 생략한다(지도 SDK 미가용 시 시설을 억지로 그리지 않음). */}
       {pois
         .filter((poi) => Number.isFinite(poi.x) && Number.isFinite(poi.y))
         .map((poi, idx) => (

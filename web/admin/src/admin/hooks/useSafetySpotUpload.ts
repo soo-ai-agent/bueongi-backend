@@ -7,8 +7,8 @@ import { SafetySpotType, UploadStatus } from '../enums/safetySpot';
 export type UploadCsv = (type: SafetySpotType, file: File) => Promise<SafetySpotUploadResult>;
 
 export interface SafetySpotUploadParams {
-  onUploaded?: () => void; // 갱신 뒤 다시 부를 것이 없는 화면은 안 넘김
-  upload?: UploadCsv; // 안 넘기면 실제 uploadSafetySpotCsv
+  onUploaded?: () => void;
+  upload?: UploadCsv;
 }
 
 export interface SafetySpotUpload {
@@ -16,7 +16,7 @@ export interface SafetySpotUpload {
   file: File | null;
   status: UploadStatus;
   result: SafetySpotUploadResult | null;
-  errorMessage?: string; // 업로드가 실패했을 때만 채워짐
+  errorMessage?: string;
   selectType: (type: SafetySpotType) => void;
   selectFile: (file: File | null) => void;
   startUpload: () => Promise<void>;

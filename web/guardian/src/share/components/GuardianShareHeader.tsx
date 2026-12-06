@@ -1,4 +1,3 @@
-/** 상단 헤더 — 제목과 상태별 부제(실시간 갱신 약속은 live에서만)를 표시한다. */
 import { MapPin } from 'lucide-react';
 import { headerSubtitle } from '../lib/guardianShareModel';
 import type { ReactElement } from 'react';

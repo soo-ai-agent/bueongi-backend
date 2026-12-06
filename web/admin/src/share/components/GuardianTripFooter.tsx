@@ -1,5 +1,4 @@
 import type { ReactElement } from 'react';
-/** 하단 이동 요약 — 목적지·남은 거리/시간(stale이면 마지막 갱신 기준 병기)·마지막 갱신 시각을 표시한다. */
 export function GuardianTripFooter({
   destinationName,
   remainingText,
@@ -27,8 +26,6 @@ export function GuardianTripFooter({
       {remainingText && (
         <div className="flex items-center justify-between gap-3">
           <span className="text-slate-400 text-sm shrink-0">남은 거리·시간</span>
-          {/* stale(갱신 끊김)이면 라이브 카운트다운을 멈추고 마지막 값에 '마지막 갱신 기준'을 병기·흐림 처리해
-              오정보(실시간 잔여로 오인)를 막는다 — stale 배너 체계와 일관. */}
           <span
             className={`font-medium text-sm ${remainingIsStale ? 'text-slate-400' : 'text-slate-100'}`}
             data-testid="guardian-remaining"

@@ -11,14 +11,6 @@ import type { ShareTracking } from '../hooks/useShareTracking';
 import type { ReactElement } from 'react';
 import { StaleBannerKind, GuardianState } from '../enums/guardian';
 
-/**
- * 공유 위치 추적 화면의 보이는 것 전부 — 헤더·지도·상태 오버레이·배너·리센터·하단 요약.
- *
- * 보호자 화면([GuardianShare])과 관리자 미리보기(AdminSharePreview)가 **각자의 훅**으로
- * 데이터를 가져와 이 컴포넌트에 넘긴다. 조회 경로·집계 정책은 화면마다 독립이지만 겉모습은
- * 여기 한 곳에서만 결정되므로 두 화면이 어긋날 수 없다(같은 데이터 → 같은 DOM).
- * 상태는 전부 훅이 소유한다 — 이 컴포넌트는 props 만 그린다.
- */
 export function ShareTrackingView({ screen }: { screen: ShareTracking }): ReactElement {
   const {
     view, now, routeMapRef, staleBannerRef, staleBannerHeight, location, framing,
@@ -30,22 +22,15 @@ export function ShareTrackingView({ screen }: { screen: ShareTracking }): ReactE
       <GuardianShareHeader state={effectiveState} />
 
       <div className="relative flex-1 min-h-0">
-        {/* live/stale/waiting/error는 지도(마지막 위치)를 유지하고, expired만 지도를 가린다.
-            stale은 마지막 위치는 보여주되 active를 꺼 '실시간'으로 오인시키지 않는다.
-            경로가 등록됐으면 앱 길안내와 동일하게 경로선·목적지·시설 마커를 그리고 공유 위치를 현재 위치(🦉)로 표시한다.
-            경로 등록 전이면 기존처럼 공유 위치만 마커로 보여준다. */}
         {effectiveState !== GuardianState.EXPIRED && (
           <RouteMap
             ref={routeMapRef}
             showRoute={framing.showRoute}
-            /* 경로 유형 색을 사용자 화면과 동일하게(값 없으면 framing에서 safe 폴백). */
             routeType={framing.routeType}
             origin={framing.origin ?? undefined}
-            /* 경로가 있으면 fit 대상은 route의 목적지(안정 참조), 없으면 공유 위치를 목적지 마커로(폴백). */
             destination={(framing.showRoute ? framing.destination : location) ?? undefined}
             path={framing.path}
             pois={framing.pois}
-            /* 경로가 있을 때만 공유 위치를 현재 위치(🦉)로 표시 — livePosition 변경은 fit-bounds를 트리거하지 않는다. */
             livePosition={framing.showRoute ? (location ?? undefined) : undefined}
             active={effectiveState === GuardianState.LIVE}
             poiCardTopInset={
@@ -114,9 +99,6 @@ export function ShareTrackingView({ screen }: { screen: ShareTracking }): ReactE
         )}
         {effectiveState === GuardianState.ERROR && <GuardianErrorBanner onRetry={() => void pollOnce()} />}
 
-        {/* 공유 위치 리센터 — 보호자가 지도를 옮겨도 한 번의 탭으로 공유자의 최신 위치로 되돌린다.
-            우하단 플로팅(상단 stale 배너·하단 error 배너와 겹치지 않는 자리).
-            위치가 있는 live/stale에서만 노출한다(loading·waiting·expired·error엔 숨김 — 리센터 대상 없음). */}
         {RECENTER_BUTTON_SHOWN[effectiveState] && location && (
           <GuardianRecenterButton onClick={() => routeMapRef.current?.panTo(location)} />
         )}

@@ -120,8 +120,6 @@ describe('getAdminShareLocation', () => {
 });
 
 describe('getAdminShareRoute', () => {
-  // 보호자 조회는 공유 서버 base URL(VITE_SHARE_API_BASE_URL)이 필요해 관리자 화면에서 던진다.
-  // 관리자는 같은 오리진의 관리자 엔드포인트로 받아야 경로선·목적지·잔여 표기가 보호자와 같아진다.
   it('/api/admin/share-sessions/{token}/route를 GET하고 화면 모델로 바꾼다', async () => {
     const { client, calls }: MockHttpClient = mockHttpClient(() => ({
       status: 200,

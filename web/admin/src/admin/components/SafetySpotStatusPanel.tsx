@@ -13,12 +13,10 @@ import { TagVariant } from '../../common/enums/tag';
 interface SafetySpotStatusPanelProps {
   status: AdminResourceStatus;
   safetySpots: SafetySpotStatus[];
-  // 실패했을 때만 채워진다.
   errorMessage?: string;
   onRetry: () => void;
 }
 
-/** 갱신 뱃지 — 업로드 이력이 있으면 '교체됨', 없으면 CDN 파일 그대로라 '갱신 대상 아님'. */
 function refreshBadge(lastRefreshAtMs: number | null): TagBadge {
   if (lastRefreshAtMs === null) {
     return { variant: TagVariant.DEFAULT, label: '갱신 대상 아님' };
@@ -26,7 +24,6 @@ function refreshBadge(lastRefreshAtMs: number | null): TagBadge {
   return { variant: TagVariant.MINT, label: '교체됨' };
 }
 
-/** 마지막 갱신 한 줄 — "시각 · N건". 이력이 없으면 안내. 건수만 결측(방어 파싱)이면 시각만. */
 function formatRefresh(atMs: number | null, count: number | null): string {
   if (atMs === null) {
     return '갱신 이력 없음';
@@ -38,12 +35,10 @@ function formatRefresh(atMs: number | null, count: number | null): string {
   return `${time} · ${count.toLocaleString('ko-KR')}건`;
 }
 
-/** 전체 적재 대비 비중(0~1) → "전체의 34%". */
 function formatShare(share: number): string {
   return `전체의 ${Math.round(share * 100)}%`;
 }
 
-/** 건강도 → 카드 테두리 색. empty=빨강, stale=노랑 강조, ok=기본 회색. */
 function cardBorderClass(health: SafetySpotHealth): string {
   if (health === SafetySpotHealth.EMPTY) {
     return 'border-red-500/50';
@@ -54,10 +49,6 @@ function cardBorderClass(health: SafetySpotHealth): string {
   return 'border-slate-700';
 }
 
-/**
- * 데이터 커버리지 개요 카드 — 총 적재 건수 + 건강 요약(비었/오래된 종류 수) + "점검 필요" 종류 목록.
- * "지금 데이터가 부실한 종류"를 상단에서 즉시 보이게 한다(안심앱에서 시설 0건·오래됨은 위험 신호).
- */
 function SafetySpotCoverageOverview({ coverage }: { coverage: CoverageSummary }): ReactElement {
   const { totalLoaded, empty, stale, items }: CoverageSummary = coverage;
   const allHealthy: boolean = empty.length === 0 && stale.length === 0;
@@ -183,11 +174,6 @@ function SafetySpotCard({ item }: { item: SafetySpotCoverage }): ReactElement {
   );
 }
 
-/**
- * 안심시설 데이터 커버리지 패널(관리자). 프레젠테이션 전용 — 데이터/상태는 부모가 소유하고 props로 내린다.
- * 커버리지 개요(총 적재·부실 종류)·종류별 적재 건수 막대·종류별 카드(건강도·출처별 수·마지막 갱신)로
- * "어느 종류가 비었/오래됐는지"를 즉시 보이게 한다. 3상태를 반드시 그린다.
- */
 export function SafetySpotStatusPanel({
   status,
   safetySpots,

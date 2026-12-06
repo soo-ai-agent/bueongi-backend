@@ -10,25 +10,12 @@ import type { AxiosResponse } from 'axios';
 import type { ShareRouteResponse } from '../types/shareSession';
 import { RouteMapPoiType } from '../../common/enums/route';
 
-/**
- * 위치 공유 조회 클라이언트(보호자 웹·관리자 미리보기).
- * - GET /share/{token}/location -> 현재 위치(5초 폴링)
- * - GET /share/{token}/route    -> 앱이 등록한 경로(등록 전이면 route:null → 폴링 재시도)
- * 생성·위치 전송·종료는 앱(모바일)만 한다 — 이 웹에는 조회만 있다.
- */
-
-// enum 에서 바로 뽑는다 — 손으로 나열하면 새 종류(보안등)가 빠진다.
 const ROUTE_MAP_POI_TYPES: readonly RouteMapPoiType[] = Object.values(RouteMapPoiType);
 
 export interface ShareClientOptions extends ShareRequestOptions {
-  // 주입점 — 생략하면 env 의 공유 API 주소를 쓴다.
   baseUrl?: string;
 }
 
-/**
- * 공유 API는 200 계약이 아니라 404를 값으로 돌려주므로(만료) 요청마다 validateStatus:()=>true로
- * 상태를 직접 분기한다. 2xx 판정 헬퍼(fetch의 response.ok 대체).
- */
 function isOkStatus(status: number): boolean {
   return status >= 200 && status < 300;
 }
@@ -37,7 +24,6 @@ function isRouteMapPoiType(type: string): type is RouteMapPoiType {
   return ROUTE_MAP_POI_TYPES.some((known) => known === type);
 }
 
-/** 와이어 마커 → 지도 마커. 이 빌드가 모르는 새 시설 종류는 그리지 않는다(null → 스킵). */
 function toRouteMapPoi(marker: ShareRouteMarkerResponse): RouteMapPoi | null {
   const type: string = marker.type;
   if (!isRouteMapPoiType(type)) {
@@ -68,7 +54,6 @@ function toRouteMapPoi(marker: ShareRouteMarkerResponse): RouteMapPoi | null {
   return poi;
 }
 
-/** 와이어 경로(route) → 화면 모델. 경로 유형은 아는 값(safe/fast/main)만 통과시킨다(아니면 safe 폴백용 null). */
 export function toShareRouteContext(route: ShareRouteContextResponse | null): ShareRouteContext | null {
   if (route === null) {
     return null;
@@ -87,7 +72,6 @@ export function toShareRouteContext(route: ShareRouteContextResponse | null): Sh
   };
 }
 
-// 인자 없이 부르면 env 설정만 보고 판정한다.
 export function isShareApiConfigured(baseUrl?: string): boolean {
   return Boolean(baseUrl ?? getShareApiBaseUrl());
 }
@@ -108,7 +92,6 @@ function resolveToken(token: string): string {
   return trimmed;
 }
 
-/** GET /share/{token}/location — 보호자 웹 5초 폴링. 만료/미수신을 정직하게 표면화. */
 export async function getShareLocation(
   token: string,
   options: ShareClientOptions = {},
@@ -116,7 +99,6 @@ export async function getShareLocation(
   const shareToken: string = resolveToken(token);
   const base: string = resolveBase(options);
   const response: AxiosResponse<ShareLocationResponse> = await requestShareLocation(base, shareToken, options);
-  // 설계상 만료도 200+expired:true가 기본이나, 404는 만료로 간주.
   if (response.status === 404) {
     return {
       lat: null, lng: null, updated_at: null, expired: true, remaining_meters: null,
@@ -129,7 +111,6 @@ export async function getShareLocation(
   return response.data;
 }
 
-/** GET /share/{token}/route — 보호자가 앱이 등록한 경로를 조회. 404(만료/없는 토큰)는 expired:true 로 표면화. */
 export async function getShareRoute(
   token: string,
   options: ShareClientOptions = {},

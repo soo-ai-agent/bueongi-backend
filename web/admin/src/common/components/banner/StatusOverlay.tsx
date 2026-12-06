@@ -1,10 +1,6 @@
 import { type ReactNode } from 'react';
 import type { ReactElement } from 'react';
 
-/**
- * 지도/콘텐츠 전체를 덮는 상태 안내 오버레이(로딩·대기·만료 등) — 아이콘·제목·설명을 받아 중앙에 표시한다.
- * 도메인 무관 공용 셸. 보호자 공유(GuardianShare)·발신자 미리보기(SharePreview) 등 여러 화면이 공유한다.
- */
 export function StatusOverlay({
   testid,
   icon,
@@ -16,7 +12,7 @@ export function StatusOverlay({
   icon: ReactNode;
   title: string;
   desc: string;
-  action?: ReactNode; // 재시도처럼 사용자가 할 일이 있는 상태에서만 넘긴다
+  action?: ReactNode;
 }): ReactElement {
   return (
     <div

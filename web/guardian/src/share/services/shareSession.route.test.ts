@@ -5,7 +5,6 @@ import { BASE } from './shareSession.testSupport';
 import type { MockHttpClient } from '../../common/testing/mockHttpClient';
 import type { ShareRouteResult } from '../types/shareSession';
 
-/** 와이어 마커 한 벌 — 서버 RouteMarker 와 같은 칸(안 쓰는 부가 정보는 null). */
 function wireMarker(overrides: Record<string, unknown>): Record<string, unknown> {
   return {
     type: 'cctv', lat: 37.51, lng: 127.01, x: 0, y: 0, name: null, purpose: null,

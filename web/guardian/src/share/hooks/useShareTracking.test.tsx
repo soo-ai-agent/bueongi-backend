@@ -4,11 +4,6 @@ import { MemoryRouter, Route, Routes } from 'react-router';
 import { useShareTracking, type ShareTracking } from './useShareTracking';
 import type { ShareLocationResponse, ShareRouteResult } from '../types/shareSession';
 
-/**
- * SSR 렌더는 useEffect(폴링)를 돌리지 않으므로, 훅이 돌려준 pollOnce 를 직접 불러 실패 경로만 본다.
- * 화면이 조회 실패를 가로챌 수 있어야(onFetchError) 관리자 미리보기가 세션 만료를
- * "일시적으로 끊겼어요" 배너로 덮지 않고 로그인으로 되돌릴 수 있다.
- */
 function captureScreen(
   fetchLocation: (token: string) => Promise<ShareLocationResponse>,
   fetchRoute: (token: string) => Promise<ShareRouteResult>,

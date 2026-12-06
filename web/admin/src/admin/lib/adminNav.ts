@@ -10,13 +10,10 @@ export interface AdminNavItem {
   to: string;
   label: string;
   icon: LucideIcon;
-  /** index('개요')만 정확 매칭 — 하위 경로에서 active 로 표시되지 않게 한다. */
   end?: boolean;
-  /** 한 화면에 쌓여 있던 것을 나눈 하위 화면들. 없으면 단일 화면이다. */
   children?: readonly AdminNavChild[];
 }
 
-/** 좌측 메뉴 = URL 구조. 화면을 나누면 여기와 라우터를 같이 고친다. */
 export const ADMIN_NAV: readonly AdminNavItem[] = [
   { to: '/admin', label: '개요', icon: LayoutDashboard, end: true },
   {

@@ -20,7 +20,6 @@ interface TestIdProps {
   children?: ReactNode;
 }
 
-/** AdminPage 는 훅이 없는 순수 함수 컴포넌트라 렌더 트리를 그대로 뒤져 버튼을 찾을 수 있다. */
 function findByTestId(node: ReactNode, testId: string): ReactElement | null {
   if (Array.isArray(node)) {
     for (const child of node) {
@@ -87,7 +86,6 @@ const DATA_PAGES: [string, () => ReactElement][] = [
   ['위치공유', () => <OpsPage />],
 ];
 
-// renderToString 은 useEffect 를 실행하지 않으므로 네트워크 없이 초기 로딩 상태만 그린다.
 describe('데이터 화면은 모두 새로고침 버튼을 단다', () => {
   it.each(DATA_PAGES)('%s', (_label, renderPage) => {
     const html: string = renderToString(<MemoryRouter>{renderPage()}</MemoryRouter>);

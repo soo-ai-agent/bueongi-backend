@@ -20,7 +20,6 @@ function spot(over: Partial<RegionSafetySpot>): RegionSafetySpot {
   return { type: 'cctv', lat: 37.5, lng: 127.0, name: '○○사거리', ...over };
 }
 
-/** 경도·위도 한 칸짜리 네모 시군구. */
 function square(code: string, sido: string, name: string, lng: number, lat: number): KoreaDistrict {
   const ring: number[][] = [[lng, lat], [lng + 1, lat], [lng + 1, lat + 1], [lng, lat + 1], [lng, lat]];
   return { code, sido, name, polygons: [[ring]] };

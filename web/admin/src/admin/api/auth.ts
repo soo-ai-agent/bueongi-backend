@@ -12,7 +12,6 @@ interface AdminRefreshResult {
   token: AdminTokenBundle;
 }
 
-/** POST /api/v1/auth/admin/login — 비2xx 는 인터셉터가 ApiError 로 던진다. */
 export async function requestAdminLogin(
   loginId: string,
   password: string,
@@ -26,7 +25,6 @@ export async function requestAdminLogin(
   return response.data;
 }
 
-/** POST /api/v1/auth/local/token/refresh — 만료 access 토큰 갱신. */
 export async function refreshAdminToken(
   refreshToken: string,
   client: AxiosInstance = httpClient,

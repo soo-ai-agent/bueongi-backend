@@ -1,10 +1,8 @@
-/** CSV 파일의 출처 — 저장소에 든 공공데이터 원천인지, 관리자가 올린 업로드 원본인지. */
 export enum SafetySpotCsvOrigin {
   SOURCE = 'SOURCE',
   UPLOAD = 'UPLOAD',
 }
 
-/** 한 행의 적재 판정. */
 export enum CsvRowStatus {
   LOADED = 'LOADED',
   SKIPPED = 'SKIPPED',

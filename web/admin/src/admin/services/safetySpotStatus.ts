@@ -3,12 +3,6 @@ import type { SafetySpotStatus } from '../types/safetySpotStatus';
 import { isKnownSafetySpotType } from '../lib/safetySpotLabels';
 import { isRecord } from '../../common/utils/isRecord';
 
-/**
- * 관리자 — 안심시설 데이터 현황. same-origin(/api/admin/safety-spot-status) 호출.
- * GET /api/admin/safety-spot-status -> 시설 종류별 적재 건수(파일·API 출처별)/마지막 갱신 시각·상태.
- * Bearer 인증이 필요하므로 기본 클라이언트는 adminHttpClient(401 시 refresh 재시도)다.
- */
-
 export interface SafetySpotStatusResult {
   safetySpots: SafetySpotStatus[];
 }
@@ -36,7 +30,6 @@ function parseSafetySpot(raw: unknown): SafetySpotStatus | null {
   };
 }
 
-/** GET /api/admin/safety-spot-status — 안심시설 데이터 현황. */
 export async function getSafetySpotStatus(
   query: SafetySpotStatusQuery = {},
 ): Promise<SafetySpotStatusResult> {

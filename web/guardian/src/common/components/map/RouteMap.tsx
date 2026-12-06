@@ -9,49 +9,21 @@ import type { RouteMapPoi } from '../../types/route';
 import { RouteMapRouteType, RouteMapPoiType } from '../../enums/route';
 
 interface RouteMapProps {
-  /** 출발지(현재 위치). 없으면 출발 마커/경로선을 그리지 않는다. */
-  origin?: LatLng; // 출발지를 아직 확인 못 한 화면에서는 없음
-  /** 목적지를 아직 안 고른 화면(홈·위치 확인)에서는 없다. */
-  destination?: LatLng; // 목적지를 아직 안 고른 화면(홈·위치 확인)에서는 없음
-  /** 경로 주변 안심 시설 등 POI. lat/lng가 있으면 실지도에 투영된다. */
+  origin?: LatLng;
+  destination?: LatLng;
   pois?: RouteMapPoi[];
-  /** 경로선(폴리라인) 표시 여부 — 위치만 보여주는 화면(홈·위치 확인)은 끈 채 쓴다. */
   showRoute?: boolean;
-  /** 경로선 색 구분. 미전달 시 안심 경로 색. */
   routeType?: RouteMapRouteType;
-  /** MapMock 폴백의 이동 중 표시(부엉이 마커) 여부. */
   active?: boolean;
-  /** 호출부별 컨테이너 배치/크기 조정용 — 대부분 미전달. */
   className?: string;
-  /** Tmap 보행자 경로 상세 좌표열. 있으면 직선 대신 실제 경로를 Polyline으로 그린다. */
   path?: LatLng[];
-  /** 내비게이션 중 실시간 현재 위치. 부엉이(🦉) 마커로 표시된다. */
-  livePosition?: LatLng; // 길안내 중이 아니면 없음
-  /** 지도 컨트롤(현 위치 따라가기/재중심, 방향 회전 토글) 노출 여부. 길안내 화면에서만 켠다. */
+  livePosition?: LatLng;
   showControls?: boolean;
-  /**
-   * 시설 정보 카드(마커 클릭 팝업)를 지도 상단에서 얼마나 내릴지(px). 기본 12(top-3).
-   */
   poiCardTopInset?: number;
-  /**
-   * 시설 정보 카드의 현재 높이(px)를 통지한다. 숨김이면 0.
-   * 길안내 화면이 이 값을 받아 턴 안내 팝업을 시설 카드 아래로 배치하는 데 쓴다.
-   * (안정적인 콜백을 넘겨라 — 예: state setter.)
-   */
   onPoiCardHeightChange?: (height: number) => void;
-  /**
-   * 지도 하단을 덮는 오버레이(바텀시트 등)의 높이(px). bounds 피팅 시 이만큼 하단 여백을 줘
-   * 경로·마커가 가려진 영역이 아니라 실제로 보이는 영역에 맞춰지게 한다.
-   */
   boundsBottomInset?: number;
 }
 
-/**
- * 안심 귀가 경로 지도.
- * - 키(VITE_KAKAO_JS_KEY)가 있고 SDK 로드에 성공하면 실제 Kakao 지도에 출발/목적지 마커,
- *   안심 시설 마커, 경로 Polyline을 lat/lng 투영으로 그린다.
- * - SSR/키 미설정/로드 실패 시에는 MapMock으로 폴백해 화면은 유지하되, 실패를 사용자에게 알린다(조용한 실패 금지).
- */
 export const RouteMap: React.ForwardRefExoticComponent<RouteMapProps & React.RefAttributes<RouteMapHandle>> = forwardRef<RouteMapHandle, RouteMapProps>(function RouteMap(
   {
     origin,
@@ -94,8 +66,6 @@ export const RouteMap: React.ForwardRefExoticComponent<RouteMapProps & React.Ref
       className={cn('relative w-full h-full overflow-hidden', className)}
       style={{ '--map-heading': `${heading}deg` } as CSSProperties}
     >
-      {/* 회전 레이어: heading-up이면 지도를 기기 방향(-heading)으로 회전하고, 모서리가 비지 않게 확대한다.
-          컨트롤 버튼은 이 레이어 밖(아래)에 두어 항상 똑바로 보인다. */}
       <div
         className="absolute inset-0"
         style={
@@ -108,7 +78,6 @@ export const RouteMap: React.ForwardRefExoticComponent<RouteMapProps & React.Ref
             : undefined
         }
       >
-        {/* 실지도 컨테이너 — ready일 때만 보이고, 그 전/실패 시엔 아래 MapMock이 노출된다. */}
         <div
           ref={containerRef}
           className="absolute inset-0 z-10 bg-slate-700"
@@ -152,8 +121,6 @@ export const RouteMap: React.ForwardRefExoticComponent<RouteMapProps & React.Ref
         </div>
       )}
 
-      {/* 시설 마커 클릭 정보 카드 — 지도 최상단(top: poiCardTopInset ?? 12)에 폭 전체로 표시한다.
-          길안내 화면에선 이 카드 높이를 통지받아(onPoiCardHeightChange) 턴 안내 배너를 이 카드 아래로 내린다. */}
       {ready && selectedPoi && (
         <div
           ref={cardRef}
@@ -222,7 +189,6 @@ export const RouteMap: React.ForwardRefExoticComponent<RouteMapProps & React.Ref
                   </div>
                   {placeQuery && (
                     <div className="mt-2 flex items-center gap-1.5">
-                      {/* 네이버·카카오 지도에서 해당 거점의 상세 정보(영업시간·리뷰 등)를 확인할 수 있게 검색 링크 연결. */}
                       <a
                         href={`https://map.naver.com/p/search/${encodeURIComponent(placeQuery)}`}
                         target="_blank"

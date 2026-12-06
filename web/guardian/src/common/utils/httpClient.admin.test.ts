@@ -4,7 +4,6 @@ import { ApiError } from './apiError';
 import { createAdminHttpClient, type AdminAuthHooks } from './httpClient';
 import type { AxiosInstance } from 'axios';
 
-/** 각 요청의 상태 코드를 리스트 순서대로 돌려주는 목 어댑터(마지막 값을 이후 계속 사용). */
 interface SequenceAdapter {
   adapter: AxiosAdapter;
   configs: InternalAxiosRequestConfig[];
@@ -40,7 +39,6 @@ function sequenceAdapter(statuses: number[]): SequenceAdapter {
   return { adapter, configs };
 }
 
-/** 재시도된 요청(_adminRetried)만 200, 그 외 401. single-flight 검증용(요청별 독립 재시도). */
 function retryAwareAdapter(): CountingAdapter {
   let calls: number = 0;
   const adapter: AxiosAdapter = async (config) => {
@@ -134,7 +132,7 @@ describe('createAdminHttpClient — 401 refresh 재시도', () => {
     expect(a.status).toBe(200);
     expect(b.status).toBe(200);
     expect(refreshCalls).toBe(1);
-    expect(count()).toBe(4); // 두 요청 각각 401 + 재시도 200
+    expect(count()).toBe(4);
   });
 
   it('refresh 실패 시 onAuthCleared 후 401 ApiError를 전파', async () => {

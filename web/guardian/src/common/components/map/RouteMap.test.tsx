@@ -4,9 +4,6 @@ import { RouteMap } from './RouteMap';
 import { poiMarkerHtml, livePositionMarkerHtml } from '../../lib/routeMapMarkers';
 import { RouteMapRouteType, RouteMapPoiType } from '../../enums/route';
 
-// node/SSR 환경에서는 useEffect가 실행되지 않아 Kakao SDK 초기화가 일어나지 않는다 →
-// RouteMap은 MapMock으로 폴백한다. 이는 키 미설정/로드 실패 시의 실제 런타임 폴백과 동일하며,
-// 기존 E2E가 검증하는 map-mock 가시성을 유지한다.
 describe('RouteMap (폴백)', () => {
   it('SDK 미초기화 시 route-map 컨테이너와 MapMock 폴백을 함께 렌더한다', () => {
     const html: string = renderToString(
@@ -20,7 +17,6 @@ describe('RouteMap (폴백)', () => {
     );
 
     expect(html).toContain('data-testid="route-map"');
-    // 실지도가 켜지기 전에는 MapMock이 노출되어 화면이 비지 않는다.
     expect(html).toContain('data-testid="map-mock"');
   });
 
@@ -37,13 +33,11 @@ describe('poiMarkerHtml (실지도 마커 구분 아이콘)', () => {
     const safehouse: string = poiMarkerHtml(RouteMapPoiType.SAFEHOUSE);
     const police: string = poiMarkerHtml(RouteMapPoiType.POLICE);
 
-    // 넷 다 SVG 글리프를 가지며 마커 HTML이 모두 다르다(유형별 상징 구분).
     for (const html of [cctv, bell, safehouse, police]) {
       expect(html).toContain('<svg');
     }
     expect(new Set([cctv, bell, safehouse, police]).size).toBe(4);
 
-    // 유형 태그로 어떤 거점인지 식별 가능.
     expect(cctv).toContain('data-poi="cctv"');
     expect(bell).toContain('data-poi="bell"');
     expect(safehouse).toContain('data-poi="safehouse"');
@@ -63,11 +57,9 @@ describe('poiMarkerHtml (실지도 마커 구분 아이콘)', () => {
 describe('livePositionMarkerHtml (실시간 위치 마커)', () => {
   it('모바일 앱과 같은 부엉이 애니메이션 이미지 + 부유·그림자로 표시한다', () => {
     const html: string = livePositionMarkerHtml();
-    // 이모지가 아니라 앱과 같은 자산(애니메이션 webp)을 쓴다 — 두 화면의 부엉이가 달라 보이지 않게.
     expect(html).toContain('data:image/webp;base64,');
     expect(html).toContain('owl-marker-body');
     expect(html).toContain('owl-marker-shadow');
-    // heading-up(지도 회전) 시에도 부엉이가 똑바로 보이도록 지도 회전을 상쇄한다.
     expect(html).toContain('var(--map-heading');
   });
 });
@@ -76,7 +68,6 @@ describe('poiMarkerHtml (출발·도착 라벨 핀)', () => {
   it('출발·도착을 글자 배지 핀으로 그린다(앱과 같은 모양)', () => {
     expect(poiMarkerHtml(RouteMapPoiType.START)).toContain('출발');
     expect(poiMarkerHtml(RouteMapPoiType.END)).toContain('도착');
-    // 핀 끝이 좌표를 가리키도록 아래 기준으로 앵커한다.
     expect(poiMarkerHtml(RouteMapPoiType.END)).toContain('calc(-100% + 6px)');
   });
 });

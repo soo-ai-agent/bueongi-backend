@@ -29,7 +29,6 @@ function memoryStorage(): MemoryStorage {
   };
 }
 
-/** 재시도된 요청(_adminRetried)만 200, 그 외 401 — httpClient.admin.test 의 어댑터와 같은 방식. */
 function retryAwareAdapter(): AxiosAdapter {
   return async (config) => {
     const retried: boolean = '_adminRetried' in config && config._adminRetried === true;

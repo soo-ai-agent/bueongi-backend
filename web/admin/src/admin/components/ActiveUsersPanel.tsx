@@ -8,18 +8,11 @@ import { AdminResourceStatus } from '../enums/resourceStatus';
 interface ActiveUsersPanelProps {
   status: AdminResourceStatus;
   sessions: ActiveShareSession[];
-  // 실패했을 때만 채워진다.
   errorMessage?: string;
   onRetry: () => void;
-  /** 상대시간/TTL 임박 판정 기준시각(기본은 렌더 시점). 테스트는 고정값을 주입한다. */
   now?: number;
 }
 
-/**
- * 현재 이동 중(위치공유 진행 중)인 사용자 목록 패널(관리자) — 프레젠테이션 전용(데이터/상태는 부모 소유).
- * 지금 이동 중인 인원 수 요약 + 안내(행을 누르면 관리자 전용 공유 화면으로 이동) + [ActiveSharesList].
- * 목록의 각 행은 `/admin/share/sessions/{token}`(비집계 관리자 미리보기)로 연결된다.
- */
 export function ActiveUsersPanel({
   status,
   sessions,
@@ -67,7 +60,6 @@ export function ActiveUsersPanel({
 
   return (
     <section data-testid="admin-active-users" className="flex flex-col gap-4">
-      {/* 지금 이동 중 인원 요약 */}
       <div className="flex items-center gap-4 rounded-2xl border border-slate-700 bg-slate-800/60 p-4">
         <span className="[&>svg]:h-6 [&>svg]:w-6 text-blue-400">
           <Navigation />
@@ -91,7 +83,6 @@ export function ActiveUsersPanel({
         </div>
       </div>
 
-      {/* 목록 → 관리자 전용 공유 화면 안내 */}
       {active && (
         <p className="inline-flex items-center gap-1.5 text-xs text-slate-500">
           <MousePointerClick className="h-3.5 w-3.5" />

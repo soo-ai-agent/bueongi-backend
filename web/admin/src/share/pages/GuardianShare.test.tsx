@@ -86,19 +86,14 @@ describe('isLocationStale', () => {
   const now: number = Date.parse('2026-06-19T09:00:00Z');
 
   it('좌표는 왔으나 갱신 시각이 없으면(=신선도 검증 불가) 보수적으로 stale', () => {
-    // deriveState는 좌표만 있으면 updatedAt 없이도 live로 본다 → waiting이 아니다.
-    // 타임스탬프가 없으면 위치가 최신인지 확인할 길이 없으므로, 멈췄을 수도 있는 위치를
-    // 보호자에게 '실시간'으로 거짓 표기하지 않도록 stale로 내린다(파싱 불가와 동일한 보수 규칙).
     expect(isLocationStale(null, now)).toBe(true);
   });
 
   it('임계값 이내(최근 갱신)면 stale 아님 → live 유지', () => {
-    // 10초 전: 5초 폴링 주기 안에서 정상.
     expect(isLocationStale('2026-06-19T08:59:50Z', now)).toBe(false);
   });
 
   it('임계값 초과(오래된 갱신)면 stale → live로 거짓표기 금지', () => {
-    // 60초 전: 갱신이 끊긴 것으로 보고 실시간 표기를 내린다.
     expect(isLocationStale('2026-06-19T08:59:00Z', now)).toBe(true);
   });
 
@@ -111,8 +106,6 @@ describe('isLocationStale', () => {
   });
 
   it('live 응답(좌표 있음)이라도 타임스탬프가 없으면 stale로 내려 거짓 실시간 금지', () => {
-    // 거짓-실시간 회귀 가드: deriveState=live + updatedAt=null 조합은 보호자 지도에서
-    // active 마커로 떠 '실시간'을 약속하지만, 신선도 근거가 전혀 없다 → stale로 강등돼야 한다.
     const live: string = deriveState({ lat: 37.5, lng: 127, updated_at: null, expired: false });
     expect(live).toBe('live');
     expect(isLocationStale(null, now)).toBe(true);
@@ -229,7 +222,7 @@ describe('resolveGuardianMapConfig', () => {
     expect(cfg.origin).toEqual({ lat: 37.5, lng: 127.0 });
     expect(cfg.destination).toEqual({ lat: 37.53, lng: 127.03 });
     expect(cfg.pois).toHaveLength(1);
-    expect(cfg.livePosition).toEqual(loc); // 공유 위치 = 현재 위치 마커
+    expect(cfg.livePosition).toEqual(loc);
   });
 
   it('경로 등록 전이면 공유 위치만 목적지 마커로 표시(기존 폴백)', () => {
@@ -248,8 +241,6 @@ describe('resolveGuardianMapConfig', () => {
     expect(cfg.destination).toEqual({ lat: 37.53, lng: 127.03 });
   });
 
-  // 회귀 가드(지도 재중심): 공유 위치가 폴링 틱마다 갱신돼도 RouteMap fit-bounds를 트리거하는
-  // 입력(목적지·경로선·시설·출발지)이 그대로여야, 보호자가 드래그/리센터로 옮긴 지도가 스냅백하지 않는다.
   describe('resolveGuardianFraming — fit-bounds 입력은 route로만 결정(위치 무관)', () => {
     it('경로가 있으면 목적지·경로·시설·출발을 route에서 뽑고 위치는 포함하지 않는다', () => {
       const f: GuardianFraming = resolveGuardianFraming(route);
@@ -263,7 +254,6 @@ describe('resolveGuardianMapConfig', () => {
     it('공유 위치가 달라져도 fit-bounds 입력(목적지·경로·시설·출발)은 동일 → 폴링 틱에 지도가 스냅백하지 않는다', () => {
       const cfgA: GuardianMapConfig = resolveGuardianMapConfig(route, { lat: 37.52, lng: 127.02 });
       const cfgB: GuardianMapConfig = resolveGuardianMapConfig(route, { lat: 37.58, lng: 127.09 });
-      // 위치(livePosition)만 달라지고, fit-bounds를 트리거하는 목적지/경로/시설/출발은 그대로다.
       expect(cfgB.destination).toEqual(cfgA.destination);
       expect(cfgB.origin).toEqual(cfgA.origin);
       expect(cfgB.path).toEqual(cfgA.path);
@@ -282,7 +272,6 @@ describe('resolveGuardianMapConfig', () => {
     it('route.type가 있으면 그 유형으로 경로선 색을 맞추고, 없으면 safe로 폴백(하위호환)', () => {
       expect(resolveGuardianFraming({ ...route, type: RouteMapRouteType.FAST }).routeType).toBe('fast');
       expect(resolveGuardianFraming({ ...route, type: RouteMapRouteType.MAIN }).routeType).toBe('main');
-      // type 미전송(구 백엔드/미등록): 기존 동작대로 safe.
       expect(resolveGuardianFraming(route).routeType).toBe('safe');
       expect(resolveGuardianFraming(null).routeType).toBe('safe');
     });

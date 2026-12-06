@@ -48,7 +48,6 @@ describe('한 지역의 시설 지점', () => {
     expect(found.total).toBe(5231);
     expect(found.returned).toBe(2);
     expect(found.spots).toHaveLength(2);
-    // 원천이 이름을 안 주는 시설은 화면이 분기하지 않도록 빈 문자열로 정규화한다.
     expect(found.spots[1].name).toBe('');
   });
 

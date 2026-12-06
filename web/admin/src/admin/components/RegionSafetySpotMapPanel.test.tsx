@@ -91,7 +91,6 @@ describe('데이터 유무', () => {
 
     expect(html).toContain('admin-region-map-coverage');
     expect(html).toContain('admin-region-map-empty-list');
-    // SSR 이 JSX 식 사이에 주석을 끼워 넣어 문장을 통째로 비교할 수 없다.
     expect(html).toMatch(/데이터 없는.*시도.*경기도/);
   });
 
@@ -206,7 +205,6 @@ describe('돌아가는 길(전국 → 시도 → 시설 점)', () => {
     expect(html).toContain(RegionMapMessages.DISTRICT_HINT);
     expect(html).toContain('admin-region-map-up-nation');
     expect(html).toContain('서울특별시');
-    // 아직 시군구를 안 골랐으니 시도는 현재 위치라 누를 곳이 아니다.
     expect(html).not.toContain('admin-region-map-up-sido');
   });
 

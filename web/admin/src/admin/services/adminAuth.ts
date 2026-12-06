@@ -6,7 +6,6 @@ import { requestAdminLogin } from '../api/auth';
 import type { AdminUser } from '../types/auth';
 import type { AdminLoginResult } from '../api/auth';
 
-/** 로그인 성공 시 토큰을 저장하고 사용자만 돌려준다 — 토큰 보관은 화면이 모른다. */
 export async function loginAdmin(
   loginId: string,
   password: string,

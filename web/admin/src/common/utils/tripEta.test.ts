@@ -38,7 +38,6 @@ describe('liveRemainingSeconds', () => {
   });
 
   it('경과분만큼 라이브로 줄어든다(사용자 화면 카운트다운과 동일 감각)', () => {
-    // 갱신 60초 뒤 조회 → 잔여 540초.
     expect(liveRemainingSeconds(updatedAt, 600, base + 60_000)).toBe(540);
   });
 
@@ -65,7 +64,6 @@ describe('displayRemainingSeconds', () => {
   });
 
   it('끊김(stale=true)엔 카운트다운을 멈추고 마지막 보고 잔여를 그대로 둔다', () => {
-    // 시간이 5분 흘러도(now 변화) stale이면 마지막 보고값 600을 유지한다 — 끊긴 데이터로 0분 거짓표기 금지.
     expect(
       displayRemainingSeconds({
         stale: true, updatedAt, remainingSeconds: 600, totalTimeS: null, now: base + 300_000

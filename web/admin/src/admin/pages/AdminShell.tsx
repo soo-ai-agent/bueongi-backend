@@ -25,11 +25,6 @@ function childLinkClass({ isActive }: { isActive: boolean }): string {
   );
 }
 
-/**
- * 로그인된 관리자 페이지들의 공통 프레임 — 상단 헤더(타이틀·로그아웃) + 좌측 사이드바 네비 + 본문(Outlet).
- * 데스크톱 웹 레이아웃: lg 이상은 좌측 고정 사이드바, 좁으면 헤더 아래 가로 스크롤 탭으로 접힌다.
- * 각 페이지는 이 프레임 안에서 자기 콘텐츠만 렌더한다(RequireAdmin이 이 셸을 감싼다).
- */
 export function AdminShell(): ReactElement {
   const navigate: NavigateFunction = useNavigate();
   const pathname: string = useLocation().pathname;

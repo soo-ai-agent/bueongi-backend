@@ -9,7 +9,6 @@ export interface AdminLoginState {
   password: string;
   submitting: boolean;
   canSubmit: boolean;
-  /** 실패 문구가 없는 상태가 정상 — 있을 때만 폼 아래 표시한다. */
   error: string | null;
   changeLoginId: (value: string) => void;
   changePassword: (value: string) => void;

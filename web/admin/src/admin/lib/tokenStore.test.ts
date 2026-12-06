@@ -20,7 +20,6 @@ function memoryStorage(): MemoryStorage {
   };
 }
 
-/** 새로고침 = 모듈이 다시 평가되는 것. 저장소는 그대로 두고 tokenStore 만 새로 읽어들인다. */
 async function reloadPage(): Promise<TokenStore> {
   vi.resetModules();
   const module: typeof import('./tokenStore') = await import('./tokenStore');

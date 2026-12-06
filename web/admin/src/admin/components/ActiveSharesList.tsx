@@ -8,23 +8,11 @@ import type { ActiveShareSession } from '../types/shareStatus';
 import type { ReactElement } from 'react';
 import { TagVariant } from '../../common/enums/tag';
 
-/**
- * 현재 이동 중(활성)인 위치공유 세션 목록(관리자). 프레젠테이션 전용 — 데이터는 부모가 소유하고 props로 내린다.
- * 세션별로 마지막 위치·상대 갱신시간·남은 TTL·보호자 시청 여부를 그린다.
- * 상대시간/신선도 표기는 보호자 화면과 동일 규칙(share/lib/locationFreshness)을 재사용한다.
- *
- * 보호자 URL(`/share/{token}`)로 나가는 링크는 두지 않는다 — 그 조회는 시청자로 집계돼
- * 사용자 앱에 "부엉이 동행 중"이 뜬다. 상세는 비집계 관리자 경로(`/admin/share/sessions/{token}`)뿐이다.
- * `now`는 상대시간·TTL 임박 판정 기준시각으로, 기본은 렌더 시점(Date.now()). 테스트는 고정값을 주입한다.
- */
-
 interface ActiveSharesListProps {
   sessions: ActiveShareSession[];
-  // 안 넘기면 Date.now()
   now?: number;
 }
 
-/** 이동 중인 세션이 하나도 없을 때의 안내(에러가 아니라 정상 신호). */
 function ActiveSharesEmpty(): ReactElement {
   return (
     <div
@@ -47,8 +35,6 @@ function ActiveShareRow({ session, now }: { session: ActiveShareSession; now: nu
   const hasLocation: boolean = session.lat !== null && session.lng !== null;
   const imminent: boolean = session.ttlSeconds < TTL_IMMINENT_SECONDS;
   const tokenLabel: string = session.token.slice(0, 8);
-  // 위치를 받은 세션은 좌표를 눌러 앱 내 상세(GuardianShare 재사용)로 이동한다.
-  // Router 밖(격리 렌더/스토리)에서도 안전하도록 컨텍스트가 있을 때만 Link로 감싼다(없으면 표시만).
   const inRouter: boolean = useInRouterContext();
   const canOpenPreview: boolean = hasLocation && inRouter;
   const locationLabel: JSX.Element = (

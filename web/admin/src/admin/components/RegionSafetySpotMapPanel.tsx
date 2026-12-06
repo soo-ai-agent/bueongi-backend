@@ -23,13 +23,8 @@ const CRUMB_CURRENT: string = 'px-1 py-0.5 font-medium text-slate-100';
 
 const DISTRICT_WITH_DATA: string = 'stroke-slate-900 fill-emerald-500/60 hover:fill-emerald-400/80';
 const DISTRICT_WITHOUT_DATA: string = 'stroke-slate-900 fill-slate-600/70 hover:fill-slate-500/80';
-// 고른 시군구는 안의 시설 점이 보이게 채움을 옅게 하고 테두리로 표시한다.
 const DISTRICT_SELECTED: string = 'fill-emerald-500/10 stroke-emerald-300';
 
-/**
- * 시군구 경계 지도 — 데이터가 있는 곳은 색칠하고 없는 곳은 회색이다. 전국 → 시도 → 시군구 안 시설 점
- * 3단계로 파고들고, 위 경로를 눌러 상위 단계로 되돌아온다.
- */
 export function RegionSafetySpotMapPanel({ map }: RegionSafetySpotMapPanelProps): ReactElement {
   const selecting: boolean = map.selectedCode !== '';
   const spotsLoading: boolean = selecting && map.spotsStatus === AdminResourceStatus.LOADING;
@@ -37,7 +32,6 @@ export function RegionSafetySpotMapPanel({ map }: RegionSafetySpotMapPanelProps)
   const spotsEmpty: boolean =
     selecting && map.spotsStatus === AdminResourceStatus.READY && map.spots.spots.length === 0;
   const nationwide: boolean = map.level === RegionMapLevel.SIDOS;
-  /** 전국 단계는 시도 단위로, 시도 안에서는 시군구 단위로 센다. */
   const regionUnit: string = nationwide ? '시도' : '시군구';
   const shownCount: number = nationwide ? map.sidos.length : map.districts.length;
   const coveredCount: number = shownCount - map.emptyNames.length;

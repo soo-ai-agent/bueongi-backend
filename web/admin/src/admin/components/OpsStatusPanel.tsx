@@ -8,16 +8,12 @@ import { AdminResourceStatus } from '../enums/resourceStatus';
 interface OpsStatusPanelProps {
   status: AdminResourceStatus;
   share: ShareStatus;
-  // 세션 목록은 별도 조회라 아직 안 왔을 수 있다.
   sessions?: ActiveShareSession[];
-  // 실패했을 때만 채워진다.
   errorMessage?: string;
   onRetry: () => void;
-  /** 이동 중 세션 상세 목록 렌더 여부(기본 true). 전용 '이동 중 사용자' 페이지가 목록을 소유하면 false로 숨긴다. */
   showSessions?: boolean;
 }
 
-/** 활성 위치공유 세션 수 게이지. 0이면 "지금 공유 중 없음"으로 안내(값은 중립색, >0은 강조색). */
 function ShareGauge({ share }: { share: ShareStatus }): ReactElement {
   const active: boolean = share.activeSessions > 0;
   return (
@@ -49,10 +45,6 @@ function ShareGauge({ share }: { share: ShareStatus }): ReactElement {
   );
 }
 
-/**
- * 위치공유 현황 패널(관리자). 프레젠테이션 전용 — 데이터/상태는 부모가 소유하고 props로 내린다.
- * 3상태를 반드시 그린다.
- */
 export function OpsStatusPanel({
   status,
   share,

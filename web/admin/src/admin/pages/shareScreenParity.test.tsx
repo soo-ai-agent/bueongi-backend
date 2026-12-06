@@ -8,11 +8,6 @@ import type { ShareRouteContext } from '../../share/types/shareSession';
 import { RouteMapRouteType, RouteMapPoiType } from '../../common/enums/route';
 import { GuardianState, StaleBannerKind } from '../../share/enums/guardian';
 
-/**
- * 보호자 화면과 관리자 미리보기는 **각자의 화면**이지만(조회 경로·집계 정책이 다르다) 겉모습은 같아야 한다.
- * 같은 추적 상태를 두 화면에 넣었을 때 보이는 부분(guardian-share 블록)이 **문자 그대로 동일**한지 못 박는다.
- * 두 화면이 표현을 각자 그리기 시작하면 이 테스트가 깨진다.
- */
 const useShareTracking: Mock = vi.hoisted(() => vi.fn());
 
 vi.mock('../../share/hooks/useShareTracking', () => ({ useShareTracking }));
@@ -81,7 +76,6 @@ describe('보호자 화면 ↔ 관리자 미리보기 겉모습', () => {
     const guardian: string = renderGuardian();
     const admin: string = renderAdmin();
 
-    // 보호자 화면의 루트가 곧 공유 표현 블록이다 — 관리자 화면은 그 블록을 그대로 품는다.
     expect(guardian).toContain('data-testid="guardian-share"');
     expect(admin).toContain(guardian);
   });

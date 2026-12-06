@@ -2,18 +2,18 @@ import { StandardApiErrorCode, ApiErrorKind } from '../enums/apiError';
 import { isRecord } from './isRecord';
 
 export interface ApiProblemDetail {
-  title?: string; // 서버가 problem+json 을 안 주면 없음
-  detail?: string; // 서버가 problem+json 을 안 주면 없음
-  code?: string; // 서버가 problem+json 을 안 주면 없음
-  errors?: unknown[]; // 필드 검증 실패가 아니면 없음
+  title?: string;
+  detail?: string;
+  code?: string;
+  errors?: unknown[];
 }
 
 export class ApiError extends Error {
   readonly status: number;
-  readonly code?: string; // 네트워크·프록시 오류처럼 problem+json 이 아닌 응답에는 없음
-  readonly title?: string; // 위와 같음
-  readonly detail?: string; // 위와 같음
-  readonly errors?: unknown[]; // 필드 검증 실패가 아니면 없음
+  readonly code?: string;
+  readonly title?: string;
+  readonly detail?: string;
+  readonly errors?: unknown[];
   readonly userMessage: string;
 
   constructor(
@@ -34,10 +34,10 @@ export class ApiError extends Error {
 export interface ApiErrorLogEntry {
   context: string;
   kind: ApiErrorKind;
-  status?: number; // kind 가 api 가 아니면 상태코드가 없음
-  code?: string; // kind 가 api 가 아니면 코드가 없음
-  title?: string; // kind 가 api 가 아니면 제목이 없음
-  name?: string; // kind 가 error 가 아니면 예외 이름이 없음
+  status?: number;
+  code?: string;
+  title?: string;
+  name?: string;
 }
 
 const STANDARD_API_ERROR_MESSAGES: Record<StandardApiErrorCode, string> = {
@@ -131,8 +131,8 @@ function shouldReportApiError(): boolean {
 type ApiErrorLogger = (message: string, entry: ApiErrorLogEntry) => void;
 
 interface ReportApiErrorOptions {
-  enabled?: boolean; // 안 넘기면 개발 환경으로 판정
-  logger?: ApiErrorLogger; // 안 넘기면 console 로 남김
+  enabled?: boolean;
+  logger?: ApiErrorLogger;
 }
 
 export function reportApiError(
@@ -148,10 +148,6 @@ export function reportApiError(
   logger('[bueongi-api-error]', toApiErrorLogEntry(context, error));
 }
 
-/**
- * 이미 파싱된 응답 본문(axios `response.data` 등)에서 문제 상세를 뽑는다.
- * 문자열이면(비-JSON 오류 바디) JSON 파싱을 시도하고 실패하면 빈 상세로 둔다 — fetch 경로의 readProblemDetail과 동일 규칙.
- */
 function toProblemDetailFromData(data: unknown): ApiProblemDetail {
   if (typeof data === 'string') {
     const trimmed: string = data.trim();
@@ -178,10 +174,6 @@ function standardMessageOf(code: string | undefined): string | undefined {
   return STANDARD_API_ERROR_MESSAGES[code];
 }
 
-/**
- * (status, 파싱된 본문, 폴백 메시지) → 표준 ApiError. axios 응답 인터셉터가 비2xx를 이 계약으로 일원화한다.
- * 에러 포맷/코드→메시지 매핑(422/401/403/404/409/500 등)은 fetch 시절 createApiError와 동일하게 보존한다.
- */
 export function apiErrorFromResponse(
   status: number,
   data: unknown,
@@ -197,10 +189,6 @@ export function apiErrorFromResponse(
   });
 }
 
-/**
- * fetch Response → ApiError(레거시 경로). axios 이관 후에는 apiErrorFromResponse를 인터셉터에서 쓰지만,
- * 아직 Response를 직접 다루는 코드가 있으면 이 함수를 통해 동일 결과를 얻는다.
- */
 export async function createApiError(
   response: Response,
   fallbackMessage: string,

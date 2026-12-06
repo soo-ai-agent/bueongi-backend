@@ -12,7 +12,7 @@ const ICONS: Record<NotifyIcon, ReactNode> = {
 };
 
 export interface Notify {
-  success(message: string, icon?: NotifyIcon): void; // 안 넘기면 체크 아이콘
+  success(message: string, icon?: NotifyIcon): void;
   info(message: string): void;
   error(message: string): void;
   errorDetail(title: string, description: string): void;

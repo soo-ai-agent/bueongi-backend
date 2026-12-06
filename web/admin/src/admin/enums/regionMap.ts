@@ -1,11 +1,9 @@
-/** 지도가 보여 주는 단계 — 전국 시군구 → 시도 안 시군구 → 시군구 안 시설 점. */
 export enum RegionMapLevel {
   SIDOS = 'sidos',
   DISTRICTS = 'districts',
   SPOTS = 'spots',
 }
 
-/** 지도 경계 자료 상태 — 못 받으면 표만 보여 준다. */
 export enum RegionMapStatus {
   LOADING = 'loading',
   READY = 'ready',

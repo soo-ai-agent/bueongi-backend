@@ -1,19 +1,11 @@
-/**
- * 빌드 시 주입되는 환경변수 접근 단일 창구.
- *
- * import.meta.env가 없는 런타임(SSR/일부 테스트)에서는 process.env로 폴백한다.
- */
-
 import { ClientEnvKey } from './clientEnv';
 
 function readEnv(key: ClientEnvKey): string | undefined {
-  // import.meta.env 우선(Vite 정적 주입), 없으면 process.env(테스트/Node).
   const fromMeta: string | undefined = import.meta.env[key];
   if (typeof fromMeta === 'string' && fromMeta.length > 0) {
     return fromMeta;
   }
 
-  // 브라우저에는 process 가 없다.
   const fromProc: string | undefined = typeof process !== 'undefined' ? process.env[key] : undefined;
   if (typeof fromProc === 'string' && fromProc.length > 0) {
     return fromProc;
@@ -22,7 +14,6 @@ function readEnv(key: ClientEnvKey): string | undefined {
   return undefined;
 }
 
-/** 위치 공유 서버 base URL. 미설정이면 공유 조회는 정적 폴백으로 동작. */
 export function getShareApiBaseUrl(): string | undefined {
   const raw: string | undefined = readEnv(ClientEnvKey.SHARE_API_BASE_URL);
   if (!raw) {

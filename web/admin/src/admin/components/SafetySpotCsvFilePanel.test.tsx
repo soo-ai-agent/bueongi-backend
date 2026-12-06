@@ -61,7 +61,6 @@ describe('SafetySpotCsvFilePanel', () => {
     expect(html).toContain('admin-csv-type-cctv');
     expect(html).toContain('admin-csv-type-emergency_bell');
     expect(html.indexOf('admin-csv-type-cctv')).toBeLessThan(html.indexOf('admin-csv-type-emergency_bell'));
-    // CCTV 파일 행이 CCTV 묶음 머리글 뒤에 온다.
     expect(html.indexOf('admin-csv-type-cctv')).toBeLessThan(html.indexOf('admin-csv-file-SOURCE-CCTV정보.csv.gz'));
   });
 
@@ -75,7 +74,6 @@ describe('SafetySpotCsvFilePanel', () => {
 
     expect(html).toContain('admin-csv-type-filter');
     expect(html).toContain('admin-csv-keyword');
-    // 적용된 검색어와 걸린 행 수를 요약에 적는다.
     expect(html).toContain('검색 0행');
   });
 });

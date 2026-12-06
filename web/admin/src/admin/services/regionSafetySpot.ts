@@ -6,7 +6,6 @@ import type {
 import type { LatLng } from '../../common/types/geo';
 import { isRecord } from '../../common/utils/isRecord';
 
-/** 한 번에 받을 지점 수. 서버 상한(5,000)보다 낮게 잡아 지도 렌더가 버틸 만큼만 받는다. */
 export const REGION_SPOT_LIMIT: number = 2000;
 
 function num(value: unknown): number {
@@ -28,7 +27,6 @@ function counts(value: unknown): Record<string, number> {
   return out;
 }
 
-/** 좌표가 한 점도 없는 지역은 서버가 null 을 보낸다 — 그 지역은 지도에 그리지 않는다. */
 function latLng(value: unknown): LatLng | null {
   if (!isRecord(value)) {
     return null;
@@ -43,7 +41,6 @@ function latLng(value: unknown): LatLng | null {
   return { lat: raw.lat, lng: raw.lng };
 }
 
-/** 응답을 화면 모델로 벗겨 낸다 — 빠진 값은 빈 값·0으로 정규화해 화면이 분기하지 않게 한다. */
 export async function getRegionSafetySpots(
   query: SafetySpotStatusQuery = {},
 ): Promise<RegionSafetySpotRow[]> {
@@ -82,10 +79,6 @@ function spots(value: unknown): RegionSafetySpot[] {
   return out;
 }
 
-/**
- * 한 자치단체의 시설 지점. returned 는 서버가 실제로 보낸 개수라 total 과 다르면 잘린 것이고,
- * 화면이 그 사실을 표시한다(조용한 자르기 금지).
- */
 export async function getRegionSpots(
   code: string,
   query: SafetySpotStatusQuery = {},
@@ -98,7 +91,6 @@ export async function getRegionSpots(
     name: text(body.name),
     sido: text(body.sido),
     total: num(body.total),
-    // 서버가 안 세어 준 경우에도 실제로 받은 개수로 답한다 — 자르기 표시가 거짓말하지 않게.
     returned: num(body.returned) || found.length,
     spots: found,
   };

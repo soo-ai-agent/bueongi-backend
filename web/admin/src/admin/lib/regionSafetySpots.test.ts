@@ -37,7 +37,6 @@ describe('지역 검색', () => {
     expect(filterRegions(regions, '경상남도').map((r) => r.code)).toEqual(['5410000']);
   });
 
-  /** 코드로 찾을 수 있어야 원천 CSV·API 응답과 대조가 된다. */
   it('코드로도 찾는다', () => {
     expect(filterRegions(regions, '5410000').map((r) => r.name)).toEqual(['창녕군']);
   });
@@ -47,13 +46,11 @@ describe('지역 검색', () => {
   });
 });
 
-
 function cityRow(sido: string, name: string, total: number = 0): RegionSafetySpotRow {
   return { code: `${sido}-${name}`, sido, name, counts: { cctv: total }, total, fileCount: total, apiCount: 0, center: null };
 }
 
 describe('sidoRank', () => {
-  // 정부 통계표 순서 — 특별시·광역시·특별자치시가 도보다 앞이다.
   it('특별시·광역시를 도보다 앞에 둔다', () => {
     expect(sidoRank('서울특별시')).toBeLessThan(sidoRank('경기도'));
     expect(sidoRank('부산광역시')).toBeLessThan(sidoRank('경기도'));
@@ -64,7 +61,6 @@ describe('sidoRank', () => {
     expect(sidoRank('서울특별시')).toBe(0);
   });
 
-  /** 원천 기관명이 시도를 여러 이름으로 적는다 — 완전 일치로 맞추면 죄다 맨 뒤로 밀린다. */
   it('이름이 달라도 앞글자로 같은 시도로 본다', () => {
     expect(sidoRank('강원도')).toBe(sidoRank('강원특별자치도'));
     expect(sidoRank('전북특별자치도')).toBe(sidoRank('전북'));
@@ -94,7 +90,6 @@ describe('sortRegionsByCity', () => {
     expect(sorted.map((row) => row.name)).toEqual(['강남구', '중구']);
   });
 
-  /** 지역 미상 줄을 지우면 합계가 안 맞는다 — 감추지 말고 맨 뒤로만 보낸다. */
   it('시도를 모르는 줄은 지우지 않고 맨 뒤로 보낸다', () => {
     const sorted: RegionSafetySpotRow[] = sortRegionsByCity([cityRow('', '미상', 900), cityRow('서울특별시', '강남구', 1)]);
     expect(sorted.map((row) => row.name)).toEqual(['강남구', '미상']);

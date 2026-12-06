@@ -15,10 +15,8 @@ const EMPTY_STATUSES: SafetySpotFillStatus[] = [];
 export interface SafetySpotFills {
   statuses: SafetySpotFillStatus[];
   status: AdminResourceStatus;
-  // 목록을 못 불러왔을 때만 채워진다.
   error?: string;
   reload: () => void;
-  /** 고른 종류. 목록이 오기 전에는 null — 실행 폼을 그리지 않는다. */
   selected: SafetySpotFillStatus | null;
   selectType: (type: string) => void;
   scopeInput: string;
@@ -28,9 +26,7 @@ export interface SafetySpotFills {
   restart: boolean;
   setRestart: (restart: boolean) => void;
   running: boolean;
-  /** 마지막 실행의 결과. 실행 전이거나 실패했으면 null. */
   result: SafetySpotFillResult | null;
-  // 실행이 실패했을 때만 채워진다.
   runError?: string;
   startFill: () => Promise<void>;
 }
@@ -62,7 +58,6 @@ export function useSafetySpotFills(): SafetySpotFills {
   const selected: SafetySpotFillStatus | null = findSelected(resource.data, type);
   const reload: () => void = resource.reload;
 
-  // 결과와 실패 문구는 고른 종류의 것이라, 종류를 바꾸면 함께 지운다.
   const selectType: (next: string) => void = useCallback(function chooseType(next: string): void {
     setType(next);
     setResult(null);
@@ -88,12 +83,10 @@ export function useSafetySpotFills(): SafetySpotFills {
       } catch (error) {
         const message: string = handleAdminError(error, SafetySpotFillMessages.FILL_FAILED);
         if (message !== '') {
-          // 백엔드 detail 이 원인(인증키 없음, 자치단체 못 찾음 등)을 말해 주므로 그것을 먼저 보여 준다.
           setRunError(error instanceof ApiError && error.detail ? error.detail : message);
         }
       } finally {
         setRunning(false);
-        // 실패해도 그 앞 쪽까지는 저장되므로 진행 위치를 다시 읽는다.
         reload();
       }
     },

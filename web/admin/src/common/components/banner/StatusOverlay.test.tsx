@@ -16,7 +16,6 @@ describe('StatusOverlay', () => {
     expect(html).toContain('위치를 불러오는 중');
     expect(html).toContain('잠시만 기다려 주세요.');
     expect(html).toContain('ICON');
-    // 전체를 덮는 오버레이 셸.
     expect(html).toContain('absolute inset-0');
   });
 });

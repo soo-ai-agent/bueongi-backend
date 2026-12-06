@@ -7,7 +7,6 @@ import type { ActiveShareSession } from '../types/shareStatus';
 
 const NOW: number = 1_700_000_000_000;
 
-/** 위치 좌표를 앱 내 상세로 잇는 Link가 라우터 컨텍스트를 요구하므로, 목록 렌더는 MemoryRouter로 감싼다. */
 function renderList(sessions: ActiveShareSession[]): string {
   return renderToString(
     <MemoryRouter>
@@ -65,10 +64,6 @@ describe('ActiveSharesList 빈 상태', () => {
 });
 
 describe('ActiveSharesList 세션 렌더', () => {
-  /**
-   * 회귀 가드: 보호자 URL(`/share/{token}`)을 여는 링크가 목록에 있으면 관리자 열람이
-   * 시청자로 집계돼 사용자 앱에 "부엉이 동행 중"이 뜬다. 상세 동선은 관리자 경로 하나뿐이어야 한다.
-   */
   it('보호자 URL로 나가는 링크를 두지 않는다(관리자 열람이 시청자로 집계되면 안 됨)', () => {
     const html: string = renderList([session()]);
     expect(html).toContain('admin-active-shares-list');

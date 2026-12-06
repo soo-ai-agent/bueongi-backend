@@ -6,7 +6,6 @@ import type { ReactElement } from 'react';
 import type { RegionSafetySpotsState } from '../hooks/useRegionSafetySpots';
 import { AdminResourceStatus } from '../enums/resourceStatus';
 
-/** 시설 현황 — 자치단체별 적재 건수. "어느 지역이 비었나"를 답하는 화면이다. */
 export function SafetySpotRegionsPage(): ReactElement {
   const view: RegionSafetySpotsState = useRegionSafetySpots();
 

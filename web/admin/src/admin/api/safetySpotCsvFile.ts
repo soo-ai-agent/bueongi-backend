@@ -5,7 +5,6 @@ import type { SafetySpotStatusQuery } from './safetySpotStatus';
 import type { SafetySpotCsvFile, SafetySpotCsvPage, SafetySpotCsvRowsParams } from '../types/safetySpotCsvFile';
 import type { AxiosResponse } from 'axios';
 
-/** GET /api/admin/safety-spot-csv-files — 서버가 가진 원천 CSV 와 업로드 원본 목록. 응답은 DTO 와 1:1 이다. */
 export async function requestSafetySpotCsvFiles(query: SafetySpotStatusQuery = {}): Promise<SafetySpotCsvFile[]> {
   const client: AxiosInstance = query.httpClient ?? adminHttpClient;
   const response: AxiosResponse<SafetySpotCsvFile[]> = await client.request<SafetySpotCsvFile[]>({
@@ -18,7 +17,6 @@ export async function requestSafetySpotCsvFiles(query: SafetySpotStatusQuery = {
   return response.data;
 }
 
-/** GET /api/admin/safety-spot-csv-files/rows — 한 파일의 한 쪽과 행마다의 적재 판정. 응답은 DTO 와 1:1 이다. */
 export async function requestSafetySpotCsvRows(
   params: SafetySpotCsvRowsParams,
   query: SafetySpotStatusQuery = {},

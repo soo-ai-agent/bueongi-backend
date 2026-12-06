@@ -53,7 +53,6 @@ function Message({ children, tone = CsvMessageTone.MUTED }: { children: ReactNod
   );
 }
 
-/** 종류별 묶음 — 이름표 순서대로 세우고, 이름표에 없는 종류도 뒤에 붙여 감추지 않는다. */
 function groupFilesByType(files: SafetySpotCsvFile[]): Map<SafetySpotType, SafetySpotCsvFile[]> {
   const grouped: Map<SafetySpotType, SafetySpotCsvFile[]> = new Map();
   for (const file of files) {

@@ -17,7 +17,6 @@ export function isKnownSafetySpotType(type: string): type is SafetySpotType {
   return FACILITY_TYPES.some((known) => known === type);
 }
 
-/** 이름표에 없는 종류(백엔드가 먼저 늘어난 경우)는 와이어 값을 그대로 보여 준다. */
 export function safetySpotLabel(type: string): string {
   return isKnownSafetySpotType(type) ? FACILITY_LABELS[type] : type;
 }
