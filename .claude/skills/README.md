@@ -63,9 +63,17 @@ Kotlin 규칙 24종과 별개이고, 어긋나면 5대 원칙을 따른다.
 
 ## 리뷰할 때
 
-바뀐 코드를 리뷰할 때는 [code-reviewer](code-reviewer/SKILL.md) 를 쓴다. 처음 보는 사람의 눈으로 함수 이름과 추상화 높이를
-먼저 보고, 그다음 바뀐 파일에 맞는 스킬의 적발 신호를 한 줄씩 댄다. 코드는 고치지 않고 지적만 남긴다.
+바뀐 코드를 리뷰할 때는 [code-reviewer](code-reviewer/SKILL.md) 를 쓴다. 처음 보는 사람의 눈으로 함수 이름과
+추상화 높이를 먼저 보고, 그다음 바뀐 파일에 맞는 스킬의 적발 신호를 한 줄씩 댄다. 코드는 고치지 않고 지적만 남긴다.
 이 스킬의 이름, 높이 규칙이 다른 스킬과 어긋나면 다른 스킬을 따른다.
+
+맞게 동작하는지(버그와 운영 위험)는 [spring-kotlin-code-review](spring-kotlin-code-review/SKILL.md) 로 따로 본다.
+트랜잭션, 프록시, API 계약, JPA, 보안, 배포 순서, 빠진 테스트를 다룬다. 두 스킬은 보는 것이 달라 함께 돌린다.
+
+`spring-kotlin-code-review` 는 바깥에서 가져온 영어 스킬이다. 출처는 `JetBrains/skills`,
+원본은 `Kotlin/kotlin-backend-agent-skills` (MIT) 다.
+원문 그대로 두어 이 폴더의 다른 스킬과 형식이 다르고, 라이선스는 그 폴더의 `LICENSE` 에 있다.
+이 스킬의 조언이 저장소 스킬과 어긋나면 저장소 스킬을 따른다.
 
 ## 기능 하나를 만들 때: 아래에서 위로
 
