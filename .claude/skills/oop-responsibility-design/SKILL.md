@@ -16,8 +16,8 @@ description: >-
 계층 규칙(파일을 어디에 두나)은 `kotlin-*` 스킬에 있다. 이 문서는 **그 계층 안에서 로직을 누구에게 줄 것인가**를
 다룬다. 절차적 코드가 객체지향으로 바뀌는 8단계 상세 과정과 영화 예매 예제 전문은 [reference.md](reference.md) 에 있다.
 
-예제는 영화 예매와 쿠폰이다. 이 저장소에 없는 도메인이고, 원리를 보이려고 쓴다. 이 저장소에 적용한 모습은
-「이 저장소에서는」 절에 있다.
+예제는 영화 예매와 쿠폰이다. 원리를 보이려고 쓰는 가상 도메인이다. 계층 구조에 적용한 모습은
+「계층 구조에서는」 절에 있다.
 
 ## 한눈에
 
@@ -339,7 +339,7 @@ class NoneDiscountPolicy : DiscountPolicy(emptyList()) {
 판정 기준은 하나다. **내부 구현을 바꿨을 때 공개된 시그니처가 따라 바뀌면, 그것은 인터페이스가 아니라 구현이다.**
 모든 필드에 getter 를 연 클래스는 클래스 전체가 구현이다.
 
-## 이 저장소에서는
+## 계층 구조에서는
 
 계층 규칙과 충돌하지 않는다. 각 계층 안에서 책임을 어떻게 나눌지의 문제다.
 
@@ -365,10 +365,10 @@ class NoneDiscountPolicy : DiscountPolicy(emptyList()) {
 - 주석은 코드가 말하지 못하는 것만 쓴다. 책임을 옮기면 "서비스가 판단한다" 같은 설명 주석이 메서드 이름으로
   바뀌어 사라진다.
 
-### 실제 예: 지역 모름 코드
+### 예: 지역 모름 코드
 
-`core-admin-safety-spot` 의 지역 현황은 지역을 모르는 지점을 따로 묶는다. 화면에는 `unknown`, DB 에는 빈 문자열이고,
-이 지역에는 중심 좌표를 주지 않는다. 이 세 가지가 서비스의 private 함수 둘과 다른 모델의 상수로 흩어져 있었다.
+지역별 현황이 지역을 모르는 지점을 따로 묶는다고 하자. 화면에는 `unknown`, DB 에는 빈 문자열이고,
+이 지역에는 중심 좌표를 주지 않는다. 이 세 가지가 서비스의 private 함수 둘과 다른 모델의 상수로 흩어져 있다.
 
 ```kotlin
 // ❌ 서비스가 코드 값을 꺼내 비교하고 바꾼다
@@ -383,17 +383,17 @@ private fun storedCodeOf(shownCode: String): String {
 ```kotlin
 // ✅ 지역 코드가 자기 규칙을 안다. 서비스는 묻기만 한다
 val code: StatusRegionCode = StatusRegionCode.ofStored(typeCount.regionCode)
-val points: List<SafetySpotPoint> = safetySpotSource.findByRegion(type, code.stored)
+val points: List<StationPoint> = stationSource.findByRegion(type, code.stored)
 if (!code.isUnknown && locatedCount > 0) { /* 중심 좌표 */ }
 ```
 
 "지역 모름을 어떻게 적는가"가 바뀌면 `StatusRegionCode` 하나만 고친다.
 
-같은 모듈에서 **그대로 둔 것**도 기준이 된다.
+**그대로 두는 것**도 기준이 있다.
 
-- `SafetySpotCsvLocationReader` 의 `when (xyCoordSystem)`: 좌표계 분기가 이 한 곳뿐이라 타입으로 나누지 않는다.
-- `SafetySpotCsvRowResult` 의 `when`: `sealed` 타입의 소진 검사다. 이 저장소가 권하는 모양이다.
-- `StatusRegionSpots.shareByType`: 계산이 이미 그 값을 가진 모델 안에 있다.
+- 종류 분기가 한 곳뿐인 `when`(예: 좌표계 분기): 타입으로 나누지 않는다.
+- `sealed` 타입의 `when`: 소진 검사다. 권하는 모양이다.
+- 계산이 이미 그 값을 가진 모델 안에 있는 것: 옮기지 않는다.
 
 ## 적발 신호
 
@@ -413,7 +413,7 @@ if (!code.isUnknown && locatedCount > 0) { /* 중심 좌표 */ }
 | 자식이 부모의 `protected` 필드/내부 구현에 기댐                    | 상속 남용. 합성으로 바꿀 신호              | Important |
 | 도메인에 없는 이름의 클래스(`XxxManager`, `XxxHelper`, `XxxUtil`)  | 책임이 불명확해 아무거나 들어온다          | Important |
 
-조회 부재를 nullable 로 받아 `if` 로 예외를 던지는 것은 이 저장소 표준이다. "없음을 `null` 로 처리"로 지적하지 않는다.
+조회 부재를 nullable 로 받아 `if` 로 예외를 던지는 것은 표준이다. "없음을 `null` 로 처리"로 지적하지 않는다.
 
 ## 체크리스트
 

@@ -8,7 +8,7 @@ description: 요청·응답 DTO 작성과 리뷰 규칙. api/request 와 api/res
 
 # Request / Response DTO
 
-**자리:** `core/core-<도메인>/…/io/soo/bueongi/core/<도메인>/api/request/` · `…/api/response/`
+**자리:** `core/core-<도메인>/…/core/<도메인>/api/request/` · `…/api/response/`
 
 ## 이름 — 접미사가 자리를 말한다
 
@@ -50,7 +50,7 @@ data class TodoCreateRequest(
 - `Unresolved reference 'validation'` 이 나면 `core/core-<도메인>/build.gradle.kts` 에 `spring-boot-starter-validation` 이 빠진 것이다.
   그 도메인 모듈에 `implementation("org.springframework.boot:spring-boot-starter-validation")` 을 더한다.
 
-- 쿼리 파라미터의 검증은 이 저장소의 스키마 계층 함수(`toValidatedQuery`·`toValidatedGeoPoint`)를 쓴다(README 1조).
+- 쿼리 파라미터의 검증은 스키마 계층 함수(`toValidatedQuery` 류)를 쓴다.
 
 - 애너테이션으로 표현되는 규칙(필수·길이·범위·형식)은 애너테이션으로 쓴다. 그것으로 안 되는 규칙(공백만 입력 등)은 변환 메서드나 도메인에서 다룬다.
 
@@ -79,7 +79,7 @@ data class TodoResponse(
 ```
 
 - 변환은 `companion object` 의 `from(result)` 로 통일한다. **응답 DTO 는 `from` 으로만 만든다** — 한 칸짜리 감싸기(`AlertsResponse(alerts = alerts)`)도 생성자를 밖에서 부르지 않고 `from(alerts)` 를 둔다. 응답의 모양을 아는 곳이 DTO 파일 하나로 모인다.
-  **`from` 은 도메인 서비스가 부른다**(README 1조, kotlin-domain-service). 컨트롤러는 서비스가 돌려준 응답 DTO 를 그대로 내보낸다.
+  **`from` 은 도메인 서비스가 부른다**(kotlin-domain-service). 컨트롤러는 서비스가 돌려준 응답 DTO 를 그대로 내보낸다.
 
 - **목록 변환도 DTO 가 갖는다.** 같은 companion 에 `from(results: List<…>)` 를 두고 안은 `for` 로 모은다.
   서비스는 `TodoResponse.from(results)` 한 줄만 쓴다 — 서비스에도 컨트롤러에도 변환용 `map`·`for` 를 두지 않는다.
@@ -99,7 +99,7 @@ data class TodoResponse(
 - 응답에 비밀번호 해시·내부 식별자·감사 컬럼 같은 내부 정보를 담지 않는다.
 
 - 응답 DTO 는 본문 그대로 나간다 — `{result, data, error}` 같은 래퍼로 감싸지 않는다. 실패 응답은 `ProblemDetail` 이 맡는다(**kotlin-error**).
-  필드 이름·모양은 와이어 계약이라 [docs/API.md](../../../docs/API.md) 와 맞춘다.
+  필드 이름·모양은 와이어 계약이라 API 계약 문서와 맞춘다.
 
 - 필드 타입을 명시하고 nullable 을 최소화한다. 없을 수 있는 값만 `?`.
 

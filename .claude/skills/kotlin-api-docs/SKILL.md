@@ -3,21 +3,21 @@ paths:
   - "core/**/src/docs/**"
   - "docs/API.md"
 name: kotlin-api-docs
-description: API 문서 규칙. 지금 이 저장소의 API 계약 문서는 손으로 쓰는 docs/API.md 이고 Spring REST Docs 는 없다 — 엔드포인트를 바꿀 때 docs/API.md 를 함께 고치는 법과, (도입하기로 정했을 때) REST Docs 테스트의 자리·형태·스니펫 이름·index.adoc 을 다룬다. 엔드포인트를 추가·변경할 때 kotlin-controller 와 함께 사용한다. "API 문서", "RestDocs", "문서 테스트" 요청에도 사용할 것.
+description: API 문서 규칙. 손으로 쓰는 API 계약 문서를 엔드포인트 변경과 함께 고치는 법과, (도입하기로 정했을 때) REST Docs 테스트의 자리·형태·스니펫 이름·index.adoc 을 다룬다. 엔드포인트를 추가·변경할 때 kotlin-controller 와 함께 사용한다. "API 문서", "RestDocs", "문서 테스트" 요청에도 사용할 것.
 ---
 
 # API 문서
 
-## 지금 — `docs/API.md` 가 계약이다
+## 기본 — 손으로 쓰는 API 계약 문서가 계약이다
 
-이 저장소에는 **Spring REST Docs 가 없다**(`restdocs`·`asciidoctor` 설정, `RestDocsTest`, `tests:api-docs` 모듈 모두 없음).
-API 요청·응답 계약은 손으로 쓰는 [docs/API.md](../../../docs/API.md) 가 기준이고, 웹·모바일 클라이언트가 그것을 보고 붙는다.
+Spring REST Docs 를 도입하지 않았다면(`restdocs`·`asciidoctor` 설정, `RestDocsTest` 가 없다면)
+API 요청·응답 계약은 손으로 쓰는 API 계약 문서가 기준이고, 웹·모바일 클라이언트가 그것을 보고 붙는다.
 
-**엔드포인트를 추가·변경하면 같은 변경에 `docs/API.md` 를 고친다.** 손으로 쓰는 문서는 코드와 어긋날 수 있으므로 셋을 지킨다.
+**엔드포인트를 추가·변경하면 같은 변경에 API 계약 문서를 고친다.** 손으로 쓰는 문서는 코드와 어긋날 수 있으므로 셋을 지킨다.
 
-- 응답 필드·`ProblemDetail` 의 `code` 를 문서에 적을 때는 **실제로 호출한 응답**을 보고 적는다(`curl http://localhost:8119/...`).
+- 응답 필드·`ProblemDetail` 의 `code` 를 문서에 적을 때는 **실제로 호출한 응답**을 보고 적는다(`curl http://localhost:<포트>/...`).
 - `core-app` 의 `@WebMvcTest` 가 같은 필드·상태코드를 단언하게 한다 — 문서와 코드가 어긋나면 테스트가 먼저 알려 준다(**kotlin-test**).
-- README 「API 요약」 표에도 한 줄을 더한다.
+- 엔드포인트 요약 표를 따로 두었다면 거기에도 한 줄을 더한다.
 
 아래는 **REST Docs 를 도입하기로 정했을 때**의 규칙이다. 도입 결정 없이 이 절을 근거로 REST Docs 를 요구하거나 리뷰에서 지적하지 않는다.
 
@@ -119,16 +119,16 @@ include::{snippets}/todoCreate/response-fields.adoc[]
 
 `{snippets}` 는 파일 머리에 `:snippets: build/generated-snippets` 로 정의한다.
 
-### `docs/API.md` 와의 관계
+### 손으로 쓰는 문서와의 관계
 
-도입한 뒤에도 `docs/API.md` 는 개요·흐름 설명으로 남기고, 필드 상세는 REST Docs 결과물을 가리키게 한다. 둘이 어긋나면 **REST Docs 가 맞다** — 실제로 실행해서 뽑은 것이기 때문이다.
+도입한 뒤에도 손으로 쓰는 API 계약 문서는 개요·흐름 설명으로 남기고, 필드 상세는 REST Docs 결과물을 가리키게 한다. 둘이 어긋나면 **REST Docs 가 맞다** — 실제로 실행해서 뽑은 것이기 때문이다.
 
 ## 적발 신호
 
 | 신호 | 문제 | 심각도 |
 |---|---|---|
-| 엔드포인트·응답 필드·에러 `code` 를 바꾸고 `docs/API.md` 를 안 고침 | 클라이언트가 옛 계약을 보고 붙는다 | Important |
-| `docs/API.md` 의 예시를 실호출 없이 추측으로 적음 | 문서가 코드와 어긋난다 | Important |
+| 엔드포인트·응답 필드·에러 `code` 를 바꾸고 API 계약 문서를 안 고침 | 클라이언트가 옛 계약을 보고 붙는다 | Important |
+| API 계약 문서의 예시를 실호출 없이 추측으로 적음 | 문서가 코드와 어긋난다 | Important |
 | (도입 시) 응답 필드 일부만 문서화 | 테스트 실패 — 빠진 필드가 있으면 REST Docs 가 거부한다 | Critical |
 | (도입 시) 문서 테스트에서 `@SpringBootTest`·실제 서비스 사용 | 느려지고 통합 테스트로 변질 | Important |
 | (도입 시) 스니펫만 만들고 `index.adoc` 에 include 누락 | 문서에 안 나옴 | Important |
@@ -137,7 +137,7 @@ include::{snippets}/todoCreate/response-fields.adoc[]
 
 ## 체크리스트
 
-- [ ] 엔드포인트를 바꿨다면 같은 변경에 `docs/API.md` 와 README 「API 요약」을 고쳤는가
+- [ ] 엔드포인트를 바꿨다면 같은 변경에 API 계약 문서를 고쳤는가
 
 - [ ] 문서의 응답 예시를 실제 호출로 확인했는가
 

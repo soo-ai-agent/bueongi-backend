@@ -16,7 +16,7 @@ description: Kotlin 의 조건·분기·반복 문법 규칙. sealed 타입 상�
 **다루는 것** — 분기·반복·상태 표현에서 Kotlin 문법 때문에 달라지는 규칙.
 
 **다루지 않는 것** — 자료형·불변성·람다 체이닝 일반 규칙은 `kotlin-common` 에, 실패 표현(예외 설계)은 `kotlin-error` 에,
-서버-클라이언트 계약은 [docs/API.md](../../../docs/API.md) 와 `kotlin-dto`·`kotlin-controller` 에 있다. 저장소 전체 규칙은 README 「코드 작성 규칙」(특히 14조)이다.
+서버-클라이언트 계약은 API 계약 문서와 `kotlin-dto`·`kotlin-controller` 에 있다.
 
 바쁘면 아래 표만 보면 된다. 근거와 예시는 본문에 있다.
 
@@ -27,7 +27,7 @@ description: Kotlin 의 조건·분기·반복 문법 규칙. sealed 타입 상�
 | 도메인 상태 표현 | `sealed interface` — enum + nullable 조합으로 불가능한 상태를 만들지 않는다 |
 | 상태 분기 | `else` 없는 `when`, 식(expression)으로 사용 |
 | null 처리 | `?:` 조기 반환으로 좁히기 (`!!` 금지는 `kotlin-common`) |
-| 조건 실행 | `?.let`·`takeIf` 같은 람다 분기 금지 — 여러 줄 `if () { }` 블록으로 (한 줄 `if … else …` 금지, README 14조) |
+| 조건 실행 | `?.let`·`takeIf` 같은 람다 분기 금지 — 여러 줄 `if () { }` 블록으로 (한 줄 `if … else …` 금지) |
 | `->` 기호 | 람다 파라미터 이름·콜백 타입 최소화 — `when` 가지는 예외 |
 | 실패 표현 | `kotlin-error` 를 따른다 — 도메인 실패를 `Result`·`runCatching` 으로 바꾸지 않는다 |
 | 코루틴에서 예외 잡기 | `CancellationException` 은 반드시 다시 던지기 |
@@ -104,21 +104,21 @@ require(user.isActive) { "inactive user: $id" }
 
 ```kotlin
 // ❌ 네 단계의 null 검사가 한 줄에 눌려 있다
-val pois = response?.searchPoiInfo?.pois?.poi.orEmpty()
+val items = response?.searchResult?.page?.items.orEmpty()
 
 // ✅ 단계마다 이름과 타입이 남고, 비는 자리가 보인다
 if (response == null) {
     return emptyList()
 }
-val searchPoiInfo: TmapPoiList? = response.searchPoiInfo
-if (searchPoiInfo == null) {
+val searchResult: SearchResult? = response.searchResult
+if (searchResult == null) {
     return emptyList()
 }
-val pois: TmapPois? = searchPoiInfo.pois
-if (pois == null) {
+val page: SearchPage? = searchResult.page
+if (page == null) {
     return emptyList()
 }
-val poiList: List<TmapPoi> = pois.poi
+val items: List<SearchItem> = page.items
 ```
 
 `?.` 한 번과 그 자리의 기본값(`name?.trim().orEmpty()`, `x ?: default`)은 그대로 쓴다 — 단계가 하나라 숨는 것이 없다.
@@ -130,17 +130,17 @@ val poiList: List<TmapPoi> = pois.poi
 
 ```kotlin
 // ❌ 선언 안에 분기 — 값이 무엇인지 블록을 다 읽어야 안다
-val routes: List<TmapRoute> =
-    if (query.reroute) {
-        baseRoutes
+val todos: List<Todo> =
+    if (query.openOnly) {
+        openTodos
     } else {
-        baseRoutes + planSaferRoutes(query, baseRoutes, firstRoutePath)
+        openTodos + todoFinder.listDone(query.memberId)
     }
 
 // ✅ 기본값으로 선언하고, 조건은 아래에서 더한다
-val routes: ArrayList<TmapRoute> = ArrayList(baseRoutes)
-if (!query.reroute) {
-    routes.addAll(routeFinder.findSaferRoutes(query, baseRoutes, waypointPlans))
+val todos: ArrayList<Todo> = ArrayList(openTodos)
+if (!query.openOnly) {
+    todos.addAll(todoFinder.listDone(query.memberId))
 }
 ```
 
@@ -157,7 +157,7 @@ if (!query.reroute) {
 // ❌ if/else 흉내 — let 블록이 null 을 반환하면 run 까지 "함께" 실행됨
 user?.let { greet(it) } ?: run { showLogin() }
 
-// ✅ 조건이 보이고, 동작이 정확함 — 한 줄로 접지 않고 여러 줄 블록으로 (README 14조)
+// ✅ 조건이 보이고, 동작이 정확함 — 한 줄로 접지 않고 여러 줄 블록으로
 if (user != null) {
     greet(user)
 } else {
@@ -256,11 +256,11 @@ for (order in orders) {
 
 ```kotlin
 // ❌ 한 줄 식 본문 — 자라면 = 뒤에 체인이 붙는다
-fun routeStats(): RouteStatsResponse = routeStatsService.summarize()
+fun todoStats(): TodoStatsResponse = todoStatsService.summarize()
 
 // ✅ 블록 본문 — 반환 타입·return 이 명시되고, 다음 줄을 붙일 자리가 이미 있다
-fun routeStats(): RouteStatsResponse {
-    return routeStatsService.summarize()
+fun todoStats(): TodoStatsResponse {
+    return todoStatsService.summarize()
 }
 ```
 
@@ -325,7 +325,7 @@ try {
 | 문(statement)으로 쓴 `when` + 빠진 가지 | 누락이 컴파일러에 안 잡힘 | Important |
 | 한 줄 식 본문 함수 (`fun x(): T = …` 를 한 줄에) | 로직이 자라면 체인화, 블록 전환 diff 가 로직과 섞임 | Code Smell |
 | `?:` 뒤의 `throw`·`return`·`continue`·`break`·`error(...)` | 예외·이탈이 줄 끝에 숨음 — nullable 로 받고 `if` 블록으로 푼다 | Important |
-| 한 줄로 접은 `if (…) a else b`·`if (…) return` (값 선택 `?: 기본값` 제외) | 분기가 한 줄에 숨음 — README 14조 위반 | Important |
+| 한 줄로 접은 `if (…) a else b`·`if (…) return` (값 선택 `?: 기본값` 제외) | 분기가 한 줄에 숨음 | Important |
 
 ## 체크리스트
 

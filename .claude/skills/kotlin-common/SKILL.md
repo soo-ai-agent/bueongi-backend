@@ -3,7 +3,7 @@ paths:
   - "**/*.kt"
   - "**/*.kts"
 name: kotlin-common
-description: Kotlin + Spring Boot 백엔드 전 레이어 공통 규칙. 자료형 선언, 불변성(세터 금지), 조건문·반복문 풀어쓰기(람다·함수형 체이닝 자제), 이름 규약, 예외, 주석 최소화, 검증 기준을 담는다. 이 프로젝트에서 Kotlin 코드를 작성하거나 리뷰할 때 레이어 스킬(module-layout, controller, dto, domain-service, implement, entity, repository)과 항상 함께 사용한다.
+description: Kotlin + Spring Boot 백엔드 전 레이어 공통 규칙. 자료형 선언, 불변성(세터 금지), 조건문·반복문 풀어쓰기(람다·함수형 체이닝 자제), 이름 규약, 예외, 주석 최소화, 검증 기준을 담는다. Kotlin 코드를 작성하거나 리뷰할 때 레이어 스킬(module-layout, controller, dto, domain-service, implement, entity, repository)과 항상 함께 사용한다.
 ---
 
 # 공통 규칙
@@ -21,12 +21,7 @@ description: Kotlin + Spring Boot 백엔드 전 레이어 공통 규칙. 자료�
 
 다섯째(적게 쓰기)를 극단까지 미는 스킬이 사용자 레벨 `ponytail` 인데, **각 스킬 적발 신호의 Critical 은 ponytail 로도 무를 수 없다** — 테스트가 필요한 새 동작의 테스트 동반(아래 「검증」)이 대표다.
 
-## 최상위 원칙 — 저장소 README 가 정본이다
-
-저장소 전체의 코드 규칙은 [README.md](../../../README.md) 「코드 작성 규칙」(1~18조)이 정본으로 갖는다
-— 레이어와 모듈, 이름, 도메인 모델, 기초 문법과 가독성, URL.
-
-이 문서의 모든 규칙은 그 조문에 종속된다. 여기에는 조문을 옮겨 적지 않는다 — 두 곳에 적히면 한쪽만 고쳐진다.
+## 함께 보는 스킬
 
 설계 판단(이 로직을 누구에게 맡길 것인가)은 아래 「data class 도 메서드를 갖는다」와 **kotlin-module-layout** 「소유 판정」이,
 과설계 방지는 `ponytail` 이 담당한다 — 둘 다 백엔드 작업에서 항상 함께 적용된다.
@@ -106,11 +101,11 @@ val firstActive: Member? = members.firstOrNull { it.isActive }
 
 ```kotlin
 // ❌ 세 겹 — 평균 계산, 덩어리 생성, 목록 추가가 한 문장에
-clusters.add(SafetySpotCluster(GeoPoint(sumLat / spots.size, sumLng / spots.size), weight = spots.size))
+clusters.add(StationCluster(GeoPoint(sumLat / stations.size, sumLng / stations.size), weight = stations.size))
 
 // ✅ 한 줄에 하나 — 이름이 뜻을 말한다
-val center = GeoPoint(sumLat / spots.size, sumLng / spots.size)
-val cluster = SafetySpotCluster(center, weight = spots.size)
+val center = GeoPoint(sumLat / stations.size, sumLng / stations.size)
+val cluster = StationCluster(center, weight = stations.size)
 clusters.add(cluster)
 ```
 
@@ -150,12 +145,12 @@ for (cellSpots in spotsByCell.values) {
 
 ```kotlin
 // ✅ 하나여도 펴서 쓴다
-class PlaceController(
-    private val placeSearchService: PlaceSearchService,
+class TodoController(
+    private val todoService: TodoService,
 ) {
 
 // ❌ 한 줄에 접음 — 파라미터가 늘 때 diff 가 선언 줄 전체를 다시 쓴다
-class PlaceController(private val placeSearchService: PlaceSearchService) {
+class TodoController(private val todoService: TodoService) {
 ```
 
 파라미터가 늘어도 기존 줄이 안 바뀌고(diff 한 줄), 모든 클래스 선언이 같은 모양이 된다.
@@ -205,9 +200,9 @@ enum class TodoStatus { TODO, DONE }
 
 - 메서드명은 **그 클래스 맥락에서의 동작**을 나타낸다.
 
-- 메서드명은 동사 하나로 짧게 쓴다: `find`, `save`, `list`, `create`, `update`, `delete`. **대상은 클래스 이름이 대신 말한다** — 정본은 README 8조.
+- 메서드명은 동사 하나로 짧게 쓴다: `find`, `save`, `list`, `create`, `update`, `delete`. **대상은 클래스 이름이 대신 말한다.**
 
-- 같은 대상에 대해 조건이 갈리면 조건만 보강한다: `getById`, `listActive`. 대상을 덧붙여야 뜻이 통하면(`findRouteOptions`) 메서드가 그 클래스 대상 밖의 일을 하는 신호다 — 그 대상을 이름으로 가진 클래스로 옮긴다.
+- 같은 대상에 대해 조건이 갈리면 조건만 보강한다: `getById`, `listActive`. 대상을 덧붙여야 뜻이 통하면(`TodoFinder.findComments`) 메서드가 그 클래스 대상 밖의 일을 하는 신호다 — 그 대상을 이름으로 가진 클래스로 옮긴다.
 
 - 도메인 용어를 클래스·메서드명에 일관되게 반영한다. 같은 개념을 두 단어로 부르지 않는다.
 
@@ -255,7 +250,7 @@ val todo: Todo = finder.getById(id)
 
 - 테스트 메서드 하나는 기능 하나만 검증한다. 상세 규칙은 `kotlin-test` 스킬을 따른다.
 
-- 커밋 전 검증 명령이 통과해야 한다. 이 저장소에는 `ktlintCheck`·`unitTest`(`context` 태그 제외)·`test`(전체)가 있다.
+- 커밋 전 검증 명령이 통과해야 한다. 검증 명령은 `ktlintCheck`·`unitTest`(`context` 태그 제외)·`test`(전체)다.
   DB·컨텍스트가 필요한 `context` 테스트까지 돌리려면 로컬 PostGIS 가 떠 있어야 한다(**kotlin-config** 「로컬 DB」).
 
   **없는 태스크를 적어 두면 검사가 도는 대신 `Task not found` 가 나고, 그걸 몇 번 보면 검증 절 전체를 건너뛰게 된다.** 다른 저장소로 옮길 때는 `./gradlew tasks` 로 다시 확인한다.

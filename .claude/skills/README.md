@@ -1,30 +1,29 @@
 # 백엔드 코딩 규칙 스킬
 
-> **이 폴더는 에이전트가 읽습니다.** 이 저장소(`bueongi-backend`)의 Kotlin 파일을 고칠 때 적용됩니다.
+> **이 폴더는 에이전트가 읽습니다.** Kotlin 파일을 고칠 때 적용됩니다.
 > 저장소 루트가 곧 백엔드입니다. `core/`, `storage/`, `clients/`, `support/` 가 루트 바로 아래에 있습니다.
 
-Kotlin 1.9.25 + Spring Boot 3.4.0 + Java 21, Gradle 멀티모듈 백엔드의 규칙이다. 패키지 루트는 `io.soo.bueongi` 다.
+Kotlin 1.9.25 + Spring Boot 3.4.0 + Java 21, Gradle 멀티모듈 백엔드의 규칙이다.
 
-**규칙의 정본은 저장소 [README.md](../../README.md) 「코드 작성 규칙」(1~18조)이다.** 이 스킬들은 그 조문을 코드 수준으로 풀어 쓴 것이고, 둘이 어긋나면 README 를 기준으로
-삼되 어긋남을 보고한다. 과설계 방지(YAGNI)는 사용자 레벨 `ponytail` 스킬이 담당하며 백엔드 작업에도 함께 적용된다.
+과설계 방지(YAGNI)는 사용자 레벨 `ponytail` 스킬이 담당하며 백엔드 작업에도 함께 적용된다.
 
 **24종을 다 읽지 않는다.** 아래 "항상" 다섯을 읽고, 나머지는 지금 고치는 파일이 무엇인지에 따라 골라 읽는다.
 
-## 이 저장소의 사실: 예시를 옮길 때 이것에 맞춘다
+## 전제하는 구조: 예시를 옮길 때 이것에 맞춘다
 
-| 항목        | 이 저장소                                                                                                             |
+| 항목        | 규약                                                                                                                  |
 |-------------|-----------------------------------------------------------------------------------------------------------------------|
 | 부팅 모듈   | `core/core-app` 하나뿐 (`bootRun`, `bootJar`, `@WebMvcTest`, `@SpringBootTest` 는 여기서만)                           |
-| 도메인 모듈 | `core/core-<도메인>`: `route`, `share`, `place`, `safety-spot`, `auth`, `admin-safety-spot`                           |
+| 도메인 모듈 | `core/core-<도메인>`: 도메인마다 모듈 하나                                                                            |
 | 공용        | `core/core-common`(`ApiException`, `ApiControllerAdvice`), `core/core-enum`(여러 모듈이 쓰는 enum)                    |
-| 저장        | `storage/db-core`(PostGIS, 패키지 `io.soo.bueongi.storage.db.core`), `storage/redis-core`(Redis)                      |
+| 저장        | `storage/db-core`(PostGIS), `storage/redis-core`(Redis)                                                               |
 | 외부 연동   | `clients/client-*` (core-common 을 의존하지 않는다)                                                                   |
 | 지원        | `support/logging`, `support/util`                                                                                     |
 | DB          | **PostgreSQL 16 + PostGIS**, 스키마는 Flyway(`storage/db-core/src/main/resources/db/migration/`)                      |
 | 에러 응답   | Spring `ProblemDetail` + `code` 속성. 응답 래퍼(`{result, data, error}`)는 없다                                       |
 | 테스트      | JUnit5 + AssertJ + **mockito-kotlin 5.2.1**. 컨텍스트, DB 테스트는 `@Tag("context")`, `unitTest` 태스크가 그것을 뺀다 |
 | 프로파일    | 기본(default) + `local`(`application-local.yml`). 비밀값은 환경변수, `.env.local`                                     |
-| URL         | README 18조: 자원 복수형, 하이픈, 동사 금지. 기존 경로는 승인 전까지 유지, `/api/v1` 버저닝은 요구하지 않는다         |
+| URL         | 자원 복수형, 하이픈, 동사 금지. 기존 경로는 승인 전까지 유지, `/api/v1` 버저닝은 요구하지 않는다                      |
 
 ## 일하는 방식
 
@@ -85,7 +84,7 @@ Kotlin 규칙 24종과 별개이고, 어긋나면 5대 원칙을 따른다.
 | [kotlin-client](kotlin-client/SKILL.md)     | 외부 API 연동: 처음 붙일 때 실응답부터 확인하는 법, `clients/client-*`, `internal` 캡슐화, 타임아웃, 쿼터, 폴백     |
 | [kotlin-config](kotlin-config/SKILL.md)     | 설정값, 접속 정보, API 키: 모듈별 yml, default, `local` 프로파일, 비밀값 주입, 로컬 PostGIS                         |
 | [kotlin-logging](kotlin-logging/SKILL.md)   | 로그를 남길 때: 레벨 기준, `{}` 치환, 넣으면 안 되는 것, 서버의 로그 감시가 읽을 줄                                 |
-| [kotlin-api-docs](kotlin-api-docs/SKILL.md) | (도입 시) 외부가 쓰는 API 를 REST Docs 로 문서화할 때. 지금 저장소에는 없다                                         |
+| [kotlin-api-docs](kotlin-api-docs/SKILL.md) | API 계약 문서를 고칠 때: 손으로 쓰는 문서, (도입 시) REST Docs                                                      |
 
 ## 문서 구조
 
@@ -107,8 +106,5 @@ Kotlin 규칙 24종과 별개이고, 어긋나면 5대 원칙을 따른다.
 
 ## 예시 코드
 
-예시는 대개 가상 Todo 도메인이다. 경로, 모듈, 패키지 이름은 이 저장소에 맞췄다 (`core/core-<도메인>`, `storage/db-core`, `io.soo.bueongi...`). 실코드 인용이 더
-정확한 자리는 점차 이 저장소 코드(`core-route`, `core-share`, `storage/db-core` 등)로 바꾼다.
-
-관련 문서: 외부 서비스 목록 [docs/EXTERNAL_SERVICES.md](../../docs/EXTERNAL_SERVICES.md), API 계약 [docs/API.md](../../docs/API.md),
-운영 배포 [deploy/README.md](../../deploy/README.md).
+예시는 가상 Todo 도메인이다. 공간 쿼리처럼 좌표가 필요한 예시는 가상 정류장(Station) 도메인을 쓴다. 경로와 모듈 이름은 위 「전제하는 구조」를 따른다
+(`core/core-<도메인>`, `storage/db-core`). 특정 프로젝트의 이름, 도메인, 실코드는 적지 않는다.

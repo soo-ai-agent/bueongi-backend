@@ -7,7 +7,7 @@ description: 저장소 접근 작성과 리뷰 규칙. storage/db-core·redis-co
 
 # Repository · Store
 
-**자리:** `storage/db-core/…/io/soo/bueongi/storage/db/core/<도메인>/<매체>/store/` — 예: `storage/db-core/…/storage/db/core/safetyspot/postgis/store/`
+**자리:** `storage/db-core/…/storage/db/core/<도메인>/<매체>/store/` — 예: `storage/db-core/…/storage/db/core/station/postgis/store/`
 
 ## 저장소 접근은 여기서 끝난다
 
@@ -18,37 +18,37 @@ core 가 보는 것은 **Store 인터페이스(또는 JpaRepository)와 storage 
 ## Store 인터페이스 — 질의로 말하고, 저장 모델을 돌려준다
 
 ```kotlin
-// storage/db-core/…/storage/db/core/safetyspot/common/store/SafetySpotSource.kt
-interface SafetySpotSource {
-    fun findAlongPath(type: SafetySpotType, path: List<GeoPoint>, withinMeters: Int): List<SafetySpot>
+// storage/db-core/…/storage/db/core/station/common/store/StationSource.kt
+interface StationSource {
+    fun findAlongPath(type: StationType, path: List<GeoPoint>, withinMeters: Int): List<Station>
 
-    fun findNear(type: SafetySpotType, center: GeoPoint, radiusMeters: Int): List<SafetySpot>
+    fun findNear(type: StationType, center: GeoPoint, radiusMeters: Int): List<Station>
 
-    fun countAlongPath(type: SafetySpotType, path: List<GeoPoint>, withinMeters: Int): Int
+    fun countAlongPath(type: StationType, path: List<GeoPoint>, withinMeters: Int): Int
 }
 ```
 
 - **메서드는 질의다** — "경로 30m 안", "반경 500m" 처럼 core 가 묻고 싶은 것을 이름과 파라미터로 말한다.
-  저장소 명명(`findBy…`·`findNear…`·`countBy…`·`save`·`deleteBy…`)을 따른다(README 9조).
+  저장소 명명(`findBy…`·`findNear…`·`countBy…`·`save`·`deleteBy…`)을 따른다.
 
-- **반환은 storage 소유의 불변 저장 모델**(`data class` + `val`)이다. `GeoPoint`·`SafetySpot` 처럼 위도·경도·이름 같은 값만 담는다.
+- **반환은 storage 소유의 불변 저장 모델**(`data class` + `val`)이다. `GeoPoint`·`Station` 처럼 위도·경도·이름 같은 값만 담는다.
 
 - **기술 타입을 시그니처에 올리지 않는다.** JTS `Geometry`·`Point`, Hibernate 타입, `ResultSet`, Redis 직렬화 DTO,
   격자 인덱스 같은 자료구조(`GridSpatialIndex` 류)가 인터페이스에 보이면 저장 기술이 core 로 샌 것이다.
-  지금의 `index(type): GridSpatialIndex` 같은 메서드는 위 질의형으로 옮겨 갈 대상이다.
+  `index(type): GridSpatialIndex` 같은 메서드는 위 질의형으로 고친다.
 
 - 구현 선택은 `@Conditional`·`@ConditionalOnProperty` 로 설정이 한다. core 나 부팅 모듈이 `if (postgis 있음)` 분기를 갖지 않는다.
 
 ```
-storage/db-core/…/safetyspot/common/store/
-  SafetySpotSource.kt          인터페이스 — core 가 아는 유일한 이름
-storage/db-core/…/safetyspot/postgis/store/
-  PostgisSafetySpotStore.kt    구현 — 읽기는 SafetySpotRepository(JPA, 네이티브 SQL), 묶음 넣기는 JDBC
-  SafetySpotRepository.kt      JPA 리포지토리 — 공간 조건은 네이티브 SQL
-storage/redis-core/…/share/store/
-  ShareSessionStore.kt                인터페이스
-  RedisShareSessionStore.kt           구현
-  (testFixtures) InMemoryShareSessionStore.kt   테스트 대역
+storage/db-core/…/station/common/store/
+  StationSource.kt          인터페이스 — core 가 아는 유일한 이름
+storage/db-core/…/station/postgis/store/
+  PostgisStationStore.kt    구현 — 읽기는 StationRepository(JPA, 네이티브 SQL), 묶음 넣기는 JDBC
+  StationRepository.kt      JPA 리포지토리 — 공간 조건은 네이티브 SQL
+storage/redis-core/…/session/store/
+  SessionStore.kt                          인터페이스
+  RedisSessionStore.kt                     구현
+  (testFixtures) InMemorySessionStore.kt   테스트 대역
 ```
 
 ### 이 인터페이스는 의도된 예외다
@@ -58,7 +58,7 @@ storage/redis-core/…/share/store/
 
 1. **공간 질의는 네이티브 SQL 이다.** `ST_DWithin` 은 JPQL·파생 쿼리로 표현되지 않으니, JpaRepository 가 Store 역할을 대신해 주지 못한다.
 2. **core 는 JTS·Hibernate 타입을 보면 안 된다.** 인터페이스가 그 타입을 막는 경계이고, 구현이 저장 모델로 바꿔 올린다.
-3. **인터페이스가 이미 있고 core 의 호출부가 많다.** 파일 기반 구현을 PostGIS 구현으로 바꿔도 호출부는 한 줄도 안 바뀐다.
+3. **구현이 바뀌어도 호출부가 그대로다.** 파일 기반 구현을 PostGIS 구현으로 바꿔도 core 의 호출부는 한 줄도 안 바뀐다.
 
 이 예외는 **storage 의 Store 에만** 적용된다. core 안에 "나중에 바꿀지도 모르니" 인터페이스를 두는 것은 여전히 위반이다.
 
@@ -68,16 +68,16 @@ storage/redis-core/…/share/store/
 결과 행이 엔티티 그대로다.
 
 ```kotlin
-interface SafetySpotRepository : JpaRepository<SafetySpotPoint, Long> {
+interface StationRepository : JpaRepository<StationPoint, Long> {
     // 네이티브 SQL 에는 변환기가 걸리지 않아 종류를 와이어 값(code)으로 받는다.
-    // 도형을 서브쿼리로 감싼다. 그냥 넘기면 계획이 도형을 모르는 쪽으로 굳어 40ms 가 1.1초가 된다(2026-11-29 실측).
+    // 도형을 서브쿼리로 감싼다. 그냥 넘기면 계획이 도형을 모르는 쪽으로 굳어 수십 배 느려진다.
     @Query(
         value =
-            "SELECT * FROM safety_spot WHERE type IN (:types) " +
+            "SELECT * FROM station WHERE type IN (:types) " +
                 "AND ST_DWithin(geog, (SELECT ST_GeogFromText(:wkt)), :meters) ORDER BY lat_e5, lng_e5",
         nativeQuery = true,
     )
-    fun findNear(types: List<String>, wkt: String, meters: Double): List<SafetySpotPoint>
+    fun findNear(types: List<String>, wkt: String, meters: Double): List<StationPoint>
 }
 ```
 
@@ -99,11 +99,11 @@ CSV 업로드처럼 수십만 행도 JPA `persist` 로 넣는다. 묶어 보내�
 
 ```kotlin
 // replaceUpload 안, transactions.executeWithoutResult { ... }
-repository.deleteByTypeAndOrigin(type, SafetySpotOrigin.UPLOAD)   // @Modifying JPQL, 한 문장으로 지운다
+repository.deleteByTypeAndOrigin(type, StationOrigin.UPLOAD)   // @Modifying JPQL, 한 문장으로 지운다
 for (chunk in points.chunked(INSERT_BATCH_SIZE)) {
-    val newPoints: List<SafetySpotPoint> = withoutTakenCoords(type, chunk)   // 이미 있는 좌표를 뺀다
+    val newPoints: List<StationPoint> = withoutTakenCoords(type, chunk)   // 이미 있는 좌표를 뺀다
     for (point in newPoints) {
-        entityManager.persist(point.copy(origin = origin, apiScope = apiScope))
+        entityManager.persist(point.copy(origin = origin))
     }
     entityManager.flush()
     entityManager.clear()
@@ -114,10 +114,10 @@ for (chunk in points.chunked(INSERT_BATCH_SIZE)) {
 - **지우기와 넣기는 한 트랜잭션이다.** 넣다가 실패하면 지운 것도 되돌아가 기존 데이터가 남는다(0건·실패가 기존 데이터를 지우지 않는다 — **kotlin-client**).
 - 지우기는 `@Modifying` JPQL 로 쓴다. 이름으로 만드는 `deleteBy...` 는 행을 다 읽은 뒤 한 행씩 지운다.
 - 유일 제약이 있으면 넣기 전에 겹치는 키를 앱이 걸러야 한다. JPA 에는 `ON CONFLICT DO NOTHING` 이 없어 겹치면 트랜잭션 전체가 실패한다.
-  안심시설은 묶음의 위도 목록으로 이미 있는 좌표를 JPQL 로 읽고(`findCoordKeys`), 앱의 반올림이 DB 생성 열과 같은지(`Math.rint`) 맞춘다.
+  예: 묶음의 위도 목록으로 이미 있는 좌표를 JPQL 로 읽고(`findCoordKeys`), 앱의 반올림이 DB 생성 열과 같은지(`Math.rint`) 맞춘다.
 - PostgreSQL JDBC URL 에 `reWriteBatchedInserts=true` 를 두면 배치 INSERT 가 한 문장으로 묶인다(**kotlin-config**).
 - 이 트랜잭션은 저장 전용이다 — 안에서 외부 API 를 부르지 않는다.
-- 실측(2026-11-30): CCTV 319,164줄 -> 212,936행 11초. JdbcTemplate `batchUpdate` + `ON CONFLICT` 때(9.6초)와 행 수가 같다.
+- 이렇게 묶으면 수십만 행 적재가 JdbcTemplate `batchUpdate` 와 비슷한 시간에 끝난다.
 
 ## JpaRepository 를 쓸 때
 
@@ -143,7 +143,7 @@ interface TodoRepository : JpaRepository<TodoEntity, Long> {
 ## 규칙
 
 - **상한 없는 전체 조회를 만들지 않는다.** 목록은 조건이나 `Pageable`·`LIMIT` 을 받는다. 계약상 전체 반환이 맞다면 그 이유를 주석으로 남긴다.
-  안심시설처럼 지금 종류별 전체를 메모리로 읽어 격자로 찾는 조회는 **공간 쿼리(`findNear`·`findAlongPath`)로 바꾸는 대상**이다 — 같은 꼴을 새로 만들지 않는다.
+  종류별 전체를 메모리로 읽어 격자로 찾는 조회는 **공간 쿼리(`findNear`·`findAlongPath`)로 바꾼다** — 같은 꼴을 새로 만들지 않는다.
 
 - 연관관계를 함께 쓸 조회는 `@EntityGraph` 나 `join fetch` 로 한 번에 가져온다 (N+1 방지).
 

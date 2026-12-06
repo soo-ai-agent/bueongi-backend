@@ -10,7 +10,7 @@ description: 인증과 인가 규칙. core-auth 의 SecurityConfig(관리자 체
 
 **자리:** 보안 설정은 `core/core-auth/…/core/auth/domain/config/SecurityConfig.kt` 한 곳이다.
 
-## 이 저장소의 보안 구조 — 체인 둘
+## 보안 구조 — 체인 둘
 
 `spring-boot-starter-security` 는 의존성만 넣고 설정을 안 하면 **모든 경로에 인증을 요구한다**(헬스체크까지 401 → 컨테이너 재시작 반복).
 그래서 `SecurityConfig` 가 필터 체인 둘을 명시한다.
@@ -18,18 +18,18 @@ description: 인증과 인가 규칙. core-auth 의 SecurityConfig(관리자 체
 | 순서 | 체인 | 경로 | 규칙 |
 |---|---|---|---|
 | `@Order(0)` | 관리자 | `securityMatcher("/api/admin/**")` | `anyRequest().hasRole("ADMIN")` + JWT 필터, 무상태 |
-| `@Order(1)` | 공개 | 나머지 전부 | `anyRequest().permitAll()` — 앱 사용자는 로그인하지 않는다(위치 공유는 토큰 링크) |
+| `@Order(1)` | 공개 | 나머지 전부 | `anyRequest().permitAll()` — 로그인 없이 부르는 공개 API |
 
 - **관리자 기능은 `/api/admin/**` 아래에 만든다.** 그 경로는 체인이 통째로 닫으므로 새 엔드포인트가 열린 채 배포될 일이 없다.
   관리자 기능을 그 밖의 경로에 두면 공개 체인에 걸려 **누구나 부를 수 있다.**
 
 - 공개 체인에 새 경로를 둘 때는 "로그인 없이 불러도 되는가"를 먼저 묻는다. 남의 데이터를 돌려주는 공개 경로는 추측할 수 없는 토큰
-  (위치 공유의 `/share/{token}`)으로만 닿게 한다.
+  (경로에 담긴 무작위 토큰)으로만 닿게 한다.
 
 - 새 보호 영역이 생기면 체인을 하나 더 만들되, **보호할 경로를 `securityMatcher` 로 묶고 `anyRequest()` 로 통째로 닫는다.**
   경로를 하나씩 `authenticated()` 로 나열하면 빠뜨린 새 엔드포인트가 열린 채 나간다.
 
-- `csrf` 를 끄는 것은 **쿠키 세션이 아닐 때만**이다. 지금은 Bearer 토큰이라 끈다. 쿠키로 인증하게 되면 끄지 않는다.
+- `csrf` 를 끄는 것은 **쿠키 세션이 아닐 때만**이다. Bearer 토큰 인증이면 끈다. 쿠키로 인증하게 되면 끄지 않는다.
 
 - 401·403 응답도 `ProblemDetail` + `code` 로 낸다 — `AuthenticationEntryPoint`·`AccessDeniedHandler` 가
   `MissingTokenException`·`AdminRoleRequiredException` 을 같은 모양으로 쓴다(**kotlin-error**).
@@ -93,7 +93,7 @@ fun findByIdAndMemberId(id: Long, memberId: Long): TodoEntity?
 
 ## 비밀번호와 토큰
 
-- 비밀번호는 **해시로만 저장한다.** 관리자 비밀번호는 bcrypt 해시(`BUEONGI_ADMIN_PASSWORD_HASH`)로만 받는다. 직접 만든 해시나 양방향 암호화를 쓰지 않는다.
+- 비밀번호는 **해시로만 저장한다.** 관리자 비밀번호는 bcrypt 해시(`APP_ADMIN_PASSWORD_HASH`)로만 받는다. 직접 만든 해시나 양방향 암호화를 쓰지 않는다.
 
 - 로그인 실패 응답에 "없는 아이디"와 "틀린 비밀번호"를 구분해 주지 않는다. 계정 존재 여부가 새어 나간다.
 

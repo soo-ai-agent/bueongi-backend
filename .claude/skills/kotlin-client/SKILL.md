@@ -2,12 +2,12 @@
 paths:
   - "clients/**"
 name: kotlin-client
-description: 외부 시스템 연동 규칙. 처음 붙이는 API 를 실응답부터 확인하는 절차(필드명·타입·페이징·빈 결과·좌표계, 규격 위반 대응), 쿼터·갱신 주기에 맞춘 호출 설계, 0건·실패가 기존 데이터를 지우지 않게 하기, 조용한 폴백 금지, clients/client-* 모듈의 구조와 internal 캡슐화, 타임아웃, 외부 실패를 clients 자기 예외·null 로 알리고 core 가 ApiException 으로 번역하기, 트랜잭션 안에서 호출 금지, 카탈로그(docs/EXTERNAL_SERVICES.md) 기록을 다룬다. 외부 API·결제·알림 연동을 붙일 때 사용한다. "외부 API 연동", "RestClient", "결제 붙이기", "이 데이터 어디서 오나" 요청에도 사용할 것.
+description: 외부 시스템 연동 규칙. 처음 붙이는 API 를 실응답부터 확인하는 절차(필드명·타입·페이징·빈 결과·좌표계, 규격 위반 대응), 쿼터·갱신 주기에 맞춘 호출 설계, 0건·실패가 기존 데이터를 지우지 않게 하기, 조용한 폴백 금지, clients/client-* 모듈의 구조와 internal 캡슐화, 타임아웃, 외부 실패를 clients 자기 예외·null 로 알리고 core 가 ApiException 으로 번역하기, 트랜잭션 안에서 호출 금지, 외부 서비스 목록 문서 기록을 다룬다. 외부 API·결제·알림 연동을 붙일 때 사용한다. "외부 API 연동", "RestClient", "결제 붙이기", "이 데이터 어디서 오나" 요청에도 사용할 것.
 ---
 
 # 외부 시스템 연동 (clients)
 
-**자리:** `clients/client-<이름>/…/io/soo/bueongi/client/<이름>/` (예: `clients/client-tmap/…/client/tmap/TmapRouteClient.kt`)
+**자리:** `clients/client-<이름>/…/client/<이름>/` (예: `clients/client-acme/…/client/acme/AcmeClient.kt`)
 
 **clients 는 `core-common` 을 의존하지 않는다.** 의존할 수 있는 것은 `support:*`(로깅·범용 함수)와 다른 clients 의 계약 모듈뿐이다.
 그래서 `ApiException` 을 던질 수 없다 — 실패는 자기 예외나 `null` 로 알리고, core 가 번역한다(아래 「실패를 우리 말로 번역한다」).
@@ -96,8 +96,8 @@ curl -sS "<엔드포인트>" -H "<인증 헤더>" | tee /tmp/sample.json | head 
 
 ## 붙였으면 카탈로그에 적는다
 
-새 외부 시스템을 붙이면 [docs/EXTERNAL_SERVICES.md](../../../docs/EXTERNAL_SERVICES.md) 의 「외부 접점 목록」에 한 줄 추가한다
-(서비스·모듈·호스트·키 환경변수, 언제 불리는지). 키 환경변수는 README 「환경변수」 표에도 더한다.
+새 외부 시스템을 붙이면 외부 서비스 목록 문서에 한 줄 추가한다
+(서비스·모듈·호스트·키 환경변수, 언제 불리는지). 키 환경변수는 환경변수 목록 문서에도 더한다.
 
 다음 사람이 "이 데이터가 어디서 오는지", "키가 어디 있는지", "막히면 무엇이 대신 나가는지"를 코드를 뒤지지 않고 알 수 있어야 한다.
 
@@ -228,16 +228,16 @@ class ExampleCallFailedException(
 
 ## 타임아웃은 반드시 건다
 
-기본값에 맡기면 외부가 응답하지 않을 때 **우리 스레드가 통째로 묶인다.** 이 저장소는 전역 값을 부팅 모듈 `application.yml` 에 두고
+기본값에 맡기면 외부가 응답하지 않을 때 **우리 스레드가 통째로 묶인다.** 전역 값은 부팅 모듈 `application.yml` 에 두고
 환경변수로 덮는다 — 자동구성된 `RestClient.Builder` 전체에 걸린다.
 
 ```yaml
-# core/core-app/src/main/resources/application.yml (현행)
+# core/core-app/src/main/resources/application.yml
 spring:
   http:
     client:
-      connect-timeout: ${BUEONGI_HTTP_CONNECT_TIMEOUT:3s}
-      read-timeout: ${BUEONGI_HTTP_READ_TIMEOUT:10s}
+      connect-timeout: ${APP_HTTP_CONNECT_TIMEOUT:3s}
+      read-timeout: ${APP_HTTP_READ_TIMEOUT:10s}
 ```
 
 한 클라이언트만 다른 타임아웃이 필요하면 그 모듈의 설정 클래스에서 `ClientHttpRequestFactorySettings` 로 빌더를 따로 만든다.
@@ -295,20 +295,20 @@ DB 트랜잭션을 열어 둔 채 외부를 호출하면, 외부가 느린 만�
 clients 는 core 를 의존할 수 없어서, 계약은 양쪽이 함께 보는 이 자리에만 둘 수 있다.
 
 ```
-clients/client-place   interface PlaceSearchClient · data class Place   ← 외부 호출 없음
-clients/client-tmap-place  class TmapPlaceClient : PlaceSearchClient    ← api(project(":clients:client-place"))
-core/core-place        PlaceSearchService(placeSearchClient: PlaceSearchClient)   ← client-place 만 의존
-core/core-app          implementation(project(":clients:client-tmap-place"))  ← 공급자를 고르는 한 줄
+clients/client-payment       interface PaymentClient · data class Payment               ← 외부 호출 없음
+clients/client-acme-payment  class AcmePaymentClient : PaymentClient                    ← api(project(":clients:client-payment"))
+core/core-order              OrderPayService(paymentClient: PaymentClient)              ← client-payment 만 의존
+core/core-app                implementation(project(":clients:client-acme-payment"))    ← 공급자를 고르는 한 줄
 ```
 
 - 공급자를 바꾸면 계약을 구현한 새 clients 모듈 + `core-app` 의존 한 줄만 바뀐다. core 와 core 의 테스트는 그대로다.
 - core 모듈이 공급자 모듈을 의존하지 않으므로 빌드가 경계를 지킨다. 소스를 훑는 import 테스트를 따로 두지 않는다.
-- **구현은 그 계약 전용 공급자 모듈에 둔다.** 다른 도메인이 계속 쓰는 공급자 모듈(경로용 `client-tmap`) 안에 두면 그 모듈이 클래스패스에 남아,
+- **구현은 그 계약 전용 공급자 모듈에 둔다.** 다른 도메인이 계속 쓰는 공급자 모듈(정산용 `client-acme`) 안에 두면 그 모듈이 클래스패스에 남아,
   새 공급자를 붙였을 때 같은 계약의 빈이 둘이 되어 부팅이 멈춘다 — '모듈 한 줄 교체'가 거짓이 된다.
-- 계약 쪽 이름(에러 code·로그 문구)에도 공급자 이름을 넣지 않는다(`PLACE_SEARCH_UNAVAILABLE`). 넣으면 공급자를 바꿀 때 core 를 고친다.
+- 계약 쪽 이름(에러 code·로그 문구)에도 공급자 이름을 넣지 않는다(`PAYMENT_UNAVAILABLE`). 넣으면 공급자를 바꿀 때 core 를 고친다.
 - 공급자 모듈은 계약을 `api(...)` 로 노출한다 — 공개 클래스가 계약을 구현하므로 그 타입이 바깥에 보여야 한다.
 - 계약 전용 모듈은 위 「모듈 하나가 외부 시스템 하나」의 예외이고, 구현이 하나여도 둔다(kotlin-common 「구현이 하나뿐인 인터페이스」 금지의 예외).
-  갈아 끼우기로 정하지 않은 공급자(경로의 Tmap 등)는 이전처럼 core 의 경계 파일 한 곳이 공급자 타입을 바꿔 올린다.
+  갈아 끼우기로 정하지 않은 공급자는 이전처럼 core 의 경계 파일 한 곳이 공급자 타입을 바꿔 올린다.
 
 ## 적발 신호
 
@@ -331,7 +331,7 @@ core/core-app          implementation(project(":clients:client-tmap-place"))  �
 | 승인 없이 외부 API 를 30건 이상 호출 (실검증 포함)                 | 되돌릴 수 없는 쿼터·비용 소진           | Critical  |
 | 한도 있는 API 를 화면 요청마다 호출                                | 쿼터 소진 — 주기 갱신 + 저장으로        | Important |
 | 실응답을 안 보고 문서만 보고 만든 DTO                              | 필드명·타입이 어긋나 조용히 빈 값       | Important |
-| 붙인 외부 시스템이 `docs/EXTERNAL_SERVICES.md` 에 없음             | 다음 사람이 코드를 뒤져야 한다          | Important |
+| 붙인 외부 시스템이 외부 서비스 목록 문서에 없음                    | 다음 사람이 코드를 뒤져야 한다          | Important |
 | 도메인 서비스가 `Client` 를 직접 호출                              | 구현 레이어 건너뛰기                    | Important |
 | `ClientResult` 없이 통신 `Response` 를 그대로 반환                 | 모듈 경계 붕괴                          | Important |
 
@@ -358,4 +358,4 @@ core/core-app          implementation(project(":clients:client-tmap-place"))  �
 
 - [ ] 30건 이상 호출할 일이 있었다면 대상·예상 호출 수·쿼터 영향을 보고하고 승인받았는가
 
-- [ ] `docs/EXTERNAL_SERVICES.md` 에 한 줄 추가했는가
+- [ ] 외부 서비스 목록 문서에 한 줄 추가했는가
