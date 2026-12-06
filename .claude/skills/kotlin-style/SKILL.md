@@ -62,7 +62,7 @@ sealed interface OrderResult {
 
 sealed 타입의 자리는 도메인 모델과 같다 — `core/core-<도메인>/.../domain/model/`.
 상태에 딸린 값이 없어 단순 열거로 충분하면 기존 enum 규칙(`kotlin-module-layout` 의 `core-enum` 배치)을 그대로 쓴다.
-엔티티의 상태 컬럼은 enum + `@Enumerated(STRING)` 그대로다(`kotlin-entity`) — sealed 변환은 구현 레이어가 한다.
+엔티티의 상태 컬럼은 enum + `@Enumerated(STRING)` 그대로다(`kotlin-entity`) — sealed 변환은 도메인 서비스가 한다.
 
 **`Pair`·`Triple` 은 함수 경계를 넘기지 않는다.** `result.first` 가 무엇인지는 작성자만 안다.
 지역 임시값을 넘어서면 `data class` 로 이름을 붙인다 ("raw map·tuple 대신 명시적 모델" — **kotlin-common** 「자료형」의 Kotlin 적용).

@@ -79,7 +79,7 @@ data class TodoResponse(
 ```
 
 - 변환은 `companion object` 의 `from(result)` 로 통일한다. **응답 DTO 는 `from` 으로만 만든다** — 한 칸짜리 감싸기(`AlertsResponse(alerts = alerts)`)도 생성자를 밖에서 부르지 않고 `from(alerts)` 를 둔다. 응답의 모양을 아는 곳이 DTO 파일 하나로 모인다.
-  **`from` 은 도메인 서비스가 부른다**(kotlin-domain-service). 컨트롤러는 서비스가 돌려준 응답 DTO 를 그대로 내보낸다.
+  **`from` 은 애플리케이션 서비스가 부른다**(kotlin-application-service). 컨트롤러는 서비스가 돌려준 응답 DTO 를 그대로 내보낸다.
 
 - **목록 변환도 DTO 가 갖는다.** 같은 companion 에 `from(results: List<…>)` 를 두고 안은 `for` 로 모은다.
   서비스는 `TodoResponse.from(results)` 한 줄만 쓴다 — 서비스에도 컨트롤러에도 변환용 `map`·`for` 를 두지 않는다.

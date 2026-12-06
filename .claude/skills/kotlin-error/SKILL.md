@@ -3,7 +3,7 @@ paths:
   - "core/**/error/**"
   - "core/core-common/**"
 name: kotlin-error
-description: 실패를 표현하는 규칙. 예외가 자기 응답(status·code·title·detail)을 갖는 ApiException 베이스(core-common), ApiControllerAdvice 가 ProblemDetail + code 로 내보내는 방식, 예외를 던지는 도메인이 소유하는 규칙, 새 실패 유형을 추가하는 순서, HTTP 상태코드와 로그 레벨 고르는 기준, storage·clients 실패를 core 에서 번역하기, 응답 메시지에 담아도 되는 것을 다룬다. 기능에 실패 분기를 만들 때 kotlin-domain-service 와 함께 사용한다. "예외 처리", "에러 응답", "404 를 주고 싶다" 요청에도 사용할 것.
+description: 실패를 표현하는 규칙. 예외가 자기 응답(status·code·title·detail)을 갖는 ApiException 베이스(core-common), ApiControllerAdvice 가 ProblemDetail + code 로 내보내는 방식, 예외를 던지는 도메인이 소유하는 규칙, 새 실패 유형을 추가하는 순서, HTTP 상태코드와 로그 레벨 고르는 기준, storage·clients 실패를 core 에서 번역하기, 응답 메시지에 담아도 되는 것을 다룬다. 기능에 실패 분기를 만들 때 kotlin-application-service 와 함께 사용한다. "예외 처리", "에러 응답", "404 를 주고 싶다" 요청에도 사용할 것.
 ---
 
 # 에러 설계
@@ -92,8 +92,8 @@ fun handleApi(ex: ApiException): ProblemDetail {
 **옮긴 뒤 "다른 도메인이 이 예외를 import 하는가"를 세어 0인지 확인한다.**
 
 **storage·clients 의 실패는 core 가 번역한다.** 그 모듈들은 `null`, 표준 예외(`check`·`require` → `IllegalStateException`),
-또는 자기 모듈의 예외(`AcmeCallFailedException` 같은 `RuntimeException`)로 알린다. 그것을 받는 core 의 구현 레이어가
-`ApiException` 하위 예외로 바꿔 던진다(**kotlin-implement**).
+또는 자기 모듈의 예외(`AcmeCallFailedException` 같은 `RuntimeException`)로 알린다. 그것을 받는 core 의 도메인 서비스가
+`ApiException` 하위 예외로 바꿔 던진다(**kotlin-domain-service**).
 
 ## 새 실패를 만났을 때 — 순서대로
 
@@ -120,7 +120,7 @@ class TodoNotFoundException(
 **`:` 앞에서 줄을 바꾼 것에 이유가 있다.** 클래스 선언 줄이 길어지면 ktlint 가
 `Super type should start on a newline` 으로 막는다. 생성자 인자가 있는 예외는 위 형태로 쓴다.
 
-**3. 도메인에서 던진다.** 던지는 자리는 그 실패를 처음 아는 곳이다 — 보통 구현 레이어나 도메인 서비스다.
+**3. 도메인에서 던진다.** 던지는 자리는 그 실패를 처음 아는 곳이다 — 보통 도메인 서비스나 애플리케이션 서비스다.
 
 ```kotlin
 fun getById(id: Long): TodoResult {

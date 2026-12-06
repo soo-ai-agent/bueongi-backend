@@ -19,10 +19,10 @@ description: 컨트롤러 작성과 리뷰 규칙. core-<도메인> 의 api/cont
    `{result, data, error}` 같은 응답 래퍼를 쓰지 않는다. 실패는 `ApiException` → `ProblemDetail` 이 맡는다(**kotlin-error**).
    래퍼를 새로 씌우면 웹·모바일 클라이언트가 읽는 와이어 계약(API 계약 문서)이 깨진다.
 
-그 밖의 판단은 전부 도메인 서비스의 몫이다. 컨트롤러에 `if` 로 된 업무 규칙이 보이면 위반이다.
+그 밖의 일은 전부 애플리케이션 서비스에 맡긴다. 컨트롤러에 `if` 로 된 업무 규칙이 보이면 위반이다.
 
 **응답 DTO 는 서비스가 만든다.** 서비스가 `XxxResponse.from(...)` 으로 만들어 돌려주고, 컨트롤러는 변환하지 않는다
-(**kotlin-domain-service**). 컨트롤러 메서드의 몸통은 서비스 호출 한 줄이 기본이다.
+(**kotlin-application-service**). 컨트롤러 메서드의 몸통은 서비스 호출 한 줄이 기본이다.
 
 ```kotlin
 @RestController
@@ -89,7 +89,7 @@ fun create(@RequestBody request: TodoCreateRequest): TodoEntity {   // 엔티티
 
 - 엔티티·저장 모델을 반환하거나 파라미터로 받지 않는다.
 
-- 컨트롤러에서 리포지토리·Store·구현 레이어를 직접 부르지 않는다. 도메인 서비스만 부른다.
+- 컨트롤러에서 리포지토리·Store·도메인 서비스를 직접 부르지 않는다. 애플리케이션 서비스만 부른다.
 
 - 응답은 항상 응답 DTO 로 내보낸다(`Map`·도메인 모델을 그대로 내보내지 않는다).
 
@@ -123,7 +123,7 @@ fun create(@RequestBody request: TodoCreateRequest): TodoEntity {   // 엔티티
 | 신호 | 문제 | 심각도 |
 |---|---|---|
 | 엔티티·저장 모델을 반환하거나 파라미터로 받음 | 저장소 격리 붕괴 | Critical |
-| 리포지토리·Store·구현 레이어 직접 호출 | 레이어 건너뛰기 | Critical |
+| 리포지토리·Store·도메인 서비스 직접 호출 | 레이어 건너뛰기 | Critical |
 | 컨트롤러 안 업무 규칙 분기 | 책임 침범 | Critical |
 | 컨트롤러의 `try/catch` | 예외 처리 중복·누락 | Critical |
 | 컨트롤러의 `throw` | 변환·검증이 컨트롤러로 샌다 — Converter·요청 DTO·서비스의 일 | Critical |
@@ -152,4 +152,4 @@ fun create(@RequestBody request: TodoCreateRequest): TodoEntity {   // 엔티티
 
 - [ ] 새 경로가 복수형 명사이고 동사가 없는가 (하이픈 표기, 중첩 한 겹). 기존 경로는 건드리지 않았는가
 
-- [ ] 도메인 서비스만 참조하는가
+- [ ] 애플리케이션 서비스만 참조하는가

@@ -218,13 +218,13 @@ class ExampleCallFailedException(
 
 ## 도메인에서 부르는 자리
 
-`Client` 는 **구현 레이어**가 부른다. 도메인 서비스가 직접 부르지 않는다 — 리포지토리를 직접 부르지 않는 것과 같은 이유다.
+`Client` 는 **도메인 서비스**가 부른다. 애플리케이션 서비스가 직접 부르지 않는다 — 리포지토리를 직접 부르지 않는 것과 같은 이유다.
 
 ```
-도메인 서비스 → XxxSender(구현 레이어) → ExampleClient → 외부
+애플리케이션 서비스 → XxxSender(도메인 서비스) → ExampleClient → 외부
 ```
 
-구현 레이어가 `ClientResult` 를 도메인 모델로 한 번 더 바꾼다. 그래야 외부 모듈 타입이 도메인 서비스 시그니처에 안 나온다.
+도메인 서비스가 `ClientResult` 를 도메인 모델로 한 번 더 바꾼다. 그래야 외부 모듈 타입이 애플리케이션 서비스 시그니처에 안 나온다.
 
 ## 타임아웃은 반드시 건다
 
@@ -252,7 +252,7 @@ spring:
 
 1. **`Client` 가 외부 예외를 자기 예외로 바꾼다** — `ExampleCallFailedException`(clients 소유, `RuntimeException`). 결과가 "없음"일 수 있는
    호출이면 예외 대신 `null` 을 돌려줘도 된다(`fun fetchRoute(...): Route?`).
-2. **core 의 구현 레이어가 그것을 `ApiException` 하위 예외로 바꾼다**(`kotlin-error`) — 폴백할지, 502·503 으로 알릴지는 core 의 판단이다.
+2. **core 의 도메인 서비스가 그것을 `ApiException` 하위 예외로 바꾼다**(`kotlin-error`) — 폴백할지, 502·503 으로 알릴지는 core 의 판단이다.
 
 ```kotlin
 // clients — 외부 예외를 자기 예외로
@@ -271,7 +271,7 @@ try {
     throw ExampleCallFailedException("example 호출 실패", e)
 }
 
-// core 구현 레이어 — 자기 예외를 ApiException 으로
+// core 도메인 서비스 — 자기 예외를 ApiException 으로
 try {
     return exampleClient.example(parameter)
 } catch (e: ExampleCallFailedException) {
@@ -287,7 +287,7 @@ try {
 
 DB 트랜잭션을 열어 둔 채 외부를 호출하면, 외부가 느린 만큼 **커넥션과 락을 잡고 있는다.** 외부 장애가 DB 고갈로 번진다.
 
-트랜잭션은 짧게 끊고, 외부 호출은 그 밖에서 한다 (`kotlin-domain-service`).
+트랜잭션은 짧게 끊고, 외부 호출은 그 밖에서 한다 (`kotlin-application-service`).
 
 ## 갈아 끼울 공급자는 계약 모듈 뒤에 둔다
 
@@ -332,7 +332,7 @@ core/core-app                implementation(project(":clients:client-acme-paymen
 | 한도 있는 API 를 화면 요청마다 호출                                | 쿼터 소진 — 주기 갱신 + 저장으로        | Important |
 | 실응답을 안 보고 문서만 보고 만든 DTO                              | 필드명·타입이 어긋나 조용히 빈 값       | Important |
 | 붙인 외부 시스템이 외부 서비스 목록 문서에 없음                    | 다음 사람이 코드를 뒤져야 한다          | Important |
-| 도메인 서비스가 `Client` 를 직접 호출                              | 구현 레이어 건너뛰기                    | Important |
+| 애플리케이션 서비스가 `Client` 를 직접 호출                        | 도메인 서비스 건너뛰기                  | Important |
 | `ClientResult` 없이 통신 `Response` 를 그대로 반환                 | 모듈 경계 붕괴                          | Important |
 
 ## 체크리스트
