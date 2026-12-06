@@ -2,7 +2,7 @@
 paths:
   - "core/**/api/controller/**"
 name: kotlin-controller
-description: 컨트롤러 작성과 리뷰 규칙. core-<도메인> 의 api/controller 패키지, @RestController, 요청 DTO → 도메인 입력 변환, 인증 정보 추출, 서비스 위임, HTTP 동사와 상태코드, REST 경로 규약을 다룰 때 사용한다. "엔드포인트 추가", "API 만들어줘" 요청에도 사용할 것.
+description: 컨트롤러 작성과 리뷰 규칙. core-<도메인> 의 api/controller 패키지, @RestController, 요청 DTO → 유스케이스 입력(Command) 변환, 인증 정보 추출, 애플리케이션 서비스 위임, HTTP 번역(동사·상태코드), REST 경로 규약을 다룰 때 사용한다. "엔드포인트 추가", "API 만들어줘" 요청에도 사용할 것.
 ---
 
 # Controller
@@ -11,18 +11,22 @@ description: 컨트롤러 작성과 리뷰 규칙. core-<도메인> 의 api/cont
 
 ## 하는 일은 셋뿐
 
-1. 요청 DTO → 도메인 입력 모델 변환 (변환 메서드는 DTO 가 가진다)
+1. 요청 DTO → 유스케이스 입력(`Command`) 변환 (변환 메서드는 DTO 가 가진다)
 
 2. 인증 정보 추출 (`@AuthenticationPrincipal` 등)
 
-3. 서비스 위임. 서비스가 만든 응답 DTO 를 **그대로** 돌려준다 —
-   `{result, data, error}` 같은 응답 래퍼를 쓰지 않는다. 실패는 `ApiException` → `ProblemDetail` 이 맡는다(**kotlin-error**).
+3. 애플리케이션 서비스 위임. 애플리케이션 서비스가 만든 응답 DTO 를 **그대로** 돌려준다 —
+   `{result, data, error}` 같은 응답 래퍼를 쓰지 않는다. 실패는 `ApiControllerAdvice` 가 `ApiException` 을 `ProblemDetail` 로 번역한다(**kotlin-error**).
    래퍼를 새로 씌우면 웹·모바일 클라이언트가 읽는 와이어 계약(API 계약 문서)이 깨진다.
 
 그 밖의 일은 전부 애플리케이션 서비스에 맡긴다. 컨트롤러에 `if` 로 된 업무 규칙이 보이면 위반이다.
 
-**응답 DTO 는 서비스가 만든다.** 서비스가 `XxxResponse.from(...)` 으로 만들어 돌려주고, 컨트롤러는 변환하지 않는다
-(**kotlin-application-service**). 컨트롤러 메서드의 몸통은 서비스 호출 한 줄이 기본이다.
+**HTTP 번역은 컨트롤러 계층의 일이다.** 성공 상태코드는 컨트롤러의 `@ResponseStatus` 가, 실패 상태코드는 같은 계층의
+`ApiControllerAdvice` 가 예외의 실패 종류를 옮겨 붙인다(**kotlin-error**). 애플리케이션 서비스·도메인 서비스·예외는
+`HttpStatus`·`ResponseEntity`·`ProblemDetail` 을 모른다.
+
+**응답 DTO 는 애플리케이션 서비스가 만든다.** 애플리케이션 서비스가 `XxxResponse.from(...)` 으로 만들어 돌려주고, 컨트롤러는 변환하지 않는다
+(**kotlin-application-service**). 컨트롤러 메서드의 몸통은 애플리케이션 서비스 호출 한 줄이 기본이다.
 
 ```kotlin
 @RestController
@@ -57,7 +61,7 @@ fun create(@RequestBody request: TodoCreateRequest): TodoEntity {   // 엔티티
         throw IllegalArgumentException("제목 필수")
     }
     return try {
-        todoRepository.save(TodoEntity(request.title))              // 서비스를 건너뜀
+        todoRepository.save(TodoEntity(request.title))              // 애플리케이션 서비스를 건너뜀
     } catch (e: Exception) {
         throw RuntimeException(e)                                   // 번역은 Advice 의 일
     }
@@ -126,7 +130,7 @@ fun create(@RequestBody request: TodoCreateRequest): TodoEntity {   // 엔티티
 | 리포지토리·Store·도메인 서비스 직접 호출 | 레이어 건너뛰기 | Critical |
 | 컨트롤러 안 업무 규칙 분기 | 책임 침범 | Critical |
 | 컨트롤러의 `try/catch` | 예외 처리 중복·누락 | Critical |
-| 컨트롤러의 `throw` | 변환·검증이 컨트롤러로 샌다 — Converter·요청 DTO·서비스의 일 | Critical |
+| 컨트롤러의 `throw` | 변환·검증이 컨트롤러로 샌다 — Converter·요청 DTO·애플리케이션 서비스의 일 | Critical |
 | `@RequestBody` 에 `@Valid` 누락 | 검증 우회 | Critical |
 | 응답을 새 래퍼(`ApiResponse` 등)로 감쌈 | 와이어 계약 파손 | Critical |
 | 승인 없이 기존 경로를 바꿈 | 웹·모바일 클라이언트 파손 | Critical |
@@ -144,7 +148,7 @@ fun create(@RequestBody request: TodoCreateRequest): TodoEntity {   // 엔티티
 
 - [ ] 엔티티·저장 모델이 시그니처에 없는가
 
-- [ ] 응답 DTO 를 컨트롤러가 만들지 않고, 서비스가 돌려준 것을 그대로 내보내는가
+- [ ] 응답 DTO 를 컨트롤러가 만들지 않고, 애플리케이션 서비스가 돌려준 것을 그대로 내보내는가
 
 - [ ] 본문에 `@Valid` 가 있는가
 

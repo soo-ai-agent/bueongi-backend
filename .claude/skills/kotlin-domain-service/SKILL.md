@@ -81,7 +81,11 @@ class TodoFinder(
 
 - `@Transactional` 을 붙이지 않는다. 트랜잭션 경계는 애플리케이션 서비스가 소유한다.
 
-- 애플리케이션 서비스와 `api/`(요청·응답 DTO)를 import 하지 않는다. 참조는 `application` → `domain` 한 방향이다.
+- 애플리케이션 서비스, 유스케이스 입력(`Command`), `api/`(요청·응답 DTO)를 import 하지 않는다. 참조는 `application` → `domain` 한 방향이다.
+  입력은 값이나 도메인 모델로 받는다(`append(memberId, title)`).
+
+- **HTTP 를 모른다.** `HttpStatus`·`ResponseEntity`·`ProblemDetail` 을 쓰지 않는다. 실패는 종류(`ErrorKind`)와 `code` 를 가진
+  예외로 알리고, 그것을 상태코드로 옮기는 것은 컨트롤러 계층(`ApiControllerAdvice`)이다(**kotlin-error**).
 
 - **판단·계산은 먼저 그 값을 가진 도메인 모델에 둔다**(**oop-responsibility-design**). 여러 모델에 걸쳐 한 모델에 둘 수 없을 때만
   `XxxCalculator`·`XxxPolicy` 로 만든다. 이런 도메인 서비스는 값을 가져오지 않는다 — 가져오는 일은 `Finder` 가 하고,
@@ -106,7 +110,8 @@ class TodoFinder(
 | 한 클래스가 조회·저장·삭제를 모두 담당 | 역할 불명확·재사용 불가 | Important |
 | `getXxx` 인데 `null` 반환 | 이름과 동작 불일치 | Important |
 | 유스케이스 흐름(여러 단계 조립)이 여기 들어옴 | 애플리케이션 서비스 책임 침범 | Important |
-| 애플리케이션 서비스·`api/` DTO 를 import | 역방향 의존 | Critical |
+| 애플리케이션 서비스·`Command`·`api/` DTO 를 import | 역방향 의존 | Critical |
+| `HttpStatus`·`ResponseEntity`·`ProblemDetail` 사용 | HTTP 번역은 컨트롤러 계층의 일 | Critical |
 | 도메인 서비스 이름이 `XxxService` | 애플리케이션 서비스와 구분되지 않는다 | Important |
 | 판단하는 도메인 서비스가 저장소·외부를 직접 부름 | 값만 넣어 테스트할 수 없다 | Important |
 | 외부 호출 상세(HTTP 조립)가 여기 있음 | 어댑터 책임 침범 | Important |
@@ -117,6 +122,6 @@ class TodoFinder(
 
 - [ ] 반환이 도메인 모델인가
 
-- [ ] 트랜잭션 애너테이션이 없고, 애플리케이션 서비스와 `api/` 를 import 하지 않는가
+- [ ] 트랜잭션 애너테이션이 없고, `application/`·`api/`·`org.springframework.http` 를 import 하지 않는가
 
 - [ ] `get`/`find` 이름과 없음 처리가 일치하는가

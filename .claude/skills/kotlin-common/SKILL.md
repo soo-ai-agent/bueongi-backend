@@ -77,7 +77,7 @@ data class TodoResult(
 - 기준은 글자 수가 아니라 **"처음 보는 사람이 위에서 아래로 읽으며 흐름을 따라갈 수 있는가"**다. 짧은 코드가 곧 단순한 코드가 아니다.
 
 - `map` 은 최소한으로 쓴다. 판단 없는 단순 변환 한 단계라도 그 변환이 반복되는 자리라면 변환을 가진 쪽에 목록판을 둔다 —
-  응답 DTO 목록은 서비스에서 `map` 하지 않고 DTO 의 `from(목록)` 을 부른다(kotlin-dto). 체이닝은 언제나 풀어 쓴다.
+  응답 DTO 목록은 애플리케이션 서비스에서 `map` 하지 않고 DTO 의 `from(목록)` 을 부른다(kotlin-dto). 체이닝은 언제나 풀어 쓴다.
 
 - 람다가 필요해 보이는 자리(SAM 변환 등)도 이름 있는 클래스로 만들어 의도를 드러낸다.
 
@@ -208,7 +208,7 @@ enum class TodoStatus { TODO, DONE }
 
 ## 예외
 
-- 도메인 오류는 `ApiException`(`core-common/.../common/error/`)을 상속한 예외로 던진다. 그 예외가 status·code·detail 을 스스로 갖고, `ApiControllerAdvice` 가 `ProblemDetail`(+ `code`)로 내보낸다.
+- 도메인 오류는 `ApiException`(`core-common/.../common/error/`)을 상속한 예외로 던진다. 그 예외는 실패 종류·code·detail 만 갖고 HTTP 를 모른다. 상태코드와 `ProblemDetail`(+ `code`)로 옮기는 것은 컨트롤러 계층의 `ApiControllerAdvice` 다.
 
 - `storage`·`clients`·`support` 는 `core-common` 을 의존하지 않는다. 그곳은 표준 예외(`check`·`require`)나 자기 모듈의 예외를 던지거나 `null` 을 돌려주고, **core 가 받아 `ApiException` 하위 예외로 바꾼다.**
 

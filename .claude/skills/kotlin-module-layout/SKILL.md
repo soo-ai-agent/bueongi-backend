@@ -28,10 +28,10 @@ support/  logging · util
 
 같은 "할 일" 하나를 두 가지 타입으로 표현한다. 헷갈리기 쉬우니 먼저 구분한다.
 
-|                                                              | 무엇인가                                                                                                                                      | 어디 사나                                  |
-|--------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------|
-| `TodoEntity` 또는 저장 모델(`TodoRecord` 류 불변 data class) | **DB 테이블의 한 행.** JPA 엔티티라면 애너테이션이 붙고 영속성 문맥에 묶인다. JdbcTemplate·Redis 를 쓰는 storage 는 불변 저장 모델을 돌려준다 | `storage` 모듈 소유                        |
-| `Todo`                                                       | **업무 개념.** 프레임워크를 모르는 순수한 데이터                                                                                              | `core:core-todo` 의 도메인·서비스·컨트롤러 |
+|                                                              | 무엇인가                                                                                                                                      | 어디 사나                                        |
+|--------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------|
+| `TodoEntity` 또는 저장 모델(`TodoRecord` 류 불변 data class) | **DB 테이블의 한 행.** JPA 엔티티라면 애너테이션이 붙고 영속성 문맥에 묶인다. JdbcTemplate·Redis 를 쓰는 storage 는 불변 저장 모델을 돌려준다 | `storage` 모듈 소유                              |
+| `Todo`                                                       | **업무 개념.** 프레임워크를 모르는 순수한 데이터                                                                                              | `core:core-todo` 의 `domain`·`application`·`api` |
 
 storage 의 **불변 저장 모델**은 Store 인터페이스의 반환 타입이라 core 가 읽을 수 있다(**kotlin-repository** 「Store 인터페이스」).
 JPA **엔티티**는 변경 감지 문맥에 묶여 있어 도메인 서비스 위로 올리지 않는다.
@@ -57,9 +57,12 @@ JPA **엔티티**는 변경 감지 문맥에 묶여 있어 도메인 서비스 �
 ```
 core/core-<도메인>/…/core/<도메인>/
   api/          controller/ · request/ · response/
-  application/  service/                            애플리케이션 서비스(XxxService) — 유스케이스, 트랜잭션
-  domain/       service/ · model/ · error/ · (config/)   도메인 서비스(Finder·Appender·Calculator…) · 도메인 모델
+  application/  service/ · command/                 애플리케이션 서비스(XxxService) — 유스케이스, 트랜잭션 · 유스케이스 입력(Command)
+  domain/       service/ · model/ · error/          도메인 서비스(Finder·Appender·Calculator…) · 도메인 모델
+  (config/)                                         Spring 설정(@Configuration). 세 겹 밖 — 필요한 모듈에만 둔다
 ```
+
+`config/` 는 `domain/` 아래에 두지 않는다. 보안 체인·빈 등록 같은 설정은 업무 개념이 아니라 프레임워크 배선이다(**kotlin-config**).
 
 서비스는 둘로 나눈다. **유스케이스를 조립하는 애플리케이션 서비스는 `application/service/`**, 그것이 조립할 재사용 단위인
 **도메인 서비스는 `domain/service/`** 다. 한 폴더에 섞지 않는다(**kotlin-application-service** 「서비스는 둘이다」).
@@ -76,13 +79,13 @@ domain/
   upload/    service/ · error/            업로드 — 그 주제만 쓰는 도메인 서비스
   csvviewer/ service/ · model/ · error/   저장된 CSV 보기
   status/    service/ · model/ · error/   현황
-  csvparser/ format/ · reader/ · model/   CSV 해석 도구. 서비스가 없다
+  csvparser/ format/ · reader/ · model/   CSV 해석 도구. 도메인 서비스가 없다
 ```
 
 주제끼리(`upload`·`csvviewer`·`status`)는 서로 참조하지 않고, 도구(`csvparser`)는 주제를 모른다.
 예외는 그것을 던지는 주제 밑 `error/` 에 둔다.
 도메인을 모르는 범용 CSV 파서는 `support:util` 에 둔다.
-이 방향과 "`application/` 에는 `@Service` 만", "응답 DTO 는 `application/` 만 안다", "`domain/` 은 `application/` 을 모른다"는
+이 방향과 "`application/service/` 에는 `@Service` 만", "응답 DTO 는 `application/` 만 안다", "`domain/` 은 `application/` 을 모른다"는
 패키지 규칙 테스트로 검사한다(아래 「모듈을 접을 때 — 방향 테스트를 남긴다」).
 
 컨트롤러는 `application/service` 만 부른다. **응답 DTO 는 애플리케이션 서비스가 만든다** — `application/service/` 는 `api/response` 를
@@ -227,6 +230,7 @@ storage/db-todo/src/main/resources/db-todo.yml                       모듈 설�
 core/core-todo/…/core/todo/domain/model/Todo.kt                      도메인 모델
 core/core-todo/…/core/todo/domain/service/TodoFinder.kt              도메인 서비스
 core/core-todo/…/core/todo/domain/service/TodoAppender.kt
+core/core-todo/…/core/todo/application/command/TodoCreateCommand.kt  유스케이스 입력
 core/core-todo/…/core/todo/application/service/TodoService.kt        애플리케이션 서비스
 core/core-todo/…/core/todo/api/request/TodoCreateRequest.kt
 core/core-todo/…/core/todo/api/response/TodoResponse.kt
@@ -262,12 +266,16 @@ Controller  →  Application Service  →  Domain Service  →  Repository / Cli
 - **storage 가 올려다볼 수 있는 것은 `core:core-enum` 하나뿐이다** — 저장 모델·엔티티의 enum 값이
   공유 enum 일 때다(`TodoStatus`). `core-common` 은 금지다: 저장 모델·엔티티는
   `ApiException` 을 던질 수 없고, 불변식 위반은 표준 예외(`check`·`require`)로 던진다.
-  도메인 판정(404·409)은 core 가 그것을 받아 자기 예외로 바꾼다.
+  도메인 판정(없음·충돌)은 core 가 그것을 받아 자기 예외로 바꾼다.
 
-- 요청 DTO 는 도메인으로 내려가지 않는다 — 컨트롤러가 `toXxx()` 로 도메인 입력으로 바꿔 넘긴다.
+- 요청 DTO 는 `api/` 밖으로 나가지 않는다 — 컨트롤러가 `toCommand()` 로 유스케이스 입력(`application/command/` 의 `Command`)으로 바꿔 넘긴다.
+  `Command` 는 애플리케이션 서비스까지만 안다. 도메인 서비스에는 값이나 도메인 모델을 풀어 넘긴다.
   응답 DTO 는 애플리케이션 서비스까지만 안다. 도메인 서비스·도메인 모델·storage 로는 내려가지 않는다.
 
 - 도메인 모델은 JPA·Spring Web 애너테이션을 갖지 않는다. 프레임워크 의존은 엔티티·컨트롤러·어댑터에만 둔다.
+
+- **HTTP 번역은 컨트롤러 계층의 일이다.** `application/`·`domain/` 과 예외는 `HttpStatus`·`ResponseEntity`·`ProblemDetail` 을
+  모른다. 실패 → 상태코드는 `ApiControllerAdvice` 가 옮긴다(**kotlin-error**).
 
 ## 도메인 경계
 
@@ -297,6 +305,9 @@ Controller  →  Application Service  →  Domain Service  →  Repository / Cli
 | 도메인 모듈 안에서 `api/`·`application/`·`domain/` 구분 없이 파일 누적        | 경계 흐려짐                                | Important |
 | 애플리케이션 서비스와 도메인 서비스가 한 폴더에 섞임                          | 유스케이스와 재사용 단위가 구분되지 않는다 | Important |
 | `domain/` 이 `application/`·`api/` 를 import                                  | 역방향 의존                                | Critical  |
+| `Command` 가 `domain/model/` 에 있음                                          | 유스케이스 입력이 도메인에 산다            | Important |
+| `config/` 가 `domain/` 아래에 있음                                            | 프레임워크 배선이 도메인에 섞인다          | Important |
+| `application/`·`domain/` 이 `org.springframework.http` 를 import              | HTTP 번역은 컨트롤러 계층의 일             | Critical  |
 | 웹 테스트(`@WebMvcTest`·`@SpringBootTest`)가 `core-app` 밖에 있음             | 부팅 모듈 밖에서는 컨텍스트가 뜨지 않는다  | Important |
 
 ## 체크리스트
@@ -305,7 +316,7 @@ Controller  →  Application Service  →  Domain Service  →  Repository / Cli
 
 - [ ] import 방향이 상위 → 하위 단방향인가 (`api` → `application` → `domain`, 응답 DTO 만 `application` 이 안다)
 
-- [ ] 엔티티가 도메인 서비스 위(서비스 시그니처·도메인 모델·컨트롤러)로 새지 않았는가
+- [ ] 엔티티가 도메인 서비스 위(애플리케이션 서비스 시그니처·도메인 모델·컨트롤러)로 새지 않았는가
 
 - [ ] 다른 도메인 모듈을 의존하지 않고, storage 인터페이스나 `core-common` 사건으로만 닿는가
 
