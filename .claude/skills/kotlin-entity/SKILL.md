@@ -15,7 +15,7 @@ DB 는 **PostgreSQL 16 + PostGIS** 다. JPA 엔티티는 **읽기 매핑이 편�
 
 - 읽고 넣기만 하는 행(예: 정류장 `station`)은 엔티티(`StationPoint`)로 읽고 넣되, 공간 조회(경로 30m 안, 반경 500m)만 리포지토리의 네이티브 `@Query` 로 둔다.
   필드가 전부 `val` 이고 바꾸지 않고 지우고 다시 넣기만 한다면, 창구(`StationSource`)의 반환 타입으로 core 까지 올라가도 된다 —
-  **kotlin-module-layout** 의 "엔티티는 구현 레이어 위로 올리지 않는다"의 예외다.
+  **kotlin-module-layout** 의 "엔티티는 도메인 서비스 위로 올리지 않는다"의 예외다.
 - 수십만 건을 넣는 엔티티는 키를 `IDENTITY` 가 아니라 시퀀스(`allocationSize` = `hibernate.jdbc.batch_size`)로 받는다 —
   `IDENTITY` 는 JDBC 배치를 끈다(**kotlin-repository** 「대량 적재」).
 - `@Id` 에는 `AttributeConverter` 가 걸리지 않는다(JPA 규격, `autoApply` 도 마찬가지). enum 키는 와이어 값 문자열로 두고

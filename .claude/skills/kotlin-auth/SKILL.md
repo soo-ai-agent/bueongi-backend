@@ -58,7 +58,7 @@ fun list(
 
 - **`SecurityContextHolder` 를 도메인에서 부르지 않는다.** 도메인이 웹 요청 문맥을 알게 되면 테스트도 재사용도 어려워진다. 컨트롤러가 꺼내 **파라미터로** 내린다.
 
-- 넘기는 것은 **식별자와 권한**이지 인증 객체 전체가 아니다. 도메인 서비스 시그니처에 `MemberPrincipal` 이 보이면 위반이다.
+- 넘기는 것은 **식별자와 권한**이지 인증 객체 전체가 아니다. 애플리케이션 서비스 시그니처에 `MemberPrincipal` 이 보이면 위반이다.
 
 - 클라이언트가 보낸 값에서 사용자 식별자를 받지 않는다. `@RequestParam memberId` 는 남의 데이터를 달라고 하는 통로다 — **항상 인증 정보에서 가져온다.**
 
@@ -105,7 +105,7 @@ fun findByIdAndMemberId(id: Long, memberId: Long): TodoEntity?
 
 ## 테스트
 
-인가는 유닛 테스트에서 스프링 없이 검증한다. **도메인 서비스에 식별자를 값으로 넘기는 구조라서 가능하다.**
+인가는 유닛 테스트에서 스프링 없이 검증한다. **애플리케이션 서비스에 식별자를 값으로 넘기는 구조라서 가능하다.**
 
 - 내 것만 조회되는지: 다른 `memberId` 로 조회했을 때 결과가 비어 있는지 확인한다.
 
@@ -128,7 +128,7 @@ fun findByIdAndMemberId(id: Long, memberId: Long): TodoEntity?
 | 로그인 실패를 "없는 계정"·"틀린 비밀번호"로 구분 | 계정 존재 여부 유출 | Critical |
 | 서명 키·시크릿이 yml·코드에 값으로 존재 | 저장소 이력에 영구 유출 | Critical |
 | 도메인에서 `SecurityContextHolder` 호출 | 도메인이 웹 문맥에 결합 | Important |
-| 도메인 서비스 시그니처에 `Principal` 타입 | 레이어 침범 | Important |
+| 애플리케이션 서비스 시그니처에 `Principal` 타입 | 레이어 침범 | Important |
 | 만료 없는 토큰 | 유출 시 회수 불가 | Important |
 
 ## 체크리스트
@@ -147,4 +147,4 @@ fun findByIdAndMemberId(id: Long, memberId: Long): TodoEntity?
 
 - [ ] 토큰·해시·키가 응답·로그·저장소 어디에도 없는가
 
-- [ ] 도메인 서비스가 식별자만 값으로 받는가
+- [ ] 애플리케이션 서비스가 식별자만 값으로 받는가

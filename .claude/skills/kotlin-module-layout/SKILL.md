@@ -34,11 +34,11 @@ support/  logging · util
 | `Todo`                                                       | **업무 개념.** 프레임워크를 모르는 순수한 데이터                                                                                              | `core:core-todo` 의 도메인·서비스·컨트롤러 |
 
 storage 의 **불변 저장 모델**은 Store 인터페이스의 반환 타입이라 core 가 읽을 수 있다(**kotlin-repository** 「Store 인터페이스」).
-JPA **엔티티**는 변경 감지 문맥에 묶여 있어 구현 레이어 위로 올리지 않는다.
+JPA **엔티티**는 변경 감지 문맥에 묶여 있어 도메인 서비스 위로 올리지 않는다.
 
 나누는 이유는 **DB 사정이 업무 코드로 번지지 않게** 하기 위해서다. 컬럼을 쪼개거나 테이블을 합쳐도 도메인 모델이 그대로면 위쪽 코드는 아무것도 모른다.
 
-둘 사이의 변환은 **구현 레이어 한 곳에서만** 한다 (`kotlin-implement`).
+둘 사이의 변환은 **도메인 서비스 한 곳에서만** 한다 (`kotlin-domain-service`).
 
 ## 모듈
 
@@ -52,36 +52,44 @@ JPA **엔티티**는 변경 감지 문맥에 묶여 있어 구현 레이어 위�
 | `clients:client-*`                     | 외부 시스템 호출 어댑터                                                                                                                 | 비즈니스 판단, 저장소 접근, `core-common` 의존 |
 | `support:*`                            | 로깅·도메인 지식 없는 범용 함수                                                                                                         | 도메인 코드 일체                               |
 
-### 도메인 모듈 안은 두 겹이다
+### 도메인 모듈 안은 세 겹이다
 
 ```
 core/core-<도메인>/…/core/<도메인>/
-  api/     controller/ · request/ · response/
-  domain/  service/ · model/ · error/ · (config/)
+  api/          controller/ · request/ · response/
+  application/  service/                            애플리케이션 서비스(XxxService) — 유스케이스, 트랜잭션
+  domain/       service/ · model/ · error/ · (config/)   도메인 서비스(Finder·Appender·Calculator…) · 도메인 모델
 ```
 
-`service/` 에 서비스와 도구가 섞여 무엇이 서비스인지 안 보이면, `service/` 에는 `@Service` 만 두고 도구는 **역할 이름 폴더**로 옮긴다.
+서비스는 둘로 나눈다. **유스케이스를 조립하는 애플리케이션 서비스는 `application/service/`**, 그것이 조립할 재사용 단위인
+**도메인 서비스는 `domain/service/`** 다. 한 폴더에 섞지 않는다(**kotlin-application-service** 「서비스는 둘이다」).
+
+도메인이 커져 주제가 여럿이면 두 겹 모두 주제 폴더로 가른다.
 업로드, 저장된 CSV 보기, 현황 세 주제를 가진 관리 도메인이라면 이런 모양이다.
 
 ```
+application/
+  upload/    service/                     업로드 유스케이스
+  csvviewer/ service/                     저장된 CSV 보기 유스케이스
+  status/    service/                     현황 유스케이스
 domain/
-  upload/   service/ · implement/ · error/     업로드 — 서비스, 그 서비스만 쓰는 도구
-  csvviewer/ service/ · implement/ · model/ · error/    저장된 CSV 보기
-  status/   service/ · implement/ · model/ · error/     현황
-  csvparser/ format/ · reader/ · model/          CSV 해석 도구. 서비스가 없다
+  upload/    service/ · error/            업로드 — 그 주제만 쓰는 도메인 서비스
+  csvviewer/ service/ · model/ · error/   저장된 CSV 보기
+  status/    service/ · model/ · error/   현황
+  csvparser/ format/ · reader/ · model/   CSV 해석 도구. 서비스가 없다
 ```
 
 주제끼리(`upload`·`csvviewer`·`status`)는 서로 참조하지 않고, 도구(`csvparser`)는 주제를 모른다.
 예외는 그것을 던지는 주제 밑 `error/` 에 둔다.
 도메인을 모르는 범용 CSV 파서는 `support:util` 에 둔다.
-이 방향과 "`service/` 에는 `@Service` 만", "응답 DTO 는 `service/` 만 안다"는 패키지 규칙 테스트로 검사한다
-(아래 「모듈을 접을 때 — 방향 테스트를 남긴다」).
+이 방향과 "`application/` 에는 `@Service` 만", "응답 DTO 는 `application/` 만 안다", "`domain/` 은 `application/` 을 모른다"는
+패키지 규칙 테스트로 검사한다(아래 「모듈을 접을 때 — 방향 테스트를 남긴다」).
 
-컨트롤러는 `domain/service` 만 부른다. **응답 DTO 는 도메인 서비스가 만든다** — `service/` 는 `api/response` 를
+컨트롤러는 `application/service` 만 부른다. **응답 DTO 는 애플리케이션 서비스가 만든다** — `application/service/` 는 `api/response` 를
 import 하고 `XxxResponse.from(...)` 으로 만들어 돌려준다(예: `TodoService` 가 `TodoResponse` 를 돌려줌).
 변환 함수는 그 DTO 의 `companion` 이 갖는다.
 
-`api/` 를 아는 것은 `service/` 뿐이다. 구현 레이어, 도메인 모델, 그 밖의 도구 폴더가 `api/` 의 DTO 를 알면 위반이다.
+`api/` 를 아는 것은 `application/service/` 뿐이다. 도메인 서비스, 도메인 모델, 그 밖의 도구 폴더가 `api/` 의 DTO 를 알면 위반이다.
 
 ### storage 모듈 안은 도메인 → 매체 → 역할 순이다
 
@@ -206,7 +214,7 @@ grep -rl "@WebMvcTest\|@SpringBootTest" --include='*.kt' src/test | wc -l
 
 레이어 이름과 패키지 규약은 `team-dodn/spring-boot-kotlin-template` 을 따르지만, 템플릿의
 `core/domain/` 평면 구조는 따르지 않는다. 템플릿 README 가 직접 밝히고 있다 — "This is not the best structure...
-**your structure must grow too**". 도메인 모듈과 구현 레이어가 그 성장형이고, 이 문서의 배치표가 기준이다.
+**your structure must grow too**". 도메인 모듈과, 애플리케이션 서비스와 도메인 서비스의 분리가 그 성장형이고, 이 문서의 배치표가 기준이다.
 
 ## 새 도메인 하나를 추가할 때의 파일 자리
 
@@ -217,9 +225,9 @@ storage/db-todo/…/storage/db/todo/TodoStore.kt                       Store 인
 storage/db-todo/…/storage/db/todo/TodoRecord.kt                      저장 모델 (JPA 면 TodoEntity)
 storage/db-todo/src/main/resources/db-todo.yml                       모듈 설정
 core/core-todo/…/core/todo/domain/model/Todo.kt                      도메인 모델
-core/core-todo/…/core/todo/domain/service/TodoFinder.kt              구현 레이어
+core/core-todo/…/core/todo/domain/service/TodoFinder.kt              도메인 서비스
 core/core-todo/…/core/todo/domain/service/TodoAppender.kt
-core/core-todo/…/core/todo/domain/service/TodoService.kt             도메인 서비스
+core/core-todo/…/core/todo/application/service/TodoService.kt        애플리케이션 서비스
 core/core-todo/…/core/todo/api/request/TodoCreateRequest.kt
 core/core-todo/…/core/todo/api/response/TodoResponse.kt
 core/core-todo/…/core/todo/api/controller/TodoController.kt
@@ -234,17 +242,17 @@ core/core-app/src/test/…/TodoControllerTest.kt                       웹 테�
 ## 의존 방향 — 상위에서 하위로만
 
 ```
-Controller  →  Domain Service  →  Implement  →  Repository / Client
+Controller  →  Application Service  →  Domain Service  →  Repository / Client
                      ↓
                 Domain Model
 ```
 
 - 역방향 참조 금지. 하위 레이어가 상위를 알면 안 된다.
 
-- 레이어 건너뛰기 금지: 컨트롤러가 리포지토리를, 도메인 서비스가 리포지토리를 직접 부르지 않는다.
+- 레이어 건너뛰기 금지: 컨트롤러가 리포지토리를, 애플리케이션 서비스가 리포지토리를 직접 부르지 않는다.
 
-- **엔티티는 구현 레이어 위로 올라가지 않는다.** 구현 레이어가 지역변수로 다루고
-  도메인 모델로 바꿔 올린다. 변환은 구현 레이어 소유의 `internal` 확장 함수다(`kotlin-implement`).
+- **엔티티는 도메인 서비스 위로 올라가지 않는다.** 도메인 서비스가 지역변수로 다루고
+  도메인 모델로 바꿔 올린다. 변환은 도메인 서비스 소유의 `internal` 확장 함수다(`kotlin-domain-service`).
   Store 가 돌려주는 불변 저장 모델도 같은 자리에서 도메인 모델로 바꾸는 것이 기본이다 — 도메인 모델과 모양이 같아
   바꿀 것이 없을 때만 그대로 쓴다.
 
@@ -257,7 +265,7 @@ Controller  →  Domain Service  →  Implement  →  Repository / Client
   도메인 판정(404·409)은 core 가 그것을 받아 자기 예외로 바꾼다.
 
 - 요청 DTO 는 도메인으로 내려가지 않는다 — 컨트롤러가 `toXxx()` 로 도메인 입력으로 바꿔 넘긴다.
-  응답 DTO 는 도메인 서비스까지만 안다. 구현 레이어·도메인 모델·storage 로는 내려가지 않는다.
+  응답 DTO 는 애플리케이션 서비스까지만 안다. 도메인 서비스·도메인 모델·storage 로는 내려가지 않는다.
 
 - 도메인 모델은 JPA·Spring Web 애너테이션을 갖지 않는다. 프레임워크 의존은 엔티티·컨트롤러·어댑터에만 둔다.
 
@@ -268,34 +276,36 @@ Controller  →  Domain Service  →  Implement  →  Repository / Client
 
 - 다른 도메인의 데이터가 필요하면 둘 중 하나로 푼다 —
   ① 그 데이터를 가진 **storage 의 Store 인터페이스**를 직접 의존한다(`core-todo` → `storage:db-core`),
-  ② 답을 기다리지 않는 통지라면 **`core-common` 의 사건 타입**으로 이벤트를 발행한다(**kotlin-domain-service**).
+  ② 답을 기다리지 않는 통지라면 **`core-common` 의 사건 타입**으로 이벤트를 발행한다(**kotlin-application-service**).
 
 - 애그리게이트 경계를 넘는 상태 변경은 루트 엔티티를 통해 수행한다 (kotlin-entity 참고).
 
 ## 적발 신호
 
-| 신호                                                                          | 문제                                      | 심각도    |
-|-------------------------------------------------------------------------------|-------------------------------------------|-----------|
-| 컨트롤러가 리포지토리·엔티티를 직접 참조                                      | 레이어 건너뛰기                           | Critical  |
-| 엔티티가 도메인 모듈에 노출됨(반환·파라미터)                                  | 저장소 격리 붕괴                          | Critical  |
-| 도메인 서비스가 리포지토리를 직접 호출                                        | 구현 레이어 우회                          | Critical  |
-| 하위 레이어가 상위 타입을 import                                              | 역방향 의존                               | Critical  |
-| 도메인 모듈이 다른 도메인 모듈을 의존 (`project(":core:core-<다른 도메인>")`) | 도메인 경계 침범                          | Critical  |
-| storage·clients 가 `core-common` 을 의존                                      | 하위가 상위를 안다                        | Critical  |
-| core·storage·support 모듈 안의 외부 호출(RestClient·SDK)                      | 외부 연동은 clients 모듈 전용             | Critical  |
-| 도메인 모델에 JPA·Web 애너테이션                                              | 프레임워크 침투                           | Important |
-| 쓰는 쪽이 소유한 계산·타입 (주어가 다른 도메인인데 여기 있음)                 | 소유 판정 위반 — 주어에게 돌려준다        | Important |
-| 한 도메인만 쓰는데 공용 모듈에 올라간 타입                                    | 공용이 잡동사니가 된다                    | Important |
-| 도메인 모듈 안에서 `api/`·`domain/` 구분 없이 파일 누적                       | 경계 흐려짐                               | Important |
-| 웹 테스트(`@WebMvcTest`·`@SpringBootTest`)가 `core-app` 밖에 있음             | 부팅 모듈 밖에서는 컨텍스트가 뜨지 않는다 | Important |
+| 신호                                                                          | 문제                                       | 심각도    |
+|-------------------------------------------------------------------------------|--------------------------------------------|-----------|
+| 컨트롤러가 리포지토리·엔티티를 직접 참조                                      | 레이어 건너뛰기                            | Critical  |
+| 엔티티가 도메인 모듈에 노출됨(반환·파라미터)                                  | 저장소 격리 붕괴                           | Critical  |
+| 애플리케이션 서비스가 리포지토리를 직접 호출                                  | 도메인 서비스 우회                         | Critical  |
+| 하위 레이어가 상위 타입을 import                                              | 역방향 의존                                | Critical  |
+| 도메인 모듈이 다른 도메인 모듈을 의존 (`project(":core:core-<다른 도메인>")`) | 도메인 경계 침범                           | Critical  |
+| storage·clients 가 `core-common` 을 의존                                      | 하위가 상위를 안다                         | Critical  |
+| core·storage·support 모듈 안의 외부 호출(RestClient·SDK)                      | 외부 연동은 clients 모듈 전용              | Critical  |
+| 도메인 모델에 JPA·Web 애너테이션                                              | 프레임워크 침투                            | Important |
+| 쓰는 쪽이 소유한 계산·타입 (주어가 다른 도메인인데 여기 있음)                 | 소유 판정 위반 — 주어에게 돌려준다         | Important |
+| 한 도메인만 쓰는데 공용 모듈에 올라간 타입                                    | 공용이 잡동사니가 된다                     | Important |
+| 도메인 모듈 안에서 `api/`·`application/`·`domain/` 구분 없이 파일 누적        | 경계 흐려짐                                | Important |
+| 애플리케이션 서비스와 도메인 서비스가 한 폴더에 섞임                          | 유스케이스와 재사용 단위가 구분되지 않는다 | Important |
+| `domain/` 이 `application/`·`api/` 를 import                                  | 역방향 의존                                | Critical  |
+| 웹 테스트(`@WebMvcTest`·`@SpringBootTest`)가 `core-app` 밖에 있음             | 부팅 모듈 밖에서는 컨텍스트가 뜨지 않는다  | Important |
 
 ## 체크리스트
 
 - [ ] 새 파일이 위 배치표의 자리에 있는가
 
-- [ ] import 방향이 상위 → 하위 단방향인가
+- [ ] import 방향이 상위 → 하위 단방향인가 (`api` → `application` → `domain`, 응답 DTO 만 `application` 이 안다)
 
-- [ ] 엔티티가 구현 레이어 위(서비스 시그니처·도메인 모델·컨트롤러)로 새지 않았는가
+- [ ] 엔티티가 도메인 서비스 위(서비스 시그니처·도메인 모델·컨트롤러)로 새지 않았는가
 
 - [ ] 다른 도메인 모듈을 의존하지 않고, storage 인터페이스나 `core-common` 사건으로만 닿는가
 

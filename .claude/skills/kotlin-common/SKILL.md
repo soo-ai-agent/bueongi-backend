@@ -3,7 +3,7 @@ paths:
   - "**/*.kt"
   - "**/*.kts"
 name: kotlin-common
-description: Kotlin + Spring Boot 백엔드 전 레이어 공통 규칙. 자료형 선언, 불변성(세터 금지), 조건문·반복문 풀어쓰기(람다·함수형 체이닝 자제), 이름 규약, 예외, 주석 최소화, 검증 기준을 담는다. Kotlin 코드를 작성하거나 리뷰할 때 레이어 스킬(module-layout, controller, dto, domain-service, implement, entity, repository)과 항상 함께 사용한다.
+description: Kotlin + Spring Boot 백엔드 전 레이어 공통 규칙. 자료형 선언, 불변성(세터 금지), 조건문·반복문 풀어쓰기(람다·함수형 체이닝 자제), 이름 규약, 예외, 주석 최소화, 검증 기준을 담는다. Kotlin 코드를 작성하거나 리뷰할 때 레이어 스킬(module-layout, controller, dto, application-service, domain-service, entity, repository)과 항상 함께 사용한다.
 ---
 
 # 공통 규칙

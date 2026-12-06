@@ -180,7 +180,7 @@ fun isValidToken(tokenId: String): Boolean
 
 같은 이유로 `get` 은 값을 돌려주는 자리에만 쓴다.
 
-**`get`·`find` 규약은 뜻이 다르다** — `getXxx` 는 없으면 예외를 던지고, `findXxx` 는 없으면 `null` 을 낸다 (**kotlin-implement**).
+**`get`·`find` 규약은 뜻이 다르다** — `getXxx` 는 없으면 예외를 던지고, `findXxx` 는 없으면 `null` 을 낸다 (**kotlin-domain-service**).
 이름을 고를 때 둘을 바꿔 쓰지 않는다.
 
 ---
@@ -304,9 +304,9 @@ Kotlin 에서 잡히는 모양: 서비스·Finder·컨트롤러 클래스 안의
 
 | 계층 | 레벨 | 여기에 있어야 할 것 |
 |---|---|---|
-| 컨트롤러 | 가장 높다 | 요청 받기, 도메인 서비스 호출, 응답 조립 |
-| 도메인 서비스 | 높다 | 흐름 조립, 트랜잭션 경계 |
-| 구현 레이어 (Finder·Appender) | 중간 | 재사용 단위, 저장 모델·엔티티↔도메인 모델 변환 |
+| 컨트롤러 | 가장 높다 | 요청 받기, 애플리케이션 서비스 호출, 응답 조립 |
+| 애플리케이션 서비스 | 높다 | 흐름 조립, 트랜잭션 경계 |
+| 도메인 서비스 (Finder·Appender) | 중간 | 재사용 단위, 저장 모델·엔티티↔도메인 모델 변환 |
 | 엔티티·도메인 모델 | 중간 | 도메인 판단과 상태 전이 |
 | 리포지토리·Store | 낮다 | 쿼리 (공간 쿼리 포함) |
 | clients | 가장 낮다 | 외부 호출, 원본 응답 |
@@ -332,9 +332,9 @@ fun getList(actor: Actor): ResponseEntity<Map<String, Any>> {
 
 `Map` 조립, 제자리 수정, 예외 삼키기 — 전부 아래 레벨의 일이거나 아예 하면 안 되는 일이다.
 
-계층별 상세 규칙은 **kotlin-controller**·**kotlin-domain-service**·**kotlin-implement**·**kotlin-repository** 에 있다.
+계층별 상세 규칙은 **kotlin-controller**·**kotlin-application-service**·**kotlin-domain-service**·**kotlin-repository** 에 있다.
 
-**엔티티는 구현 레이어 위로 올라가지 않는다** — 이것도 같은 규칙의 한 얼굴이다. 낮은 층의 타입이 높은 층 시그니처에 나타나면 레벨이 새어 나온 것이다.
+**엔티티는 도메인 서비스 위로 올라가지 않는다** — 이것도 같은 규칙의 한 얼굴이다. 낮은 층의 타입이 높은 층 시그니처에 나타나면 레벨이 새어 나온 것이다.
 
 ---
 
@@ -408,7 +408,7 @@ Kotlin 은 `?.let {}.map {}.filter {}` 로 여러 층을 한 줄에 눌러 담�
 |---|---|
 | 자료형·불변성·람다 체이닝·주석 | **kotlin-common** |
 | `when` 소진 검사, sealed 상태 표현, guard clause | **kotlin-style** |
-| `get`/`find` 규약, 구현 레이어 분리 | **kotlin-implement** |
+| `get`/`find` 규약, 도메인 서비스 분리 | **kotlin-domain-service** |
 | 주석은 "왜"만, 이름으로 풀 수 있으면 이름으로 | **kotlin-common** 「주석」 |
 | 값을 꺼내 밖에서 바꾸지 않기, 세터 대신 도메인 메서드 | **kotlin-entity** |
 | 책임 배치, 소유자 찾기 | **kotlin-common** 「data class 도 메서드를 갖는다」, **kotlin-module-layout** 「소유 판정」 |
