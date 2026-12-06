@@ -1,0 +1,32 @@
+import { AdminPage } from './AdminPage';
+import { RegionSafetySpotMapPanel } from '../components/RegionSafetySpotMapPanel';
+import { RegionSafetySpotPanel } from '../components/RegionSafetySpotPanel';
+import { useRegionSafetySpots } from '../hooks/useRegionSafetySpots';
+
+/** 시설 현황 — 자치단체별 적재 건수. "어느 지역이 비었나"를 답하는 화면이다. */
+export function SafetySpotRegionsPage() {
+  const view = useRegionSafetySpots();
+
+  return (
+    <AdminPage
+      title="시설 현황 — 지역별"
+      onReload={view.reload}
+      reloading={view.status === 'loading'}
+    >
+      <RegionSafetySpotMapPanel map={view.map} />
+      <RegionSafetySpotPanel
+        status={view.status}
+        regions={view.regions}
+        keyword={view.keyword}
+        onKeywordChange={view.setKeyword}
+        sidos={view.sidos}
+        sido={view.sido}
+        onSidoChange={view.setSido}
+        errorMessage={view.error}
+        onRetry={view.reload}
+        selectedCodes={view.map.selectedRegionCodes}
+        onSelectRegion={view.map.selectRegion}
+      />
+    </AdminPage>
+  );
+}

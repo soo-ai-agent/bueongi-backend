@@ -3,6 +3,7 @@
 .github
 docs
 deploy
+web
 **/build
 .gradle
 .env.local

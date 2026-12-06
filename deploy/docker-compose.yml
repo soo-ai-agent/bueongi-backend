@@ -51,7 +51,7 @@ services:
       retries: 3
 
   frontend:
-    image: ghcr.io/soo-ai-agent/bueongi:${FRONTEND_TAG:-latest}
+    image: ghcr.io/soo-ai-agent/bueongi-web:${FRONTEND_TAG:-latest}
     restart: unless-stopped
     depends_on:
       backend:

@@ -8,6 +8,7 @@
 - 안심시설 종류별 원천과 적재 방법: [`docs/safety-spots/`](docs/safety-spots)
 - 위치 공유 설계: [`docs/LOCATION_SHARING_DESIGN.md`](docs/LOCATION_SHARING_DESIGN.md)
 - 운영 배포: [`deploy/README.md`](deploy/README.md)
+- 관리자, 보호자 웹(React): [`web/README.md`](web/README.md)
 
 ## 기술 스택
 
@@ -247,9 +248,10 @@ support/
 
 docs/                        # API 계약, 외부 서비스, 저장 구조, 안심시설 종류별 문서
 deploy/                      # 운영 배포(docker-compose, Caddy)
+web/                         # 관리자, 보호자 웹(React + Vite). Gradle 빌드와 무관하고 별도 이미지로 배포
 data/source/                 # 안심시설 원본 CSV(gzip) 보관
 .claude/skills/              # 에이전트가 읽는 스킬: 코딩 규칙(kotlin-*), 객체 설계, 일하는 방식, 문서 형식
-.github/workflows/           # CI, 스킬 리뷰, 이미지 배포
+.github/workflows/           # CI, 스킬 리뷰, 이미지 배포(백엔드, 웹)
 compose.yaml                 # 로컬 개발용 PostGIS, Redis
 ```
 
