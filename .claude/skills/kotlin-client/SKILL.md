@@ -252,7 +252,7 @@ spring:
 
 1. **`Client` 가 외부 예외를 자기 예외로 바꾼다** — `ExampleCallFailedException`(clients 소유, `RuntimeException`). 결과가 "없음"일 수 있는
    호출이면 예외 대신 `null` 을 돌려줘도 된다(`fun fetchRoute(...): Route?`).
-2. **core 의 도메인 서비스가 그것을 `ApiException` 하위 예외로 바꾼다**(`kotlin-error`) — 폴백할지, 어떤 실패 종류(`UNAVAILABLE` 등)로 알릴지는 core 의 판단이다.
+2. **core 의 도메인 서비스가 그것을 `ApiException` 하위 예외로 바꾼다**(`kotlin-error`) — 폴백할지, 어떤 실패 종류(`DOWN` 등)로 알릴지는 core 의 판단이다.
 
 ```kotlin
 // clients — 외부 예외를 자기 예외로
