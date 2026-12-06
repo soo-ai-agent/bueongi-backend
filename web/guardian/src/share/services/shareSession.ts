@@ -17,17 +17,8 @@ import { RouteMapPoiType } from '../../common/enums/route';
  * 생성·위치 전송·종료는 앱(모바일)만 한다 — 이 웹에는 조회만 있다.
  */
 
-const ROUTE_MAP_POI_TYPES: readonly RouteMapPoiType[] = [
-  RouteMapPoiType.CCTV,
-  RouteMapPoiType.BELL,
-  RouteMapPoiType.STORE,
-  RouteMapPoiType.POLICE,
-  RouteMapPoiType.SAFEHOUSE,
-  RouteMapPoiType.LAMP,
-  RouteMapPoiType.PEDESTRIAN_SIGNAL,
-  RouteMapPoiType.START,
-  RouteMapPoiType.END,
-];
+// enum 에서 바로 뽑는다 — 손으로 나열하면 새 종류(보안등)가 빠진다.
+const ROUTE_MAP_POI_TYPES: readonly RouteMapPoiType[] = Object.values(RouteMapPoiType);
 
 export interface ShareClientOptions extends ShareRequestOptions {
   // 주입점 — 생략하면 env 의 공유 API 주소를 쓴다.

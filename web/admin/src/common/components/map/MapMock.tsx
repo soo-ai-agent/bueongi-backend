@@ -15,7 +15,7 @@ interface MapMockProps {
 }
 
 export function MapMock({ pois, active }: MapMockProps): ReactElement {
-  const getPOIIcon = (type: RouteMapPoiType): ReactElement | null => {
+  const getPOIIcon = (type: RouteMapPoiType): ReactElement => {
     switch (type) {
       case RouteMapPoiType.CCTV:
         return (
@@ -72,7 +72,11 @@ export function MapMock({ pois, active }: MapMockProps): ReactElement {
           </div>
         );
       case RouteMapPoiType.SECURITY_LAMP:
-        return null;
+        return (
+          <div className="bg-slate-600 p-1.5 rounded-full border-2 border-amber-500 shadow-md">
+            <Lightbulb className="w-4 h-4 text-amber-500" />
+          </div>
+        );
     }
   };
 

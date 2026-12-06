@@ -77,6 +77,16 @@ describe('getShareRoute', () => {
     expect(res.route?.type).toBe('main');
   });
 
+  it('보안등 마커를 그린다', async () => {
+    const payload: Record<string, unknown> = {
+      expired: false,
+      route: wireRoute({ markers: [wireMarker({ type: 'security_lamp' })] }),
+    };
+    const { client }: MockHttpClient = mockHttpClient(() => ({ status: 200, data: payload }));
+    const res: ShareRouteResult = await getShareRoute('tok', { baseUrl: BASE, httpClient: client });
+    expect(res.route?.markers[0].type).toBe('security_lamp');
+  });
+
   it('모르는 마커 종류는 그리지 않는다', async () => {
     const payload: Record<string, unknown> = {
       expired: false,
