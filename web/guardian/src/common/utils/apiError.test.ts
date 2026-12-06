@@ -132,7 +132,7 @@ describe('API error reporting', () => {
   });
 
   it('명시적으로 활성화한 logger에 표준 로그 메시지와 항목을 전달한다', async () => {
-    const entries: Array<[string, ApiErrorLogEntry]> = [];
+    const entries: [string, ApiErrorLogEntry][] = [];
     const error: ApiError = await createApiError(
       new Response(JSON.stringify({ code: 'ORIGIN_REQUIRED' }), { status: 422 }),
       'Route compare failed',
@@ -153,7 +153,7 @@ describe('API error reporting', () => {
   });
 
   it('로컬 개발 호스트가 아니면 기본 logger 호출을 생략한다', () => {
-    const entries: Array<[string, ApiErrorLogEntry]> = [];
+    const entries: [string, ApiErrorLogEntry][] = [];
 
     reportApiError('route compare', new Error('network failure'), {
       logger: (message, entry) => entries.push([message, entry]),

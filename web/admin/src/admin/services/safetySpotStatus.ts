@@ -45,7 +45,7 @@ export async function getSafetySpotStatus(
     data && typeof data === 'object'
       ? (data as Record<string, unknown>)
       : {};
-  const rows = Array.isArray(body.safetySpots) ? body.safetySpots : [];
+  const rows: unknown[] = Array.isArray(body.safetySpots) ? body.safetySpots : [];
   return {
     safetySpots: rows.map(parseSafetySpot).filter((r): r is SafetySpotStatus => r !== null),
   };

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi, type Mock } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { AdminSharePreview } from './AdminSharePreview';
@@ -11,7 +11,7 @@ import type { ShareRouteContext } from '../../share/types/shareSession';
  * 같은 추적 상태를 두 화면에 넣었을 때 보이는 부분(guardian-share 블록)이 **문자 그대로 동일**한지 못 박는다.
  * 두 화면이 표현을 각자 그리기 시작하면 이 테스트가 깨진다.
  */
-const useShareTracking = vi.hoisted(() => vi.fn());
+const useShareTracking: Mock = vi.hoisted(() => vi.fn());
 
 vi.mock('../../share/hooks/useShareTracking', () => ({ useShareTracking }));
 

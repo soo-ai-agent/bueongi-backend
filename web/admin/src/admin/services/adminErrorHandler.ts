@@ -2,7 +2,7 @@ import { AdminErrorAction } from '../enums/admin';
 import { ApiError } from '../../common/utils/apiError';
 import { isCanceledRequest } from '../../common/utils/httpClient';
 
-const SESSION_EXPIRED_STATUS = 401;
+const SESSION_EXPIRED_STATUS: number = 401;
 
 export interface AdminErrorResolution {
   action: AdminErrorAction;

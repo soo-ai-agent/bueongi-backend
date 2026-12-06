@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { STALE_THRESHOLD_MS, safetySpotHealth, summarizeCoverage } from './coverage';
 import type { SafetySpotStatus } from '../types/safetySpotStatus';
+import type { CoverageSummary } from './coverage';
 
 const NOW: number = 1_720_000_000_000;
 
@@ -36,7 +37,7 @@ describe('safetySpotHealth', () => {
 
 describe('summarizeCoverage', () => {
   it('총 적재 건수를 합산하고 비었/오래된 종류를 분류한다', () => {
-    const summary = summarizeCoverage(
+    const summary: CoverageSummary = summarizeCoverage(
       [
         safetySpot({ type: 'cctv', loadedCount: 1000, lastRefreshAtMs: NOW - 1000 }),
         safetySpot({ type: 'police', loadedCount: 0, lastRefreshAtMs: NOW }),
@@ -53,14 +54,14 @@ describe('summarizeCoverage', () => {
   });
 
   it('빈 입력이면 총합 0·빈 분류', () => {
-    const summary = summarizeCoverage([], NOW);
+    const summary: CoverageSummary = summarizeCoverage([], NOW);
     expect(summary.totalLoaded).toBe(0);
     expect(summary.empty).toEqual([]);
     expect(summary.stale).toEqual([]);
   });
 
   it('종류별 비중(share)을 총 적재 대비로 계산한다', () => {
-    const summary = summarizeCoverage(
+    const summary: CoverageSummary = summarizeCoverage(
       [
         safetySpot({ type: 'cctv', loadedCount: 750 }),
         safetySpot({ type: 'police', loadedCount: 250 }),
@@ -72,7 +73,7 @@ describe('summarizeCoverage', () => {
   });
 
   it('총 적재가 0이면 비중은 0(0 나눗셈 방어)', () => {
-    const summary = summarizeCoverage([safetySpot({ loadedCount: 0 })], NOW);
+    const summary: CoverageSummary = summarizeCoverage([safetySpot({ loadedCount: 0 })], NOW);
     expect(summary.items[0].share).toBe(0);
   });
 });

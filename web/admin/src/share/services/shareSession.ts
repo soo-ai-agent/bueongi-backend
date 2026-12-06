@@ -6,6 +6,8 @@ import type {
   ShareRouteResult
 } from '../types/shareSession';
 import { requestShareLocation, requestShareRoute, type ShareRequestOptions } from '../api/shareSession';
+import type { AxiosResponse } from 'axios';
+import type { ShareRouteResponse } from '../types/shareSession';
 
 /**
  * 위치 공유 조회 클라이언트(보호자 웹·관리자 미리보기).
@@ -116,7 +118,7 @@ export async function getShareLocation(
 ): Promise<ShareLocationResponse> {
   const shareToken: string = resolveToken(token);
   const base: string = resolveBase(options);
-  const response = await requestShareLocation(base, shareToken, options);
+  const response: AxiosResponse<ShareLocationResponse> = await requestShareLocation(base, shareToken, options);
   // 설계상 만료도 200+expired:true가 기본이나, 404는 만료로 간주.
   if (response.status === 404) {
     return {
@@ -137,7 +139,7 @@ export async function getShareRoute(
 ): Promise<ShareRouteResult> {
   const shareToken: string = resolveToken(token);
   const base: string = resolveBase(options);
-  const response = await requestShareRoute(base, shareToken, options);
+  const response: AxiosResponse<ShareRouteResponse> = await requestShareRoute(base, shareToken, options);
   if (response.status === 404) {
     return { expired: true, route: null };
   }

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Loader2, RefreshCw } from 'lucide-react';
+import type { ReactElement } from 'react';
 
 interface AdminPageProps {
   title: string;
@@ -17,7 +18,7 @@ interface AdminPageProps {
  * 각 페이지가 이걸로 감싸 제목·간격을 통일한다(콘텐츠는 기존 패널이 그대로 채운다).
  * onReload 를 주면 제목 옆에 공용 새로고침 버튼이 붙는다 — 화면마다 따로 만들지 않는다.
  */
-export function AdminPage({ title, description, onReload, reloading, children }: AdminPageProps) {
+export function AdminPage({ title, description, onReload, reloading, children }: AdminPageProps): ReactElement {
   return (
     <section aria-label={title} className="flex flex-col gap-4">
       <div className="flex items-start justify-between gap-4">

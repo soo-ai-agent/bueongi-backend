@@ -6,6 +6,7 @@ import {
   fillSafetySpots, findFillInputProblem, getSafetySpotFills, toFillParams, type SafetySpotFillInput
 } from './safetySpotFill';
 import type { SafetySpotFillStatus } from '../types/safetySpotFill';
+import type { MockHttpClient } from '../../common/testing/mockHttpClient';
 
 const SECURITY_LAMP: SafetySpotFillStatus = {
   type: 'security_lamp', label: '보안등', enabled: true, nationwideOnly: false, fills: [],
@@ -20,7 +21,7 @@ function input(overrides: Partial<SafetySpotFillInput> = {}): SafetySpotFillInpu
 
 describe('getSafetySpotFills', () => {
   it('GET /api/admin/safety-spot-fills 응답을 그대로 준다', async () => {
-    const { client, calls } = mockHttpClient(() => ({ status: 200, data: [POLICE] }));
+    const { client, calls }: MockHttpClient = mockHttpClient(() => ({ status: 200, data: [POLICE] }));
 
     const statuses: SafetySpotFillStatus[] = await getSafetySpotFills({ httpClient: client });
 
@@ -66,7 +67,7 @@ describe('findFillInputProblem', () => {
 
 describe('fillSafetySpots', () => {
   it('POST /api/admin/safety-spots/{type}/fill 에 범위, 횟수, 다시 받기를 쿼리로 보낸다', async () => {
-    const { client, calls } = mockHttpClient(() => ({ status: 200, data: { saved: 1553 } }));
+    const { client, calls }: MockHttpClient = mockHttpClient(() => ({ status: 200, data: { saved: 1553 } }));
 
     await fillSafetySpots(input({ scopeInput: '3860000', maxCalls: 2, restart: true }), { httpClient: client });
 
@@ -76,7 +77,7 @@ describe('fillSafetySpots', () => {
   });
 
   it('비2xx 는 백엔드 detail 을 담은 ApiError 로 던진다', async () => {
-    const { client } = mockHttpClient(() => ({
+    const { client }: MockHttpClient = mockHttpClient(() => ({
       status: 503, data: { code: 'FILL_SOURCE_DISABLED', detail: '외부 API 인증키가 서버에 설정되지 않아 받을 수 없습니다.' },
     }));
 

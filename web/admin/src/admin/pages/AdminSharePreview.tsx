@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { ShareTrackingView } from '../../share/components/ShareTrackingView';
 import { useAdminSharePreview } from '../hooks/useAdminSharePreview';
 import type { ShareTrackingScreen } from '../../share/hooks/useShareTracking';
+import type { ReactElement } from 'react';
 
 /**
  * 관리자 — 활성 공유 세션의 실시간 위치 상세(앱 내 라우트 `/admin/share/sessions/:token`).
@@ -13,7 +14,7 @@ import type { ShareTrackingScreen } from '../../share/hooks/useShareTracking';
  * ShareTrackingView 루트는 h-full이므로, AdminShell 콘텐츠 영역 안에서 지도가 접히지 않도록
  * 명시적 높이 컨테이너로 감싼다.
  */
-export function AdminSharePreview() {
+export function AdminSharePreview(): ReactElement {
   const screen: ShareTrackingScreen = useAdminSharePreview();
 
   return (

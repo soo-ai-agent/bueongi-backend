@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router';
 import { ActiveUsersPanel } from './ActiveUsersPanel';
 import type { ActiveShareSession } from '../types/shareStatus';
 
-const noop = () => {};
+const noop = (): void => {};
 const NOW: number = 1720000000000;
 
 function session(overrides: Partial<ActiveShareSession> = {}): ActiveShareSession {

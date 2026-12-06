@@ -39,7 +39,7 @@ const SIDO_ORDER: string[] = [
 const UNRANKED: number = SIDO_ORDER.length;
 
 export function sidoRank(sido: string): number {
-  for (let index = 0; index < SIDO_ORDER.length; index += 1) {
+  for (let index: number = 0; index < SIDO_ORDER.length; index += 1) {
     if (sido.startsWith(SIDO_ORDER[index])) {
       return index;
     }

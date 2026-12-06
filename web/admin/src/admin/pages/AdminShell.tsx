@@ -5,6 +5,9 @@ import { ADMIN_NAV } from '../lib/adminNav';
 import { isNavItemOpen } from '../lib/adminNavState';
 import { tokenStore } from '../lib/tokenStore';
 import { useAdminSessionExpiry } from '../hooks/useAdminSessionExpiry';
+import type { ReactElement } from 'react';
+import type { NavigateFunction } from 'react-router';
+import type { AdminNavItem } from '../lib/adminNav';
 
 function navLinkClass({ isActive }: { isActive: boolean }): string {
   return cn(
@@ -27,12 +30,12 @@ function childLinkClass({ isActive }: { isActive: boolean }): string {
  * 데스크톱 웹 레이아웃: lg 이상은 좌측 고정 사이드바, 좁으면 헤더 아래 가로 스크롤 탭으로 접힌다.
  * 각 페이지는 이 프레임 안에서 자기 콘텐츠만 렌더한다(RequireAdmin이 이 셸을 감싼다).
  */
-export function AdminShell() {
-  const navigate = useNavigate();
-  const { pathname } = useLocation();
+export function AdminShell(): ReactElement {
+  const navigate: NavigateFunction = useNavigate();
+  const pathname: string = useLocation().pathname;
   useAdminSessionExpiry();
 
-  const handleLogout = () => {
+  const handleLogout = (): void => {
     tokenStore.clear();
     navigate('/admin/login', { replace: true });
   };
@@ -60,7 +63,7 @@ export function AdminShell() {
           className="border-b border-slate-700 lg:w-56 lg:shrink-0 lg:border-b-0 lg:border-r"
         >
           <ul className="flex gap-1 overflow-x-auto p-3 lg:flex-col lg:overflow-visible">
-            {ADMIN_NAV.map(({ to, label, icon: Icon, end, children }) => (
+            {ADMIN_NAV.map(({ to, label, icon: Icon, end, children }: AdminNavItem) => (
               <li key={to}>
                 <NavLink to={to} end={end ?? children !== undefined} className={navLinkClass}>
                   <Icon className="h-4 w-4 shrink-0" />

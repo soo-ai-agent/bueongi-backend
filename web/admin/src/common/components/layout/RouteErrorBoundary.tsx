@@ -1,5 +1,6 @@
 import { isRouteErrorResponse, useRouteError } from 'react-router';
 import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
+import type { ReactElement } from 'react';
 
 /**
  * 라우트 렌더 예외·미매칭(404)을 RouterProvider 트리 전체 언마운트(복구 불가 백스크린)
@@ -7,18 +8,18 @@ import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
  * 안전 앱 특성상 raw 에러 메시지/스택/위치·연락처 등 민감정보는 화면·콘솔에 노출하지 않고,
  * 개발 분류용 메타(data-error-kind)만 DOM 속성으로 남긴다.
  */
-export function RouteErrorBoundary() {
+export function RouteErrorBoundary(): ReactElement {
   const error: unknown = useRouteError();
-  const isNotFound = isRouteErrorResponse(error) && error.status === 404;
+  const isNotFound: boolean = isRouteErrorResponse(error) && error.status === 404;
 
   // 분류 메타만 — 메시지 본문/스택은 의도적으로 제외(정보 노출 0)
   const kind: string = isRouteErrorResponse(error) ? `route-${error.status}` : 'render-exception';
 
-  const goHome = () => {
+  const goHome = (): void => {
     // 라우터 상태가 손상됐을 수 있어 hard navigation으로 확실히 복구
     window.location.assign('/home');
   };
-  const reload = () => window.location.reload();
+  const reload = (): void => window.location.reload();
 
   return (
     <div className="flex min-h-screen w-full bg-slate-900 justify-center items-center">

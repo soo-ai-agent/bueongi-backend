@@ -4,7 +4,12 @@ import { useRegionSafetySpots, type RegionSafetySpotsView } from './useRegionSaf
 
 // 표와 지도가 각각 부르는 로더를 가짜로 세워 "새로고침 한 번에 둘 다 다시 부르는지"만 본다.
 // (renderToString 은 useEffect 를 실행하지 않으므로 실제 요청은 나가지 않는다.)
-const loaders = vi.hoisted(() => ({ reloadCalls: [] as string[], count: 0 }));
+interface LoaderCalls {
+  reloadCalls: string[];
+  count: number;
+}
+
+const loaders: LoaderCalls = vi.hoisted((): LoaderCalls => ({ reloadCalls: [], count: 0 }));
 
 vi.mock('./useAdminResource', () => ({
   useAdminResource: (_load: unknown, initial: unknown) => {
@@ -20,7 +25,7 @@ vi.mock('./useAdminResource', () => ({
 
 function renderView(): RegionSafetySpotsView {
   let captured: RegionSafetySpotsView | null = null;
-  function Probe() {
+  function Probe(): null {
     captured = useRegionSafetySpots();
     return null;
   }

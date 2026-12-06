@@ -7,7 +7,7 @@
 
 function readViteEnv(name: keyof ImportMetaEnv): string {
   // import.meta.env(브라우저/vite) → process.env(테스트/SSR) 순으로 읽는다.
-  const fromImportMeta = import.meta.env[name];
+  const fromImportMeta: unknown = import.meta.env[name];
   if (typeof fromImportMeta === 'string') {
     return fromImportMeta;
   }
@@ -79,7 +79,7 @@ export function loadKakaoMaps(): Promise<boolean> {
     let settled: boolean = false;
     let timeoutId: number | null = null;
 
-    const finish = (ok: boolean) => {
+    const finish = (ok: boolean): void => {
       if (settled) {
         return;
       }
@@ -94,7 +94,7 @@ export function loadKakaoMaps(): Promise<boolean> {
       resolve(ok);
     };
 
-    const armTimeout = () => {
+    const armTimeout = (): void => {
       timeoutId = window.setTimeout(() => {
         if (!isKakaoMapsReady()) {
           finish(false);

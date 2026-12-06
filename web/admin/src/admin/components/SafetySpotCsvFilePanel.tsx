@@ -1,14 +1,15 @@
 import type { ReactNode } from 'react';
 import { AlertCircle, Loader2 } from 'lucide-react';
-import { Tag, type TagVariant } from '../../common/components/ui/Tag';
+import { Tag, type TagBadge } from '../../common/components/ui/Tag';
 import { cn } from '../../common/components/ui/utils';
 import { FACILITY_TYPES, safetySpotLabel } from '../lib/safetySpotLabels';
 import { CsvRowStatus, CsvSkipReason, SafetySpotCsvMessages, SafetySpotCsvOrigin } from '../enums/safetySpotCsv';
 import type { SafetySpotCsvFilesView } from '../hooks/useSafetySpotCsvFiles';
 import type { SafetySpotType } from '../types/safetySpotStatus';
 import type { SafetySpotCsvFile, SafetySpotCsvPage, SafetySpotCsvRow } from '../types/safetySpotCsvFile';
+import type { ReactElement } from 'react';
 
-const ROW_BADGE: Record<CsvRowStatus, { variant: TagVariant; label: string }> = {
+const ROW_BADGE: Record<CsvRowStatus, TagBadge> = {
   [CsvRowStatus.LOADED]: { variant: 'mint', label: '적재' },
   [CsvRowStatus.SKIPPED]: { variant: 'red', label: '빠짐' },
 };
@@ -20,7 +21,7 @@ const SKIP_REASON_LABELS: Record<CsvSkipReason, string> = {
   [CsvSkipReason.NO_COORDINATE_COLUMNS]: '위도·경도 머리글 없음',
 };
 
-function fileUsage(file: SafetySpotCsvFile): { variant: TagVariant; label: string } {
+function fileUsage(file: SafetySpotCsvFile): TagBadge {
   if (!file.readByServer) {
     return { variant: 'default', label: '서버가 읽지 않음' };
   }
@@ -41,7 +42,7 @@ function isSameFile(a: SafetySpotCsvFile | null, b: SafetySpotCsvFile): boolean 
   return a !== null && a.origin === b.origin && a.name === b.name;
 }
 
-function Message({ children, tone = 'muted' }: { children: ReactNode; tone?: 'muted' | 'error' }) {
+function Message({ children, tone = 'muted' }: { children: ReactNode; tone?: 'muted' | 'error' }): ReactElement {
   return (
     <p className={cn('flex items-center gap-2 text-sm', tone === 'error' ? 'text-red-300' : 'text-slate-400')}>
       {tone === 'error' ? <AlertCircle className="h-4 w-4" /> : <Loader2 className="h-4 w-4 animate-spin" />}
@@ -72,7 +73,7 @@ function groupFilesByType(files: SafetySpotCsvFile[]): Map<SafetySpotType, Safet
   return ordered;
 }
 
-function FileTable({ view }: { view: SafetySpotCsvFilesView }) {
+function FileTable({ view }: { view: SafetySpotCsvFilesView }): ReactElement {
   const rows: ReactNode[] = [];
   for (const [type, files] of groupFilesByType(view.files)) {
     rows.push(
@@ -83,7 +84,7 @@ function FileTable({ view }: { view: SafetySpotCsvFilesView }) {
       </tr>,
     );
     for (const file of files) {
-      const usage = fileUsage(file);
+      const usage: TagBadge = fileUsage(file);
       rows.push(
         <tr
           key={`${file.origin}-${file.name}`}
@@ -118,7 +119,7 @@ function FileTable({ view }: { view: SafetySpotCsvFilesView }) {
   );
 }
 
-function RowTable({ page }: { page: SafetySpotCsvPage }) {
+function RowTable({ page }: { page: SafetySpotCsvPage }): ReactElement {
   const headerCells: ReactNode[] = [];
   for (const [index, title] of page.header.entries()) {
     headerCells.push(<th key={index} className="whitespace-nowrap px-2 py-1">{title}</th>);
@@ -143,8 +144,8 @@ function RowTable({ page }: { page: SafetySpotCsvPage }) {
   );
 }
 
-function CsvRowLine({ row }: { row: SafetySpotCsvRow }) {
-  const badge = ROW_BADGE[row.status];
+function CsvRowLine({ row }: { row: SafetySpotCsvRow }): ReactElement {
+  const badge: TagBadge = ROW_BADGE[row.status];
   const reason: string = row.skipReason === null ? '' : ` · ${SKIP_REASON_LABELS[row.skipReason]}`;
   const cells: ReactNode[] = [];
   for (const [index, cell] of row.cells.entries()) {
@@ -159,7 +160,7 @@ function CsvRowLine({ row }: { row: SafetySpotCsvRow }) {
   );
 }
 
-function FileContent({ view }: { view: SafetySpotCsvFilesView }) {
+function FileContent({ view }: { view: SafetySpotCsvFilesView }): ReactElement {
   if (view.selected === null) {
     return <p className="text-sm text-slate-400">{SafetySpotCsvMessages.PICK_FILE_HINT}</p>;
   }
@@ -241,7 +242,7 @@ function FileContent({ view }: { view: SafetySpotCsvFilesView }) {
   );
 }
 
-export function SafetySpotCsvFilePanel({ view }: { view: SafetySpotCsvFilesView }) {
+export function SafetySpotCsvFilePanel({ view }: { view: SafetySpotCsvFilesView }): ReactElement {
   return (
     <div className="flex flex-col gap-4">
       {view.typeOptions.length > 0 && (

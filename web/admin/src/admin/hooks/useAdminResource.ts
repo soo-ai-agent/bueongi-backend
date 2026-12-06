@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router';
 import { ApiError } from '../../common/utils/apiError';
 import { isCanceledRequest } from '../../common/utils/httpClient';
 import { tokenStore } from '../lib/tokenStore';
+import type { NavigateFunction } from 'react-router';
 
 /** 데이터 화면 3상태(로딩·에러·정상). 관리자 패널의 status 타입과 동일하다. */
 export type AdminResourceStatus = 'loading' | 'error' | 'ready';
@@ -27,11 +28,11 @@ export function useAdminResource<T>(
   initial: T,
   fallbackMessage: string,
 ): AdminResource<T> {
-  const navigate = useNavigate();
+  const navigate: NavigateFunction = useNavigate();
   const [data, setData] = useState<T>(initial);
   const [status, setStatus] = useState<AdminResourceStatus>('loading');
   const [error, setError] = useState<string | undefined>(undefined);
-  const [reloadKey, setReloadKey] = useState(0);
+  const [reloadKey, setReloadKey] = useState<number>(0);
 
   useEffect(() => {
     const controller: AbortController = new AbortController();
@@ -56,7 +57,7 @@ export function useAdminResource<T>(
     return () => controller.abort();
   }, [load, reloadKey, navigate, fallbackMessage]);
 
-  const reload = useCallback(() => setReloadKey((key) => key + 1), []);
+  const reload: () => void = useCallback(() => setReloadKey((key) => key + 1), []);
 
   return { data, status, error, reload };
 }

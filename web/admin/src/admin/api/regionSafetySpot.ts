@@ -1,13 +1,14 @@
 import type { AxiosInstance } from 'axios';
 import { adminHttpClient } from './adminClient';
 import type { SafetySpotStatusQuery } from './safetySpotStatus';
+import type { AxiosResponse } from 'axios';
 
 export const REGION_SAFETY_SPOT_ENDPOINT: string = '/api/admin/safety-spot-status/regions';
 
 /** GET /api/admin/safety-spot-status/regions — 비2xx 는 인터셉터가 ApiError 로 던진다. */
 export async function requestRegionSafetySpots(query: SafetySpotStatusQuery = {}): Promise<unknown> {
   const client: AxiosInstance = query.httpClient ?? adminHttpClient;
-  const response = await client.request<unknown>({
+  const response: AxiosResponse<unknown> = await client.request<unknown>({
     url: REGION_SAFETY_SPOT_ENDPOINT,
     method: 'GET',
     headers: { Accept: 'application/json' },
@@ -29,7 +30,7 @@ export async function requestRegionSpots(
   query: SafetySpotStatusQuery = {},
 ): Promise<unknown> {
   const client: AxiosInstance = query.httpClient ?? adminHttpClient;
-  const response = await client.request<unknown>({
+  const response: AxiosResponse<unknown> = await client.request<unknown>({
     url: regionSpotsEndpoint(code),
     method: 'GET',
     params: { limit },

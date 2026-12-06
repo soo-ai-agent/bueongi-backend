@@ -9,6 +9,8 @@ import {
 import { formatRemaining } from '../../common/utils/tripEta';
 import { formatUpdatedAt, isLocationStale } from '../lib/locationFreshness';
 import type { ShareRouteContext } from '../types/shareSession';
+import type { GuardianFraming, GuardianMapConfig } from '../lib/guardianShareModel';
+import type { LatLng } from '../../common/types/geo';
 
 describe('deriveState', () => {
   it('만료면 expired', () => {
@@ -210,8 +212,8 @@ describe('resolveGuardianMapConfig', () => {
   };
 
   it('경로가 있으면 경로선·목적지·시설 마커를 그리고 공유 위치를 현재 위치(🦉)로 표시', () => {
-    const loc = { lat: 37.52, lng: 127.02 };
-    const cfg = resolveGuardianMapConfig(route, loc);
+    const loc: LatLng = { lat: 37.52, lng: 127.02 };
+    const cfg: GuardianMapConfig = resolveGuardianMapConfig(route, loc);
     expect(cfg.showRoute).toBe(true);
     expect(cfg.path).toHaveLength(2);
     expect(cfg.origin).toEqual({ lat: 37.5, lng: 127.0 });
@@ -221,8 +223,8 @@ describe('resolveGuardianMapConfig', () => {
   });
 
   it('경로 등록 전이면 공유 위치만 목적지 마커로 표시(기존 폴백)', () => {
-    const loc = { lat: 37.52, lng: 127.02 };
-    const cfg = resolveGuardianMapConfig(null, loc);
+    const loc: LatLng = { lat: 37.52, lng: 127.02 };
+    const cfg: GuardianMapConfig = resolveGuardianMapConfig(null, loc);
     expect(cfg.showRoute).toBe(false);
     expect(cfg.destination).toEqual(loc);
     expect(cfg.pois).toHaveLength(0);
@@ -231,7 +233,7 @@ describe('resolveGuardianMapConfig', () => {
   });
 
   it('경로 path가 비면 origin은 null(경로선 없이 목적지만)', () => {
-    const cfg = resolveGuardianMapConfig({ ...route, path: [] }, null);
+    const cfg: GuardianMapConfig = resolveGuardianMapConfig({ ...route, path: [] }, null);
     expect(cfg.origin).toBeNull();
     expect(cfg.destination).toEqual({ lat: 37.53, lng: 127.03 });
   });
@@ -240,7 +242,7 @@ describe('resolveGuardianMapConfig', () => {
   // 입력(목적지·경로선·시설·출발지)이 그대로여야, 보호자가 드래그/리센터로 옮긴 지도가 스냅백하지 않는다.
   describe('resolveGuardianFraming — fit-bounds 입력은 route로만 결정(위치 무관)', () => {
     it('경로가 있으면 목적지·경로·시설·출발을 route에서 뽑고 위치는 포함하지 않는다', () => {
-      const f = resolveGuardianFraming(route);
+      const f: GuardianFraming = resolveGuardianFraming(route);
       expect(f.showRoute).toBe(true);
       expect(f.destination).toEqual({ lat: 37.53, lng: 127.03 });
       expect(f.origin).toEqual({ lat: 37.5, lng: 127.0 });
@@ -249,8 +251,8 @@ describe('resolveGuardianMapConfig', () => {
     });
 
     it('공유 위치가 달라져도 fit-bounds 입력(목적지·경로·시설·출발)은 동일 → 폴링 틱에 지도가 스냅백하지 않는다', () => {
-      const cfgA = resolveGuardianMapConfig(route, { lat: 37.52, lng: 127.02 });
-      const cfgB = resolveGuardianMapConfig(route, { lat: 37.58, lng: 127.09 });
+      const cfgA: GuardianMapConfig = resolveGuardianMapConfig(route, { lat: 37.52, lng: 127.02 });
+      const cfgB: GuardianMapConfig = resolveGuardianMapConfig(route, { lat: 37.58, lng: 127.09 });
       // 위치(livePosition)만 달라지고, fit-bounds를 트리거하는 목적지/경로/시설/출발은 그대로다.
       expect(cfgB.destination).toEqual(cfgA.destination);
       expect(cfgB.origin).toEqual(cfgA.origin);
@@ -260,7 +262,7 @@ describe('resolveGuardianMapConfig', () => {
     });
 
     it('경로가 없으면 fit 대상 없음(showRoute=false, 목적지·경로·시설 비움)', () => {
-      const f = resolveGuardianFraming(null);
+      const f: GuardianFraming = resolveGuardianFraming(null);
       expect(f.showRoute).toBe(false);
       expect(f.destination).toBeNull();
       expect(f.path).toBeUndefined();

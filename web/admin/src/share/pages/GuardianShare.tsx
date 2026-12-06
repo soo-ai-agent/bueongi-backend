@@ -1,6 +1,7 @@
 import { useShareTracking, type ShareTrackingScreen } from '../hooks/useShareTracking';
 import { getShareLocation, getShareRoute } from '../services/shareSession';
 import { ShareTrackingView } from '../components/ShareTrackingView';
+import type { ReactElement } from 'react';
 
 /**
  * 보호자 위치 공유 지도 페이지.
@@ -14,7 +15,7 @@ import { ShareTrackingView } from '../components/ShareTrackingView';
  * 조회는 공유 서버(VITE_SHARE_API_BASE_URL)로 나가며 이 조회가 '보호자 시청'으로 집계된다.
  * 관리자 미리보기는 자기 훅으로 관리자 오리진을 부르고, 겉모습만 [ShareTrackingView] 를 함께 쓴다.
  */
-export function GuardianShare() {
+export function GuardianShare(): ReactElement {
   const screen: ShareTrackingScreen = useShareTracking(getShareLocation, getShareRoute);
   return <ShareTrackingView screen={screen} />;
 }

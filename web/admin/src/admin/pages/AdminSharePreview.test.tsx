@@ -1,17 +1,18 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { AdminSharePreview } from './AdminSharePreview';
 import { getAdminShareLocation, getAdminShareRoute } from '../services/shareStatus';
 import { ApiError } from '../../common/utils/apiError';
 import { tokenStore } from '../lib/tokenStore';
+import type { ShareTrackingScreen } from '../../share/hooks/useShareTracking';
 
-const useShareTracking = vi.hoisted(() => vi.fn());
+const useShareTracking: Mock = vi.hoisted(() => vi.fn());
 
 vi.mock('../../share/hooks/useShareTracking', () => ({ useShareTracking }));
 
 /** 훅이 폴링을 실제로 돌리지 않도록, 화면이 그릴 수 있는 최소 상태만 돌려준다. */
-function stubScreen() {
+function stubScreen(): ShareTrackingScreen {
   return {
     view: {
       state: 'loading', lat: null, lng: null, updatedAt: null, remainingMeters: null,
@@ -89,7 +90,7 @@ describe('AdminSharePreview', () => {
   it('401(세션 만료)은 조용한 빈 화면으로 두지 않고 세션을 정리한다', () => {
     tokenStore.set({ accessToken: 'a', refreshToken: 'r' });
     render();
-    const onFetchError = useShareTracking.mock.calls[0][2] as (error: unknown) => void;
+    const onFetchError: (error: unknown) => void = useShareTracking.mock.calls[0][2] as (error: unknown) => void;
 
     onFetchError(
       new ApiError('unauthorized', { status: 401, userMessage: '세션이 만료되었습니다.' }),
@@ -101,7 +102,7 @@ describe('AdminSharePreview', () => {
   it('일시적 실패(500)는 세션을 지우지 않는다 — 재시도 배너로 충분하다', () => {
     tokenStore.set({ accessToken: 'a', refreshToken: 'r' });
     render();
-    const onFetchError = useShareTracking.mock.calls[0][2] as (error: unknown) => void;
+    const onFetchError: (error: unknown) => void = useShareTracking.mock.calls[0][2] as (error: unknown) => void;
 
     onFetchError(new ApiError('boom', { status: 500, userMessage: '서버 오류' }));
 

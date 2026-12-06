@@ -2,6 +2,7 @@ import { AlertCircle, Loader2, RefreshCw, Share2 } from 'lucide-react';
 import { cn } from '../../common/components/ui/utils';
 import { ActiveSharesList } from './ActiveSharesList';
 import type { ActiveShareSession, ShareStatus } from '../types/shareStatus';
+import type { ReactElement } from 'react';
 
 /** 데이터 화면 3상태(로딩·에러·정상). */
 export type OpsStatusPanelStatus = 'loading' | 'error' | 'ready';
@@ -19,8 +20,8 @@ interface OpsStatusPanelProps {
 }
 
 /** 활성 위치공유 세션 수 게이지. 0이면 "지금 공유 중 없음"으로 안내(값은 중립색, >0은 강조색). */
-function ShareGauge({ share }: { share: ShareStatus }) {
-  const active = share.activeSessions > 0;
+function ShareGauge({ share }: { share: ShareStatus }): ReactElement {
+  const active: boolean = share.activeSessions > 0;
   return (
     <div
       data-testid="admin-share-status-gauge"
@@ -61,7 +62,7 @@ export function OpsStatusPanel({
   errorMessage,
   onRetry,
   showSessions = true,
-}: OpsStatusPanelProps) {
+}: OpsStatusPanelProps): ReactElement {
   if (status === 'loading') {
     return (
       <div

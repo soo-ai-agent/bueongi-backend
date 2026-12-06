@@ -1,9 +1,11 @@
 import { AdminPage } from './AdminPage';
 import { SafetySpotFillPanel } from '../components/SafetySpotFillPanel';
 import { useSafetySpotFills } from '../hooks/useSafetySpotFills';
+import type { ReactElement } from 'react';
+import type { SafetySpotFillsView } from '../hooks/useSafetySpotFills';
 
-export function SafetySpotFillsPage() {
-  const view = useSafetySpotFills();
+export function SafetySpotFillsPage(): ReactElement {
+  const view: SafetySpotFillsView = useSafetySpotFills();
 
   return (
     <AdminPage

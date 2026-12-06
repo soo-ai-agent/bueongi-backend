@@ -2,6 +2,7 @@ import { AlertCircle, Loader2, MousePointerClick, Navigation, RefreshCw } from '
 import { cn } from '../../common/components/ui/utils';
 import { ActiveSharesList } from './ActiveSharesList';
 import type { ActiveShareSession } from '../types/shareStatus';
+import type { ReactElement } from 'react';
 
 /** 데이터 화면 3상태(로딩·에러·정상). 빈 목록(0명)은 정상 상태의 하위 케이스(ActiveSharesList가 빈 안내). */
 export type ActiveUsersPanelStatus = 'loading' | 'error' | 'ready';
@@ -27,7 +28,7 @@ export function ActiveUsersPanel({
   errorMessage,
   onRetry,
   now,
-}: ActiveUsersPanelProps) {
+}: ActiveUsersPanelProps): ReactElement {
   if (status === 'loading') {
     return (
       <div
@@ -64,7 +65,7 @@ export function ActiveUsersPanel({
   }
 
   const count: number = sessions.length;
-  const active = count > 0;
+  const active: boolean = count > 0;
 
   return (
     <section data-testid="admin-active-users" className="flex flex-col gap-4">

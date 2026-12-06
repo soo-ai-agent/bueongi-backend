@@ -2,10 +2,12 @@ import { AdminPage } from './AdminPage';
 import { RegionSafetySpotMapPanel } from '../components/RegionSafetySpotMapPanel';
 import { RegionSafetySpotPanel } from '../components/RegionSafetySpotPanel';
 import { useRegionSafetySpots } from '../hooks/useRegionSafetySpots';
+import type { ReactElement } from 'react';
+import type { RegionSafetySpotsView } from '../hooks/useRegionSafetySpots';
 
 /** 시설 현황 — 자치단체별 적재 건수. "어느 지역이 비었나"를 답하는 화면이다. */
-export function SafetySpotRegionsPage() {
-  const view = useRegionSafetySpots();
+export function SafetySpotRegionsPage(): ReactElement {
+  const view: RegionSafetySpotsView = useRegionSafetySpots();
 
   return (
     <AdminPage

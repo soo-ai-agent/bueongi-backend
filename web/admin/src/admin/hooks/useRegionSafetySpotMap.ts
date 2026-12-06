@@ -11,6 +11,7 @@ import {
 import { useAdminResource, type AdminResourceStatus } from './useAdminResource';
 import type { KoreaDistrict, KoreaDistrictMap } from '../types/koreaDistrict';
 import type { RegionSafetySpotRow, RegionSafetySpots } from '../types/regionSafetySpot';
+import type { AdminResource } from './useAdminResource';
 
 /** 지도 자체의 3상태 — 'unavailable' 은 시군구 경계 자료를 못 받은 경우다. */
 export type RegionMapStatus = 'loading' | 'ready' | 'unavailable';
@@ -139,7 +140,7 @@ export function useRegionSafetySpotMap(
     return codes;
   }, [grouped, selectedCode]);
 
-  const selectDistrict = useCallback(function selectFromMap(code: string): void {
+  const selectDistrict: (code: string) => void = useCallback(function selectFromMap(code: string): void {
     const district: KoreaDistrict | undefined = districtByCode.get(code);
     if (district === undefined) {
       return;
@@ -149,13 +150,13 @@ export function useRegionSafetySpotMap(
     setSelectedCode(code);
   }, [districtByCode, setSido]);
 
-  const selectSido = useCallback(function enterSido(nextSido: string): void {
+  const selectSido: (nextSido: string) => void = useCallback(function enterSido(nextSido: string): void {
     setNotOnMap(false);
     setSelectedCode('');
     setSido(nextSido);
   }, [setSido]);
 
-  const selectRegion = useCallback(function selectFromTable(regionCode: string): void {
+  const selectRegion: (regionCode: string) => void = useCallback(function selectFromTable(regionCode: string): void {
     const code: string = districtCodeOf(districtMap, districtByCode, regionCode);
     setSelectedCode(code);
     setNotOnMap(code === '');
@@ -164,18 +165,18 @@ export function useRegionSafetySpotMap(
     }
   }, [districtMap, districtByCode, setSido]);
 
-  const clearSelection = useCallback(function clear(): void {
+  const clearSelection: () => void = useCallback(function clear(): void {
     setSelectedCode('');
     setNotOnMap(false);
   }, []);
 
-  const clearSido = useCallback(function backToWholeCountry(): void {
+  const clearSido: () => void = useCallback(function backToWholeCountry(): void {
     setSelectedCode('');
     setNotOnMap(false);
     setSido('');
   }, [setSido]);
 
-  const loadSpots = useCallback(
+  const loadSpots: (signal: AbortSignal) => Promise<RegionSafetySpots> = useCallback(
     async (signal: AbortSignal): Promise<RegionSafetySpots> => {
       const district: KoreaDistrict | undefined = districtByCode.get(selectedCode);
       if (district === undefined || selectedRegionCodes.length === 0) {
@@ -189,7 +190,7 @@ export function useRegionSafetySpotMap(
     },
     [districtByCode, selectedCode, selectedRegionCodes],
   );
-  const { data: spots, status: spotsStatus, error: spotsError, reload: reloadSpots } =
+  const { data: spots, status: spotsStatus, error: spotsError, reload: reloadSpots }: AdminResource<RegionSafetySpots> =
     useAdminResource(loadSpots, EMPTY_SPOTS, RegionMapMessages.SPOTS_FAILED);
 
   const sidos: DrawnSido[] = useMemo(

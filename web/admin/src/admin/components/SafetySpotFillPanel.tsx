@@ -7,6 +7,7 @@ import type { SafetySpotFillsView } from '../hooks/useSafetySpotFills';
 import type {
   SafetySpotFillProgress, SafetySpotFillResult, SafetySpotFillStatus
 } from '../types/safetySpotFill';
+import type { ReactElement } from 'react';
 
 interface SafetySpotFillPanelProps {
   view: SafetySpotFillsView;
@@ -35,7 +36,7 @@ function pageLabel(nextPage: number, totalPages: number | null): string {
   return `${count(donePages)} / ${count(totalPages)}쪽`;
 }
 
-function FillResult({ result, label }: { result: SafetySpotFillResult; label: string }) {
+function FillResult({ result, label }: { result: SafetySpotFillResult; label: string }): ReactElement {
   return (
     <div
       data-testid="admin-fill-result"
@@ -52,7 +53,7 @@ function FillResult({ result, label }: { result: SafetySpotFillResult; label: st
   );
 }
 
-function FillForm({ view, selected }: { view: SafetySpotFillsView; selected: SafetySpotFillStatus }) {
+function FillForm({ view, selected }: { view: SafetySpotFillsView; selected: SafetySpotFillStatus }): ReactElement {
   const typeButtons: ReactNode[] = [];
   for (const status of view.statuses) {
     typeButtons.push(
@@ -180,7 +181,7 @@ function neverFilledRow(status: SafetySpotFillStatus): ReactNode {
   );
 }
 
-function FillProgressTable({ statuses }: { statuses: SafetySpotFillStatus[] }) {
+function FillProgressTable({ statuses }: { statuses: SafetySpotFillStatus[] }): ReactElement {
   const rows: ReactNode[] = [];
   for (const status of statuses) {
     if (status.fills.length === 0) {
@@ -212,7 +213,7 @@ function FillProgressTable({ statuses }: { statuses: SafetySpotFillStatus[] }) {
   );
 }
 
-export function SafetySpotFillPanel({ view }: SafetySpotFillPanelProps) {
+export function SafetySpotFillPanel({ view }: SafetySpotFillPanelProps): ReactElement {
   if (view.status === 'error') {
     return (
       <p data-testid="admin-fill-load-error" className="flex items-center gap-2 text-sm text-red-300">

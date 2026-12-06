@@ -12,12 +12,12 @@
  */
 
 /** 클라이언트 번들 주입이 허용된 env 키(설계상 공개/직접호출 전제). */
-export const CLIENT_ENV_ALLOWLIST = [
-  'VITE_KAKAO_JS_KEY', // Kakao Maps JavaScript 키(공개 설계). REST 키 아님.
-  'VITE_SHARE_API_BASE_URL', // 위치 공유 서버 base URL(공개).
-] as const;
+export enum ClientEnvKey {
+  KAKAO_JS_KEY = 'VITE_KAKAO_JS_KEY', // Kakao Maps JavaScript 키(공개 설계). REST 키 아님.
+  SHARE_API_BASE_URL = 'VITE_SHARE_API_BASE_URL', // 위치 공유 서버 base URL(공개).
+}
 
-export type ClientEnvKey = (typeof CLIENT_ENV_ALLOWLIST)[number];
+export const CLIENT_ENV_ALLOWLIST: string[] = Object.values(ClientEnvKey);
 
 /**
  * "클라이언트 번들에 절대 들어가면 안 되는" server-side credential 이름 패턴.
@@ -44,7 +44,7 @@ export function isClientEnvAllowed(name: string): name is ClientEnvKey {
   if (isServerOnlyEnvName(name)) {
     return false;
   }
-  return (CLIENT_ENV_ALLOWLIST as readonly string[]).includes(name);
+  return CLIENT_ENV_ALLOWLIST.includes(name);
 }
 
 /**
@@ -59,7 +59,7 @@ export function assertClientEnvSafe(names: readonly string[]): void {
     );
   }
   const notAllowed: string[] = names.filter(
-    (n) => !(CLIENT_ENV_ALLOWLIST as readonly string[]).includes(n),
+    (n) => !CLIENT_ENV_ALLOWLIST.includes(n),
   );
   if (notAllowed.length > 0) {
     throw new Error(

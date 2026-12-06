@@ -4,6 +4,7 @@ import { StatusOverlay } from '../../common/components/banner/StatusOverlay';
 import { RegionMapLevel, RegionMapMessages } from '../enums/regionMap';
 import { safetySpotLabel } from '../lib/safetySpotLabels';
 import type { RegionSafetySpotMapView } from '../hooks/useRegionSafetySpotMap';
+import type { ReactElement } from 'react';
 
 interface RegionSafetySpotMapPanelProps {
   map: RegionSafetySpotMapView;
@@ -29,7 +30,7 @@ const DISTRICT_SELECTED: string = 'fill-emerald-500/10 stroke-emerald-300';
  * 시군구 경계 지도 — 데이터가 있는 곳은 색칠하고 없는 곳은 회색이다. 전국 → 시도 → 시군구 안 시설 점
  * 3단계로 파고들고, 위 경로를 눌러 상위 단계로 되돌아온다.
  */
-export function RegionSafetySpotMapPanel({ map }: RegionSafetySpotMapPanelProps) {
+export function RegionSafetySpotMapPanel({ map }: RegionSafetySpotMapPanelProps): ReactElement {
   const selecting: boolean = map.selectedCode !== '';
   const spotsLoading: boolean = selecting && map.spotsStatus === 'loading';
   const spotsFailed: boolean = selecting && map.spotsStatus === 'error';

@@ -3,6 +3,7 @@ import { CanceledError, type AxiosAdapter, type AxiosResponse } from 'axios';
 import { ApiError } from './apiError';
 import { httpClient, isCanceledRequest } from './httpClient';
 import { mockHttpClient } from '../testing/mockHttpClient';
+import type { MockHttpClient } from '../testing/mockHttpClient';
 
 describe('isCanceledRequest — 취소 판별(로깅 무시용)', () => {
   it('axios 취소(CanceledError)는 취소로 본다', () => {
@@ -24,16 +25,16 @@ describe('isCanceledRequest — 취소 판별(로깅 무시용)', () => {
 async function requestWithStatus(
   status: number,
   data: unknown,
-  errorMessage = 'X 실패',
+  errorMessage: string = 'X 실패',
 ): Promise<unknown> {
-  const { client } = mockHttpClient(() => ({ status, data }));
+  const { client }: MockHttpClient = mockHttpClient(() => ({ status, data }));
   return client.request({ url: '/api/x', method: 'GET', errorMessage }).catch((e: unknown) => e);
 }
 
 describe('httpClient 인터셉터 — 비2xx → ApiError 매핑', () => {
   it('2xx 응답은 그대로 통과한다', async () => {
-    const { client } = mockHttpClient(() => ({ status: 200, data: { ok: true } }));
-    const res = await client.request({ url: '/api/x', method: 'GET' });
+    const { client }: MockHttpClient = mockHttpClient(() => ({ status: 200, data: { ok: true } }));
+    const res: AxiosResponse<unknown> = await client.request({ url: '/api/x', method: 'GET' });
     expect(res.status).toBe(200);
     expect(res.data).toEqual({ ok: true });
   });
@@ -63,8 +64,8 @@ describe('httpClient 인터셉터 — 비2xx → ApiError 매핑', () => {
   });
 
   it('validateStatus:()=>true면 비2xx도 값으로 resolve된다(서비스가 상태를 직접 분기)', async () => {
-    const { client } = mockHttpClient(() => ({ status: 404, data: { expired: true } }));
-    const res = await client.request({
+    const { client }: MockHttpClient = mockHttpClient(() => ({ status: 404, data: { expired: true } }));
+    const res: AxiosResponse<unknown> = await client.request({
       url: '/share/x', method: 'GET', validateStatus: () => true
     });
     expect(res.status).toBe(404);
@@ -72,7 +73,7 @@ describe('httpClient 인터셉터 — 비2xx → ApiError 매핑', () => {
   });
 
   it('네트워크 오류(응답 없음)는 ApiError로 감싸지 않고 원본을 보존한다', async () => {
-    const { client } = mockHttpClient(() => {
+    const { client }: MockHttpClient = mockHttpClient(() => {
       throw new Error('network down');
     });
     const err: unknown = await client

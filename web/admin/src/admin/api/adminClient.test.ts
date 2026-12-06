@@ -1,19 +1,29 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import {
-  AxiosError, type AxiosAdapter, type AxiosResponse, type InternalAxiosRequestConfig
+  AxiosError, type AxiosAdapter, type AxiosResponse
 } from 'axios';
 import { ApiError } from '../../common/utils/apiError';
 import { tokenStore } from '../lib/tokenStore';
 
-const mocks = vi.hoisted(() => ({ refreshAdminToken: vi.fn() }));
+interface AuthMocks {
+  refreshAdminToken: Mock;
+}
+
+const mocks: AuthMocks = vi.hoisted((): AuthMocks => ({ refreshAdminToken: vi.fn() }));
 vi.mock('./auth', () => ({ refreshAdminToken: mocks.refreshAdminToken }));
 
 const STORAGE_KEY: string = 'bueongi_admin_tokens';
 
-function memoryStorage() {
+interface MemoryStorage {
+  getItem: (key: string) => string | null;
+  setItem: (key: string, value: string) => void;
+  removeItem: (key: string) => void;
+}
+
+function memoryStorage(): MemoryStorage {
   const map: Map<string, string> = new Map<string, string>();
   return {
-    getItem: (key: string) => (map.has(key) ? map.get(key)! : null),
+    getItem: (key: string) => map.get(key) ?? null,
     setItem: (key: string, value: string) => void map.set(key, value),
     removeItem: (key: string) => void map.delete(key),
   };
@@ -22,13 +32,12 @@ function memoryStorage() {
 /** 재시도된 요청(_adminRetried)만 200, 그 외 401 — httpClient.admin.test 의 어댑터와 같은 방식. */
 function retryAwareAdapter(): AxiosAdapter {
   return async (config) => {
-    const retried =
-      (config as InternalAxiosRequestConfig & { _adminRetried?: boolean })._adminRetried === true;
-    const status: 200 | 401 = retried ? 200 : 401;
+    const retried: boolean = '_adminRetried' in config && config._adminRetried === true;
+    const status: number = retried ? 200 : 401;
     const response: AxiosResponse = {
       data: { status }, status, statusText: String(status), headers: {}, config
     };
-    const validate = config.validateStatus;
+    const validate: ((status: number) => boolean) | null | undefined = config.validateStatus;
     if (!validate || validate(status)) {
       return response;
     }
@@ -55,11 +64,11 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe('adminHttpClient — 401 재발급 흐름과 세션 저장소', () => {
   it('재발급에 성공하면 새 토큰쌍이 sessionStorage 에 저장된다', async () => {
-    const { adminHttpClient } = await import('./adminClient');
+    const { adminHttpClient }: typeof import('./adminClient') = await import('./adminClient');
     tokenStore.set({ accessToken: 'acc', refreshToken: 'ref' });
     mocks.refreshAdminToken.mockResolvedValue({ accessToken: 'acc2', refreshToken: 'ref2' });
 
-    const response = await adminHttpClient.request({
+    const response: AxiosResponse<unknown> = await adminHttpClient.request({
       url: '/api/admin/share-status', method: 'GET', adapter: retryAwareAdapter()
     });
 
@@ -72,11 +81,11 @@ describe('adminHttpClient — 401 재발급 흐름과 세션 저장소', () => {
   });
 
   it('재발급까지 실패하면 메모리와 sessionStorage 를 비우고 만료 구독자에게 알린다', async () => {
-    const { adminHttpClient } = await import('./adminClient');
+    const { adminHttpClient }: typeof import('./adminClient') = await import('./adminClient');
     tokenStore.set({ accessToken: 'acc', refreshToken: 'ref' });
     mocks.refreshAdminToken.mockRejectedValue(new Error('refresh expired'));
-    const expiredListener = vi.fn();
-    const unsubscribe = tokenStore.onExpired(expiredListener);
+    const expiredListener: Mock = vi.fn();
+    const unsubscribe: () => void = tokenStore.onExpired(expiredListener);
 
     const error: unknown = await adminHttpClient
       .request({ url: '/api/admin/share-status', method: 'GET', adapter: retryAwareAdapter() })

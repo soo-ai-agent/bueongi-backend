@@ -1,5 +1,6 @@
 import { loadEnv, type Plugin } from 'vite';
 import { assertClientEnvSafe } from './clientEnv';
+import type { ConfigEnv, UserConfig } from 'vite';
 
 /**
  * 빌드 타임 가드 Vite 플러그인.
@@ -15,7 +16,7 @@ import { assertClientEnvSafe } from './clientEnv';
 export function clientEnvBuildGuard(cwd: string = process.cwd()): Plugin {
   return {
     name: 'client-env-build-guard',
-    config(_config, { mode }) {
+    config(_config: UserConfig, { mode }: ConfigEnv) {
       // Vite가 실제로 인라인하는 대상과 동일하게 'VITE_' 접두 키만 수집.
       const injected: string[] = Object.keys(loadEnv(mode, cwd, 'VITE_'));
       // 인라인 대상이 없으면(키 미설정 CI 등) 노출 벡터 자체가 없으므로 통과.

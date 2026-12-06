@@ -36,12 +36,12 @@ export function useSafetySpotUpload({
   const [result, setResult] = useState<SafetySpotUploadResult | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | undefined>(undefined);
 
-  const selectFile = useCallback(function chooseFile(next: File | null): void {
+  const selectFile: (next: File | null) => void = useCallback(function chooseFile(next: File | null): void {
     setFile(next);
     setStatus('idle');
   }, []);
 
-  const startUpload = useCallback(
+  const startUpload: () => Promise<void> = useCallback(
     async function runUpload(): Promise<void> {
       if (!file || status === 'uploading') {
         return;

@@ -7,6 +7,7 @@ import {
 import { RegionMapLevel } from '../enums/regionMap';
 import type { KoreaDistrict, KoreaDistrictMap } from '../types/koreaDistrict';
 import type { RegionSafetySpot, RegionSafetySpotRow, RegionSafetySpots } from '../types/regionSafetySpot';
+import type { DrawDistrictOptions, DrawnDistrict, DrawnSido, MapViewBox, RegionMapLegendItem, SpotMark } from './regionSafetySpotMap';
 
 function row(over: Partial<RegionSafetySpotRow>): RegionSafetySpotRow {
   return {
@@ -55,27 +56,27 @@ describe('서버 지역 코드 → 지도 시군구', () => {
 
 describe('시군구별로 모으기', () => {
   it('7자리·5자리 두 행이 같은 시군구로 모인다', () => {
-    const grouped = groupRegionsByDistrict(DISTRICT_MAP, [row({ code: '3130000' }), row({ code: '11440' })]);
+    const grouped: Map<string, RegionSafetySpotRow[]> = groupRegionsByDistrict(DISTRICT_MAP, [row({ code: '3130000' }), row({ code: '11440' })]);
 
     expect(grouped.get('11440')?.length).toBe(2);
   });
 
   it('지도에 없는 행은 빈 문자열 칸에 모인다(표에는 그대로 남는다)', () => {
-    const grouped = groupRegionsByDistrict(DISTRICT_MAP, [row({ code: 'unknown' })]);
+    const grouped: Map<string, RegionSafetySpotRow[]> = groupRegionsByDistrict(DISTRICT_MAP, [row({ code: 'unknown' })]);
 
     expect(grouped.get('')?.length).toBe(1);
   });
 });
 
 describe('그릴 시군구', () => {
-  const grouped = groupRegionsByDistrict(DISTRICT_MAP, [
+  const grouped: Map<string, RegionSafetySpotRow[]> = groupRegionsByDistrict(DISTRICT_MAP, [
     row({ code: '3130000', counts: { cctv: 3 }, total: 3 }),
     row({ code: '41111', sido: '경기도', counts: { lamp: 5 }, total: 5 }),
   ]);
-  const everything = { type: '', sido: '', selectedCode: '' };
+  const everything: DrawDistrictOptions = { type: '', sido: '', selectedCode: '' };
 
   it('서버 행이 없는 시군구도 데이터 없음으로 그린다', () => {
-    const drawn = drawDistricts(DISTRICT_MAP.districts, NO_PATHS, grouped, everything);
+    const drawn: DrawnDistrict[] = drawDistricts(DISTRICT_MAP.districts, NO_PATHS, grouped, everything);
 
     expect(drawn.map((district) => [district.name, district.hasData])).toEqual([
       ['마포구', true], ['종로구', false], ['수원시', true],
@@ -83,14 +84,14 @@ describe('그릴 시군구', () => {
   });
 
   it('여러 행이 모인 시군구는 건수를 합친다', () => {
-    const twoRows = groupRegionsByDistrict(DISTRICT_MAP, [row({ code: '3130000' }), row({ code: '11440', total: 7 })]);
-    const drawn = drawDistricts(DISTRICT_MAP.districts, NO_PATHS, twoRows, everything);
+    const twoRows: Map<string, RegionSafetySpotRow[]> = groupRegionsByDistrict(DISTRICT_MAP, [row({ code: '3130000' }), row({ code: '11440', total: 7 })]);
+    const drawn: DrawnDistrict[] = drawDistricts(DISTRICT_MAP.districts, NO_PATHS, twoRows, everything);
 
     expect(drawn[0].count).toBe(107);
   });
 
   it('종류를 고르면 그 종류만으로 데이터 유무를 가린다', () => {
-    const drawn = drawDistricts(DISTRICT_MAP.districts, NO_PATHS, grouped, { ...everything, type: 'lamp' });
+    const drawn: DrawnDistrict[] = drawDistricts(DISTRICT_MAP.districts, NO_PATHS, grouped, { ...everything, type: 'lamp' });
 
     expect(drawn.map((district) => [district.name, district.hasData])).toEqual([
       ['마포구', false], ['종로구', false], ['수원시', true],
@@ -98,13 +99,13 @@ describe('그릴 시군구', () => {
   });
 
   it('시도를 고르면 그 시도의 시군구만 그린다', () => {
-    const drawn = drawDistricts(DISTRICT_MAP.districts, NO_PATHS, grouped, { ...everything, sido: '경기도' });
+    const drawn: DrawnDistrict[] = drawDistricts(DISTRICT_MAP.districts, NO_PATHS, grouped, { ...everything, sido: '경기도' });
 
     expect(drawn.map((district) => district.name)).toEqual(['수원시']);
   });
 
   it('고른 시군구를 표시한다', () => {
-    const drawn = drawDistricts(DISTRICT_MAP.districts, NO_PATHS, grouped, {
+    const drawn: DrawnDistrict[] = drawDistricts(DISTRICT_MAP.districts, NO_PATHS, grouped, {
       type: '', sido: '서울특별시', selectedCode: '11110',
     });
 
@@ -112,18 +113,18 @@ describe('그릴 시군구', () => {
   });
 
   it('데이터 없는 시군구 이름만 모은다', () => {
-    const drawn = drawDistricts(DISTRICT_MAP.districts, NO_PATHS, grouped, everything);
+    const drawn: DrawnDistrict[] = drawDistricts(DISTRICT_MAP.districts, NO_PATHS, grouped, everything);
 
     expect(emptyDistrictNames(drawn)).toEqual(['종로구']);
   });
 });
 
 describe('그릴 시도(전국 단계)', () => {
-  const grouped = groupRegionsByDistrict(DISTRICT_MAP, [row({})]);
+  const grouped: Map<string, RegionSafetySpotRow[]> = groupRegionsByDistrict(DISTRICT_MAP, [row({})]);
 
   it('시군구를 시도 단위로 모아 건수를 합치고, 큰 도시부터 세운다', () => {
     const paths: Map<string, string> = new Map([['11440', 'M1Z'], ['11110', 'M2Z'], ['41110', 'M3Z']]);
-    const drawn = drawSidos(DISTRICT_MAP.districts, paths, grouped, '');
+    const drawn: DrawnSido[] = drawSidos(DISTRICT_MAP.districts, paths, grouped, '');
 
     expect(drawn.map((sido) => sido.sido)).toEqual(['서울특별시', '경기도']);
     expect(drawn[0].count).toBe(100);
@@ -133,13 +134,13 @@ describe('그릴 시도(전국 단계)', () => {
   });
 
   it('데이터 없는 시도 이름만 모은다', () => {
-    const drawn = drawSidos(DISTRICT_MAP.districts, NO_PATHS, grouped, '');
+    const drawn: DrawnSido[] = drawSidos(DISTRICT_MAP.districts, NO_PATHS, grouped, '');
 
     expect(emptySidoNames(drawn)).toEqual(['경기도']);
   });
 
   it('종류를 고르면 그 종류만으로 데이터 유무를 가린다', () => {
-    const drawn = drawSidos(DISTRICT_MAP.districts, NO_PATHS, grouped, 'lamp');
+    const drawn: DrawnSido[] = drawSidos(DISTRICT_MAP.districts, NO_PATHS, grouped, 'lamp');
 
     expect(drawn.map((sido) => sido.hasData)).toEqual([false, false]);
   });
@@ -174,7 +175,7 @@ describe('그리기 좌표', () => {
   });
 
   it('보이는 영역은 모든 시군구를 담고 여백을 둔다', () => {
-    const box = viewBoxOf([MAPO, SUWON]);
+    const box: MapViewBox = viewBoxOf([MAPO, SUWON]);
 
     expect(box.x).toBeLessThan(126);
     expect(box.x + box.width).toBeGreaterThan(128);
@@ -189,7 +190,7 @@ describe('시설 지점 합치기', () => {
   }
 
   it('한 시군구로 이어지는 지역들의 지점과 건수를 합친다', () => {
-    const merged = mergeRegionSpots(MAPO, [part(10, [spot({})]), part(5, [spot({ type: 'lamp' })])]);
+    const merged: RegionSafetySpots = mergeRegionSpots(MAPO, [part(10, [spot({})]), part(5, [spot({ type: 'lamp' })])]);
 
     expect(merged.code).toBe('11440');
     expect(merged.total).toBe(15);
@@ -198,13 +199,13 @@ describe('시설 지점 합치기', () => {
   });
 
   it('같은 좌표·종류가 겹쳐 와도 점마다 다른 key 를 준다', () => {
-    const marks = spotMarks([spot({}), spot({})], '');
+    const marks: SpotMark[] = spotMarks([spot({}), spot({})], '');
 
     expect(marks[0].key).not.toBe(marks[1].key);
   });
 
   it('종류를 고르면 그 종류의 점만 찍는다', () => {
-    const marks = spotMarks([spot({ type: 'cctv' }), spot({ type: 'lamp' })], 'cctv');
+    const marks: SpotMark[] = spotMarks([spot({ type: 'cctv' }), spot({ type: 'lamp' })], 'cctv');
 
     expect(marks.length).toBe(1);
   });
@@ -236,7 +237,7 @@ describe('자르기 표시', () => {
 
 describe('범례', () => {
   it('실제로 찍힌 종류만 많은 순으로 세운다', () => {
-    const legend = spotLegend([
+    const legend: RegionMapLegendItem[] = spotLegend([
       spot({ type: 'cctv' }), spot({ type: 'cctv' }), spot({ type: 'police' })
     ], '');
 
@@ -246,13 +247,13 @@ describe('범례', () => {
   });
 
   it('종류를 고르면 그 종류만 세운다(점과 같은 기준)', () => {
-    const legend = spotLegend([spot({ type: 'cctv' }), spot({ type: 'police' })], 'police');
+    const legend: RegionMapLegendItem[] = spotLegend([spot({ type: 'cctv' }), spot({ type: 'police' })], 'police');
 
     expect(legend.map((item) => item.type)).toEqual(['police']);
   });
 
   it('이름표에 없는 종류도 와이어 값 그대로 세운다(조용히 사라지지 않게)', () => {
-    const legend = spotLegend([spot({ type: 'brand_new_kind' })], '');
+    const legend: RegionMapLegendItem[] = spotLegend([spot({ type: 'brand_new_kind' })], '');
 
     expect(legend[0].label).toBe('brand_new_kind');
     expect(legend[0].color).not.toBe('');

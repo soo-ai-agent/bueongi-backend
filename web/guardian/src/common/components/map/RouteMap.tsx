@@ -51,7 +51,7 @@ interface RouteMapProps {
  *   안심 시설 마커, 경로 Polyline을 lat/lng 투영으로 그린다.
  * - SSR/키 미설정/로드 실패 시에는 MapMock으로 폴백해 화면은 유지하되, 실패를 사용자에게 알린다(조용한 실패 금지).
  */
-export const RouteMap = forwardRef<RouteMapHandle, RouteMapProps>(function RouteMap(
+export const RouteMap: React.ForwardRefExoticComponent<RouteMapProps & React.RefAttributes<RouteMapHandle>> = forwardRef<RouteMapHandle, RouteMapProps>(function RouteMap(
   {
     origin,
     destination,

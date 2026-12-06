@@ -1,6 +1,7 @@
 import type { AxiosInstance } from 'axios';
 import { adminHttpClient } from './adminClient';
 import type { SafetySpotType } from '../types/safetySpotStatus';
+import type { AxiosResponse } from 'axios';
 
 export interface SafetySpotUploadQuery {
   /** 주입 가능한 axios 클라이언트(테스트는 목 어댑터 인스턴스를 주입). 기본은 adminHttpClient. */
@@ -17,7 +18,7 @@ export async function requestSafetySpotUpload(
   const client: AxiosInstance = query.httpClient ?? adminHttpClient;
   const form: FormData = new FormData();
   form.append('file', file);
-  const response = await client.request<unknown>({
+  const response: AxiosResponse<unknown> = await client.request<unknown>({
     url: `/api/admin/safety-spots/${encodeURIComponent(type)}/upload`,
     method: 'POST',
     data: form,

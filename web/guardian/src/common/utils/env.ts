@@ -4,13 +4,9 @@
  * import.meta.env가 없는 런타임(SSR/일부 테스트)에서는 process.env로 폴백한다.
  */
 
-import type { ClientEnvKey } from './clientEnv';
+import { ClientEnvKey } from './clientEnv';
 
-// 클라이언트 번들 주입 허용 키의 단일 출처는 clientEnv.ts(CLIENT_ENV_ALLOWLIST).
-// 여기서 별도 union을 두지 않고 거기서 파생해 드리프트를 막는다.
-type EnvKey = ClientEnvKey;
-
-function readEnv(key: EnvKey): string | undefined {
+function readEnv(key: ClientEnvKey): string | undefined {
   // import.meta.env 우선(Vite 정적 주입), 없으면 process.env(테스트/Node).
   const metaEnv: Record<string, string | undefined> | undefined =
     typeof import.meta !== 'undefined'
@@ -37,7 +33,7 @@ function readEnv(key: EnvKey): string | undefined {
 
 /** 위치 공유 서버 base URL. 미설정이면 공유 조회는 정적 폴백으로 동작. */
 export function getShareApiBaseUrl(): string | undefined {
-  const raw: string | undefined = readEnv('VITE_SHARE_API_BASE_URL');
+  const raw: string | undefined = readEnv(ClientEnvKey.SHARE_API_BASE_URL);
   if (!raw) {
     return undefined;
   }

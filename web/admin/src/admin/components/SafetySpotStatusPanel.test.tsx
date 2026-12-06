@@ -3,7 +3,7 @@ import { renderToString } from 'react-dom/server';
 import { SafetySpotStatusPanel } from './SafetySpotStatusPanel';
 import type { SafetySpotStatus } from '../types/safetySpotStatus';
 
-const noop = () => {};
+const noop = (): void => {};
 
 function safetySpot(overrides: Partial<SafetySpotStatus> = {}): SafetySpotStatus {
   return {

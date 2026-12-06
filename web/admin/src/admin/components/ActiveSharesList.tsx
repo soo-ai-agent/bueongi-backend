@@ -3,7 +3,9 @@ import { Link, useInRouterContext } from 'react-router';
 import { Tag } from '../../common/components/ui/Tag';
 import { cn } from '../../common/components/ui/utils';
 import { formatUpdatedAt, isLocationStale } from '../../share/lib/locationFreshness';
+import { TTL_IMMINENT_SECONDS, formatLatLng, formatTtl } from '../lib/activeShareFormat';
 import type { ActiveShareSession } from '../types/shareStatus';
+import type { ReactElement } from 'react';
 
 /**
  * 현재 이동 중(활성)인 위치공유 세션 목록(관리자). 프레젠테이션 전용 — 데이터는 부모가 소유하고 props로 내린다.
@@ -15,26 +17,6 @@ import type { ActiveShareSession } from '../types/shareStatus';
  * `now`는 상대시간·TTL 임박 판정 기준시각으로, 기본은 렌더 시점(Date.now()). 테스트는 고정값을 주입한다.
  */
 
-/** 남은 TTL이 이 값 미만이면 곧 만료로 강조한다(분 단위 표기와 별개의 색 강조 기준). */
-export const TTL_IMMINENT_SECONDS: number = 5 * 60;
-
-/** 남은 초를 사람이 읽는 문구로. 60초 미만은 초로, 그 이상은 분으로 내림 표기한다. */
-export function formatTtl(ttlSeconds: number): string {
-  const safe: number = Math.max(0, Math.trunc(ttlSeconds));
-  if (safe < 60) {
-    return `${safe}초 남음`;
-  }
-  return `${Math.floor(safe / 60)}분 남음`;
-}
-
-/** 좌표를 소수 5자리로 표기하되, 아직 위치를 못 받았으면(둘 중 하나라도 null) 안내 문구로. */
-export function formatLatLng(lat: number | null, lng: number | null): string {
-  if (lat === null || lng === null) {
-    return '위치 수신 전';
-  }
-  return `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
-}
-
 interface ActiveSharesListProps {
   sessions: ActiveShareSession[];
   // 안 넘기면 Date.now()
@@ -42,7 +24,7 @@ interface ActiveSharesListProps {
 }
 
 /** 이동 중인 세션이 하나도 없을 때의 안내(에러가 아니라 정상 신호). */
-function ActiveSharesEmpty() {
+function ActiveSharesEmpty(): ReactElement {
   return (
     <div
       data-testid="admin-active-shares-empty"
@@ -57,18 +39,18 @@ function ActiveSharesEmpty() {
   );
 }
 
-function ActiveShareRow({ session, now }: { session: ActiveShareSession; now: number }) {
+function ActiveShareRow({ session, now }: { session: ActiveShareSession; now: number }): ReactElement {
   const iso: string | null =
     session.updatedAtMs === null ? null : new Date(session.updatedAtMs).toISOString();
-  const staleWithTime = session.updatedAtMs !== null && isLocationStale(iso, now);
-  const hasLocation = session.lat !== null && session.lng !== null;
-  const imminent = session.ttlSeconds < TTL_IMMINENT_SECONDS;
+  const staleWithTime: boolean = session.updatedAtMs !== null && isLocationStale(iso, now);
+  const hasLocation: boolean = session.lat !== null && session.lng !== null;
+  const imminent: boolean = session.ttlSeconds < TTL_IMMINENT_SECONDS;
   const tokenLabel: string = session.token.slice(0, 8);
   // 위치를 받은 세션은 좌표를 눌러 앱 내 상세(GuardianShare 재사용)로 이동한다.
   // Router 밖(격리 렌더/스토리)에서도 안전하도록 컨텍스트가 있을 때만 Link로 감싼다(없으면 표시만).
-  const inRouter = useInRouterContext();
-  const canOpenPreview = hasLocation && inRouter;
-  const locationLabel = (
+  const inRouter: boolean = useInRouterContext();
+  const canOpenPreview: boolean = hasLocation && inRouter;
+  const locationLabel: JSX.Element = (
     <>
       <MapPin className="h-3.5 w-3.5" />
       {formatLatLng(session.lat, session.lng)}
@@ -131,7 +113,7 @@ function ActiveShareRow({ session, now }: { session: ActiveShareSession; now: nu
   );
 }
 
-export function ActiveSharesList({ sessions, now = Date.now() }: ActiveSharesListProps) {
+export function ActiveSharesList({ sessions, now = Date.now() }: ActiveSharesListProps): ReactElement {
   return (
     <section data-testid="admin-active-shares" className="flex flex-col gap-2">
       <div className="flex items-baseline justify-between gap-2">

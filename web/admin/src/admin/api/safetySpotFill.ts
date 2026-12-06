@@ -3,13 +3,14 @@ import { adminHttpClient } from './adminClient';
 import { SafetySpotFillMessages } from '../enums/safetySpotFill';
 import type { SafetySpotStatusQuery } from './safetySpotStatus';
 import type { SafetySpotFillParams, SafetySpotFillResult, SafetySpotFillStatus } from '../types/safetySpotFill';
+import type { AxiosResponse } from 'axios';
 
 export const SAFETY_SPOT_FILL_ENDPOINT: string = '/api/admin/safety-spot-fills';
 
 /** GET /api/admin/safety-spot-fills — 응답은 DTO 와 1:1 이다. */
 export async function requestSafetySpotFills(query: SafetySpotStatusQuery = {}): Promise<SafetySpotFillStatus[]> {
   const client: AxiosInstance = query.httpClient ?? adminHttpClient;
-  const response = await client.request<SafetySpotFillStatus[]>({
+  const response: AxiosResponse<SafetySpotFillStatus[]> = await client.request<SafetySpotFillStatus[]>({
     url: SAFETY_SPOT_FILL_ENDPOINT,
     method: 'GET',
     headers: { Accept: 'application/json' },
@@ -25,7 +26,7 @@ export async function requestSafetySpotFill(
   query: SafetySpotStatusQuery = {},
 ): Promise<SafetySpotFillResult> {
   const client: AxiosInstance = query.httpClient ?? adminHttpClient;
-  const response = await client.request<SafetySpotFillResult>({
+  const response: AxiosResponse<SafetySpotFillResult> = await client.request<SafetySpotFillResult>({
     url: `/api/admin/safety-spots/${encodeURIComponent(params.type)}/fill`,
     method: 'POST',
     params: { scope: params.scope, maxCalls: params.maxCalls, restart: params.restart },

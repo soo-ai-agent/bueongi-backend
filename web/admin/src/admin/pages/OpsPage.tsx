@@ -3,10 +3,13 @@ import { Link } from 'react-router';
 import { AdminPage } from './AdminPage';
 import { OpsStatusPanel } from '../components/OpsStatusPanel';
 import { useOpsStatus } from '../hooks/useOpsStatus';
+import type { ReactElement } from 'react';
+import type { AdminResource } from '../hooks/useAdminResource';
+import type { ShareStatus } from '../types/shareStatus';
 
 /** 위치공유 — 활성 세션 수. 이동 중 상세는 전용 페이지가 소유한다. */
-export function OpsPage() {
-  const { data, status, error, reload } = useOpsStatus();
+export function OpsPage(): ReactElement {
+  const { data, status, error, reload }: AdminResource<ShareStatus> = useOpsStatus();
 
   return (
     <AdminPage title="위치공유" onReload={reload} reloading={status === 'loading'}>

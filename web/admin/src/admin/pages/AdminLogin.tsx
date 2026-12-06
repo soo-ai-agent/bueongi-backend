@@ -1,12 +1,14 @@
 import { ShieldCheck } from 'lucide-react';
 import { Button } from '../../common/components/ui/Button';
 import { useAdminLogin } from '../hooks/useAdminLogin';
+import type { ReactElement } from 'react';
+import type { AdminLoginScreen } from '../hooks/useAdminLogin';
 
 /**
  * 관리자 로그인 화면(`/admin/login`). 성공 시 토큰을 저장한 뒤 `/admin`으로 이동한다.
  */
-export function AdminLogin() {
-  const { loginId, password, submitting, canSubmit, error, changeLoginId, changePassword, submit } =
+export function AdminLogin(): ReactElement {
+  const { loginId, password, submitting, canSubmit, error, changeLoginId, changePassword, submit }: AdminLoginScreen =
     useAdminLogin();
 
   return (

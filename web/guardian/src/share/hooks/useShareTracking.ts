@@ -9,6 +9,7 @@ import {
 } from '../lib/guardianShareModel';
 import { displayRemainingSeconds, formatRemaining } from '../../common/utils/tripEta';
 import type { ShareLocationResponse, ShareRouteContext, ShareRouteResult } from '../types/shareSession';
+import type { LatLng } from '../../common/types/geo';
 
 export interface ShareLocationView {
   state: GuardianState;
@@ -58,7 +59,7 @@ export function useShareTracking(
   fetchRoute: (token: string) => Promise<ShareRouteResult> = getShareRoute,
   onFetchError?: (error: unknown) => void,
 ): ShareTrackingScreen {
-  const { token } = useParams<{ token: string }>();
+  const token: string | undefined = useParams<{ token: string }>().token;
   const [view, setView] = useState<ShareLocationView>({
     state: 'loading',
     lat: null,
@@ -71,12 +72,12 @@ export function useShareTracking(
   const [now, setNow] = useState<number>(() => Date.now());
   // 앱이 등록한 경로(목적지·경로선·시설 마커). 등록 전이면 null → 위치 마커만 표시.
   const [route, setRoute] = useState<ShareRouteContext | null>(null);
-  const routeRef = useRef<ShareRouteContext | null>(null);
-  const stoppedRef = useRef(false);
+  const routeRef: React.MutableRefObject<ShareRouteContext | null> = useRef<ShareRouteContext | null>(null);
+  const stoppedRef: React.MutableRefObject<boolean> = useRef<boolean>(false);
   // 지도 리센터용 핸들 + stale 배너 높이(지도 상단 POI 정보 카드를 배너 아래로 내려 겹침 방지).
-  const routeMapRef = useRef<RouteMapHandle>(null);
-  const staleBannerRef = useRef<HTMLDivElement>(null);
-  const [staleBannerHeight, setStaleBannerHeight] = useState(0);
+  const routeMapRef: React.RefObject<RouteMapHandle> = useRef<RouteMapHandle>(null);
+  const staleBannerRef: React.RefObject<HTMLDivElement> = useRef<HTMLDivElement>(null);
+  const [staleBannerHeight, setStaleBannerHeight] = useState<number>(0);
 
   async function pollOnce(): Promise<void> {
     if (!token) {
@@ -145,13 +146,13 @@ export function useShareTracking(
 
   // 공유 위치: 좌표(lat/lng)가 실제로 바뀔 때만 새 객체를 만든다. 1초 상대시간 틱(now)으로 리렌더돼도
   // 좌표가 같으면 같은 참조를 유지해, 이 값을 쓰는 지도 오버레이/effect가 불필요하게 재실행되지 않는다.
-  const location = useMemo(
+  const location: LatLng | null = useMemo(
     () => (view.lat !== null && view.lng !== null ? { lat: view.lat, lng: view.lng } : null),
     [view.lat, view.lng],
   );
 
   // 지도 fit-bounds 대상은 route로만 고정한다(위치 갱신에 재계산 금지) → 보호자가 옮긴 지도가 스냅백하지 않는다.
-  const framing = useMemo(() => resolveGuardianFraming(route), [route]);
+  const framing: GuardianFraming = useMemo(() => resolveGuardianFraming(route), [route]);
 
   const destinationName: string | null =
     route?.destination.name?.trim() || (route ? '목적지' : null);
@@ -162,13 +163,13 @@ export function useShareTracking(
     view.state === 'live' && isLocationStale(view.updatedAt, now) ? 'stale' : view.state;
   // 위치가 멈췄을 때(stale) 서버 판정(status)으로 배너를 가른다 — 목적지 근처면 도착 추정 안내,
   // 멀면 '미도착 의심 + 연락 유도' 격상. 서버 상태는 상호배타라 둘이 동시에 참일 수 없다.
-  const arrivalLikelyStopped = isArrivalLikelyStopped(effectiveState, view.status);
-  const missedArrivalStopped = isMissedArrivalStopped(effectiveState, view.status);
+  const arrivalLikelyStopped: boolean = isArrivalLikelyStopped(effectiveState, view.status);
+  const missedArrivalStopped: boolean = isMissedArrivalStopped(effectiveState, view.status);
 
   // 잔여 표기(사용자 화면과 동일 형식·감각): 갱신 중이면 절대 도착 목표(updated_at+remaining_seconds) 기준 라이브 카운트다운으로
   // 사용자 화면처럼 실시간으로 줄고, 끊김(stale)이면 카운트다운을 멈춰 마지막 보고 잔여를 그대로 둔다(오정보 방지).
   // 거리는 재추정 불가(속도 미상)이므로 마지막 보고값을 쓴다. 위치 응답값 우선, 없으면 경로 총량으로 폴백.
-  const remainingIsStale = effectiveState === 'stale';
+  const remainingIsStale: boolean = effectiveState === 'stale';
   const remainingText: string | null = formatRemaining(
     displayRemainingSeconds({
       stale: remainingIsStale, updatedAt: view.updatedAt, remainingSeconds: view.remainingSeconds,
@@ -184,7 +185,7 @@ export function useShareTracking(
       setStaleBannerHeight(0);
       return;
     }
-    const measure = () => setStaleBannerHeight(el.offsetHeight);
+    const measure = (): void => setStaleBannerHeight(el.offsetHeight);
     measure();
     const ro: ResizeObserver | null =
       typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;

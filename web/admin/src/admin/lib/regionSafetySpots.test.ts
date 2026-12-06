@@ -10,20 +10,20 @@ function row(over: Partial<RegionSafetySpotRow>): RegionSafetySpotRow {
 
 describe('지역별 표의 열 고르기', () => {
   it('이름표 순서를 따른다', () => {
-    const keys = sortedTypeKeys([row({ counts: { emergency_bell: 1, cctv: 2 } })]);
+    const keys: string[] = sortedTypeKeys([row({ counts: { emergency_bell: 1, cctv: 2 } })]);
 
     expect(keys).toEqual(['cctv', 'emergency_bell']);
   });
 
   it('이름표에 없는 종류도 뒤에 붙여 데이터가 사라지지 않게 한다', () => {
-    const keys = sortedTypeKeys([row({ counts: { cctv: 1, brand_new_kind: 3 } })]);
+    const keys: string[] = sortedTypeKeys([row({ counts: { cctv: 1, brand_new_kind: 3 } })]);
 
     expect(keys).toEqual(['cctv', 'brand_new_kind']);
   });
 });
 
 describe('지역 검색', () => {
-  const regions = [
+  const regions: RegionSafetySpotRow[] = [
     row({ code: '3130000', name: '마포구', sido: '서울특별시' }),
     row({ code: '5410000', name: '창녕군', sido: '경상남도' }),
     row({ code: 'unknown', name: 'unknown', sido: '' }),
@@ -78,7 +78,7 @@ describe('sidoRank', () => {
 
 describe('sortRegionsByCity', () => {
   it('큰 도시부터 세운다', () => {
-    const sorted = sortRegionsByCity([
+    const sorted: RegionSafetySpotRow[] = sortRegionsByCity([
       cityRow('경기도', '수원시'),
       cityRow('부산광역시', '해운대구'),
       cityRow('서울특별시', '강남구'),
@@ -87,7 +87,7 @@ describe('sortRegionsByCity', () => {
   });
 
   it('같은 시도 안에서는 적재가 많은 곳부터', () => {
-    const sorted = sortRegionsByCity([
+    const sorted: RegionSafetySpotRow[] = sortRegionsByCity([
       cityRow('서울특별시', '중구', 10),
       cityRow('서울특별시', '강남구', 500),
     ]);
@@ -96,12 +96,12 @@ describe('sortRegionsByCity', () => {
 
   /** 지역 미상 줄을 지우면 합계가 안 맞는다 — 감추지 말고 맨 뒤로만 보낸다. */
   it('시도를 모르는 줄은 지우지 않고 맨 뒤로 보낸다', () => {
-    const sorted = sortRegionsByCity([cityRow('', '미상', 900), cityRow('서울특별시', '강남구', 1)]);
+    const sorted: RegionSafetySpotRow[] = sortRegionsByCity([cityRow('', '미상', 900), cityRow('서울특별시', '강남구', 1)]);
     expect(sorted.map((row) => row.name)).toEqual(['강남구', '미상']);
   });
 
   it('원본 배열을 바꾸지 않는다', () => {
-    const rows = [cityRow('경기도', '수원시'), cityRow('서울특별시', '강남구')];
+    const rows: RegionSafetySpotRow[] = [cityRow('경기도', '수원시'), cityRow('서울특별시', '강남구')];
     sortRegionsByCity(rows);
     expect(rows.map((row) => row.name)).toEqual(['수원시', '강남구']);
   });
@@ -109,7 +109,7 @@ describe('sortRegionsByCity', () => {
 
 describe('sidoOptions', () => {
   it('자료가 있는 시도만 큰 도시부터 낸다', () => {
-    const options = sidoOptions([
+    const options: string[] = sidoOptions([
       cityRow('경기도', '수원시'),
       cityRow('서울특별시', '강남구'),
       cityRow('서울특별시', '중구'),
@@ -124,7 +124,7 @@ describe('sidoOptions', () => {
 });
 
 describe('filterBySido', () => {
-  const rows = [cityRow('서울특별시', '강남구'), cityRow('경기도', '수원시')];
+  const rows: RegionSafetySpotRow[] = [cityRow('서울특별시', '강남구'), cityRow('경기도', '수원시')];
 
   it('고른 시도만 남긴다', () => {
     expect(filterBySido(rows, '서울특별시').map((row) => row.name)).toEqual(['강남구']);
@@ -137,12 +137,12 @@ describe('filterBySido', () => {
 
 describe('filterRegions', () => {
   it('시도 필터와 검색을 함께 걸 수 있다', () => {
-    const rows = [
+    const rows: RegionSafetySpotRow[] = [
       cityRow('서울특별시', '강남구'),
       cityRow('서울특별시', '강북구'),
       cityRow('경기도', '강화군'),
     ];
-    const result = filterRegions(filterBySido(rows, '서울특별시'), '강남');
+    const result: RegionSafetySpotRow[] = filterRegions(filterBySido(rows, '서울특별시'), '강남');
     expect(result.map((row) => row.name)).toEqual(['강남구']);
   });
 });

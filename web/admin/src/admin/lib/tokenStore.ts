@@ -76,7 +76,17 @@ let tokens: AdminTokenPair | null = readStoredTokens();
 /** 세션 만료 구독자 — 관리자 프레임(자동 로그아웃) 하나만 구독한다. */
 let expiredListener: (() => void) | null = null;
 
-export const tokenStore = {
+export interface TokenStore {
+  getAccessToken(): string | null;
+  getRefreshToken(): string | null;
+  set(pair: AdminTokenPair): void;
+  clear(): void;
+  expire(): void;
+  onExpired(listener: () => void): () => void;
+  isAuthenticated(): boolean;
+}
+
+export const tokenStore: TokenStore = {
   getAccessToken(): string | null {
     return tokens?.accessToken ?? null;
   },

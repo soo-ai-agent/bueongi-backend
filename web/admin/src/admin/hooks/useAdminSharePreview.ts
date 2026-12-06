@@ -13,9 +13,9 @@ import { AdminResultMessages } from '../enums/admin';
  * 재시도로 풀리지 않으므로 "일시적으로 끊겼어요" 배너로 덮지 않고 로그인으로 되돌린다.
  */
 export function useAdminSharePreview(): ShareTrackingScreen {
-  const handleAdminError = useAdminErrorHandler();
+  const handleAdminError: (error: unknown, fallbackMessage: string) => string = useAdminErrorHandler();
   // 반환 문구는 쓰지 않는다 — 일시적 실패 안내는 화면(ShareTrackingView)의 재시도 배너가 이미 맡는다.
-  const onFetchError = useCallback(
+  const onFetchError: (error: unknown) => void = useCallback(
     (error: unknown) => {
       handleAdminError(error, AdminResultMessages.SHARE_PREVIEW_LOAD_FAILED);
     },

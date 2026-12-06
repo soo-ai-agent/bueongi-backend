@@ -27,6 +27,10 @@ declare module 'axios' {
   }
 }
 
+interface RetriableRequestConfig extends InternalAxiosRequestConfig {
+  _adminRetried?: boolean; // 401 재시도를 한 번 한 요청에만 붙는다
+}
+
 /** 비2xx(서버 응답 있음) → 표준 ApiError 매핑 인터셉터를 인스턴스에 단다. 프로덕션·테스트가 같은 매핑을 공유한다. */
 export function attachApiErrorInterceptor(instance: AxiosInstance): AxiosInstance {
   instance.interceptors.response.use(
@@ -116,8 +120,7 @@ export function createAdminHttpClient(
     (response) => response,
     async (error: AxiosError) => {
       // 요청을 만들기 전에 끊긴 오류에는 config 가 없다.
-      const original = error.config as
-        (InternalAxiosRequestConfig & { _adminRetried?: boolean }) | undefined;
+      const original: RetriableRequestConfig | undefined = error.config;
       // 401이 아니거나, config가 없거나, 이미 재시도한 요청이면 그대로 전파(무한 루프 차단).
       if (error.response?.status !== 401 || !original || original._adminRetried) {
         return Promise.reject(error);

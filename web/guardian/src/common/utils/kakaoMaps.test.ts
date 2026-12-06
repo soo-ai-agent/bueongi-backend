@@ -1,13 +1,21 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { __resetKakaoMapsLoaderForTest, getKakaoJsKey, isKakaoMapsReady, loadKakaoMaps } from './kakaoMaps';
 
-type TestScriptElement = {
+interface TestScriptElement {
   dataset: Record<string, string>;
   async?: boolean;
   src?: string;
   onload: (() => void) | null;
   onerror: (() => void) | null;
-};
+}
+
+interface TestKakao {
+  maps: { load: (cb: () => void) => void };
+}
+
+interface TestExistingScript {
+  addEventListener: Mock;
+}
 
 function createTestScript(): TestScriptElement {
   return { dataset: {}, onload: null, onerror: null };
@@ -54,7 +62,7 @@ describe('loadKakaoMaps', () => {
 
   it('JS 키가 없으면 스크립트를 만들지 않고 false', async () => {
     vi.stubEnv('VITE_KAKAO_JS_KEY', '');
-    const createElement = vi.fn();
+    const createElement: Mock = vi.fn();
     vi.stubGlobal('window', {});
     vi.stubGlobal('document', {
       querySelector: vi.fn(() => null), createElement, head: { appendChild: vi.fn() }
@@ -68,8 +76,8 @@ describe('loadKakaoMaps', () => {
     vi.stubEnv('VITE_KAKAO_JS_KEY', 'js-key-123');
 
     const script: TestScriptElement = createTestScript();
-    const appendChild = vi.fn();
-    const kakao = { maps: { load: (cb: () => void) => cb() } };
+    const appendChild: Mock = vi.fn();
+    const kakao: TestKakao = { maps: { load: (cb: () => void) => cb() } };
     vi.stubGlobal('window', {
       kakao, setTimeout: vi.fn(() => 1), clearTimeout: vi.fn()
     });
@@ -106,7 +114,7 @@ describe('loadKakaoMaps', () => {
   it('기존 스크립트가 있지만 SDK ready 신호가 없으면 타임아웃 후 false로 폴백한다', async () => {
     vi.useFakeTimers();
     vi.stubEnv('VITE_KAKAO_JS_KEY', 'js-key-123');
-    const existingScript = { addEventListener: vi.fn() };
+    const existingScript: TestExistingScript = { addEventListener: vi.fn() };
     vi.stubGlobal('window', {
       setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout
     });

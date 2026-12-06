@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
-import { ActiveSharesList, formatLatLng, formatTtl } from './ActiveSharesList';
+import { ActiveSharesList } from './ActiveSharesList';
+import { formatLatLng, formatTtl } from '../lib/activeShareFormat';
 import type { ActiveShareSession } from '../types/shareStatus';
 
 const NOW: number = 1_700_000_000_000;

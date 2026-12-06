@@ -1,5 +1,6 @@
 import { Video, Bell, Store, Shield, Home, Lightbulb, PersonStanding } from 'lucide-react';
 import { motion } from 'motion/react';
+import type { ReactElement } from 'react';
 
 interface POI {
   type:
@@ -22,8 +23,8 @@ interface MapMockProps {
   active: boolean;
 }
 
-export function MapMock({ pois, active }: MapMockProps) {
-  const getPOIIcon = (type: string) => {
+export function MapMock({ pois, active }: MapMockProps): ReactElement {
+  const getPOIIcon = (type: string): ReactElement | null => {
     switch (type) {
       case 'cctv':
         return (

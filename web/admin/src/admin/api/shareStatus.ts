@@ -3,6 +3,7 @@ import { adminHttpClient } from './adminClient';
 import { AdminResultMessages } from '../enums/admin';
 import type { ShareStatus, ShareSessionsResponse } from '../types/shareStatus';
 import type { ShareLocationResponse, ShareRouteResponse } from '../../share/types/shareSession';
+import type { AxiosResponse } from 'axios';
 
 export interface ShareStatusQuery {
   /** 주입 가능한 axios 클라이언트(테스트는 목 어댑터 인스턴스를 주입). 기본은 adminHttpClient. */
@@ -12,7 +13,7 @@ export interface ShareStatusQuery {
 
 async function requestAdminJson<T>(url: string, errorMessage: string, query: ShareStatusQuery): Promise<T> {
   const client: AxiosInstance = query.httpClient ?? adminHttpClient;
-  const response = await client.request<T>({
+  const response: AxiosResponse<T> = await client.request<T>({
     url,
     method: 'GET',
     headers: { Accept: 'application/json' },

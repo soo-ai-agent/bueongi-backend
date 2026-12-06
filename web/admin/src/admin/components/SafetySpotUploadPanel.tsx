@@ -2,6 +2,7 @@ import { AlertCircle, CheckCircle2, Loader2, Upload } from 'lucide-react';
 import { cn } from '../../common/components/ui/utils';
 import { useSafetySpotUpload, type SafetySpotUploadState, type UploadCsv } from '../hooks/useSafetySpotUpload';
 import { FACILITY_TYPES, safetySpotLabel } from '../lib/safetySpotLabels';
+import type { ReactElement } from 'react';
 
 interface SafetySpotUploadPanelProps {
   onUploaded?: () => void; // 갱신 뒤 다시 부를 것이 없는 화면은 안 넘김
@@ -12,7 +13,7 @@ interface SafetySpotUploadPanelProps {
  * 안심시설 공공데이터 표준 CSV 업로드 패널(관리자) — 종류 선택 + 파일 선택 + 업로드.
  * 백엔드가 종류별 헤더 매핑·좌표변환·디스크 영속·인메모리 교체를 수행한다(재업로드=해당 종류의 파일 데이터 교체, API 지역 데이터는 유지).
  */
-export function SafetySpotUploadPanel({ onUploaded, upload }: SafetySpotUploadPanelProps) {
+export function SafetySpotUploadPanel({ onUploaded, upload }: SafetySpotUploadPanelProps): ReactElement {
   const {
     type,
     file,

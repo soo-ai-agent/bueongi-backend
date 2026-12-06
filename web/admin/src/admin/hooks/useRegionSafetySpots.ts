@@ -6,6 +6,7 @@ import {
 import { useAdminResource, type AdminResourceStatus } from './useAdminResource';
 import { useRegionSafetySpotMap, type RegionSafetySpotMapView } from './useRegionSafetySpotMap';
 import type { RegionSafetySpotRow } from '../types/regionSafetySpot';
+import type { AdminResource } from './useAdminResource';
 
 const EMPTY_REGIONS: RegionSafetySpotRow[] = [];
 
@@ -36,8 +37,8 @@ export interface RegionSafetySpotsView {
 export function useRegionSafetySpots(): RegionSafetySpotsView {
   const [keyword, setKeyword] = useState<string>('');
   const [sido, setSidoFilter] = useState<string>('');
-  const load = useCallback((signal: AbortSignal) => getRegionSafetySpots({ signal }), []);
-  const { data, status, error, reload: reloadRegions } = useAdminResource(
+  const load: (signal: AbortSignal) => Promise<RegionSafetySpotRow[]> = useCallback((signal: AbortSignal) => getRegionSafetySpots({ signal }), []);
+  const { data, status, error, reload: reloadRegions }: AdminResource<RegionSafetySpotRow[]> = useAdminResource(
     load,
     EMPTY_REGIONS,
     '지역별 시설 현황을 불러오지 못했어요.',
@@ -50,7 +51,7 @@ export function useRegionSafetySpots(): RegionSafetySpotsView {
 
   const map: RegionSafetySpotMapView = useRegionSafetySpotMap(data, regions, sido, setSidoFilter);
   const clearSelection: () => void = map.clearSelection;
-  const setSido = useCallback(
+  const setSido: (next: string) => void = useCallback(
     function changeSido(next: string): void {
       setSidoFilter(next);
       // 시도를 바꾸면 이전 시도의 자치단체 선택은 뜻이 없다 — 지도를 그 시도 단계로 되돌린다.
@@ -59,7 +60,7 @@ export function useRegionSafetySpots(): RegionSafetySpotsView {
     [clearSelection],
   );
   const reloadSpots: () => void = map.reloadSpots;
-  const reload = useCallback(
+  const reload: () => void = useCallback(
     function reloadRegionsAndMap(): void {
       reloadRegions();
       reloadSpots();

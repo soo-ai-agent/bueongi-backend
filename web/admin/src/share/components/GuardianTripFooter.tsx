@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react';
 /** 하단 이동 요약 — 목적지·남은 거리/시간(stale이면 마지막 갱신 기준 병기)·마지막 갱신 시각을 표시한다. */
 export function GuardianTripFooter({
   destinationName,
@@ -9,7 +10,7 @@ export function GuardianTripFooter({
   remainingText: string | null;
   remainingIsStale: boolean;
   updatedAtText: string;
-}) {
+}): ReactElement {
   return (
     <div className="px-4 py-3 border-t border-slate-700 bg-slate-800 flex flex-col gap-2">
       {destinationName && (

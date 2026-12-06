@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { mockHttpClient } from '../../common/testing/mockHttpClient';
 import { getShareRoute } from './shareSession';
 import { BASE } from './shareSession.testSupport';
+import type { MockHttpClient } from '../../common/testing/mockHttpClient';
+import type { ShareRouteResult } from '../types/shareSession';
 
 /** 와이어 마커 한 벌 — 서버 RouteMarker 와 같은 칸(안 쓰는 부가 정보는 null). */
 function wireMarker(overrides: Record<string, unknown>): Record<string, unknown> {
@@ -29,14 +31,14 @@ function wireRoute(overrides: Record<string, unknown>): Record<string, unknown> 
 
 describe('getShareRoute', () => {
   it('route 와이어를 화면 모델(cameraCount 등 camelCase)로 바꾼다', async () => {
-    const payload = {
+    const payload: Record<string, unknown> = {
       expired: false,
       route: wireRoute({
         markers: [wireMarker({ x: 50, y: 50, name: 'CCTV-1', camera_count: 3 })],
       }),
     };
-    const { client } = mockHttpClient(() => ({ status: 200, data: payload }));
-    const res = await getShareRoute('tok', { baseUrl: BASE, httpClient: client });
+    const { client }: MockHttpClient = mockHttpClient(() => ({ status: 200, data: payload }));
+    const res: ShareRouteResult = await getShareRoute('tok', { baseUrl: BASE, httpClient: client });
     expect(res.expired).toBe(false);
     expect(res.route?.destination).toEqual({ name: '집', lat: 37.53, lng: 127.03 });
     expect(res.route?.path).toHaveLength(2);
@@ -48,7 +50,7 @@ describe('getShareRoute', () => {
   });
 
   it('마커의 모든 부가 정보(용도·카메라대수·주소·전화)가 보호자 카드까지 보존된다', async () => {
-    const payload = {
+    const payload: Record<string, unknown> = {
       expired: false,
       route: wireRoute({
         markers: [wireMarker({
@@ -57,8 +59,8 @@ describe('getShareRoute', () => {
         })],
       }),
     };
-    const { client } = mockHttpClient(() => ({ status: 200, data: payload }));
-    const res = await getShareRoute('tok', { baseUrl: BASE, httpClient: client });
+    const { client }: MockHttpClient = mockHttpClient(() => ({ status: 200, data: payload }));
+    const res: ShareRouteResult = await getShareRoute('tok', { baseUrl: BASE, httpClient: client });
     expect(res.route?.markers[0]).toEqual({
       type: 'cctv', x: 50, y: 50, lat: 37.51, lng: 127.01, name: 'CCTV-1', purpose: '생활방범',
       cameraCount: 2, address: '서울 어딘가', phone: '02-000-0000'
@@ -66,41 +68,41 @@ describe('getShareRoute', () => {
   });
 
   it('경로 유형을 그대로 표면화한다', async () => {
-    const payload = {
+    const payload: Record<string, unknown> = {
       expired: false,
       route: wireRoute({ type: 'main' }),
     };
-    const { client } = mockHttpClient(() => ({ status: 200, data: payload }));
-    const res = await getShareRoute('tok', { baseUrl: BASE, httpClient: client });
+    const { client }: MockHttpClient = mockHttpClient(() => ({ status: 200, data: payload }));
+    const res: ShareRouteResult = await getShareRoute('tok', { baseUrl: BASE, httpClient: client });
     expect(res.route?.type).toBe('main');
   });
 
   it('모르는 마커 종류는 그리지 않는다', async () => {
-    const payload = {
+    const payload: Record<string, unknown> = {
       expired: false,
       route: wireRoute({
         markers: [wireMarker({ type: 'drone_station' }), wireMarker({ type: 'bell' })],
       }),
     };
-    const { client } = mockHttpClient(() => ({ status: 200, data: payload }));
-    const res = await getShareRoute('tok', { baseUrl: BASE, httpClient: client });
+    const { client }: MockHttpClient = mockHttpClient(() => ({ status: 200, data: payload }));
+    const res: ShareRouteResult = await getShareRoute('tok', { baseUrl: BASE, httpClient: client });
     expect(res.route?.markers).toHaveLength(1);
     expect(res.route?.markers[0].type).toBe('bell');
   });
 
   it('route:null(미등록)은 그대로 null 표면화 → 폴링 재시도 대상', async () => {
-    const { client } = mockHttpClient(() => ({
+    const { client }: MockHttpClient = mockHttpClient(() => ({
       status: 200,
       data: { expired: false, route: null },
     }));
-    const res = await getShareRoute('tok', { baseUrl: BASE, httpClient: client });
+    const res: ShareRouteResult = await getShareRoute('tok', { baseUrl: BASE, httpClient: client });
     expect(res.route).toBeNull();
     expect(res.expired).toBe(false);
   });
 
   it('404는 expired:true + route:null', async () => {
-    const { client } = mockHttpClient(() => ({ status: 404 }));
-    const res = await getShareRoute('tok', { baseUrl: BASE, httpClient: client });
+    const { client }: MockHttpClient = mockHttpClient(() => ({ status: 404 }));
+    const res: ShareRouteResult = await getShareRoute('tok', { baseUrl: BASE, httpClient: client });
     expect(res).toEqual({ expired: true, route: null });
   });
 });

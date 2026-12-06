@@ -2,6 +2,7 @@ import { AlertCircle, Inbox, Loader2, RefreshCw, Search } from 'lucide-react';
 import { safetySpotLabel } from '../lib/safetySpotLabels';
 import { sortedTypeKeys } from '../lib/regionSafetySpots';
 import type { RegionSafetySpotRow } from '../types/regionSafetySpot';
+import type { ReactElement } from 'react';
 
 export type RegionPanelStatus = 'loading' | 'error' | 'ready';
 
@@ -24,7 +25,7 @@ interface RegionSafetySpotPanelProps {
 const UNKNOWN_REGION_CODE: string = 'unknown';
 
 /** 건수 셀 — 0은 '·' 로 눌러 데이터 없는 칸이 한눈에 비어 보이게 한다. */
-function CountCell({ value, valueClassName }: { value: number; valueClassName: string }) {
+function CountCell({ value, valueClassName }: { value: number; valueClassName: string }): ReactElement {
   return (
     <td className={`px-3 py-2.5 text-right tabular-nums ${valueClassName}`}>
       {value ? value.toLocaleString() : <span className="text-slate-600">·</span>}
@@ -39,7 +40,7 @@ function CountCell({ value, valueClassName }: { value: number; valueClassName: s
 export function RegionSafetySpotPanel({
   status, regions, keyword, onKeywordChange, sidos, sido, onSidoChange, errorMessage, onRetry,
   selectedCodes, onSelectRegion,
-}: RegionSafetySpotPanelProps) {
+}: RegionSafetySpotPanelProps): ReactElement {
   if (status === 'loading') {
     return (
       <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-6">

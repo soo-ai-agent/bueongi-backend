@@ -3,7 +3,7 @@ import { renderToString } from 'react-dom/server';
 import { OpsStatusPanel } from './OpsStatusPanel';
 import type { ActiveShareSession, ShareStatus } from '../types/shareStatus';
 
-const noop = () => {};
+const noop = (): void => {};
 const share = (activeSessions: number): ShareStatus => ({ activeSessions });
 
 describe('OpsStatusPanel 3상태', () => {

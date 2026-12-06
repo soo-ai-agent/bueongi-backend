@@ -3,9 +3,9 @@ import { renderToString } from 'react-dom/server';
 import { SafetySpotCsvFilePanel } from './SafetySpotCsvFilePanel';
 import { CsvRowStatus, CsvSkipReason, SafetySpotCsvOrigin } from '../enums/safetySpotCsv';
 import type { SafetySpotCsvFilesView } from '../hooks/useSafetySpotCsvFiles';
-import type { SafetySpotCsvFile } from '../types/safetySpotCsvFile';
+import type { SafetySpotCsvFile, SafetySpotCsvPage } from '../types/safetySpotCsvFile';
 
-const noop = () => {};
+const noop = (): void => {};
 
 const cctvSource: SafetySpotCsvFile = {
   origin: SafetySpotCsvOrigin.SOURCE, type: 'cctv', name: 'CCTV정보.csv.gz', sizeBytes: 8_300_000,
@@ -27,7 +27,7 @@ function view(overrides: Partial<SafetySpotCsvFilesView>): SafetySpotCsvFilesVie
 
 describe('SafetySpotCsvFilePanel', () => {
   it('빠진 행에는 빠진 이유를 함께 보여 준다', () => {
-    const page = {
+    const page: SafetySpotCsvPage = {
       header: ['관리기관명', '설치목적구분'],
       rows: [{
         rowNumber: 7, cells: ['종로구청', '교통단속'],
@@ -64,7 +64,7 @@ describe('SafetySpotCsvFilePanel', () => {
   });
 
   it('종류 필터와 행 검색 입력을 보여 준다', () => {
-    const page = {
+    const page: SafetySpotCsvPage = {
       header: ['관리기관명'], rows: [],
       totalRows: 1, loadedRows: 1, skippedRows: 0, matchedRows: 0, page: 0, size: 50,
     };

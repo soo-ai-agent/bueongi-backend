@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi, type Mock } from 'vitest';
 import { isValidElement, type ReactElement, type ReactNode } from 'react';
 import { renderToString } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
@@ -15,6 +15,11 @@ interface ReloadButtonProps {
   disabled?: boolean;
 }
 
+interface TestIdProps {
+  'data-testid'?: string;
+  children?: ReactNode;
+}
+
 /** AdminPage 는 훅이 없는 순수 함수 컴포넌트라 렌더 트리를 그대로 뒤져 버튼을 찾을 수 있다. */
 function findByTestId(node: ReactNode, testId: string): ReactElement | null {
   if (Array.isArray(node)) {
@@ -29,7 +34,7 @@ function findByTestId(node: ReactNode, testId: string): ReactElement | null {
   if (!isValidElement(node)) {
     return null;
   }
-  const props = node.props as { 'data-testid'?: string; children?: ReactNode };
+  const props: TestIdProps = node.props;
   if (props['data-testid'] === testId) {
     return node;
   }
@@ -43,8 +48,8 @@ function renderReloadButton(onReload?: () => void, reloading?: boolean): ReactEl
 
 describe('AdminPage 새로고침 버튼', () => {
   it('버튼을 누르면 onReload 를 부른다', () => {
-    const reload = vi.fn();
-    const button = renderReloadButton(reload);
+    const reload: Mock = vi.fn();
+    const button: ReactElement | null = renderReloadButton(reload);
 
     expect(button).not.toBeNull();
     (button!.props as ReloadButtonProps).onClick();
@@ -56,7 +61,7 @@ describe('AdminPage 새로고침 버튼', () => {
   });
 
   it('불러오는 중이면 버튼을 잠그고 회전 아이콘을 보여준다', () => {
-    const button = renderReloadButton(vi.fn(), true);
+    const button: ReactElement | null = renderReloadButton(vi.fn(), true);
     expect((button!.props as ReloadButtonProps).disabled).toBe(true);
 
     const html: string = renderToString(
@@ -68,7 +73,7 @@ describe('AdminPage 새로고침 버튼', () => {
   });
 
   it('다 불러왔으면 버튼이 눌린다', () => {
-    const button = renderReloadButton(vi.fn(), false);
+    const button: ReactElement | null = renderReloadButton(vi.fn(), false);
     expect((button!.props as ReloadButtonProps).disabled).toBe(false);
   });
 });

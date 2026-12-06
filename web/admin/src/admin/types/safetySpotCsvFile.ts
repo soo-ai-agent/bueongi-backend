@@ -31,3 +31,13 @@ export interface SafetySpotCsvPage {
   page: number;
   size: number;
 }
+
+export interface SafetySpotCsvRowsParams {
+  origin: SafetySpotCsvOrigin;
+  name: string;
+  page: number;
+  size: number;
+  skippedOnly: boolean;
+  /** 행 내용(주소 등)에 담긴 행만 받는다. 빈 문자열이면 거르지 않는다. */
+  keyword: string;
+}

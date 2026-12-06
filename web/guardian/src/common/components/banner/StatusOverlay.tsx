@@ -1,4 +1,5 @@
 import { type ReactNode } from 'react';
+import type { ReactElement } from 'react';
 
 /**
  * 지도/콘텐츠 전체를 덮는 상태 안내 오버레이(로딩·대기·만료 등) — 아이콘·제목·설명을 받아 중앙에 표시한다.
@@ -16,7 +17,7 @@ export function StatusOverlay({
   title: string;
   desc: string;
   action?: ReactNode; // 재시도처럼 사용자가 할 일이 있는 상태에서만 넘긴다
-}) {
+}): ReactElement {
   return (
     <div
       data-testid={testid}

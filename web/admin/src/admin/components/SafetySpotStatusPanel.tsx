@@ -1,5 +1,5 @@
 import { AlertCircle, AlertTriangle, Clock, Inbox, Loader2, RefreshCw, ShieldCheck } from 'lucide-react';
-import { Tag, type TagVariant } from '../../common/components/ui/Tag';
+import { Tag, type TagBadge } from '../../common/components/ui/Tag';
 import { cn } from '../../common/components/ui/utils';
 import { safetySpotLabel } from '../lib/safetySpotLabels';
 import { BarGroup, type BarDatum } from './StatBars';
@@ -7,6 +7,7 @@ import {
   summarizeCoverage, type CoverageSummary, type SafetySpotCoverage, type SafetySpotHealth
 } from '../lib/coverage';
 import type { SafetySpotStatus } from '../types/safetySpotStatus';
+import type { ReactElement } from 'react';
 
 /** 데이터 화면 3상태(로딩·에러·정상). 빈 목록(safetySpots 0)은 정상 상태의 하위 케이스(안내 렌더). */
 export type SafetySpotStatusPanelStatus = 'loading' | 'error' | 'ready';
@@ -20,7 +21,7 @@ interface SafetySpotStatusPanelProps {
 }
 
 /** 갱신 뱃지 — 업로드 이력이 있으면 '교체됨', 없으면 CDN 파일 그대로라 '갱신 대상 아님'. */
-function refreshBadge(lastRefreshAtMs: number | null): { variant: TagVariant; label: string } {
+function refreshBadge(lastRefreshAtMs: number | null): TagBadge {
   if (lastRefreshAtMs === null) {
     return { variant: 'default', label: '갱신 대상 아님' };
   }
@@ -59,9 +60,9 @@ function cardBorderClass(health: SafetySpotHealth): string {
  * 데이터 커버리지 개요 카드 — 총 적재 건수 + 건강 요약(비었/오래된 종류 수) + "점검 필요" 종류 목록.
  * "지금 데이터가 부실한 종류"를 상단에서 즉시 보이게 한다(안심앱에서 시설 0건·오래됨은 위험 신호).
  */
-function SafetySpotCoverageOverview({ coverage }: { coverage: CoverageSummary }) {
-  const { totalLoaded, empty, stale, items } = coverage;
-  const allHealthy = empty.length === 0 && stale.length === 0;
+function SafetySpotCoverageOverview({ coverage }: { coverage: CoverageSummary }): ReactElement {
+  const { totalLoaded, empty, stale, items }: CoverageSummary = coverage;
+  const allHealthy: boolean = empty.length === 0 && stale.length === 0;
   const healthyCount: number = items.length - empty.length - stale.length;
   const poorLabels: string = [...empty, ...stale]
     .map((item) => safetySpotLabel(item.safetySpot.type))
@@ -116,11 +117,11 @@ function SafetySpotCoverageOverview({ coverage }: { coverage: CoverageSummary })
   );
 }
 
-function SafetySpotCard({ item }: { item: SafetySpotCoverage }) {
+function SafetySpotCard({ item }: { item: SafetySpotCoverage }): ReactElement {
   const f: SafetySpotStatus = item.safetySpot;
-  const badge = refreshBadge(f.lastRefreshAtMs);
-  const empty = item.health === 'empty';
-  const stale = item.health === 'stale';
+  const badge: TagBadge = refreshBadge(f.lastRefreshAtMs);
+  const empty: boolean = item.health === 'empty';
+  const stale: boolean = item.health === 'stale';
   return (
     <div
       data-testid={`admin-safetySpot-card-${f.type}`}
@@ -194,7 +195,7 @@ export function SafetySpotStatusPanel({
   safetySpots,
   errorMessage,
   onRetry,
-}: SafetySpotStatusPanelProps) {
+}: SafetySpotStatusPanelProps): ReactElement {
   if (status === 'loading') {
     return (
       <div

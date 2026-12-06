@@ -34,7 +34,7 @@ export function mockHttpClient(
       data: result.data, status, statusText: String(status), headers: result.headers ?? {}, config
     };
     // 커스텀 어댑터는 validateStatus를 직접 적용해야 한다(실 어댑터의 settle과 동일). 통과 못 하면 응답을 담은 AxiosError로 reject.
-    const validate = config.validateStatus;
+    const validate: ((status: number) => boolean) | null | undefined = config.validateStatus;
     if (!validate || validate(status)) {
       return response;
     }

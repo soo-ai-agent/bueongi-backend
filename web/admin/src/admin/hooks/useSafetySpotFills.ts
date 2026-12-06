@@ -7,6 +7,7 @@ import {
 import { useAdminErrorHandler } from './useAdminErrorHandler';
 import { useAdminResource, type AdminResourceStatus } from './useAdminResource';
 import type { SafetySpotFillResult, SafetySpotFillStatus } from '../types/safetySpotFill';
+import type { AdminResource } from './useAdminResource';
 
 const EMPTY_STATUSES: SafetySpotFillStatus[] = [];
 
@@ -47,8 +48,8 @@ function findSelected(statuses: SafetySpotFillStatus[], type: string): SafetySpo
 }
 
 export function useSafetySpotFills(): SafetySpotFillsView {
-  const resource = useAdminResource(loadFills, EMPTY_STATUSES, SafetySpotFillMessages.LIST_LOAD_FAILED);
-  const handleAdminError = useAdminErrorHandler();
+  const resource: AdminResource<SafetySpotFillStatus[]> = useAdminResource(loadFills, EMPTY_STATUSES, SafetySpotFillMessages.LIST_LOAD_FAILED);
+  const handleAdminError: (error: unknown, fallbackMessage: string) => string = useAdminErrorHandler();
   const [type, setType] = useState<string>('');
   const [scopeInput, setScopeInput] = useState<string>('');
   const [maxCalls, setMaxCalls] = useState<number>(MIN_MAX_CALLS);
@@ -61,13 +62,13 @@ export function useSafetySpotFills(): SafetySpotFillsView {
   const reload: () => void = resource.reload;
 
   // 결과와 실패 문구는 고른 종류의 것이라, 종류를 바꾸면 함께 지운다.
-  const selectType = useCallback(function chooseType(next: string): void {
+  const selectType: (next: string) => void = useCallback(function chooseType(next: string): void {
     setType(next);
     setResult(null);
     setRunError(undefined);
   }, []);
 
-  const startFill = useCallback(
+  const startFill: () => Promise<void> = useCallback(
     async function runFill(): Promise<void> {
       if (selected === null || running) {
         return;

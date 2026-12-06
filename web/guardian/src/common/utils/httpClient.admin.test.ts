@@ -2,12 +2,20 @@ import { describe, expect, it } from 'vitest';
 import { AxiosError, type AxiosAdapter, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios';
 import { ApiError } from './apiError';
 import { createAdminHttpClient, type AdminAuthHooks } from './httpClient';
+import type { AxiosInstance } from 'axios';
 
 /** 각 요청의 상태 코드를 리스트 순서대로 돌려주는 목 어댑터(마지막 값을 이후 계속 사용). */
-function sequenceAdapter(statuses: number[]): {
+interface SequenceAdapter {
   adapter: AxiosAdapter;
   configs: InternalAxiosRequestConfig[];
-} {
+}
+
+interface CountingAdapter {
+  adapter: AxiosAdapter;
+  count: () => number;
+}
+
+function sequenceAdapter(statuses: number[]): SequenceAdapter {
   const configs: InternalAxiosRequestConfig[] = [];
   let i: number = 0;
   const adapter: AxiosAdapter = async (config) => {
@@ -17,7 +25,7 @@ function sequenceAdapter(statuses: number[]): {
     const response: AxiosResponse = {
       data: { status }, status, statusText: String(status), headers: {}, config
     };
-    const validate = config.validateStatus;
+    const validate: ((status: number) => boolean) | null | undefined = config.validateStatus;
     if (!validate || validate(status)) {
       return response;
     }
@@ -33,17 +41,16 @@ function sequenceAdapter(statuses: number[]): {
 }
 
 /** 재시도된 요청(_adminRetried)만 200, 그 외 401. single-flight 검증용(요청별 독립 재시도). */
-function retryAwareAdapter(): { adapter: AxiosAdapter; count: () => number } {
+function retryAwareAdapter(): CountingAdapter {
   let calls: number = 0;
   const adapter: AxiosAdapter = async (config) => {
     calls += 1;
-    const retried =
-      (config as InternalAxiosRequestConfig & { _adminRetried?: boolean })._adminRetried === true;
-    const status: 200 | 401 = retried ? 200 : 401;
+    const retried: boolean = '_adminRetried' in config && config._adminRetried === true;
+    const status: number = retried ? 200 : 401;
     const response: AxiosResponse = {
       data: { status }, status, statusText: String(status), headers: {}, config
     };
-    const validate = config.validateStatus;
+    const validate: ((status: number) => boolean) | null | undefined = config.validateStatus;
     if (!validate || validate(status)) {
       return response;
     }
@@ -68,15 +75,15 @@ function hooks(overrides: Partial<AdminAuthHooks>): AdminAuthHooks {
 
 describe('createAdminHttpClient — Bearer 첨부', () => {
   it('accessToken을 Authorization: Bearer로 자동 첨부', async () => {
-    const { adapter, configs } = sequenceAdapter([200]);
-    const client = createAdminHttpClient(hooks({ getAccessToken: () => 'tok-1' }), { adapter });
+    const { adapter, configs }: SequenceAdapter = sequenceAdapter([200]);
+    const client: AxiosInstance = createAdminHttpClient(hooks({ getAccessToken: () => 'tok-1' }), { adapter });
     await client.request({ url: '/api/admin/x', method: 'GET' });
     expect(configs[0].headers.get('Authorization')).toBe('Bearer tok-1');
   });
 
   it('토큰이 없으면 Authorization을 붙이지 않는다', async () => {
-    const { adapter, configs } = sequenceAdapter([200]);
-    const client = createAdminHttpClient(hooks({ getAccessToken: () => null }), { adapter });
+    const { adapter, configs }: SequenceAdapter = sequenceAdapter([200]);
+    const client: AxiosInstance = createAdminHttpClient(hooks({ getAccessToken: () => null }), { adapter });
     await client.request({ url: '/api/admin/x', method: 'GET' });
     expect(configs[0].headers.get('Authorization')).toBeFalsy();
   });
@@ -84,10 +91,10 @@ describe('createAdminHttpClient — Bearer 첨부', () => {
 
 describe('createAdminHttpClient — 401 refresh 재시도', () => {
   it('401이면 refresh 후 원요청을 1회 재시도해 성공한다', async () => {
-    const { adapter, configs } = sequenceAdapter([401, 200]);
+    const { adapter, configs }: SequenceAdapter = sequenceAdapter([401, 200]);
     let refreshCalls: number = 0;
     let access: string = 'old';
-    const client = createAdminHttpClient(
+    const client: AxiosInstance = createAdminHttpClient(
       hooks({
         getAccessToken: () => access,
         refresh: async () => {
@@ -99,7 +106,7 @@ describe('createAdminHttpClient — 401 refresh 재시도', () => {
       { adapter },
     );
 
-    const res = await client.request({ url: '/api/admin/x', method: 'GET' });
+    const res: AxiosResponse<unknown> = await client.request({ url: '/api/admin/x', method: 'GET' });
     expect(res.status).toBe(200);
     expect(refreshCalls).toBe(1);
     expect(configs).toHaveLength(2);
@@ -107,9 +114,9 @@ describe('createAdminHttpClient — 401 refresh 재시도', () => {
   });
 
   it('동시 401 다발에도 refresh는 1번만 호출된다(single-flight)', async () => {
-    const { adapter, count } = retryAwareAdapter();
+    const { adapter, count }: CountingAdapter = retryAwareAdapter();
     let refreshCalls: number = 0;
-    const client = createAdminHttpClient(
+    const client: AxiosInstance = createAdminHttpClient(
       hooks({
         refresh: async () => {
           refreshCalls += 1;
@@ -131,9 +138,9 @@ describe('createAdminHttpClient — 401 refresh 재시도', () => {
   });
 
   it('refresh 실패 시 onAuthCleared 후 401 ApiError를 전파', async () => {
-    const { adapter } = sequenceAdapter([401]);
+    const { adapter }: SequenceAdapter = sequenceAdapter([401]);
     let cleared: boolean = false;
-    const client = createAdminHttpClient(
+    const client: AxiosInstance = createAdminHttpClient(
       hooks({
         refresh: async () => {
           throw new Error('refresh boom');
@@ -154,10 +161,10 @@ describe('createAdminHttpClient — 401 refresh 재시도', () => {
   });
 
   it('refreshToken이 없으면 refresh 없이 onAuthCleared 후 전파', async () => {
-    const { adapter } = sequenceAdapter([401]);
+    const { adapter }: SequenceAdapter = sequenceAdapter([401]);
     let cleared: boolean = false;
     let refreshCalls: number = 0;
-    const client = createAdminHttpClient(
+    const client: AxiosInstance = createAdminHttpClient(
       hooks({
         getRefreshToken: () => null,
         refresh: async () => {
@@ -180,9 +187,9 @@ describe('createAdminHttpClient — 401 refresh 재시도', () => {
   });
 
   it('401이 아닌 비2xx는 refresh 없이 ApiError로 매핑', async () => {
-    const { adapter } = sequenceAdapter([500]);
+    const { adapter }: SequenceAdapter = sequenceAdapter([500]);
     let refreshCalls: number = 0;
-    const client = createAdminHttpClient(
+    const client: AxiosInstance = createAdminHttpClient(
       hooks({
         refresh: async () => {
           refreshCalls += 1;

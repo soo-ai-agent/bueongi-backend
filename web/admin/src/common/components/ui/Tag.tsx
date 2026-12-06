@@ -1,6 +1,12 @@
 import { cn } from './utils';
+import type { ReactElement } from 'react';
 
 export type TagVariant = 'default' | 'mint' | 'blue' | 'yellow' | 'red' | 'outline';
+
+export interface TagBadge {
+  variant: TagVariant;
+  label: string;
+}
 
 interface TagProps {
   children: React.ReactNode;
@@ -11,7 +17,7 @@ interface TagProps {
   className?: string;
 }
 
-export function Tag({ children, icon, variant, className }: TagProps) {
+export function Tag({ children, icon, variant, className }: TagProps): ReactElement {
   return (
     <span
       className={cn(

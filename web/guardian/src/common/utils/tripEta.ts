@@ -50,6 +50,14 @@ export function liveRemainingSeconds(
   return Math.max(0, Math.round((target - now) / 1000));
 }
 
+export interface RemainingSecondsInput {
+  stale: boolean;
+  updatedAt: string | null;
+  remainingSeconds: number | null;
+  totalTimeS: number | null;
+  now: number;
+}
+
 /**
  * 보호자 화면에 표시할 잔여 시간(초)을 상태에 맞게 고른다.
  * - 갱신 중(stale=false): 절대 목표시각 기준 라이브 카운트다운(사용자 화면과 동일 감각). 근거 없으면 마지막 보고값 → 총시간 폴백.
@@ -57,14 +65,8 @@ export function liveRemainingSeconds(
  *   호출부가 '마지막 갱신 기준'을 병기해 오정보를 방지한다.
  * 값이 하나도 없으면 null(미표시).
  */
-export function displayRemainingSeconds(opts: {
-  stale: boolean;
-  updatedAt: string | null;
-  remainingSeconds: number | null;
-  totalTimeS: number | null;
-  now: number;
-}): number | null {
-  const { stale, updatedAt, remainingSeconds, totalTimeS, now } = opts;
+export function displayRemainingSeconds(opts: RemainingSecondsInput): number | null {
+  const { stale, updatedAt, remainingSeconds, totalTimeS, now }: RemainingSecondsInput = opts;
   if (stale) {
     return remainingSeconds ?? totalTimeS ?? null;
   }

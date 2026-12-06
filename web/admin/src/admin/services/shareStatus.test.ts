@@ -4,11 +4,14 @@ import { ApiError } from '../../common/utils/apiError';
 import {
   getAdminShareLocation, getAdminShareRoute, getShareSessions, getShareStatus
 } from './shareStatus';
+import type { MockHttpClient } from '../../common/testing/mockHttpClient';
+import type { ActiveShareSession, ShareStatus } from '../types/shareStatus';
+import type { ShareLocationResponse, ShareRouteResult } from '../../share/types/shareSession';
 
 describe('getShareStatus', () => {
   it('/api/admin/share-status를 GET하고 응답을 그대로 돌려준다', async () => {
-    const { client, calls } = mockHttpClient(() => ({ status: 200, data: { activeSessions: 7 } }));
-    const result = await getShareStatus({ httpClient: client });
+    const { client, calls }: MockHttpClient = mockHttpClient(() => ({ status: 200, data: { activeSessions: 7 } }));
+    const result: ShareStatus = await getShareStatus({ httpClient: client });
 
     expect(calls[0].url).toBe('/api/admin/share-status');
     expect(calls[0].method).toBe('get');
@@ -16,14 +19,14 @@ describe('getShareStatus', () => {
   });
 
   it('비2xx는 ApiError로 전파', async () => {
-    const { client } = mockHttpClient(() => ({ status: 500, data: {} }));
+    const { client }: MockHttpClient = mockHttpClient(() => ({ status: 500, data: {} }));
     await expect(getShareStatus({ httpClient: client })).rejects.toBeInstanceOf(ApiError);
   });
 });
 
 describe('getShareSessions', () => {
   it('/api/admin/share-sessions를 GET하고 세션 배열을 벗겨 돌려준다', async () => {
-    const { client, calls } = mockHttpClient(() => ({
+    const { client, calls }: MockHttpClient = mockHttpClient(() => ({
       status: 200,
       data: {
         sessions: [
@@ -40,7 +43,7 @@ describe('getShareSessions', () => {
       },
     }));
 
-    const result = await getShareSessions({ httpClient: client });
+    const result: ActiveShareSession[] = await getShareSessions({ httpClient: client });
 
     expect(calls[0].url).toBe('/api/admin/share-sessions');
     expect(calls[0].method).toBe('get');
@@ -58,19 +61,19 @@ describe('getShareSessions', () => {
   });
 
   it('세션이 없으면 빈 배열을 돌려준다', async () => {
-    const { client } = mockHttpClient(() => ({ status: 200, data: { sessions: [] } }));
+    const { client }: MockHttpClient = mockHttpClient(() => ({ status: 200, data: { sessions: [] } }));
     await expect(getShareSessions({ httpClient: client })).resolves.toEqual([]);
   });
 
   it('비2xx는 ApiError로 전파', async () => {
-    const { client } = mockHttpClient(() => ({ status: 500, data: {} }));
+    const { client }: MockHttpClient = mockHttpClient(() => ({ status: 500, data: {} }));
     await expect(getShareSessions({ httpClient: client })).rejects.toBeInstanceOf(ApiError);
   });
 });
 
 describe('getAdminShareLocation', () => {
   it('GET /api/admin/share-sessions/{token}/location 응답을 DTO 그대로 돌려준다', async () => {
-    const { client, calls } = mockHttpClient(() => ({
+    const { client, calls }: MockHttpClient = mockHttpClient(() => ({
       status: 200,
       data: {
         lat: 37.5, lng: 127.0, updated_at: '2026-07-13T00:00:00Z', expired: false,
@@ -78,7 +81,7 @@ describe('getAdminShareLocation', () => {
       },
     }));
 
-    const result = await getAdminShareLocation('tok-1', { httpClient: client });
+    const result: ShareLocationResponse = await getAdminShareLocation('tok-1', { httpClient: client });
 
     expect(calls[0].url).toBe('/api/admin/share-sessions/tok-1/location');
     expect(calls[0].method).toBe('get');
@@ -89,13 +92,13 @@ describe('getAdminShareLocation', () => {
   });
 
   it('토큰을 URL 인코딩한다', async () => {
-    const { client, calls } = mockHttpClient(() => ({ status: 200, data: {} }));
+    const { client, calls }: MockHttpClient = mockHttpClient(() => ({ status: 200, data: {} }));
     await getAdminShareLocation('a/b c', { httpClient: client });
     expect(calls[0].url).toBe('/api/admin/share-sessions/a%2Fb%20c/location');
   });
 
   it('만료(expired:true)와 위치 미수신(null)을 정직하게 표면화한다', async () => {
-    const { client } = mockHttpClient(() => ({
+    const { client }: MockHttpClient = mockHttpClient(() => ({
       status: 200,
       data: {
         lat: null, lng: null, updated_at: null, expired: true, remaining_meters: null,
@@ -109,7 +112,7 @@ describe('getAdminShareLocation', () => {
   });
 
   it('비2xx는 ApiError로 전파', async () => {
-    const { client } = mockHttpClient(() => ({ status: 500, data: {} }));
+    const { client }: MockHttpClient = mockHttpClient(() => ({ status: 500, data: {} }));
     await expect(getAdminShareLocation('t', { httpClient: client })).rejects.toBeInstanceOf(
       ApiError,
     );
@@ -120,7 +123,7 @@ describe('getAdminShareRoute', () => {
   // 보호자 조회는 공유 서버 base URL(VITE_SHARE_API_BASE_URL)이 필요해 관리자 화면에서 던진다.
   // 관리자는 같은 오리진의 관리자 엔드포인트로 받아야 경로선·목적지·잔여 표기가 보호자와 같아진다.
   it('/api/admin/share-sessions/{token}/route를 GET하고 화면 모델로 바꾼다', async () => {
-    const { client, calls } = mockHttpClient(() => ({
+    const { client, calls }: MockHttpClient = mockHttpClient(() => ({
       status: 200,
       data: {
         expired: false,
@@ -134,7 +137,7 @@ describe('getAdminShareRoute', () => {
         },
       },
     }));
-    const result = await getAdminShareRoute('tok-1', { httpClient: client });
+    const result: ShareRouteResult = await getAdminShareRoute('tok-1', { httpClient: client });
 
     expect(calls[0].url).toBe('/api/admin/share-sessions/tok-1/route');
     expect(calls[0].method).toBe('get');
@@ -145,13 +148,13 @@ describe('getAdminShareRoute', () => {
   });
 
   it('경로 미등록(route:null)이면 route를 null로 돌려준다', async () => {
-    const { client } = mockHttpClient(() => ({ status: 200, data: { expired: false, route: null } }));
+    const { client }: MockHttpClient = mockHttpClient(() => ({ status: 200, data: { expired: false, route: null } }));
     await expect(getAdminShareRoute('tok-1', { httpClient: client }))
       .resolves.toEqual({ expired: false, route: null });
   });
 
   it('토큰을 URL 인코딩한다', async () => {
-    const { client, calls } = mockHttpClient(() => ({
+    const { client, calls }: MockHttpClient = mockHttpClient(() => ({
       status: 200,
       data: { expired: false, route: null },
     }));
@@ -160,7 +163,7 @@ describe('getAdminShareRoute', () => {
   });
 
   it('비2xx는 ApiError로 전파', async () => {
-    const { client } = mockHttpClient(() => ({ status: 500, data: {} }));
+    const { client }: MockHttpClient = mockHttpClient(() => ({ status: 500, data: {} }));
     await expect(getAdminShareRoute('tok-1', { httpClient: client })).rejects.toBeInstanceOf(ApiError);
   });
 });

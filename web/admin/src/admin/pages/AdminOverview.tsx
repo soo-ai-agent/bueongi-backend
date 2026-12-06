@@ -5,6 +5,8 @@ import { AdminPage } from './AdminPage';
 import { getShareStatus } from '../services/shareStatus';
 import { useAdminResource } from '../hooks/useAdminResource';
 import type { ShareStatus } from '../types/shareStatus';
+import type { ReactElement } from 'react';
+import type { AdminResource } from '../hooks/useAdminResource';
 
 const EMPTY_SHARE_STATUS: ShareStatus = { activeSessions: 0 };
 
@@ -19,7 +21,7 @@ function OverviewCard({
   value: number;
   to: string;
   cta: string;
-}) {
+}): ReactElement {
   return (
     <div className="flex flex-col gap-3 rounded-2xl border border-slate-700 bg-slate-800/60 p-4">
       <span className="text-xs text-slate-400">{label}</span>
@@ -41,9 +43,9 @@ function OverviewCard({
  * 개요(index) — 기존 서비스(getShareStatus)에서 이미 오는 값만 요약 카드로 보여주고 상세 페이지로 링크한다.
  * 신규 백엔드 호출 없이 가볍게 시작점만 제공한다(이후 페이지별로 확장). 3상태(로딩·에러·정상)를 그린다.
  */
-export function AdminOverview() {
-  const load = useCallback((signal: AbortSignal) => getShareStatus({ signal }), []);
-  const { data, status, error, reload } = useAdminResource(
+export function AdminOverview(): ReactElement {
+  const load: (signal: AbortSignal) => Promise<ShareStatus> = useCallback((signal: AbortSignal) => getShareStatus({ signal }), []);
+  const { data, status, error, reload }: AdminResource<ShareStatus> = useAdminResource(
     load,
     EMPTY_SHARE_STATUS,
     '개요를 불러오지 못했어요.',

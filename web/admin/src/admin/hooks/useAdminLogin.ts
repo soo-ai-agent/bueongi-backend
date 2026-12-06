@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { AdminResultMessages } from '../enums/admin';
 import { loginAdmin, resolveLoginErrorMessage } from '../services/adminAuth';
+import type { NavigateFunction } from 'react-router';
 
 export interface AdminLoginScreen {
   loginId: string;
@@ -16,10 +17,10 @@ export interface AdminLoginScreen {
 }
 
 export function useAdminLogin(): AdminLoginScreen {
-  const navigate = useNavigate();
-  const [loginId, setLoginId] = useState('');
-  const [password, setPassword] = useState('');
-  const [submitting, setSubmitting] = useState(false);
+  const navigate: NavigateFunction = useNavigate();
+  const [loginId, setLoginId] = useState<string>('');
+  const [password, setPassword] = useState<string>('');
+  const [submitting, setSubmitting] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
   const canSubmit: boolean = loginId.trim().length > 0 && password.length > 0 && !submitting;

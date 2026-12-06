@@ -8,8 +8,7 @@ import type { RegionSafetySpot, RegionSafetySpotRow, RegionSafetySpots } from '.
 
 /** 경계 자료가 300KB 를 넘어 이 화면을 열 때만 받는다(다른 관리자 화면 번들에 안 섞인다). */
 export async function loadKoreaDistrictMap(): Promise<KoreaDistrictMap> {
-  const loaded = await import('./koreaDistricts.json');
-  return loaded.default;
+  return (await import('./koreaDistricts.json')).default;
 }
 
 /** 지금 지도가 보여 주는 단계. 고른 시군구가 있으면 시설 점, 시도만 골랐으면 그 안의 시군구. */
@@ -151,6 +150,11 @@ export interface DrawnSido {
   hasData: boolean;
 }
 
+interface SidoParts {
+  parts: string[];
+  count: number;
+}
+
 /** 전국 단계에서 그릴 시도 — 시군구를 시도 단위 큰 덩어리로 모은다. 큰 도시부터 센다(표의 시도 순서와 같다). */
 export function drawSidos(
   districts: KoreaDistrict[],
@@ -158,9 +162,9 @@ export function drawSidos(
   grouped: Map<string, RegionSafetySpotRow[]>,
   type: string,
 ): DrawnSido[] {
-  const partsBySido: Map<string, { parts: string[]; count: number }> = new Map();
+  const partsBySido: Map<string, SidoParts> = new Map();
   for (const district of districts) {
-    const entry = partsBySido.get(district.sido) ?? { parts: [], count: 0 };
+    const entry: SidoParts = partsBySido.get(district.sido) ?? { parts: [], count: 0 };
     entry.parts.push(paths.get(district.code) ?? '');
     entry.count += countOf(grouped.get(district.code) ?? [], type);
     partsBySido.set(district.sido, entry);
@@ -185,11 +189,17 @@ export function emptySidoNames(drawn: DrawnSido[]): string[] {
 }
 
 /** 지금 단계에서 그릴 시군구 — 시도를 골랐으면 그 시도만, 아니면 전국. 서버 행이 없는 시군구도 '데이터 없음'으로 그린다. */
+export interface DrawDistrictOptions {
+  type: string;
+  sido: string;
+  selectedCode: string;
+}
+
 export function drawDistricts(
   districts: KoreaDistrict[],
   paths: Map<string, string>,
   grouped: Map<string, RegionSafetySpotRow[]>,
-  options: { type: string; sido: string; selectedCode: string },
+  options: DrawDistrictOptions,
 ): DrawnDistrict[] {
   const drawn: DrawnDistrict[] = [];
   for (const district of districts) {

@@ -7,6 +7,7 @@ import { GuardianErrorBanner } from './GuardianErrorBanner';
 import { GuardianRecenterButton } from './GuardianRecenterButton';
 import { GuardianTripFooter } from './GuardianTripFooter';
 import type { ShareTrackingScreen } from '../hooks/useShareTracking';
+import type { ReactElement } from 'react';
 
 /**
  * 공유 위치 추적 화면의 보이는 것 전부 — 헤더·지도·상태 오버레이·배너·리센터·하단 요약.
@@ -16,11 +17,11 @@ import type { ShareTrackingScreen } from '../hooks/useShareTracking';
  * 여기 한 곳에서만 결정되므로 두 화면이 어긋날 수 없다(같은 데이터 → 같은 DOM).
  * 상태는 전부 훅이 소유한다 — 이 컴포넌트는 props 만 그린다.
  */
-export function ShareTrackingView({ screen }: { screen: ShareTrackingScreen }) {
+export function ShareTrackingView({ screen }: { screen: ShareTrackingScreen }): ReactElement {
   const {
-    view, now, route, routeMapRef, staleBannerRef, staleBannerHeight, location, framing,
+    view, now, routeMapRef, staleBannerRef, staleBannerHeight, location, framing,
     destinationName, effectiveState, missedArrivalStopped, arrivalLikelyStopped, remainingIsStale, remainingText, pollOnce
-  } = screen;
+  }: ShareTrackingScreen = screen;
 
   // stale 배너는 셋 중 하나다 — 안심 안내(도착 추정)가 경고를 덮는다. testid 와 렌더가 같은 값에서 나온다.
   let staleBanner: 'arrival-likely' | 'missed-arrival' | 'stale' = 'stale';

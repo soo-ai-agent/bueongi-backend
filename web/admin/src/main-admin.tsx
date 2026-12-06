@@ -8,4 +8,8 @@ import './common/styles/index.css';
  * 사용자 앱 상태(AppProvider·SQLite 미러·dev reset)를 로드하지 않는다 — 관리자는 메모리 토큰만 쓰므로
  * 사용자 앱 코드가 관리자 번들에 섞이지 않는다(코드·데이터 격리).
  */
-createRoot(document.getElementById('root')!).render(<RouterProvider router={adminRouter} />);
+const root: HTMLElement | null = document.getElementById('root');
+if (root === null) {
+  throw new Error('#root 요소가 없습니다.');
+}
+createRoot(root).render(<RouterProvider router={adminRouter} />);

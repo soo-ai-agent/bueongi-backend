@@ -32,7 +32,7 @@ function latLng(value: unknown): LatLng | null {
   if (!value || typeof value !== 'object') {
     return null;
   }
-  const raw = value as Record<string, unknown>;
+  const raw: Record<string, unknown> = value as Record<string, unknown>;
   if (typeof raw.lat !== 'number' || typeof raw.lng !== 'number') {
     return null;
   }
@@ -51,7 +51,7 @@ export async function getRegionSafetySpots(
     return [];
   }
   return data.map((raw) => {
-    const row = (raw ?? {}) as Record<string, unknown>;
+    const row: Record<string, unknown> = (raw ?? {}) as Record<string, unknown>;
     return {
       code: text(row.code),
       sido: text(row.sido),
@@ -71,7 +71,7 @@ function spots(value: unknown): RegionSafetySpot[] {
   }
   const out: RegionSafetySpot[] = [];
   for (const raw of value) {
-    const spot = (raw ?? {}) as Record<string, unknown>;
+    const spot: Record<string, unknown> = (raw ?? {}) as Record<string, unknown>;
     const point: LatLng | null = latLng(spot);
     if (point === null) {
       continue;
@@ -90,7 +90,7 @@ export async function getRegionSpots(
   query: SafetySpotStatusQuery = {},
 ): Promise<RegionSafetySpots> {
   const data: unknown = await requestRegionSpots(code, REGION_SPOT_LIMIT, query);
-  const body = (data ?? {}) as Record<string, unknown>;
+  const body: Record<string, unknown> = (data ?? {}) as Record<string, unknown>;
   const found: RegionSafetySpot[] = spots(body.spots);
   return {
     code: text(body.code),

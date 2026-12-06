@@ -3,7 +3,8 @@ import { getSafetySpotCsvFiles, getSafetySpotCsvPage } from '../services/safetyS
 import { SafetySpotCsvMessages } from '../enums/safetySpotCsv';
 import { FACILITY_TYPES } from '../lib/safetySpotLabels';
 import { useAdminResource, type AdminResourceStatus } from './useAdminResource';
-import type { SafetySpotCsvFile, SafetySpotCsvPage } from '../types/safetySpotCsvFile';
+import type { SafetySpotCsvFile, SafetySpotCsvPage, SafetySpotCsvRowsParams } from '../types/safetySpotCsvFile';
+import type { AdminResource } from './useAdminResource';
 
 const EMPTY_FILES: SafetySpotCsvFile[] = [];
 
@@ -64,8 +65,8 @@ export function useSafetySpotCsvFiles(): SafetySpotCsvFilesView {
   const [keywordInput, setKeywordInput] = useState<string>('');
   const [keyword, setKeyword] = useState<string>('');
 
-  const loadFiles = useCallback((signal: AbortSignal) => getSafetySpotCsvFiles({ signal }), []);
-  const files = useAdminResource(loadFiles, EMPTY_FILES, SafetySpotCsvMessages.FILES_LOAD_FAILED);
+  const loadFiles: (signal: AbortSignal) => Promise<SafetySpotCsvFile[]> = useCallback((signal: AbortSignal) => getSafetySpotCsvFiles({ signal }), []);
+  const files: AdminResource<SafetySpotCsvFile[]> = useAdminResource(loadFiles, EMPTY_FILES, SafetySpotCsvMessages.FILES_LOAD_FAILED);
 
   const shownFiles: SafetySpotCsvFile[] = useMemo(() => {
     if (type === '') {
@@ -75,39 +76,39 @@ export function useSafetySpotCsvFiles(): SafetySpotCsvFilesView {
   }, [files.data, type]);
   const typeOptions: string[] = useMemo(() => presentTypes(files.data), [files.data]);
 
-  const loadPage = useCallback(
+  const loadPage: (signal: AbortSignal) => Promise<SafetySpotCsvPage | null> = useCallback(
     async function loadSelectedPage(signal: AbortSignal): Promise<SafetySpotCsvPage | null> {
       if (selected === null) {
         return null;
       }
-      const params = {
+      const params: SafetySpotCsvRowsParams = {
         origin: selected.origin, name: selected.name, page: pageNumber, size: CSV_PAGE_SIZE, skippedOnly, keyword,
       };
       return getSafetySpotCsvPage(params, { signal });
     },
     [selected, pageNumber, skippedOnly, keyword],
   );
-  const page = useAdminResource<SafetySpotCsvPage | null>(loadPage, null, SafetySpotCsvMessages.PAGE_LOAD_FAILED);
+  const page: AdminResource<SafetySpotCsvPage | null> = useAdminResource<SafetySpotCsvPage | null>(loadPage, null, SafetySpotCsvMessages.PAGE_LOAD_FAILED);
 
-  const setType = useCallback(function changeType(next: string): void {
+  const setType: (next: string) => void = useCallback(function changeType(next: string): void {
     setTypeState(next);
     // 거른 종류 밖의 파일을 상세로 계속 보여 주면 목록과 어긋난다 — 선택을 푼다.
     setSelected((current) => (current !== null && next !== '' && current.type !== next ? null : current));
   }, []);
 
-  const select = useCallback(function selectFile(file: SafetySpotCsvFile): void {
+  const select: (file: SafetySpotCsvFile) => void = useCallback(function selectFile(file: SafetySpotCsvFile): void {
     setSelected(file);
     setPageNumber(0);
   }, []);
 
-  const setSkippedOnly = useCallback(function changeSkippedOnly(next: boolean): void {
+  const setSkippedOnly: (next: boolean) => void = useCallback(function changeSkippedOnly(next: boolean): void {
     setSkippedOnlyState(next);
     // 거르는 기준이 바뀌면 쪽 수도 바뀐다 — 첫 쪽부터 다시 본다.
     setPageNumber(0);
   }, []);
 
   // 서버가 파일 전체를 훑어 거르므로 키 입력마다 부르지 않고, 적용할 때 한 번 부른다.
-  const applyKeyword = useCallback(function searchRows(): void {
+  const applyKeyword: () => void = useCallback(function searchRows(): void {
     setKeyword(keywordInput.trim());
     setPageNumber(0);
   }, [keywordInput]);

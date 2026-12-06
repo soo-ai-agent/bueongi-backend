@@ -66,7 +66,7 @@ function extractErrorCode(payload: Record<string, unknown>): string | undefined 
     return payload.errorCode;
   }
 
-  const firstError = Array.isArray(payload.errors) ? payload.errors[0] : undefined;
+  const firstError: unknown = Array.isArray(payload.errors) ? payload.errors[0] : undefined;
   if (isRecord(firstError) && typeof firstError.code === 'string') {
     return firstError.code;
   }
@@ -137,19 +137,23 @@ function shouldReportApiError(): boolean {
   );
 }
 
+type ApiErrorLogger = (message: string, entry: ApiErrorLogEntry) => void;
+
+interface ReportApiErrorOptions {
+  enabled?: boolean; // 안 넘기면 개발 환경으로 판정
+  logger?: ApiErrorLogger; // 안 넘기면 console 로 남김
+}
+
 export function reportApiError(
   context: string,
   error: unknown,
-  options: {
-    enabled?: boolean; // 안 넘기면 개발 환경으로 판정
-    logger?: (message: string, entry: ApiErrorLogEntry) => void; // 안 넘기면 console 로 남김
-  } = {},
+  options: ReportApiErrorOptions = {},
 ): void {
   if (!(options.enabled ?? shouldReportApiError())) {
     return;
   }
 
-  const logger = options.logger ?? console.warn;
+  const logger: ApiErrorLogger = options.logger ?? console.warn;
   logger('[bueongi-api-error]', toApiErrorLogEntry(context, error));
 }
 

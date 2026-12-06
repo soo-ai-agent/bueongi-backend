@@ -1,5 +1,6 @@
 import { type ReactNode } from 'react';
 import { cn } from './utils';
+import type { ReactElement } from 'react';
 
 /**
  * 지도/콘텐츠 위에 뜨는 원형 반투명 아이콘 버튼 셸(뒤로가기·리센터 등).
@@ -25,7 +26,7 @@ export function MapIconButton({
   className,
   testId,
   ariaPressed,
-}: MapIconButtonProps) {
+}: MapIconButtonProps): ReactElement {
   return (
     <button
       type="button"

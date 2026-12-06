@@ -44,13 +44,13 @@ describe('CLIENT_ENV_ALLOWLIST 무결성', () => {
   it('src에서 실제 참조되는 모든 VITE_ 키가 allowlist에 등록돼 있다', () => {
     const used: Set<string> = collectViteEnvNamesInSrc(srcRoot);
     const unregistered: string[] = [...used].filter(
-      (n) => !(CLIENT_ENV_ALLOWLIST as readonly string[]).includes(n),
+      (n) => !CLIENT_ENV_ALLOWLIST.includes(n),
     );
     expect(unregistered).toEqual([]);
   });
 
   it('allowlist의 어떤 키도 server-only credential 패턴에 걸리지 않는다', () => {
-    const leaky = CLIENT_ENV_ALLOWLIST.filter(isServerOnlyEnvName);
+    const leaky: string[] = CLIENT_ENV_ALLOWLIST.filter(isServerOnlyEnvName);
     expect(leaky).toEqual([]);
   });
 });

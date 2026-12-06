@@ -52,8 +52,21 @@ export interface RouteMapState {
   closePoiCard: () => void;
 }
 
+interface CompassOrientationEvent extends DeviceOrientationEvent {
+  webkitCompassHeading?: number; // iOS 사파리에만 있는 비표준 필드
+}
+
+// iOS 13+ 에만 있는 권한 요청 함수.
+interface OrientationPermissionRequester {
+  requestPermission: () => Promise<string>;
+}
+
+function canRequestOrientationPermission(value: unknown): value is OrientationPermissionRequester {
+  return typeof value === 'function' && 'requestPermission' in value && typeof value.requestPermission === 'function';
+}
+
 // 화면을 오갈 때마다 같은 토스트가 반복되지 않게 세션당 1회만 알린다 — 실지도 없이도 MapMock 과 나머지 기능은 계속 동작한다.
-let mapLoadFailureNotified = false;
+let mapLoadFailureNotified: boolean = false;
 
 export function useRouteMap({
   origin,
@@ -69,25 +82,25 @@ export function useRouteMap({
   boundsBottomInset,
   handleRef,
 }: RouteMapParams): RouteMapState {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<KakaoMap | null>(null);
-  const overlaysRef = useRef<KakaoMapOverlay[]>([]);
-  const polylineRef = useRef<KakaoMapOverlay | null>(null);
-  const liveMarkerRef = useRef<KakaoMapOverlay | null>(null);
-  const lastBoundsRef = useRef<KakaoMapsLatLngBounds | null>(null);
-  const initialCenterRef = useRef<LatLng>(destination ?? origin ?? DEFAULT_MAP_CENTER);
-  const [ready, setReady] = useState(false);
+  const containerRef: RefObject<HTMLDivElement> = useRef<HTMLDivElement>(null);
+  const mapRef: React.MutableRefObject<KakaoMap | null> = useRef<KakaoMap | null>(null);
+  const overlaysRef: React.MutableRefObject<KakaoMapOverlay[]> = useRef<KakaoMapOverlay[]>([]);
+  const polylineRef: React.MutableRefObject<KakaoMapOverlay | null> = useRef<KakaoMapOverlay | null>(null);
+  const liveMarkerRef: React.MutableRefObject<KakaoMapOverlay | null> = useRef<KakaoMapOverlay | null>(null);
+  const lastBoundsRef: React.MutableRefObject<KakaoMapsLatLngBounds | null> = useRef<KakaoMapsLatLngBounds | null>(null);
+  const initialCenterRef: React.MutableRefObject<LatLng> = useRef<LatLng>(destination ?? origin ?? DEFAULT_MAP_CENTER);
+  const [ready, setReady] = useState<boolean>(false);
   // 사용자가 누른 시설 마커의 정보(클릭 정보 카드). 마커가 갱신되면 닫는다.
   const [selectedPoi, setSelectedPoi] = useState<SelectedPoi | null>(null);
   // 지도가 현재 위치를 따라가는지(자동 중심 이동). 사용자가 지도를 직접 드래그하면 꺼지고, '현 위치' 버튼으로 다시 켠다.
-  const [following, setFollowing] = useState(true);
+  const [following, setFollowing] = useState<boolean>(true);
   // heading-up: 기기 나침반 방향대로 지도를 회전(true). 기본은 북쪽 위(false).
-  const [headingUp, setHeadingUp] = useState(false);
+  const [headingUp, setHeadingUp] = useState<boolean>(false);
   // 기기 나침반 방위각(도, 0=북). headingUp 일 때만 갱신한다.
-  const [heading, setHeading] = useState(0);
+  const [heading, setHeading] = useState<number>(0);
 
   // 바텀시트 등 하단 오버레이 높이(px). ref 로 두어 refreshMap 등 콜백이 항상 최신값을 읽는다.
-  const boundsInsetRef = useRef(boundsBottomInset);
+  const boundsInsetRef: React.MutableRefObject<number> = useRef<number>(boundsBottomInset);
   boundsInsetRef.current = boundsBottomInset;
 
   // 부모(예: 보호자 공유 페이지)가 지도를 특정 좌표로 리센터할 수 있게 기존 panTo 패턴을 그대로 노출한다.
@@ -107,7 +120,7 @@ export function useRouteMap({
 
   // bounds 적용 공통 경로 — 하단 오버레이(boundsBottomInset)만큼 아래 여백을 확보해
   // 경로/마커가 가려진 영역이 아닌 실제 보이는 영역에 맞춰지게 한다.
-  const applyBounds = useCallback((map: KakaoMap, bounds: KakaoMapsLatLngBounds) => {
+  const applyBounds: (map: KakaoMap, bounds: KakaoMapsLatLngBounds) => void = useCallback((map: KakaoMap, bounds: KakaoMapsLatLngBounds) => {
     map.setBounds(
       bounds,
       BOUNDS_PADDING_PX,
@@ -118,7 +131,7 @@ export function useRouteMap({
   }, []);
 
   // 컨테이너 크기가 늦게 확정될 때 타일이 깨진 채 남는 것을 막는 relayout + bounds 재적용.
-  const refreshMap = useCallback(() => {
+  const refreshMap: () => void = useCallback(() => {
     const map: KakaoMap | null = mapRef.current;
     if (!map) {
       return;
@@ -130,8 +143,8 @@ export function useRouteMap({
   }, [applyBounds]);
 
   // 카드 높이를 측정해 호출부(길안내)가 다른 팝업(턴 안내)을 그 아래로 배치할 수 있게 통지한다.
-  const [cardHeight, setCardHeight] = useState(0);
-  const cardRef = useRef<HTMLDivElement>(null);
+  const [cardHeight, setCardHeight] = useState<number>(0);
+  const cardRef: RefObject<HTMLDivElement> = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
     const el: HTMLDivElement | null = cardRef.current;
@@ -139,7 +152,7 @@ export function useRouteMap({
       setCardHeight(0);
       return;
     }
-    const measure = () => setCardHeight(el.offsetHeight);
+    const measure = (): void => setCardHeight(el.offsetHeight);
     measure();
     const ro: ResizeObserver | null =
       typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
@@ -156,7 +169,7 @@ export function useRouteMap({
     let cancelled: boolean = false;
     let observer: ResizeObserver | null = null;
     (async () => {
-      const ok = await loadKakaoMaps();
+      const ok: boolean = await loadKakaoMaps();
       if (cancelled) {
         return;
       }
@@ -227,10 +240,10 @@ export function useRouteMap({
       type: RouteMapPoiType,
       // 출발·도착 마커에는 시설 정보가 없다.
       info?: Pick<RouteMapPoi, 'name' | 'purpose' | 'cameraCount' | 'address' | 'phone'>,
-    ) => {
+    ): void => {
       const position: KakaoMapsLatLng = new kakao.maps.LatLng(lat, lng);
       // 시설 마커는 클릭 시 정보 카드를 띄운다(출발/도착은 정보 대상 아님). 클릭 가능하게 DOM 엘리먼트로 만든다.
-      const safetySpot = isSafetySpotType(type);
+      const safetySpot: boolean = isSafetySpotType(type);
       let content: string | HTMLElement = poiMarkerHtml(type);
       if (safetySpot && typeof document !== 'undefined') {
         const el: HTMLDivElement = document.createElement('div');
@@ -267,7 +280,7 @@ export function useRouteMap({
     // 지도 프레이밍(fit-bounds)은 **경로 자체**(출발/도착/경로선)로만 잡는다 — 시설 마커(pois)가 나중에 붙거나
     // 배열 참조가 바뀌어도 bounds가 그대로라 재fit/줌 변경이 없다(안정 프레이밍; GuardianShare 스냅백 수정과 동일 원리).
     // 시설 마커는 표시만 하고 프레이밍에는 넣지 않는다(코스 밖 시설 때문에 경로가 줌아웃/축소되지 않게).
-    const extendBounds = (lat: number, lng: number) => {
+    const extendBounds = (lat: number, lng: number): void => {
       bounds.extend(new kakao.maps.LatLng(lat, lng));
       hasPoint = true;
     };
@@ -363,9 +376,8 @@ export function useRouteMap({
     if (!showControls || !headingUp) {
       return;
     }
-    const onOrient = (event: Event) => {
-      // iOS 사파리에만 있는 비표준 필드.
-      const e = event as DeviceOrientationEvent & { webkitCompassHeading?: number };
+    const onOrient = (event: Event): void => {
+      const e: CompassOrientationEvent = event as CompassOrientationEvent;
       const compass: number | null =
         typeof e.webkitCompassHeading === 'number'
           ? e.webkitCompassHeading // iOS: 0=북, 시계방향
@@ -385,7 +397,7 @@ export function useRouteMap({
   }, [showControls, headingUp]);
 
   // '현 위치' 버튼: 따라가기를 다시 켜고 현재 위치로 중심 이동한다.
-  const recenter = useCallback(
+  const recenter: () => void = useCallback(
     function recenterOnLivePosition(): void {
       setFollowing(true);
       const kakao: KakaoMapsGlobal | undefined = window.kakao;
@@ -398,20 +410,17 @@ export function useRouteMap({
   );
 
   // '방향' 토글: 끄면 북쪽 위, 켜면 기기 나침반 방향대로 지도 회전. iOS 13+ 는 센서 권한을 먼저 요청한다.
-  const toggleHeading = useCallback(
+  const toggleHeading: () => Promise<void> = useCallback(
     async function toggleHeadingUp(): Promise<void> {
       if (headingUp) {
         setHeadingUp(false);
         setHeading(0);
         return;
       }
-      const DOE = window.DeviceOrientationEvent as unknown as {
-        // iOS 13+ 에만 있는 권한 요청 함수.
-        requestPermission?: () => Promise<'granted' | 'denied' | 'default'>;
-      };
-      if (DOE && typeof DOE.requestPermission === 'function') {
+      const orientationEvent: unknown = window.DeviceOrientationEvent;
+      if (canRequestOrientationPermission(orientationEvent)) {
         try {
-          if ((await DOE.requestPermission()) !== 'granted') {
+          if ((await orientationEvent.requestPermission()) !== 'granted') {
             // 버튼이 아무 반응 없이 끝나면 실패가 숨는다 — 거부 사실과 해제 방법을 알린다.
             notify.error(MapResultMessages.HEADING_PERMISSION_DENIED);
             return;
@@ -426,7 +435,7 @@ export function useRouteMap({
     [headingUp],
   );
 
-  const closePoiCard = useCallback(function clearSelection(): void {
+  const closePoiCard: () => void = useCallback(function clearSelection(): void {
     setSelectedPoi(null);
   }, []);
 
