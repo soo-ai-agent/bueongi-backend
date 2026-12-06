@@ -274,7 +274,7 @@ fun list(query: OrderListQuery, actor: Actor): OrderListResult {
 fun getList(query: OrderListQuery, actor: Actor): OrderListResult {
     adminSessionService.requireValidSession(actor)
 
-    val orders: Page<Order> = orderFinder.findPage(query)
+    val orders: List<Order> = orderFinder.findPage(query)
     return orderListAssembler.assemble(orders)
 }
 ```

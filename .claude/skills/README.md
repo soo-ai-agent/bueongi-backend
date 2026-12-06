@@ -65,15 +65,15 @@ Kotlin 규칙 24종과 별개이고, 어긋나면 5대 원칙을 따른다.
 
 새 도메인은 이 순서로 만든다. 아래에서 위로 쌓아야 상위 계층이 이미 있는 것을 조립하게 된다.
 
-|   # | 스킬                                                              | 언제                                                                                                     |
-|---:-|-------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------|
-|   1 | [kotlin-entity](kotlin-entity/SKILL.md)                           | 테이블, 상태 변경: `@Entity`, `protected set` + 행위 메서드, 애그리게이트 (JPA 를 쓰는 storage 모듈만)   |
-|   2 | [kotlin-migration](kotlin-migration/SKILL.md)                     | **테이블을 바꾸면 반드시 함께**: PostgreSQL/PostGIS Flyway 파일 이름, 자리, 무중단 배포 순서             |
-|   3 | [kotlin-repository](kotlin-repository/SKILL.md)                   | 쿼리 추가, 공간 쿼리, 대량 적재: Store 인터페이스, 페이징, N+1, 시퀀스 키 배치                           |
-|   4 | [kotlin-domain-service](kotlin-domain-service/SKILL.md)           | 재사용 단위: `Finder`, `Appender`, `Calculator`. 저장 모델과 도메인 사이 변환, 한 모델에 둘 수 없는 판단 |
-|   5 | [kotlin-application-service](kotlin-application-service/SKILL.md) | 업무 흐름: 유스케이스 조립, `@Transactional` 경계, 응답 DTO 변환                                         |
-|   6 | [kotlin-dto](kotlin-dto/SKILL.md)                                 | 요청, 응답 형태: `Request`, `Response` 이름 규약, 검증 애너테이션                                        |
-|   7 | [kotlin-controller](kotlin-controller/SKILL.md)                   | 엔드포인트: `@RestController`, 요청 변환, 인증 정보 추출                                                 |
+| #   | 스킬                                                              | 언제                                                                                                     |
+|-----|-------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------|
+| 1   | [kotlin-entity](kotlin-entity/SKILL.md)                           | 테이블, 상태 변경: `@Entity`, `protected set` + 행위 메서드, 애그리게이트 (JPA 를 쓰는 storage 모듈만)   |
+| 2   | [kotlin-migration](kotlin-migration/SKILL.md)                     | **테이블을 바꾸면 반드시 함께**: PostgreSQL/PostGIS Flyway 파일 이름, 자리, 무중단 배포 순서             |
+| 3   | [kotlin-repository](kotlin-repository/SKILL.md)                   | 쿼리 추가, 공간 쿼리, 대량 적재: Store 인터페이스, 페이징, N+1, 시퀀스 키 배치                           |
+| 4   | [kotlin-domain-service](kotlin-domain-service/SKILL.md)           | 재사용 단위: `Finder`, `Appender`, `Calculator`. 저장 모델과 도메인 사이 변환, 한 모델에 둘 수 없는 판단 |
+| 5   | [kotlin-application-service](kotlin-application-service/SKILL.md) | 업무 흐름: 유스케이스 조립, `@Transactional` 경계, 도메인 모델 반환                                      |
+| 6   | [kotlin-dto](kotlin-dto/SKILL.md)                                 | 요청, 응답 형태: `Request`, `Response` 이름 규약, 검증 애너테이션                                        |
+| 7   | [kotlin-controller](kotlin-controller/SKILL.md)                   | 엔드포인트: `@RestController`, 요청 변환, 인증 정보 추출                                                 |
 
 ## 상황에 따라
 
