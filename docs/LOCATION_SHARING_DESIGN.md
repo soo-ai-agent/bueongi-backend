@@ -20,8 +20,7 @@
 2. 개인정보 최소화와 비식별 토큰: 계정이나 전화번호 대신 추측할 수 없는 128-bit URL-safe 랜덤 `token`(22자)으로만 식별한다(링크 공유 모델). 쓰기 요청은 생성 때만 받는
    `owner_secret`으로 소유자를 확인한다.
 3. 자동 만료(TTL): 상한 TTL 1~3시간이라 공유를 끄지 않아도 시간이 지나면 위치가 사라진다(무기한 추적 금지). 사용자가 먼저 끝내려면 `POST /share/{token}/end`를 쓴다.
-4. Redis 필수: 위치 공유는 Redis에만 저장한다. 연결이 끊기면 위치 공유 API만 503 `SHARE_STORE_UNAVAILABLE`을 내고 서버 기동과 다른 API는 영향이 없다. 보호자 지도는 지도
-   SDK 키가 필요 없다(Leaflet과 OpenStreetMap).
+4. Redis 필수: 위치 공유는 Redis에만 저장한다. 연결이 끊기면 위치 공유 API만 503 `SHARE_STORE_UNAVAILABLE`을 내고 서버 기동과 다른 API는 영향이 없다.
 5. 좌표 규약 동일: lat -90~90, lng -180~180. 비숫자(`NaN`, `Infinity`)와 범위 밖 값은 거부한다.
 
 ## 3. API 계약
@@ -37,7 +36,6 @@
 | `GET`  | `/share/{token}/route`    | 보호자 웹 | 항상 200, 경로가 없으면 `route: null`                  |
 | `POST` | `/share/{token}/end`      | 사용자 앱 | 공유 종료(없는 토큰도 200)                             |
 | `POST` | `/share/{token}/watching` | 사용자 앱 | 보호자가 최근 12초 안에 위치를 조회했는지              |
-| `GET`  | `/share/{token}`          | 보호자    | `text/html` 보호자 지도 페이지(Leaflet, OSM, 5초 폴링) |
 
 관리자 화면용 조회(`/api/admin/share-status`, `/api/admin/share-sessions` 등)는 같은 모듈의 `ShareAdminController`에 있다. 관리자 위치 조회는 보호자
 시청 기록을 남기지 않는다.
@@ -74,17 +72,16 @@ viewer:{token}    STRING "1"                                                    
 ```text
 core/core-share/src/main/kotlin/io/soo/bueongi/core/share/
 ├── api/controller/
-│   ├── ShareController.kt         # /share 엔드포인트 8개
+│   ├── ShareController.kt         # /share 엔드포인트 7개
 │   ├── ShareAdminController.kt    # /api/admin/share-* 조회
-│   ├── ShareStoreAdvice.kt        # LocationStoreUnavailableException -> 503 SHARE_STORE_UNAVAILABLE
-│   └── GuardianPage.kt            # 보호자 HTML에 토큰을 JS 이스케이프해 주입
+│   └── ShareStoreAdvice.kt        # LocationStoreUnavailableException -> 503 SHARE_STORE_UNAVAILABLE
 ├── api/request/                   # 요청 DTO, @Valid 좌표 검증, snake_case(@JsonProperty)
 ├── api/response/                  # 응답 DTO(LocationView, RouteView, WatchResponse 등)
 └── domain/
     ├── service/ShareService.kt    # 생성, 위치/경로 저장과 조회, 종료, 소유자 확인, 토큰 발급
     ├── model/SharePolicy.kt       # 기본 만료, 유예, 정지 판정, 도착 반경 상수와 진행 상태 판정
     └── error/                     # SHARE_SESSION_NOT_FOUND, INVALID_ROUTE_META
-core/core-share/src/main/resources/share/guardian.html  # 보호자 지도 페이지(Leaflet, OSM, 5초 폴링)
+web/guardian/                                  # 보호자 화면(/share/{token}). 백엔드가 아니라 보호자 웹이 준다
 storage/redis-core/src/main/kotlin/io/soo/bueongi/storage/redis/core/share/
 ├── store/ShareSessionStore.kt                 # 저장소 인터페이스
 ├── store/RedisShareSessionStore.kt            # Redis 구현(위 키 모델)
@@ -112,11 +109,11 @@ storage/redis-core/src/testFixtures/kotlin/.../store/InMemoryShareSessionStore.k
 
 ## 7. 인프라와 설정
 
-| 환경변수                 | 기본값                                         | 설명                                     |
-|--------------------------|------------------------------------------------|------------------------------------------|
-| `BUEONGI_REDIS_URL`      | `redis://localhost:6379`                       | 위치 공유 저장 Redis                     |
-| `BUEONGI_SHARE_BASE_URL` | `http://localhost:8119`                        | `share_url`의 앞부분(운영은 공개 도메인) |
-| `BUEONGI_CORS_ORIGINS`   | `https://localhost:3619,http://localhost:3619` | `/api/**`, `/share/**` 공통 허용 origin  |
+| 환경변수                 | 기본값                                         | 설명                                    |
+|--------------------------|------------------------------------------------|-----------------------------------------|
+| `BUEONGI_REDIS_URL`      | `redis://localhost:6379`                       | 위치 공유 저장 Redis                    |
+| `BUEONGI_SHARE_BASE_URL` | `https://localhost:3620`                       | `share_url`의 앞부분. 보호자 웹의 주소  |
+| `BUEONGI_CORS_ORIGINS`   | `https://localhost:3619,http://localhost:3619` | `/api/**`, `/share/**` 공통 허용 origin |
 
 ## 8. 수용 기준
 
@@ -127,7 +124,6 @@ storage/redis-core/src/testFixtures/kotlin/.../store/InMemoryShareSessionStore.k
 3. 상한 만료(1~3시간) 경과 후 GET은 `expired: true`(좌표 null), 위치 POST는 404다.
 4. 잘못된 좌표(범위 밖, 비숫자) POST는 400이다(기존 계약과 같은 code).
 5. 응답, 로그, health에 개인정보와 Redis 자격증명이 나가지 않는다.
-6. 보호자 HTML이 키 없이(OSM) 렌더되고 토큰이 주입된다.
 
 ## 9. Redis 장애 시 동작 정책
 
@@ -151,7 +147,7 @@ MVP 이전 설계(`/api/share/sessions`)에서 현재 계약으로 바뀐 내역
 | 생성          | `POST .../sessions` `{ttlSeconds}` | `POST /share/create` `{expires_in_hours: 1\|2\|3}`  |
 | 위치 갱신     | `PUT .../{shareId}/location`       | `POST /share/{token}/location`                      |
 | 조회          | `GET .../{shareId}`, 200/204/404   | `GET /share/{token}/location`, 항상 200 + `expired` |
-| 보호자 페이지 | 없음                               | `GET /share/{token}`(HTML)                          |
+| 보호자 페이지 | 없음                               | 보호자 웹(`web/guardian`)이 `/share/{token}`을 준다 |
 | 종료          | `DELETE .../{shareId}`             | `POST /share/{token}/end`(`owner_secret` 필요)      |
 | TTL           | 기본 6시간, 상한 12시간(초 단위)   | 1~3시간(기본 1시간)                                 |
 | 위치 stale    | 90초 지나면 stale                  | 90초 정지는 진행 상태(`status`) 판정에만 씀         |

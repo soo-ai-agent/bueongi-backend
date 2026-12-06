@@ -35,7 +35,6 @@
 | `GET`  | `/share/{token}/route`                               | 없음   | 보호자 경로 조회                  |
 | `POST` | `/share/{token}/end`                                 | 소유자 | 공유 종료                         |
 | `POST` | `/share/{token}/watching`                            | 소유자 | 보호자 시청 여부                  |
-| `GET`  | `/share/{token}`                                     | 없음   | 보호자 지도 페이지(HTML)          |
 | `POST` | `/api/v1/auth/admin/login`                           | 없음   | 관리자 로그인                     |
 | `POST` | `/api/v1/auth/local/token/refresh`                   | 없음   | 관리자 토큰 갱신                  |
 | `GET`  | `/api/admin/me`                                      | 관리자 | 로그인한 관리자 정보              |
@@ -94,7 +93,7 @@
 | `FILL_NOT_SUPPORTED`             |  400 | Fill Not Supported          | 없음                    | 외부 API 가 없는 종류, 또는 전국만 받는 종류에 준 `scope`      |
 | `UNAUTHORIZED`                   |  401 | Unauthorized                | 없음                    | 관리자 토큰 없음/만료/위조, 로그인 실패, 잘못된 refresh token  |
 | `FORBIDDEN`                      |  403 | Forbidden                   | 없음                    | 관리자 권한이 없는 토큰                                        |
-| `FOREIGN_ACCESS_BLOCKED`         | 403  | Forbidden                   | 없음                    | 한국 대역 밖 IP(`/api/app-info` 제외, 인증보다 먼저)           |
+| `FOREIGN_ACCESS_BLOCKED`         |  403 | Forbidden                   | 없음                    | 한국 대역 밖 IP(`/api/app-info` 제외, 인증보다 먼저)           |
 | `SHARE_SESSION_NOT_FOUND`        |  404 | Share Session Not Found     | 없음                    | 공유 토큰 없음/만료 또는 `owner_secret` 누락/불일치            |
 | `SAFETY_SPOT_CSV_FILE_NOT_FOUND` |  404 | Not Found                   | 없음                    | CSV 쪽 조회의 파일이 없음                                      |
 | `FILL_REGION_NOT_FOUND`          |  404 | Fill Region Not Found       | 없음                    | 지킴이집 받기의 `scope` 자치단체에 CCTV 가 없어 범위를 못 잡음 |
@@ -273,7 +272,7 @@ Tmap 키가 없거나 후보 호출이 전부 실패하면 503 `ROUTE_SEARCH_UNA
 {
   "token": "qZ3kP...(128-bit URL-safe 토큰)",
   "owner_secret": "8Hf2v...(소유자만 갖는 비밀값)",
-  "share_url": "http://localhost:8119/share/qZ3kP...",
+  "share_url": "https://localhost:3620/share/qZ3kP...",
   "expires_at": "2026-06-19T14:00:00Z"
 }
 ```
@@ -400,11 +399,10 @@ Tmap 키가 없거나 후보 호출이 전부 실패하면 503 `ROUTE_SEARCH_UNA
 - `watching`과 `expired` 외의 칸은 값이 없으면 null이다.
 - 토큰이 없거나 만료되면 `{ "watching": false, "expired": true, ... }`(나머지 null)로 200을 돌려준다.
 
-### `GET /share/{token}`: 보호자 지도 페이지(HTML)
+### 보호자 화면
 
-200 `text/html`. 지도(Leaflet과 OpenStreetMap 타일, 지도 SDK 키 불필요)와 5초 폴링 JS를 담은 보호자 페이지다. 토큰 유효성과 무관하게 페이지를 주고, 폴링 JS가
-`GET /share/{token}/location`의 `expired`로 만료, 대기, 실시간 상태를 그린다. 토큰은 JS 문자열 문맥으로 이스케이프해 넣는다. 템플릿:
-`core-share/src/main/resources/share/guardian.html`.
+`share_url`(`/share/{token}`)의 화면은 백엔드가 주지 않는다. 보호자 웹(`web/guardian`)이 그 주소에서 화면을 주고, 위의 `GET /share/{token}/location`과
+`GET /share/{token}/route`를 불러 그린다. 그래서 `BUEONGI_SHARE_BASE_URL`은 보호자 웹이 떠 있는 주소여야 한다.
 
 ## 관리자 인증
 
@@ -505,7 +503,7 @@ POST /api/admin/safety-spots/security_lamp/fill?scope=3860000&maxCalls=2
 | `WATCHED_FOR_SECONDS`          |     12 | 초   | `ShareSessionStore`       |
 | `MAX_ROUTE_PATH_POINTS`        |   4000 | 개   | `SaveRouteRequest`        |
 | `MAX_ROUTE_MARKERS`            |    300 | 개   | `SaveRouteRequest`        |
-| `MAX_PAGE_SIZE`(CSV 쪽)        |    200 | 행   | `CsvViewerService`          |
+| `MAX_PAGE_SIZE`(CSV 쪽)        |    200 | 행   | `CsvViewerService`        |
 
 ## `GET /api/admin/safety-spot-fills`: 시설 외부 API 받기 진행 현황
 

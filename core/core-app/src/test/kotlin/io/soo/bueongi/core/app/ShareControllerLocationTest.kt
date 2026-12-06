@@ -29,7 +29,7 @@ class ShareControllerLocationTest : ShareControllerTestSupport() {
     }
 
     @Test
-    fun `GET location 의 갱신 시각은 snake_case updated_at 로 직렬화된다(guardian html 폴링 계약)`() {
+    fun `GET location 의 갱신 시각은 snake_case updated_at 로 직렬화된다(보호자 웹 폴링 계약)`() {
         val (token, secret) = createSharePair()
         mockMvc.post("/share/$token/location") {
             contentType = MediaType.APPLICATION_JSON

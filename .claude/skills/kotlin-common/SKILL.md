@@ -282,7 +282,7 @@ val todo: Todo = finder.getById(id)
 
 1. **소유할 도메인 객체가 있는가?** 있으면 그 타입의 메서드로 옮긴다.
 2. **메서드 이름이 홀로 서는가?** `escape`·`normalize`·`parse` 처럼 object 이름을 빌려야
-   뜻이 통하면 이름을 자립시켜 **최상위 함수**로 올린다(`escapeForJs`·`normalizeRequestPath`).
+   뜻이 통하면 이름을 자립시켜 **최상위 함수**로 올린다(`normalizeRequestPath`).
 3. **같은 이름이 둘 이상이라 네임스페이스가 구분자로 일하는가?** 그때만 object 로 남긴다.
 4. **상수만 모여 있는가?** 쓰는 클래스의 `companion object` 로 옮긴다.
 

@@ -56,5 +56,6 @@ bueongi:
     # 경로는 각 컴포넌트의 @Value 기본값(source-dir, upload-dir)을 쓰고 필요할 때만 덮어쓴다.
 
   share:
-    # 보호자 공유 URL 의 base. 앱이 받는 share_url = {base-url}/share/{token}. 운영은 공개 도메인으로 덮어쓴다.
-    base-url: ${BUEONGI_SHARE_BASE_URL:http://localhost:8119}
+    # 보호자 공유 URL 의 base. 앱이 받는 share_url = {base-url}/share/{token}. 그 주소의 화면은 보호자 웹(web/guardian)이 준다.
+    # 기본값은 보호자 웹 dev 서버다. 운영은 공개 도메인으로 덮어쓴다.
+    base-url: ${BUEONGI_SHARE_BASE_URL:https://localhost:3620}

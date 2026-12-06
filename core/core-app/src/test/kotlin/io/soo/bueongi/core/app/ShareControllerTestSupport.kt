@@ -1,7 +1,6 @@
 package io.soo.bueongi.core.app
 
 import io.soo.bueongi.core.share.MutableTestClock
-import io.soo.bueongi.core.share.api.controller.GuardianPage
 import io.soo.bueongi.core.share.api.controller.ShareController
 import org.junit.jupiter.api.Tag
 import org.springframework.beans.factory.annotation.Autowired
@@ -15,7 +14,7 @@ import org.springframework.test.web.servlet.post
 
 @WebMvcTest(ShareController::class)
 @AutoConfigureMockMvc(addFilters = false)
-@Import(ShareTestConfig::class, GuardianPage::class)
+@Import(ShareTestConfig::class)
 @ActiveProfiles("test")
 @Tag("context")
 abstract class ShareControllerTestSupport {

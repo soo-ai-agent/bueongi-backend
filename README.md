@@ -125,7 +125,7 @@ java -jar core/core-app/build/libs/core-app-0.0.1-SNAPSHOT.jar
 | `BUEONGI_DB_URL`                      | `jdbc:postgresql://localhost:5432/bueongi?reWriteBatchedInserts=true` | 안심시설 DB(PostgreSQL + PostGIS)                                                |
 | `BUEONGI_DB_USERNAME`                 | `bueongi`                                                             | 안심시설 DB 사용자                                                               |
 | `BUEONGI_REDIS_URL`                   | `redis://localhost:6379`                                              | 위치 공유 Redis. 비밀번호가 있으면 `redis://:비밀번호@호스트:6379`               |
-| `BUEONGI_SHARE_BASE_URL`              | `http://localhost:8119`                                               | 공유 링크(`share_url`)의 앞부분. 운영은 보호자가 여는 공개 도메인                |
+| `BUEONGI_SHARE_BASE_URL`              | `https://localhost:3620`                                              | 공유 링크(`share_url`)의 앞부분. 보호자 웹(`web/guardian`)의 주소                |
 | `BUEONGI_CORS_ORIGINS`                | `https://localhost:3619,http://localhost:3619`                        | `/api/**`, `/share/**`에 허용할 origin(쉼표 구분)                                |
 | `BUEONGI_KOREA_ONLY`                  | `true`                                                                | 한국 밖 IP 의 요청을 403 으로 막는다. `false`면 막지 않는다                      |
 | `BUEONGI_APP_MIN_VERSION`             | (빈 값)                                                               | 이 버전 미만의 앱은 강제 업데이트. 빈 값이면 판정 없음                           |
@@ -193,7 +193,6 @@ curl -i -H "Authorization: Bearer ${ADMIN_ACCESS_TOKEN}" http://localhost:8119/a
 | `GET`  | `/share/{token}/route`             | 보호자 경로 조회                  |
 | `POST` | `/share/{token}/watching`          | 보호자가 보고 있는지 확인         |
 | `POST` | `/share/{token}/end`               | 위치 공유 종료                    |
-| `GET`  | `/share/{token}`                   | 보호자 지도 페이지(HTML)          |
 | `POST` | `/api/v1/auth/admin/login`         | 관리자 로그인                     |
 | `POST` | `/api/v1/auth/local/token/refresh` | 관리자 토큰 갱신                  |
 
@@ -224,7 +223,7 @@ curl -i -H "Authorization: Bearer ${ADMIN_ACCESS_TOKEN}" http://localhost:8119/a
 core/
 ├── core-app/                # 유일한 실행 모듈: application.yml, /api/health, /api/app-info, 웹 테스트
 ├── core-route/              # 경로 비교(후보 수집, 안전 점수, 경로변 시설)
-├── core-share/              # 위치 공유, 보호자 페이지, 관리자 공유 조회
+├── core-share/              # 위치 공유, 관리자 공유 조회
 ├── core-place/              # 장소 검색
 ├── core-safety-spot/        # 주변 안심시설 조회, 관리자가 실행하는 외부 API 받기(fill)
 ├── core-auth/               # 로그인, JWT, SecurityConfig
