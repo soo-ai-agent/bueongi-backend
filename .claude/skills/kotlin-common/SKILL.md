@@ -196,6 +196,9 @@ enum class TodoStatus { TODO, DONE }
 
 ## 이름
 
+- **이름은 최대한 단순하게 짓는다.** 정확하지만 어려운 낱말보다 쉬운 낱말 둘이 낫다(`UNAUTHENTICATED` 가 아니라 `NO_LOGIN`).
+  enum 값, 에러 `code`, 폴더 이름도 같다. 판정 순서는 아래 「이름은 영어 실력과 무관하게 읽혀야 한다」, 정본은 **kotlin-principle-simplicity**.
+
 - 클래스명은 **대상(도메인/역할/책임)** 을 나타낸다: `TodoService`, `TodoFinder`, `TodoEntity`.
 
 - 메서드명은 **그 클래스 맥락에서의 동작**을 나타낸다.
@@ -374,6 +377,7 @@ class LocationView private constructor(…) {
 |---|---|---|
 | 한 파일에 최상위 선언이 둘 이상 (중첩·sealed 하위 제외) | 이름으로 못 찾고 이력이 섞인다 | Important |
 | 파일 이름과 그 안의 선언 이름이 다름 | 검색이 끊긴다 | Important |
+| 쉬운 낱말이 있는데 고른 어려운 이름 (`UNAUTHENTICATED`, `NO_LOGIN` 이 있다) | 사전을 찾아야 읽힌다 | Important |
 | `Dtos.kt`·`Models.kt`·`Enums.kt` 류 모음 파일 | 계속 자라는 충돌 지점 | Important |
 | 도메인 모델·DTO 에 `var` | 예측 불가능한 상태 변경 | Critical |
 | `!!` 사용 | 런타임 NPE 위험 | Critical |

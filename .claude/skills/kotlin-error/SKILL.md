@@ -38,13 +38,13 @@ description: 실패를 표현하는 규칙. 예외가 실패 종류(ErrorKind)·
 ```kotlin
 // core-common/…/common/error/ErrorKind.kt — HTTP 를 모르는 실패 종류
 enum class ErrorKind {
-    INVALID,         // 요청 값이 어긋남
-    UNAUTHENTICATED, // 로그인하지 않음·만료
-    FORBIDDEN,       // 그 기능을 쓸 권한이 없음
-    NOT_FOUND,       // 대상이 없음·남의 소유물
-    CONFLICT,        // 이미 있음·상태가 맞지 않음
-    UNAVAILABLE,     // 의존 저장소·외부 시스템을 쓸 수 없음
-    INTERNAL,        // 우리 코드가 잘못됨
+    BAD_INPUT,    // 요청 값이 어긋남
+    NO_LOGIN,     // 로그인하지 않음·만료
+    NOT_ALLOWED,  // 그 기능을 쓸 권한이 없음
+    NOT_FOUND,    // 대상이 없음·남의 소유물
+    CONFLICT,     // 이미 있음·상태가 맞지 않음
+    DOWN,         // 의존 저장소·외부 시스템을 쓸 수 없음
+    SERVER_ERROR, // 우리 코드가 잘못됨
 }
 
 // core-common/…/common/error/ApiException.kt
@@ -78,13 +78,13 @@ private fun ApiException.toProblemDetail(): ProblemDetail =
 
 private fun ErrorKind.toHttpStatus(): HttpStatus =
     when (this) {
-        ErrorKind.INVALID -> HttpStatus.BAD_REQUEST
-        ErrorKind.UNAUTHENTICATED -> HttpStatus.UNAUTHORIZED
-        ErrorKind.FORBIDDEN -> HttpStatus.FORBIDDEN
+        ErrorKind.BAD_INPUT -> HttpStatus.BAD_REQUEST
+        ErrorKind.NO_LOGIN -> HttpStatus.UNAUTHORIZED
+        ErrorKind.NOT_ALLOWED -> HttpStatus.FORBIDDEN
         ErrorKind.NOT_FOUND -> HttpStatus.NOT_FOUND
         ErrorKind.CONFLICT -> HttpStatus.CONFLICT
-        ErrorKind.UNAVAILABLE -> HttpStatus.SERVICE_UNAVAILABLE
-        ErrorKind.INTERNAL -> HttpStatus.INTERNAL_SERVER_ERROR
+        ErrorKind.DOWN -> HttpStatus.SERVICE_UNAVAILABLE
+        ErrorKind.SERVER_ERROR -> HttpStatus.INTERNAL_SERVER_ERROR
     }
 ```
 
@@ -143,6 +143,7 @@ class TodoNotFoundException(
 
 `code` 는 클라이언트가 분기에 쓰는 문자열이다. `E404` 같은 상태코드 재탕이 아니라
 **무엇이 잘못됐는지**를 말하는 이름으로 짓는다(`TODO_NOT_FOUND`·`TODO_ALREADY_DONE`).
+`code` 와 실패 종류 이름은 **최대한 단순한 낱말**로 짓는다 — `UNAUTHENTICATED` 가 아니라 `NO_LOGIN` 이다(**kotlin-principle-simplicity**).
 
 **`:` 앞에서 줄을 바꾼 것에 이유가 있다.** 클래스 선언 줄이 길어지면 ktlint 가
 `Super type should start on a newline` 으로 막는다. 생성자 인자가 있는 예외는 위 형태로 쓴다.
@@ -163,19 +164,19 @@ fun getById(id: Long): TodoResult {
 
 예외를 만드는 쪽은 **종류**만 고른다. 상태코드는 advice 의 대응표가 붙인다.
 
-| 상황                                                                     | 종류              | 상태 | 로그 레벨 |
-|--------------------------------------------------------------------------|-------------------|------|-----------|
-| 요청 값이 형식·검증에 어긋남                                             | `INVALID`         | 400  | `WARN`    |
-| 로그인하지 않았거나 토큰이 만료됨                                        | `UNAUTHENTICATED` | 401  | `WARN`    |
-| 로그인했지만 그 **기능**을 쓸 권한이 없음 (관리자 전용 API 에 일반 토큰) | `FORBIDDEN`       | 403  | `WARN`    |
-| 대상이 없음, 또는 **남의 소유물**                                        | `NOT_FOUND`       | 404  | `WARN`    |
-| 이미 있음·상태가 맞지 않아 못 함 (중복 가입, 이미 완료)                  | `CONFLICT`        | 409  | `WARN`    |
-| 의존 저장소·외부 시스템을 쓸 수 없음 (Redis 미연결 등)                   | `UNAVAILABLE`     | 503  | `WARN`    |
-| 우리 코드가 잘못됨                                                       | `INTERNAL`        | 500  | `ERROR`   |
+| 상황                                                                     | 종류           | 상태 | 로그 레벨 |
+|--------------------------------------------------------------------------|----------------|------|-----------|
+| 요청 값이 형식·검증에 어긋남                                             | `BAD_INPUT`    | 400  | `WARN`    |
+| 로그인하지 않았거나 토큰이 만료됨                                        | `NO_LOGIN`     | 401  | `WARN`    |
+| 로그인했지만 그 **기능**을 쓸 권한이 없음 (관리자 전용 API 에 일반 토큰) | `NOT_ALLOWED`  | 403  | `WARN`    |
+| 대상이 없음, 또는 **남의 소유물**                                        | `NOT_FOUND`    | 404  | `WARN`    |
+| 이미 있음·상태가 맞지 않아 못 함 (중복 가입, 이미 완료)                  | `CONFLICT`     | 409  | `WARN`    |
+| 의존 저장소·외부 시스템을 쓸 수 없음 (Redis 미연결 등)                   | `DOWN`         | 503  | `WARN`    |
+| 우리 코드가 잘못됨                                                       | `SERVER_ERROR` | 500  | `ERROR`   |
 
 대응표에 없는 상태코드가 필요해지면 `ErrorKind` 에 종류를 더하고 `when` 에 한 줄을 더한다. 예외에 상태코드를 싣지 않는다.
 
-**`FORBIDDEN`(403)과 `NOT_FOUND`(404)의 경계는 하나다 — `FORBIDDEN` 은 "기능" 권한, 남의 소유물은 언제나 `NOT_FOUND` 다.** 소유자 스코프가 있는 자원에서
+**`NOT_ALLOWED`(403)와 `NOT_FOUND`(404)의 경계는 하나다 — `NOT_ALLOWED` 는 "기능" 권한, 남의 소유물은 언제나 `NOT_FOUND` 다.** 소유자 스코프가 있는 자원에서
 "있지만 네 것이 아님"을 403 으로 알려주면 남의 데이터가 존재한다는 사실이 새어 나간다(**kotlin-auth**).
 
 **로그 레벨의 기준은 하나다 — "새벽에 깨워야 하는가."**
