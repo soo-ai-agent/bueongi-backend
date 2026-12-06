@@ -5,6 +5,13 @@ export enum RegionMapLevel {
   SPOTS = 'spots',
 }
 
+/** 지도 경계 자료 상태 — 못 받으면 표만 보여 준다. */
+export enum RegionMapStatus {
+  LOADING = 'loading',
+  READY = 'ready',
+  UNAVAILABLE = 'unavailable',
+}
+
 export enum RegionMapMessages {
   SIDO_HINT = '색칠된 시도에는 시설 데이터가 있고 회색은 없어요. 시도를 누르면 그 안의 시군구가 보여요.',
   DISTRICT_HINT = '시군구를 누르면 그 안의 시설 위치가 보여요.',

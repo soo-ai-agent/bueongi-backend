@@ -3,10 +3,11 @@ import { getRegionSafetySpots } from '../services/regionSafetySpot';
 import {
   filterBySido, filterRegions, sidoOptions, sortRegionsByCity
 } from '../lib/regionSafetySpots';
-import { useAdminResource, type AdminResourceStatus } from './useAdminResource';
+import { useAdminResource } from './useAdminResource';
 import { useRegionSafetySpotMap, type RegionSafetySpotMapView } from './useRegionSafetySpotMap';
 import type { RegionSafetySpotRow } from '../types/regionSafetySpot';
 import type { AdminResource } from './useAdminResource';
+import type { AdminResourceStatus } from '../enums/resourceStatus';
 
 const EMPTY_REGIONS: RegionSafetySpotRow[] = [];
 

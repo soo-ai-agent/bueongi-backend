@@ -1,17 +1,19 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, ReactElement } from 'react';
 import { AlertCircle, Loader2 } from 'lucide-react';
 import { Tag, type TagBadge } from '../../common/components/ui/Tag';
 import { cn } from '../../common/components/ui/utils';
 import { FACILITY_TYPES, safetySpotLabel } from '../lib/safetySpotLabels';
 import { CsvRowStatus, CsvSkipReason, SafetySpotCsvMessages, SafetySpotCsvOrigin } from '../enums/safetySpotCsv';
 import type { SafetySpotCsvFilesView } from '../hooks/useSafetySpotCsvFiles';
-import type { SafetySpotType } from '../types/safetySpotStatus';
 import type { SafetySpotCsvFile, SafetySpotCsvPage, SafetySpotCsvRow } from '../types/safetySpotCsvFile';
-import type { ReactElement } from 'react';
+import type { SafetySpotType } from '../enums/safetySpot';
+import { AdminResourceStatus } from '../enums/resourceStatus';
+import { CsvMessageTone } from '../enums/safetySpotCsv';
+import { TagVariant } from '../../common/enums/tag';
 
 const ROW_BADGE: Record<CsvRowStatus, TagBadge> = {
-  [CsvRowStatus.LOADED]: { variant: 'mint', label: '적재' },
-  [CsvRowStatus.SKIPPED]: { variant: 'red', label: '빠짐' },
+  [CsvRowStatus.LOADED]: { variant: TagVariant.MINT, label: '적재' },
+  [CsvRowStatus.SKIPPED]: { variant: TagVariant.RED, label: '빠짐' },
 };
 
 const SKIP_REASON_LABELS: Record<CsvSkipReason, string> = {
@@ -23,12 +25,12 @@ const SKIP_REASON_LABELS: Record<CsvSkipReason, string> = {
 
 function fileUsage(file: SafetySpotCsvFile): TagBadge {
   if (!file.readByServer) {
-    return { variant: 'default', label: '서버가 읽지 않음' };
+    return { variant: TagVariant.DEFAULT, label: '서버가 읽지 않음' };
   }
   if (file.replacedByUpload) {
-    return { variant: 'yellow', label: '업로드분으로 대체됨' };
+    return { variant: TagVariant.YELLOW, label: '업로드분으로 대체됨' };
   }
-  return { variant: 'mint', label: '사용 중' };
+  return { variant: TagVariant.MINT, label: '사용 중' };
 }
 
 function formatSize(bytes: number): string {
@@ -42,10 +44,10 @@ function isSameFile(a: SafetySpotCsvFile | null, b: SafetySpotCsvFile): boolean 
   return a !== null && a.origin === b.origin && a.name === b.name;
 }
 
-function Message({ children, tone = 'muted' }: { children: ReactNode; tone?: 'muted' | 'error' }): ReactElement {
+function Message({ children, tone = CsvMessageTone.MUTED }: { children: ReactNode; tone?: CsvMessageTone }): ReactElement {
   return (
-    <p className={cn('flex items-center gap-2 text-sm', tone === 'error' ? 'text-red-300' : 'text-slate-400')}>
-      {tone === 'error' ? <AlertCircle className="h-4 w-4" /> : <Loader2 className="h-4 w-4 animate-spin" />}
+    <p className={cn('flex items-center gap-2 text-sm', tone === CsvMessageTone.ERROR ? 'text-red-300' : 'text-slate-400')}>
+      {tone === CsvMessageTone.ERROR ? <AlertCircle className="h-4 w-4" /> : <Loader2 className="h-4 w-4 animate-spin" />}
       {children}
     </p>
   );
@@ -164,8 +166,8 @@ function FileContent({ view }: { view: SafetySpotCsvFilesView }): ReactElement {
   if (view.selected === null) {
     return <p className="text-sm text-slate-400">{SafetySpotCsvMessages.PICK_FILE_HINT}</p>;
   }
-  if (view.pageStatus === 'error') {
-    return <Message tone="error">{view.pageError}</Message>;
+  if (view.pageStatus === AdminResourceStatus.ERROR) {
+    return <Message tone={CsvMessageTone.ERROR}>{view.pageError}</Message>;
   }
   if (view.page === null) {
     return <Message>{SafetySpotCsvMessages.PAGE_LOADING}</Message>;
@@ -217,7 +219,7 @@ function FileContent({ view }: { view: SafetySpotCsvFilesView }): ReactElement {
       </div>
       <RowTable page={page} />
       <div className="flex items-center justify-end gap-2 text-sm text-slate-300">
-        {view.pageStatus === 'loading' && <Loader2 className="h-4 w-4 animate-spin" />}
+        {view.pageStatus === AdminResourceStatus.LOADING && <Loader2 className="h-4 w-4 animate-spin" />}
         <button
           type="button"
           data-testid="admin-csv-prev"
@@ -262,9 +264,9 @@ export function SafetySpotCsvFilePanel({ view }: { view: SafetySpotCsvFilesView 
           </select>
         </div>
       )}
-      {view.filesStatus === 'error' && <Message tone="error">{view.filesError}</Message>}
-      {view.filesStatus === 'loading' && view.files.length === 0 && <Message>{SafetySpotCsvMessages.FILES_LOADING}</Message>}
-      {view.filesStatus === 'ready' && view.files.length === 0 && (
+      {view.filesStatus === AdminResourceStatus.ERROR && <Message tone={CsvMessageTone.ERROR}>{view.filesError}</Message>}
+      {view.filesStatus === AdminResourceStatus.LOADING && view.files.length === 0 && <Message>{SafetySpotCsvMessages.FILES_LOADING}</Message>}
+      {view.filesStatus === AdminResourceStatus.READY && view.files.length === 0 && (
         <p className="text-sm text-slate-400">{SafetySpotCsvMessages.NO_FILES}</p>
       )}
       {view.files.length > 0 && <FileTable view={view} />}

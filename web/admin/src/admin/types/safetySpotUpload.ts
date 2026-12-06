@@ -1,4 +1,4 @@
-import type { SafetySpotType } from './safetySpotStatus';
+import type { SafetySpotType } from '../enums/safetySpot';
 
 export interface SafetySpotUploadResult {
   type: SafetySpotType;

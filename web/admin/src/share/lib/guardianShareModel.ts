@@ -2,22 +2,22 @@
 import type { RouteMapPoi } from '../../common/types/route';
 
 import type { LatLng } from '../../common/types/geo';
-import type { ShareLocationResponse, ShareRouteContext, ShareRouteType } from '../types/shareSession';
+import type { ShareLocationResponse, ShareRouteContext } from '../types/shareSession';
+import { RouteMapRouteType } from '../../common/enums/route';
+import { GuardianState } from '../enums/guardian';
 
 export const GUARDIAN_POLL_INTERVAL_MS: number = 5000;
-
-export type GuardianState = 'loading' | 'live' | 'stale' | 'waiting' | 'expired' | 'error';
 
 export function deriveState(
   res: Pick<ShareLocationResponse, 'expired' | 'lat' | 'lng' | 'updated_at'>,
 ): GuardianState {
   if (res.expired) {
-    return 'expired';
+    return GuardianState.EXPIRED;
   }
   if (res.lat === null || res.lng === null) {
-    return 'waiting';
+    return GuardianState.WAITING;
   }
-  return 'live';
+  return GuardianState.LIVE;
 }
 
 /**
@@ -26,7 +26,7 @@ export function deriveState(
  * '늦지만 이동 중'(위치가 계속 갱신됨)은 서버 판정이 in_progress 라 격상하지 않는다(워치독 알림 기준과 동일).
  */
 export function isMissedArrivalStopped(displayState: GuardianState, status: string): boolean {
-  return displayState === 'stale' && status === 'missed_arrival_suspect';
+  return displayState === GuardianState.STALE && status === 'missed_arrival_suspect';
 }
 
 /**
@@ -34,7 +34,7 @@ export function isMissedArrivalStopped(displayState: GuardianState, status: stri
  * 서버가 arrival_likely(예정 초과 + 목적지 근처 정지 = 도착 후 공유 미종료 추정)로 판정했을 때만 true.
  */
 export function isArrivalLikelyStopped(displayState: GuardianState, status: string): boolean {
-  return displayState === 'stale' && status === 'arrival_likely';
+  return displayState === GuardianState.STALE && status === 'arrival_likely';
 }
 
 /**
@@ -45,17 +45,17 @@ export function isArrivalLikelyStopped(displayState: GuardianState, status: stri
  */
 export function headerSubtitle(state: GuardianState): string {
   switch (state) {
-    case 'live':
+    case GuardianState.LIVE:
       return '보호자에게 공유된 안심귀가 위치입니다 · 5초마다 갱신';
-    case 'stale':
+    case GuardianState.STALE:
       return '실시간 갱신이 끊겼습니다 · 마지막으로 받은 위치 표시 중';
-    case 'expired':
+    case GuardianState.EXPIRED:
       return '공유가 종료되어 더 이상 갱신되지 않습니다';
-    case 'error':
+    case GuardianState.ERROR:
       return '연결이 일시적으로 끊겼습니다 · 다시 연결을 시도하는 중';
-    case 'waiting':
+    case GuardianState.WAITING:
       return '공유자의 위치를 기다리는 중입니다';
-    case 'loading':
+    case GuardianState.LOADING:
     default:
       return '공유된 안심귀가 위치를 불러오는 중입니다';
   }
@@ -74,7 +74,7 @@ export interface GuardianFraming {
   path?: LatLng[];
   pois: RouteMapPoi[];
   /** 경로선 색용 유형 — 사용자 화면과 동일 색. 경로가 없으면 'safe'. */
-  routeType: ShareRouteType;
+  routeType: RouteMapRouteType;
 }
 
 /** 폴링마다 새로 받은 경로가 지금 그린 경로와 내용까지 같은지 — 서버는 같은 경로도 매번 새 객체로 준다. */
@@ -91,7 +91,7 @@ export function resolveGuardianFraming(route: ShareRouteContext | null): Guardia
     };
   }
   return {
-    showRoute: false, origin: null, destination: null, path: undefined, pois: [], routeType: 'safe'
+    showRoute: false, origin: null, destination: null, path: undefined, pois: [], routeType: RouteMapRouteType.SAFE
   };
 }
 

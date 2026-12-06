@@ -1,20 +1,18 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { notify } from '../../common/utils/notify';
 import { getRegionSpots } from '../services/regionSafetySpot';
-import { RegionMapLevel, RegionMapMessages } from '../enums/regionMap';
+import { RegionMapLevel, RegionMapMessages, RegionMapStatus } from '../enums/regionMap';
 import { sortedTypeKeys } from '../lib/regionSafetySpots';
 import {
   districtCodeOf, districtPath, drawDistricts, drawSidos, emptyDistrictNames, emptySidoNames, groupRegionsByDistrict,
   loadKoreaDistrictMap, mergeRegionSpots, regionMapLevel, spotLegend, spotMarks, truncationNotice, unmappedNotice,
   viewBoxOf, type DrawnDistrict, type DrawnSido, type MapViewBox, type RegionMapLegendItem, type SpotMark
 } from '../lib/regionSafetySpotMap';
-import { useAdminResource, type AdminResourceStatus } from './useAdminResource';
+import { useAdminResource } from './useAdminResource';
 import type { KoreaDistrict, KoreaDistrictMap } from '../types/koreaDistrict';
 import type { RegionSafetySpotRow, RegionSafetySpots } from '../types/regionSafetySpot';
 import type { AdminResource } from './useAdminResource';
-
-/** 지도 자체의 3상태 — 'unavailable' 은 시군구 경계 자료를 못 받은 경우다. */
-export type RegionMapStatus = 'loading' | 'ready' | 'unavailable';
+import type { AdminResourceStatus } from '../enums/resourceStatus';
 
 const EMPTY_SPOTS: RegionSafetySpots = {
   code: '', name: '', sido: '', total: 0, returned: 0, spots: []
@@ -85,7 +83,7 @@ export function useRegionSafetySpotMap(
   setSido: (sido: string) => void,
 ): RegionSafetySpotMapView {
   const [districtMap, setDistrictMap] = useState<KoreaDistrictMap>(NO_DISTRICT_MAP);
-  const [status, setStatus] = useState<RegionMapStatus>('loading');
+  const [status, setStatus] = useState<RegionMapStatus>(RegionMapStatus.LOADING);
   const [type, setType] = useState<string>('');
   const [selectedCode, setSelectedCode] = useState<string>('');
   const [notOnMap, setNotOnMap] = useState<boolean>(false);
@@ -96,12 +94,12 @@ export function useRegionSafetySpotMap(
       .then((loaded) => {
         if (!cancelled) {
           setDistrictMap(loaded);
-          setStatus('ready');
+          setStatus(RegionMapStatus.READY);
         }
       })
       .catch(() => {
         if (!cancelled) {
-          setStatus('unavailable');
+          setStatus(RegionMapStatus.UNAVAILABLE);
           notify.error(RegionMapMessages.SHAPES_FAILED_TITLE);
         }
       });

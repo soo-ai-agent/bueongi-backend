@@ -25,3 +25,8 @@ export enum SafetySpotCsvMessages {
   NO_FILES = '서버에 CSV 파일이 없어요.',
   PICK_FILE_HINT = '파일을 고르면 내용과 행마다의 적재 여부가 나옵니다.',
 }
+
+export enum CsvMessageTone {
+  MUTED = 'muted',
+  ERROR = 'error',
+}

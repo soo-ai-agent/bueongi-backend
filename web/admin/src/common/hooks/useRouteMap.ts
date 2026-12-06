@@ -5,10 +5,12 @@ import { loadKakaoMaps } from '../utils/kakaoMaps';
 import { notify } from '../utils/notify';
 import { MapResultMessages } from '../enums/map';
 import type { LatLng } from '../types/geo';
-import type { RouteMapPoi, RouteMapPoiType } from '../types/route';
+import type { RouteMapPoi } from '../types/route';
 import {
-  BOUNDS_PADDING_PX, DEFAULT_MAP_CENTER, ROUTE_COLORS, hasLatLng, isSafetySpotType, livePositionMarkerHtml, poiMarkerHtml, type RouteMapRouteType
+  BOUNDS_PADDING_PX, DEFAULT_MAP_CENTER, ROUTE_COLORS, hasLatLng, isSafetySpotType, livePositionMarkerHtml, poiMarkerHtml
 } from '../lib/routeMapMarkers';
+import type { RouteMapRouteType } from '../enums/route';
+import { RouteMapPoiType } from '../enums/route';
 
 /** 클릭한 마커의 정보(정보 카드 표시용). 정보 필드는 마커와 같은 규격이라 RouteMapPoi 에서 그대로 가져온다. */
 export type SelectedPoi = Pick<
@@ -265,10 +267,10 @@ export function useRouteMap({
     };
 
     if (origin && hasLatLng(origin)) {
-      addMarker(origin.lat, origin.lng, 'start');
+      addMarker(origin.lat, origin.lng, RouteMapPoiType.START);
     }
     if (destination && hasLatLng(destination)) {
-      addMarker(destination.lat, destination.lng, 'end');
+      addMarker(destination.lat, destination.lng, RouteMapPoiType.END);
     }
     pois.filter(hasLatLng).forEach((p) =>
       addMarker(p.lat, p.lng, p.type, {

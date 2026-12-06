@@ -1,5 +1,6 @@
 import type { LatLng } from '../../common/types/geo';
 import type { RouteMapPoi } from '../../common/types/route';
+import type { RouteMapRouteType } from '../../common/enums/route';
 
 /**
  * GET /share/{token}/location 응답 — 서버 LocationView 와 1:1(필드명 그대로).
@@ -50,7 +51,7 @@ export interface ShareRouteContextResponse {
   markers: ShareRouteMarkerResponse[];
   total_distance_m: number;
   total_time_s: number;
-  type: ShareRouteType;
+  type: RouteMapRouteType;
 }
 
 /** GET /share/{token}/route 응답 — 서버 RouteView 와 1:1. route null = 아직 미등록. */
@@ -58,9 +59,6 @@ export interface ShareRouteResponse {
   expired: boolean;
   route: ShareRouteContextResponse | null;
 }
-
-/** 경로 유형 — 보호자 경로선 색을 사용자 화면과 맞춘다(RouteMap routeType과 동일 값 집합). */
-export type ShareRouteType = 'safe' | 'fast' | 'main';
 
 /** 앱 길안내 지도를 보호자에게 재현하기 위한 화면 모델 — 와이어 마커를 RouteMapPoi 로 바꾼 것. */
 export interface ShareRouteContext {
@@ -73,7 +71,7 @@ export interface ShareRouteContext {
   totalDistanceM: number;
   totalTimeS: number;
   /** 경로 유형(안심/빠름/주요). 보호자 경로선 색 = 사용자 화면 색. */
-  type: ShareRouteType;
+  type: RouteMapRouteType;
 }
 
 /** 경로 조회 결과 화면 모델. route null = 아직 미등록(폴링 재시도 대상). */

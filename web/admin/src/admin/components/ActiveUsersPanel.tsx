@@ -3,12 +3,10 @@ import { cn } from '../../common/components/ui/utils';
 import { ActiveSharesList } from './ActiveSharesList';
 import type { ActiveShareSession } from '../types/shareStatus';
 import type { ReactElement } from 'react';
-
-/** 데이터 화면 3상태(로딩·에러·정상). 빈 목록(0명)은 정상 상태의 하위 케이스(ActiveSharesList가 빈 안내). */
-export type ActiveUsersPanelStatus = 'loading' | 'error' | 'ready';
+import { AdminResourceStatus } from '../enums/resourceStatus';
 
 interface ActiveUsersPanelProps {
-  status: ActiveUsersPanelStatus;
+  status: AdminResourceStatus;
   sessions: ActiveShareSession[];
   // 실패했을 때만 채워진다.
   errorMessage?: string;
@@ -29,7 +27,7 @@ export function ActiveUsersPanel({
   onRetry,
   now,
 }: ActiveUsersPanelProps): ReactElement {
-  if (status === 'loading') {
+  if (status === AdminResourceStatus.LOADING) {
     return (
       <div
         data-testid="admin-active-users-loading"
@@ -41,7 +39,7 @@ export function ActiveUsersPanel({
     );
   }
 
-  if (status === 'error') {
+  if (status === AdminResourceStatus.ERROR) {
     return (
       <div
         data-testid="admin-active-users-error"

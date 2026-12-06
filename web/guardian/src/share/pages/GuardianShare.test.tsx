@@ -11,6 +11,8 @@ import { formatUpdatedAt, isLocationStale } from '../lib/locationFreshness';
 import type { ShareRouteContext } from '../types/shareSession';
 import type { GuardianFraming, GuardianMapConfig } from '../lib/guardianShareModel';
 import type { LatLng } from '../../common/types/geo';
+import { RouteMapRouteType, RouteMapPoiType } from '../../common/enums/route';
+import { GuardianState } from '../enums/guardian';
 
 describe('deriveState', () => {
   it('만료면 expired', () => {
@@ -30,7 +32,7 @@ describe('isSameRoute', () => {
   const route: ShareRouteContext = {
     destination: { name: '집', lat: 37.56, lng: 126.97 },
     path: [{ lat: 37.5, lng: 127.03 }, { lat: 37.56, lng: 126.97 }],
-    markers: [], totalDistanceM: 1200, totalTimeS: 900, type: 'safe'
+    markers: [], totalDistanceM: 1200, totalTimeS: 900, type: RouteMapRouteType.SAFE
   };
 
   it('내용이 같으면 새 객체여도 같은 경로로 본다 — 지도를 다시 맞추지 않는다', () => {
@@ -119,56 +121,56 @@ describe('isLocationStale', () => {
 
 describe('isMissedArrivalStopped', () => {
   it('stale + 서버 missed_arrival_suspect 면 격상(true)', () => {
-    expect(isMissedArrivalStopped('stale', 'missed_arrival_suspect')).toBe(true);
+    expect(isMissedArrivalStopped(GuardianState.STALE, 'missed_arrival_suspect')).toBe(true);
   });
   it('stale 여도 서버 판정이 다른 값이면 격상하지 않는다(false)', () => {
-    expect(isMissedArrivalStopped('stale', 'in_progress')).toBe(false);
-    expect(isMissedArrivalStopped('stale', 'arrival_likely')).toBe(false);
+    expect(isMissedArrivalStopped(GuardianState.STALE, 'in_progress')).toBe(false);
+    expect(isMissedArrivalStopped(GuardianState.STALE, 'arrival_likely')).toBe(false);
   });
   it('missed_arrival_suspect 여도 stale 이 아니면 격상하지 않는다(false)', () => {
-    expect(isMissedArrivalStopped('live', 'missed_arrival_suspect')).toBe(false);
-    expect(isMissedArrivalStopped('waiting', 'missed_arrival_suspect')).toBe(false);
+    expect(isMissedArrivalStopped(GuardianState.LIVE, 'missed_arrival_suspect')).toBe(false);
+    expect(isMissedArrivalStopped(GuardianState.WAITING, 'missed_arrival_suspect')).toBe(false);
   });
 });
 
 describe('isArrivalLikelyStopped', () => {
   it('stale + 서버 arrival_likely 면 도착 추정 안내로 낮춘다(true)', () => {
-    expect(isArrivalLikelyStopped('stale', 'arrival_likely')).toBe(true);
+    expect(isArrivalLikelyStopped(GuardianState.STALE, 'arrival_likely')).toBe(true);
   });
   it('stale 여도 서버 판정이 arrival_likely 가 아니면 낮추지 않는다(false)', () => {
-    expect(isArrivalLikelyStopped('stale', 'in_progress')).toBe(false);
-    expect(isArrivalLikelyStopped('stale', 'missed_arrival_suspect')).toBe(false);
+    expect(isArrivalLikelyStopped(GuardianState.STALE, 'in_progress')).toBe(false);
+    expect(isArrivalLikelyStopped(GuardianState.STALE, 'missed_arrival_suspect')).toBe(false);
   });
   it('arrival_likely 여도 stale 이 아니면(아직 갱신 중) 안내하지 않는다(false)', () => {
-    expect(isArrivalLikelyStopped('live', 'arrival_likely')).toBe(false);
+    expect(isArrivalLikelyStopped(GuardianState.LIVE, 'arrival_likely')).toBe(false);
   });
 });
 
 describe('headerSubtitle', () => {
   it('live일 때만 "5초마다 갱신"을 약속한다', () => {
-    expect(headerSubtitle('live')).toContain('5초마다 갱신');
+    expect(headerSubtitle(GuardianState.LIVE)).toContain('5초마다 갱신');
   });
 
   it('stale(갱신 끊김)에는 "5초마다 갱신" 거짓 약속을 하지 않는다', () => {
-    const sub: string = headerSubtitle('stale');
+    const sub: string = headerSubtitle(GuardianState.STALE);
     expect(sub).not.toContain('5초마다 갱신');
     expect(sub).toContain('마지막');
   });
 
   it('expired(종료)에는 갱신 약속 대신 종료를 알린다', () => {
-    const sub: string = headerSubtitle('expired');
+    const sub: string = headerSubtitle(GuardianState.EXPIRED);
     expect(sub).not.toContain('5초마다 갱신');
     expect(sub).toContain('종료');
   });
 
   it('error(끊김)에는 "5초마다 갱신" 단정 대신 재시도 안내를 한다', () => {
-    const sub: string = headerSubtitle('error');
+    const sub: string = headerSubtitle(GuardianState.ERROR);
     expect(sub).not.toContain('5초마다 갱신');
   });
 
   it('waiting/loading에도 아직 받지 못한 갱신을 단정하지 않는다', () => {
-    expect(headerSubtitle('waiting')).not.toContain('5초마다 갱신');
-    expect(headerSubtitle('loading')).not.toContain('5초마다 갱신');
+    expect(headerSubtitle(GuardianState.WAITING)).not.toContain('5초마다 갱신');
+    expect(headerSubtitle(GuardianState.LOADING)).not.toContain('5초마다 갱신');
   });
 });
 
@@ -205,10 +207,10 @@ describe('resolveGuardianMapConfig', () => {
       { lat: 37.5, lng: 127.0 },
       { lat: 37.53, lng: 127.03 },
     ],
-    markers: [{ type: 'cctv', x: 50, y: 50, lat: 37.51, lng: 127.01 }],
+    markers: [{ type: RouteMapPoiType.CCTV, x: 50, y: 50, lat: 37.51, lng: 127.01 }],
     totalDistanceM: 1234,
     totalTimeS: 900,
-    type: 'safe',
+    type: RouteMapRouteType.SAFE,
   };
 
   it('경로가 있으면 경로선·목적지·시설 마커를 그리고 공유 위치를 현재 위치(🦉)로 표시', () => {
@@ -270,8 +272,8 @@ describe('resolveGuardianMapConfig', () => {
     });
 
     it('route.type가 있으면 그 유형으로 경로선 색을 맞추고, 없으면 safe로 폴백(하위호환)', () => {
-      expect(resolveGuardianFraming({ ...route, type: 'fast' }).routeType).toBe('fast');
-      expect(resolveGuardianFraming({ ...route, type: 'main' }).routeType).toBe('main');
+      expect(resolveGuardianFraming({ ...route, type: RouteMapRouteType.FAST }).routeType).toBe('fast');
+      expect(resolveGuardianFraming({ ...route, type: RouteMapRouteType.MAIN }).routeType).toBe('main');
       // type 미전송(구 백엔드/미등록): 기존 동작대로 safe.
       expect(resolveGuardianFraming(route).routeType).toBe('safe');
       expect(resolveGuardianFraming(null).routeType).toBe('safe');

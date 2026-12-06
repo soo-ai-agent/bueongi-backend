@@ -6,13 +6,14 @@ import { useOpsStatus } from '../hooks/useOpsStatus';
 import type { ReactElement } from 'react';
 import type { AdminResource } from '../hooks/useAdminResource';
 import type { ShareStatus } from '../types/shareStatus';
+import { AdminResourceStatus } from '../enums/resourceStatus';
 
 /** 위치공유 — 활성 세션 수. 이동 중 상세는 전용 페이지가 소유한다. */
 export function OpsPage(): ReactElement {
   const { data, status, error, reload }: AdminResource<ShareStatus> = useOpsStatus();
 
   return (
-    <AdminPage title="위치공유" onReload={reload} reloading={status === 'loading'}>
+    <AdminPage title="위치공유" onReload={reload} reloading={status === AdminResourceStatus.LOADING}>
       <Link
         to="/admin/active-users"
         data-testid="admin-ops-active-users-link"

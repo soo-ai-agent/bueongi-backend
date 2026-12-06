@@ -4,20 +4,22 @@ import { SafetySpotCsvFilePanel } from './SafetySpotCsvFilePanel';
 import { CsvRowStatus, CsvSkipReason, SafetySpotCsvOrigin } from '../enums/safetySpotCsv';
 import type { SafetySpotCsvFilesView } from '../hooks/useSafetySpotCsvFiles';
 import type { SafetySpotCsvFile, SafetySpotCsvPage } from '../types/safetySpotCsvFile';
+import { AdminResourceStatus } from '../enums/resourceStatus';
+import { SafetySpotType } from '../enums/safetySpot';
 
 const noop = (): void => {};
 
 const cctvSource: SafetySpotCsvFile = {
-  origin: SafetySpotCsvOrigin.SOURCE, type: 'cctv', name: 'CCTV정보.csv.gz', sizeBytes: 8_300_000,
+  origin: SafetySpotCsvOrigin.SOURCE, type: SafetySpotType.CCTV, name: 'CCTV정보.csv.gz', sizeBytes: 8_300_000,
   modifiedAtMs: 1720000000000, readByServer: true, replacedByUpload: false,
 };
 
 function view(overrides: Partial<SafetySpotCsvFilesView>): SafetySpotCsvFilesView {
   return {
-    files: [cctvSource], filesStatus: 'ready', reload: noop,
+    files: [cctvSource], filesStatus: AdminResourceStatus.READY, reload: noop,
     type: '', setType: noop, typeOptions: ['cctv'],
     selected: cctvSource, select: noop,
-    page: null, pageStatus: 'ready',
+    page: null, pageStatus: AdminResourceStatus.READY,
     pageNumber: 0, pageCount: 1, setPageNumber: noop,
     skippedOnly: false, setSkippedOnly: noop,
     keywordInput: '', setKeywordInput: noop, keyword: '', applyKeyword: noop,
@@ -44,7 +46,7 @@ describe('SafetySpotCsvFilePanel', () => {
   });
 
   it('서버가 읽지 않는 원천 파일은 목록에 그렇게 표시한다', () => {
-    const bell: SafetySpotCsvFile = { ...cctvSource, type: 'emergency_bell', name: '안전비상벨위치정보.csv.gz', readByServer: false };
+    const bell: SafetySpotCsvFile = { ...cctvSource, type: SafetySpotType.EMERGENCY_BELL, name: '안전비상벨위치정보.csv.gz', readByServer: false };
 
     const html: string = renderToString(<SafetySpotCsvFilePanel view={view({ files: [bell], selected: null })} />);
 
@@ -52,7 +54,7 @@ describe('SafetySpotCsvFilePanel', () => {
   });
 
   it('파일을 시설 종류별로 묶어 이름표 순서대로 세운다', () => {
-    const bell: SafetySpotCsvFile = { ...cctvSource, type: 'emergency_bell', name: '안전비상벨위치정보.csv.gz' };
+    const bell: SafetySpotCsvFile = { ...cctvSource, type: SafetySpotType.EMERGENCY_BELL, name: '안전비상벨위치정보.csv.gz' };
 
     const html: string = renderToString(<SafetySpotCsvFilePanel view={view({ files: [bell, cctvSource], selected: null })} />);
 

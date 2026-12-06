@@ -1,10 +1,8 @@
 import { useCallback, useState } from 'react';
 import { ApiError } from '../../common/utils/apiError';
 import { uploadSafetySpotCsv } from '../services/safetySpotUpload';
-import type { SafetySpotType } from '../types/safetySpotStatus';
 import type { SafetySpotUploadResult } from '../types/safetySpotUpload';
-
-export type UploadStatus = 'idle' | 'uploading' | 'success' | 'error';
+import { SafetySpotType, UploadStatus } from '../enums/safetySpot';
 
 export type UploadCsv = (type: SafetySpotType, file: File) => Promise<SafetySpotUploadResult>;
 
@@ -30,33 +28,33 @@ export function useSafetySpotUpload({
   onUploaded,
   upload = uploadSafetySpotCsv,
 }: SafetySpotUploadParams): SafetySpotUploadState {
-  const [type, setType] = useState<SafetySpotType>('cctv');
+  const [type, setType] = useState<SafetySpotType>(SafetySpotType.CCTV);
   const [file, setFile] = useState<File | null>(null);
-  const [status, setStatus] = useState<UploadStatus>('idle');
+  const [status, setStatus] = useState<UploadStatus>(UploadStatus.IDLE);
   const [result, setResult] = useState<SafetySpotUploadResult | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | undefined>(undefined);
 
   const selectFile: (next: File | null) => void = useCallback(function chooseFile(next: File | null): void {
     setFile(next);
-    setStatus('idle');
+    setStatus(UploadStatus.IDLE);
   }, []);
 
   const startUpload: () => Promise<void> = useCallback(
     async function runUpload(): Promise<void> {
-      if (!file || status === 'uploading') {
+      if (!file || status === UploadStatus.UPLOADING) {
         return;
       }
-      setStatus('uploading');
+      setStatus(UploadStatus.UPLOADING);
       setErrorMessage(undefined);
       setResult(null);
       try {
         const uploaded: SafetySpotUploadResult = await upload(type, file);
         setResult(uploaded);
-        setStatus('success');
+        setStatus(UploadStatus.SUCCESS);
         onUploaded?.();
       } catch (error) {
         setErrorMessage(error instanceof ApiError ? error.userMessage : UPLOAD_FAILED_MESSAGE);
-        setStatus('error');
+        setStatus(UploadStatus.ERROR);
       }
     },
     [file, status, type, upload, onUploaded],

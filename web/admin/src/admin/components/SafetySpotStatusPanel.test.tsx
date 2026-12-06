@@ -2,12 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import { SafetySpotStatusPanel } from './SafetySpotStatusPanel';
 import type { SafetySpotStatus } from '../types/safetySpotStatus';
+import { AdminResourceStatus } from '../enums/resourceStatus';
+import { SafetySpotType } from '../enums/safetySpot';
 
 const noop = (): void => {};
 
 function safetySpot(overrides: Partial<SafetySpotStatus> = {}): SafetySpotStatus {
   return {
-    type: 'cctv', loadedCount: 1200, lastRefreshAtMs: 1720000000000, lastRefreshCount: 1180,
+    type: SafetySpotType.CCTV, loadedCount: 1200, lastRefreshAtMs: 1720000000000, lastRefreshCount: 1180,
     fileCount: 900, apiCount: 300,
     ...overrides
   };
@@ -16,7 +18,7 @@ function safetySpot(overrides: Partial<SafetySpotStatus> = {}): SafetySpotStatus
 describe('SafetySpotStatusPanel 3상태', () => {
   it('로딩 상태를 렌더한다', () => {
     const html: string = renderToString(
-      <SafetySpotStatusPanel status="loading" safetySpots={[]} onRetry={noop} />,
+      <SafetySpotStatusPanel status={AdminResourceStatus.LOADING} safetySpots={[]} onRetry={noop} />,
     );
     expect(html).toContain('admin-safety-spot-status-loading');
     expect(html).toContain('불러오는 중');
@@ -25,7 +27,7 @@ describe('SafetySpotStatusPanel 3상태', () => {
   it('에러 상태에 재시도 버튼과 메시지를 렌더한다', () => {
     const html: string = renderToString(
       <SafetySpotStatusPanel
-        status="error"
+        status={AdminResourceStatus.ERROR}
         safetySpots={[]}
         errorMessage="현황 실패"
         onRetry={noop}
@@ -38,7 +40,7 @@ describe('SafetySpotStatusPanel 3상태', () => {
 
   it('safetySpots 빈 배열이면 빈 안내를 렌더한다(패널 아님)', () => {
     const html: string = renderToString(
-      <SafetySpotStatusPanel status="ready" safetySpots={[]} onRetry={noop} />,
+      <SafetySpotStatusPanel status={AdminResourceStatus.READY} safetySpots={[]} onRetry={noop} />,
     );
     expect(html).toContain('admin-safety-spot-status-empty');
     expect(html).not.toContain('admin-safety-spot-status-panel');
@@ -48,7 +50,7 @@ describe('SafetySpotStatusPanel 3상태', () => {
 describe('SafetySpotStatusPanel 정상 렌더', () => {
   it('카드에 라벨·적재 건수·교체 건수를 표기한다', () => {
     const html: string = renderToString(
-      <SafetySpotStatusPanel status="ready" safetySpots={[safetySpot()]} onRetry={noop} />,
+      <SafetySpotStatusPanel status={AdminResourceStatus.READY} safetySpots={[safetySpot()]} onRetry={noop} />,
     );
     expect(html).toContain('admin-safety-spot-status-panel');
     expect(html).toContain('admin-safetySpot-card-cctv');
@@ -60,7 +62,7 @@ describe('SafetySpotStatusPanel 정상 렌더', () => {
   it('갱신 이력이 있으면 뱃지가 교체됨이다', () => {
     const html: string = renderToString(
       <SafetySpotStatusPanel
-        status="ready"
+        status={AdminResourceStatus.READY}
         safetySpots={[safetySpot()]}
         onRetry={noop}
       />,
@@ -71,7 +73,7 @@ describe('SafetySpotStatusPanel 정상 렌더', () => {
   it('갱신 시각이 없으면 "갱신 이력 없음"을 표기한다', () => {
     const html: string = renderToString(
       <SafetySpotStatusPanel
-        status="ready"
+        status={AdminResourceStatus.READY}
         safetySpots={[safetySpot({ lastRefreshAtMs: null })]}
         onRetry={noop}
       />,
@@ -82,8 +84,8 @@ describe('SafetySpotStatusPanel 정상 렌더', () => {
   it('loadedCount=0이면 데이터 없음 뱃지를 강조 표기한다', () => {
     const html: string = renderToString(
       <SafetySpotStatusPanel
-        status="ready"
-        safetySpots={[safetySpot({ type: 'police', loadedCount: 0 })]}
+        status={AdminResourceStatus.READY}
+        safetySpots={[safetySpot({ type: SafetySpotType.POLICE, loadedCount: 0 })]}
         onRetry={noop}
       />,
     );
@@ -95,7 +97,7 @@ describe('SafetySpotStatusPanel 정상 렌더', () => {
   it('출처별 수를 표기하고, 갱신 이력이 없으면 안내한다', () => {
     const html: string = renderToString(
       <SafetySpotStatusPanel
-        status="ready"
+        status={AdminResourceStatus.READY}
         safetySpots={[safetySpot({ lastRefreshAtMs: null, lastRefreshCount: null })]}
         onRetry={noop}
       />,
@@ -107,7 +109,7 @@ describe('SafetySpotStatusPanel 정상 렌더', () => {
 
   it('종류별 적재 건수 막대 그룹을 렌더한다', () => {
     const html: string = renderToString(
-      <SafetySpotStatusPanel status="ready" safetySpots={[safetySpot()]} onRetry={noop} />,
+      <SafetySpotStatusPanel status={AdminResourceStatus.READY} safetySpots={[safetySpot()]} onRetry={noop} />,
     );
     expect(html).toContain('종류별 적재 건수');
   });
@@ -118,10 +120,10 @@ describe('SafetySpotStatusPanel 커버리지 개요', () => {
     const now: number = Date.now();
     const html: string = renderToString(
       <SafetySpotStatusPanel
-        status="ready"
+        status={AdminResourceStatus.READY}
         safetySpots={[
-          safetySpot({ type: 'cctv', loadedCount: 1000, lastRefreshAtMs: now - 60_000 }),
-          safetySpot({ type: 'police', loadedCount: 500, lastRefreshAtMs: now - 60_000 }),
+          safetySpot({ type: SafetySpotType.CCTV, loadedCount: 1000, lastRefreshAtMs: now - 60_000 }),
+          safetySpot({ type: SafetySpotType.POLICE, loadedCount: 500, lastRefreshAtMs: now - 60_000 }),
         ]}
         onRetry={noop}
       />,
@@ -135,10 +137,10 @@ describe('SafetySpotStatusPanel 커버리지 개요', () => {
     const now: number = Date.now();
     const html: string = renderToString(
       <SafetySpotStatusPanel
-        status="ready"
+        status={AdminResourceStatus.READY}
         safetySpots={[
-          safetySpot({ type: 'cctv', loadedCount: 750, lastRefreshAtMs: now - 60_000 }),
-          safetySpot({ type: 'police', loadedCount: 250, lastRefreshAtMs: now - 60_000 }),
+          safetySpot({ type: SafetySpotType.CCTV, loadedCount: 750, lastRefreshAtMs: now - 60_000 }),
+          safetySpot({ type: SafetySpotType.POLICE, loadedCount: 250, lastRefreshAtMs: now - 60_000 }),
         ]}
         onRetry={noop}
       />,
@@ -152,9 +154,9 @@ describe('SafetySpotStatusPanel 커버리지 개요', () => {
     const now: number = Date.now();
     const html: string = renderToString(
       <SafetySpotStatusPanel
-        status="ready"
+        status={AdminResourceStatus.READY}
         safetySpots={[
-          safetySpot({ type: 'police', loadedCount: 0, lastRefreshAtMs: now - 60_000 }),
+          safetySpot({ type: SafetySpotType.POLICE, loadedCount: 0, lastRefreshAtMs: now - 60_000 }),
         ]}
         onRetry={noop}
       />,
@@ -166,10 +168,10 @@ describe('SafetySpotStatusPanel 커버리지 개요', () => {
     const now: number = Date.now();
     const html: string = renderToString(
       <SafetySpotStatusPanel
-        status="ready"
+        status={AdminResourceStatus.READY}
         safetySpots={[
-          safetySpot({ type: 'cctv', loadedCount: 1000, lastRefreshAtMs: now - 60_000 }),
-          safetySpot({ type: 'police', loadedCount: 0, lastRefreshAtMs: now - 60_000 }),
+          safetySpot({ type: SafetySpotType.CCTV, loadedCount: 1000, lastRefreshAtMs: now - 60_000 }),
+          safetySpot({ type: SafetySpotType.POLICE, loadedCount: 0, lastRefreshAtMs: now - 60_000 }),
         ]}
         onRetry={noop}
       />,
@@ -182,9 +184,9 @@ describe('SafetySpotStatusPanel 커버리지 개요', () => {
     const now: number = Date.now();
     const html: string = renderToString(
       <SafetySpotStatusPanel
-        status="ready"
+        status={AdminResourceStatus.READY}
         safetySpots={[
-          safetySpot({ type: 'cctv', loadedCount: 1000, lastRefreshAtMs: now - 60_000 }),
+          safetySpot({ type: SafetySpotType.CCTV, loadedCount: 1000, lastRefreshAtMs: now - 60_000 }),
         ]}
         onRetry={noop}
       />,
@@ -197,10 +199,10 @@ describe('SafetySpotStatusPanel 커버리지 개요', () => {
     const now: number = Date.now();
     const html: string = renderToString(
       <SafetySpotStatusPanel
-        status="ready"
+        status={AdminResourceStatus.READY}
         safetySpots={[
-          safetySpot({ type: 'cctv', loadedCount: 1000, lastRefreshAtMs: now - 60_000 }),
-          safetySpot({ type: 'police', loadedCount: 0, lastRefreshAtMs: now - 60_000 }),
+          safetySpot({ type: SafetySpotType.CCTV, loadedCount: 1000, lastRefreshAtMs: now - 60_000 }),
+          safetySpot({ type: SafetySpotType.POLICE, loadedCount: 0, lastRefreshAtMs: now - 60_000 }),
         ]}
         onRetry={noop}
       />,
@@ -215,10 +217,10 @@ describe('SafetySpotStatusPanel 커버리지 개요', () => {
     const staleMs: number = now - 60 * 86_400_000;
     const html: string = renderToString(
       <SafetySpotStatusPanel
-        status="ready"
+        status={AdminResourceStatus.READY}
         safetySpots={[
-          safetySpot({ type: 'cctv', loadedCount: 1000, lastRefreshAtMs: now - 60_000 }),
-          safetySpot({ type: 'lamp', loadedCount: 50, lastRefreshAtMs: staleMs }),
+          safetySpot({ type: SafetySpotType.CCTV, loadedCount: 1000, lastRefreshAtMs: now - 60_000 }),
+          safetySpot({ type: SafetySpotType.LAMP, loadedCount: 50, lastRefreshAtMs: staleMs }),
         ]}
         onRetry={noop}
       />,

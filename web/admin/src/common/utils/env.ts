@@ -8,22 +8,14 @@ import { ClientEnvKey } from './clientEnv';
 
 function readEnv(key: ClientEnvKey): string | undefined {
   // import.meta.env 우선(Vite 정적 주입), 없으면 process.env(테스트/Node).
-  const metaEnv: Record<string, string | undefined> | undefined =
-    typeof import.meta !== 'undefined'
-      ? // 번들러 밖(노드 테스트)에서는 import.meta.env 가 없다.
-        (import.meta as unknown as { env?: Record<string, string | undefined> }).env
-      : undefined;
-  const fromMeta: string | undefined = metaEnv?.[key];
+  // 번들러 밖(노드 테스트)에서는 import.meta.env 가 없다.
+  const fromMeta: string | undefined = import.meta.env?.[key];
   if (typeof fromMeta === 'string' && fromMeta.length > 0) {
     return fromMeta;
   }
 
-  const proc: Record<string, string | undefined> | undefined =
-    // 브라우저에는 process.env 가 없다.
-    typeof process !== 'undefined'
-      ? (process as { env?: Record<string, string | undefined> }).env
-      : undefined;
-  const fromProc: string | undefined = proc?.[key];
+  // 브라우저에는 process 가 없다.
+  const fromProc: string | undefined = typeof process !== 'undefined' ? process.env?.[key] : undefined;
   if (typeof fromProc === 'string' && fromProc.length > 0) {
     return fromProc;
   }

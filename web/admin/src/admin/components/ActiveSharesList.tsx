@@ -6,6 +6,7 @@ import { formatUpdatedAt, isLocationStale } from '../../share/lib/locationFreshn
 import { TTL_IMMINENT_SECONDS, formatLatLng, formatTtl } from '../lib/activeShareFormat';
 import type { ActiveShareSession } from '../types/shareStatus';
 import type { ReactElement } from 'react';
+import { TagVariant } from '../../common/enums/tag';
 
 /**
  * 현재 이동 중(활성)인 위치공유 세션 목록(관리자). 프레젠테이션 전용 — 데이터는 부모가 소유하고 props로 내린다.
@@ -62,11 +63,11 @@ function ActiveShareRow({ session, now }: { session: ActiveShareSession; now: nu
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-mono text-xs text-slate-400">{`#${tokenLabel}`}</span>
         {session.viewerActive ? (
-          <Tag variant="mint" icon={<Eye />}>
+          <Tag variant={TagVariant.MINT} icon={<Eye />}>
             보호자 시청 중
           </Tag>
         ) : (
-          <Tag variant="default">보호자 대기</Tag>
+          <Tag variant={TagVariant.DEFAULT}>보호자 대기</Tag>
         )}
         <span
           className={cn(

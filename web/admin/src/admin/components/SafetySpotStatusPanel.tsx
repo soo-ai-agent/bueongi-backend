@@ -3,17 +3,15 @@ import { Tag, type TagBadge } from '../../common/components/ui/Tag';
 import { cn } from '../../common/components/ui/utils';
 import { safetySpotLabel } from '../lib/safetySpotLabels';
 import { BarGroup, type BarDatum } from './StatBars';
-import {
-  summarizeCoverage, type CoverageSummary, type SafetySpotCoverage, type SafetySpotHealth
-} from '../lib/coverage';
+import { summarizeCoverage, type CoverageSummary, type SafetySpotCoverage } from '../lib/coverage';
 import type { SafetySpotStatus } from '../types/safetySpotStatus';
 import type { ReactElement } from 'react';
-
-/** 데이터 화면 3상태(로딩·에러·정상). 빈 목록(safetySpots 0)은 정상 상태의 하위 케이스(안내 렌더). */
-export type SafetySpotStatusPanelStatus = 'loading' | 'error' | 'ready';
+import { AdminResourceStatus } from '../enums/resourceStatus';
+import { SafetySpotHealth } from '../enums/safetySpot';
+import { TagVariant } from '../../common/enums/tag';
 
 interface SafetySpotStatusPanelProps {
-  status: SafetySpotStatusPanelStatus;
+  status: AdminResourceStatus;
   safetySpots: SafetySpotStatus[];
   // 실패했을 때만 채워진다.
   errorMessage?: string;
@@ -23,9 +21,9 @@ interface SafetySpotStatusPanelProps {
 /** 갱신 뱃지 — 업로드 이력이 있으면 '교체됨', 없으면 CDN 파일 그대로라 '갱신 대상 아님'. */
 function refreshBadge(lastRefreshAtMs: number | null): TagBadge {
   if (lastRefreshAtMs === null) {
-    return { variant: 'default', label: '갱신 대상 아님' };
+    return { variant: TagVariant.DEFAULT, label: '갱신 대상 아님' };
   }
-  return { variant: 'mint', label: '교체됨' };
+  return { variant: TagVariant.MINT, label: '교체됨' };
 }
 
 /** 마지막 갱신 한 줄 — "시각 · N건". 이력이 없으면 안내. 건수만 결측(방어 파싱)이면 시각만. */
@@ -47,10 +45,10 @@ function formatShare(share: number): string {
 
 /** 건강도 → 카드 테두리 색. empty=빨강, stale=노랑 강조, ok=기본 회색. */
 function cardBorderClass(health: SafetySpotHealth): string {
-  if (health === 'empty') {
+  if (health === SafetySpotHealth.EMPTY) {
     return 'border-red-500/50';
   }
-  if (health === 'stale') {
+  if (health === SafetySpotHealth.STALE) {
     return 'border-amber-500/50';
   }
   return 'border-slate-700';
@@ -73,20 +71,20 @@ function SafetySpotCoverageOverview({ coverage }: { coverage: CoverageSummary })
       className="flex flex-col gap-3 rounded-2xl border border-slate-700 bg-slate-800/60 p-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Tag variant="blue">데이터 커버리지</Tag>
+        <Tag variant={TagVariant.BLUE}>데이터 커버리지</Tag>
         {allHealthy ? (
-          <Tag variant="mint" icon={<ShieldCheck />} className="whitespace-nowrap">
+          <Tag variant={TagVariant.MINT} icon={<ShieldCheck />} className="whitespace-nowrap">
             모든 종류 최신
           </Tag>
         ) : (
           <div className="flex flex-wrap gap-2">
             {empty.length > 0 && (
-              <Tag variant="red" icon={<AlertTriangle />} className="whitespace-nowrap">
+              <Tag variant={TagVariant.RED} icon={<AlertTriangle />} className="whitespace-nowrap">
                 {`데이터 없음 ${empty.length}종`}
               </Tag>
             )}
             {stale.length > 0 && (
-              <Tag variant="yellow" icon={<Clock />} className="whitespace-nowrap">
+              <Tag variant={TagVariant.YELLOW} icon={<Clock />} className="whitespace-nowrap">
                 {`오래됨 ${stale.length}종`}
               </Tag>
             )}
@@ -120,8 +118,8 @@ function SafetySpotCoverageOverview({ coverage }: { coverage: CoverageSummary })
 function SafetySpotCard({ item }: { item: SafetySpotCoverage }): ReactElement {
   const f: SafetySpotStatus = item.safetySpot;
   const badge: TagBadge = refreshBadge(f.lastRefreshAtMs);
-  const empty: boolean = item.health === 'empty';
-  const stale: boolean = item.health === 'stale';
+  const empty: boolean = item.health === SafetySpotHealth.EMPTY;
+  const stale: boolean = item.health === SafetySpotHealth.STALE;
   return (
     <div
       data-testid={`admin-safetySpot-card-${f.type}`}
@@ -131,7 +129,7 @@ function SafetySpotCard({ item }: { item: SafetySpotCoverage }): ReactElement {
       )}
     >
       <div className="flex items-center justify-between gap-2">
-        <Tag variant="blue">{safetySpotLabel(f.type)}</Tag>
+        <Tag variant={TagVariant.BLUE}>{safetySpotLabel(f.type)}</Tag>
         <Tag variant={badge.variant}>{badge.label}</Tag>
       </div>
 
@@ -153,14 +151,14 @@ function SafetySpotCard({ item }: { item: SafetySpotCoverage }): ReactElement {
         )}
         {empty && (
           <span data-testid={`admin-safetySpot-empty-${f.type}`}>
-            <Tag variant="red" icon={<AlertTriangle />} className="whitespace-nowrap">
+            <Tag variant={TagVariant.RED} icon={<AlertTriangle />} className="whitespace-nowrap">
               데이터 없음
             </Tag>
           </span>
         )}
         {stale && (
           <span data-testid={`admin-safetySpot-stale-${f.type}`}>
-            <Tag variant="yellow" icon={<Clock />} className="whitespace-nowrap">
+            <Tag variant={TagVariant.YELLOW} icon={<Clock />} className="whitespace-nowrap">
               오래됨
             </Tag>
           </span>
@@ -196,7 +194,7 @@ export function SafetySpotStatusPanel({
   errorMessage,
   onRetry,
 }: SafetySpotStatusPanelProps): ReactElement {
-  if (status === 'loading') {
+  if (status === AdminResourceStatus.LOADING) {
     return (
       <div
         data-testid="admin-safety-spot-status-loading"
@@ -208,7 +206,7 @@ export function SafetySpotStatusPanel({
     );
   }
 
-  if (status === 'error') {
+  if (status === AdminResourceStatus.ERROR) {
     return (
       <div
         data-testid="admin-safety-spot-status-error"

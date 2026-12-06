@@ -1,10 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import { RegionSafetySpotMapPanel } from './RegionSafetySpotMapPanel';
-import { RegionMapMessages } from '../enums/regionMap';
+import { RegionMapMessages, RegionMapStatus } from '../enums/regionMap';
 import { regionMapLevel, type DrawnDistrict, type DrawnSido } from '../lib/regionSafetySpotMap';
 import type { RegionSafetySpotMapView } from '../hooks/useRegionSafetySpotMap';
 import type { RegionSafetySpot } from '../types/regionSafetySpot';
+import { AdminResourceStatus } from '../enums/resourceStatus';
 
 function district(code: string, name: string, count: number): DrawnDistrict {
   return { code, name, sido: '서울특별시', path: 'M0,0L1,0L1,1Z', count, hasData: count > 0, selected: false };
@@ -18,7 +19,7 @@ function view(over: Partial<RegionSafetySpotMapView> = {}): RegionSafetySpotMapV
   const sido: string = over.sido ?? '';
   const selectedCode: string = over.selectedCode ?? '';
   return {
-    status: 'ready',
+    status: RegionMapStatus.READY,
     level: regionMapLevel(sido, selectedCode),
     sido,
     sidos: [drawnSido('서울특별시', 120), drawnSido('경기도', 0)],
@@ -42,7 +43,7 @@ function view(over: Partial<RegionSafetySpotMapView> = {}): RegionSafetySpotMapV
     spots: { code: '', name: '', sido: '', total: 0, returned: 0, spots: [] },
     spotMarks: [],
     spotRadius: 0.01,
-    spotsStatus: 'ready',
+    spotsStatus: AdminResourceStatus.READY,
     legend: [],
     truncation: '',
     reloadSpots: vi.fn(),
@@ -56,14 +57,14 @@ function spot(type: string): RegionSafetySpot {
 
 describe('지역 지도 패널 3상태', () => {
   it('경계 자료를 못 받으면 깨진 지도 대신 이유를 말한다', () => {
-    const html: string = renderToString(<RegionSafetySpotMapPanel map={view({ status: 'unavailable' })} />);
+    const html: string = renderToString(<RegionSafetySpotMapPanel map={view({ status: RegionMapStatus.UNAVAILABLE })} />);
 
     expect(html).toContain('admin-region-map-unavailable');
     expect(html).toContain(RegionMapMessages.SHAPES_FAILED_TITLE);
   });
 
   it('지도를 준비하는 동안 로딩을 보여준다', () => {
-    const html: string = renderToString(<RegionSafetySpotMapPanel map={view({ status: 'loading' })} />);
+    const html: string = renderToString(<RegionSafetySpotMapPanel map={view({ status: RegionMapStatus.LOADING })} />);
 
     expect(html).toContain('admin-region-map-loading');
   });
@@ -119,7 +120,7 @@ describe('데이터 유무', () => {
 describe('고른 지역 상세', () => {
   it('상세를 불러오는 중이면 로딩을 덮는다', () => {
     const html: string = renderToString(
-      <RegionSafetySpotMapPanel map={view({ selectedCode: '11440', spotsStatus: 'loading' })} />,
+      <RegionSafetySpotMapPanel map={view({ selectedCode: '11440', spotsStatus: AdminResourceStatus.LOADING })} />,
     );
 
     expect(html).toContain('admin-region-map-spots-loading');
@@ -128,7 +129,7 @@ describe('고른 지역 상세', () => {
   it('상세가 실패하면 사유와 재시도 버튼을 준다', () => {
     const html: string = renderToString(
       <RegionSafetySpotMapPanel
-        map={view({ selectedCode: '11440', spotsStatus: 'error', spotsError: '서버가 아파요' })}
+        map={view({ selectedCode: '11440', spotsStatus: AdminResourceStatus.ERROR, spotsError: '서버가 아파요' })}
       />,
     );
 

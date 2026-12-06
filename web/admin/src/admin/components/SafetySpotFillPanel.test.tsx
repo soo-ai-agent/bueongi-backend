@@ -3,9 +3,11 @@ import { renderToString } from 'react-dom/server';
 import { SafetySpotFillPanel } from './SafetySpotFillPanel';
 import type { SafetySpotFillsView } from '../hooks/useSafetySpotFills';
 import type { SafetySpotFillStatus } from '../types/safetySpotFill';
+import { AdminResourceStatus } from '../enums/resourceStatus';
+import { SafetySpotType } from '../enums/safetySpot';
 
 const POLICE: SafetySpotFillStatus = {
-  type: 'police', label: '치안시설', enabled: true, nationwideOnly: true,
+  type: SafetySpotType.POLICE, label: '치안시설', enabled: true, nationwideOnly: true,
   fills: [
     {
       scope: 'nationwide', nextPage: 2, totalPages: 3, callCount: 1, receivedCount: 1000,
@@ -14,12 +16,12 @@ const POLICE: SafetySpotFillStatus = {
   ],
 };
 const SAFEHOUSE: SafetySpotFillStatus = {
-  type: 'safehouse', label: '아동안전지킴이집', enabled: false, nationwideOnly: false, fills: [],
+  type: SafetySpotType.SAFEHOUSE, label: '아동안전지킴이집', enabled: false, nationwideOnly: false, fills: [],
 };
 
 function view(overrides: Partial<SafetySpotFillsView> = {}): SafetySpotFillsView {
   return {
-    statuses: [POLICE, SAFEHOUSE], status: 'ready', reload: vi.fn(),
+    statuses: [POLICE, SAFEHOUSE], status: AdminResourceStatus.READY, reload: vi.fn(),
     selected: POLICE, selectType: vi.fn(), scopeInput: '', setScopeInput: vi.fn(),
     maxCalls: 1, setMaxCalls: vi.fn(), restart: false, setRestart: vi.fn(),
     running: false, result: null, startFill: vi.fn(),
@@ -52,7 +54,7 @@ describe('SafetySpotFillPanel', () => {
       <SafetySpotFillPanel
         view={view({
           result: {
-            type: 'police', scope: 'nationwide', calls: 2, received: 2000, saved: 1553,
+            type: SafetySpotType.POLICE, scope: 'nationwide', calls: 2, received: 2000, saved: 1553,
             duplicated: 447, nextPage: 3, totalPages: 10, completed: false,
           },
         })}
@@ -69,12 +71,12 @@ describe('SafetySpotFillPanel', () => {
 
   it('목록이 오기 전에는 불러오는 중, 실패하면 실패 문구를 그린다', () => {
     const loading: string = renderToString(
-      <SafetySpotFillPanel view={view({ statuses: [], status: 'loading', selected: null })} />,
+      <SafetySpotFillPanel view={view({ statuses: [], status: AdminResourceStatus.LOADING, selected: null })} />,
     );
     expect(loading).toContain('admin-fill-loading');
 
     const failed: string = renderToString(
-      <SafetySpotFillPanel view={view({ statuses: [], status: 'error', selected: null, error: '현황 실패' })} />,
+      <SafetySpotFillPanel view={view({ statuses: [], status: AdminResourceStatus.ERROR, selected: null, error: '현황 실패' })} />,
     );
     expect(failed).toContain('admin-fill-load-error');
     expect(failed).toContain('현황 실패');

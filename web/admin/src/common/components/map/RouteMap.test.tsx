@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import { RouteMap } from './RouteMap';
 import { poiMarkerHtml, livePositionMarkerHtml } from '../../lib/routeMapMarkers';
+import { RouteMapRouteType, RouteMapPoiType } from '../../enums/route';
 
 // node/SSR 환경에서는 useEffect가 실행되지 않아 Kakao SDK 초기화가 일어나지 않는다 →
 // RouteMap은 MapMock으로 폴백한다. 이는 키 미설정/로드 실패 시의 실제 런타임 폴백과 동일하며,
@@ -13,8 +14,8 @@ describe('RouteMap (폴백)', () => {
         origin={{ lat: 37.5, lng: 127.0 }}
         destination={{ lat: 37.51, lng: 127.03 }}
         showRoute
-        routeType="safe"
-        pois={[{ type: 'cctv', x: 40, y: 60, lat: 37.505, lng: 127.01 }]}
+        routeType={RouteMapRouteType.SAFE}
+        pois={[{ type: RouteMapPoiType.CCTV, x: 40, y: 60, lat: 37.505, lng: 127.01 }]}
       />,
     );
 
@@ -24,17 +25,17 @@ describe('RouteMap (폴백)', () => {
   });
 
   it('좌표 없이도 크래시 없이 렌더된다', () => {
-    const html: string = renderToString(<RouteMap pois={[{ type: 'end', x: 50, y: 50 }]} />);
+    const html: string = renderToString(<RouteMap pois={[{ type: RouteMapPoiType.END, x: 50, y: 50 }]} />);
     expect(html).toContain('data-testid="map-mock"');
   });
 });
 
 describe('poiMarkerHtml (실지도 마커 구분 아이콘)', () => {
   it('CCTV·비상벨·안심집·지구대 마커가 서로 다른 글리프로 그려진다', () => {
-    const cctv: string = poiMarkerHtml('cctv');
-    const bell: string = poiMarkerHtml('bell');
-    const safehouse: string = poiMarkerHtml('safehouse');
-    const police: string = poiMarkerHtml('police');
+    const cctv: string = poiMarkerHtml(RouteMapPoiType.CCTV);
+    const bell: string = poiMarkerHtml(RouteMapPoiType.BELL);
+    const safehouse: string = poiMarkerHtml(RouteMapPoiType.SAFEHOUSE);
+    const police: string = poiMarkerHtml(RouteMapPoiType.POLICE);
 
     // 넷 다 SVG 글리프를 가지며 마커 HTML이 모두 다르다(유형별 상징 구분).
     for (const html of [cctv, bell, safehouse, police]) {
@@ -50,12 +51,12 @@ describe('poiMarkerHtml (실지도 마커 구분 아이콘)', () => {
   });
 
   it('안심집(B-2) 마커는 영업시간이 아닌 지정 상태임을 라벨로 안내한다', () => {
-    expect(poiMarkerHtml('safehouse')).toContain('지정 상태');
+    expect(poiMarkerHtml(RouteMapPoiType.SAFEHOUSE)).toContain('지정 상태');
   });
 
   it('출발/도착은 글리프 없는 점 마커로 둔다', () => {
-    expect(poiMarkerHtml('start')).not.toContain('<svg');
-    expect(poiMarkerHtml('end')).not.toContain('<svg');
+    expect(poiMarkerHtml(RouteMapPoiType.START)).not.toContain('<svg');
+    expect(poiMarkerHtml(RouteMapPoiType.END)).not.toContain('<svg');
   });
 });
 
@@ -73,9 +74,9 @@ describe('livePositionMarkerHtml (실시간 위치 마커)', () => {
 
 describe('poiMarkerHtml (출발·도착 라벨 핀)', () => {
   it('출발·도착을 글자 배지 핀으로 그린다(앱과 같은 모양)', () => {
-    expect(poiMarkerHtml('start')).toContain('출발');
-    expect(poiMarkerHtml('end')).toContain('도착');
+    expect(poiMarkerHtml(RouteMapPoiType.START)).toContain('출발');
+    expect(poiMarkerHtml(RouteMapPoiType.END)).toContain('도착');
     // 핀 끝이 좌표를 가리키도록 아래 기준으로 앵커한다.
-    expect(poiMarkerHtml('end')).toContain('calc(-100% + 6px)');
+    expect(poiMarkerHtml(RouteMapPoiType.END)).toContain('calc(-100% + 6px)');
   });
 });

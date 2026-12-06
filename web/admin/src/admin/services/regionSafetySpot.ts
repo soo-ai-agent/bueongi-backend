@@ -4,6 +4,7 @@ import type {
   RegionSafetySpot, RegionSafetySpotRow, RegionSafetySpots
 } from '../types/regionSafetySpot';
 import type { LatLng } from '../../common/types/geo';
+import { isRecord } from '../../common/utils/isRecord';
 
 /** 한 번에 받을 지점 수. 서버 상한(5,000)보다 낮게 잡아 지도 렌더가 버틸 만큼만 받는다. */
 export const REGION_SPOT_LIMIT: number = 2000;
@@ -17,11 +18,11 @@ function text(value: unknown): string {
 }
 
 function counts(value: unknown): Record<string, number> {
-  if (!value || typeof value !== 'object') {
+  if (!isRecord(value)) {
     return {};
   }
   const out: Record<string, number> = {};
-  for (const [key, raw] of Object.entries(value as Record<string, unknown>)) {
+  for (const [key, raw] of Object.entries(value)) {
     out[key] = num(raw);
   }
   return out;
@@ -29,10 +30,10 @@ function counts(value: unknown): Record<string, number> {
 
 /** 좌표가 한 점도 없는 지역은 서버가 null 을 보낸다 — 그 지역은 지도에 그리지 않는다. */
 function latLng(value: unknown): LatLng | null {
-  if (!value || typeof value !== 'object') {
+  if (!isRecord(value)) {
     return null;
   }
-  const raw: Record<string, unknown> = value as Record<string, unknown>;
+  const raw: Record<string, unknown> = value;
   if (typeof raw.lat !== 'number' || typeof raw.lng !== 'number') {
     return null;
   }
@@ -51,7 +52,7 @@ export async function getRegionSafetySpots(
     return [];
   }
   return data.map((raw) => {
-    const row: Record<string, unknown> = (raw ?? {}) as Record<string, unknown>;
+    const row: Record<string, unknown> = isRecord(raw) ? raw : {};
     return {
       code: text(row.code),
       sido: text(row.sido),
@@ -71,7 +72,7 @@ function spots(value: unknown): RegionSafetySpot[] {
   }
   const out: RegionSafetySpot[] = [];
   for (const raw of value) {
-    const spot: Record<string, unknown> = (raw ?? {}) as Record<string, unknown>;
+    const spot: Record<string, unknown> = isRecord(raw) ? raw : {};
     const point: LatLng | null = latLng(spot);
     if (point === null) {
       continue;
@@ -90,7 +91,7 @@ export async function getRegionSpots(
   query: SafetySpotStatusQuery = {},
 ): Promise<RegionSafetySpots> {
   const data: unknown = await requestRegionSpots(code, REGION_SPOT_LIMIT, query);
-  const body: Record<string, unknown> = (data ?? {}) as Record<string, unknown>;
+  const body: Record<string, unknown> = isRecord(data) ? data : {};
   const found: RegionSafetySpot[] = spots(body.spots);
   return {
     code: text(body.code),

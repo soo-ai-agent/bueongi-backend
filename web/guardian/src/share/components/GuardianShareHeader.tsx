@@ -1,7 +1,8 @@
 /** 상단 헤더 — 제목과 상태별 부제(실시간 갱신 약속은 live에서만)를 표시한다. */
 import { MapPin } from 'lucide-react';
-import { headerSubtitle, type GuardianState } from '../lib/guardianShareModel';
+import { headerSubtitle } from '../lib/guardianShareModel';
 import type { ReactElement } from 'react';
+import type { GuardianState } from '../enums/guardian';
 
 export function GuardianShareHeader({ state }: { state: GuardianState }): ReactElement {
   return (

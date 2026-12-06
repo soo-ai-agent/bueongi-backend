@@ -2,10 +2,11 @@ import { forwardRef, type CSSProperties, type ForwardedRef } from 'react';
 import { LocateFixed, Compass, MapPin, PhoneCall, ExternalLink } from 'lucide-react';
 import { cn } from '../ui/utils';
 import { MapMock } from './MapMock';
-import { POI_BORDER, POI_HINT, POI_LABEL, type RouteMapRouteType } from '../../lib/routeMapMarkers';
+import { POI_BORDER, POI_HINT, POI_LABEL } from '../../lib/routeMapMarkers';
 import { useRouteMap, type RouteMapHandle, type RouteMapState } from '../../hooks/useRouteMap';
 import type { LatLng } from '../../types/geo';
 import type { RouteMapPoi } from '../../types/route';
+import { RouteMapRouteType, RouteMapPoiType } from '../../enums/route';
 
 interface RouteMapProps {
   /** 출발지(현재 위치). 없으면 출발 마커/경로선을 그리지 않는다. */
@@ -58,7 +59,7 @@ export const RouteMap: React.ForwardRefExoticComponent<RouteMapProps & React.Ref
     livePosition,
     pois = [],
     showRoute = false,
-    routeType = 'safe',
+    routeType = RouteMapRouteType.SAFE,
     active = false,
     className,
     path,
@@ -214,7 +215,7 @@ export const RouteMap: React.ForwardRefExoticComponent<RouteMapProps & React.Ref
                   <PhoneCall className="w-3.5 h-3.5" /> {selectedPoi.phone}
                 </a>
               )}
-              {selectedPoi.type === 'safehouse' && (
+              {selectedPoi.type === RouteMapPoiType.SAFEHOUSE && (
                 <>
                   <div className="text-slate-500 text-[11px] mt-1.5 leading-relaxed">
                     지정된 거점일 뿐 영업시간 정보가 없어요. 방문 전 운영 여부를 확인해 주세요.

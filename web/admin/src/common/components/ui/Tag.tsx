@@ -1,7 +1,15 @@
 import { cn } from './utils';
 import type { ReactElement } from 'react';
+import { TagVariant } from '../../enums/tag';
 
-export type TagVariant = 'default' | 'mint' | 'blue' | 'yellow' | 'red' | 'outline';
+const VARIANT_CLASS: Record<TagVariant, string> = {
+  [TagVariant.DEFAULT]: 'bg-slate-600 text-slate-200',
+  [TagVariant.MINT]: 'bg-emerald-500/20 text-emerald-300',
+  [TagVariant.BLUE]: 'bg-blue-500/20 text-blue-300',
+  [TagVariant.YELLOW]: 'bg-amber-500/20 text-amber-300',
+  [TagVariant.RED]: 'bg-red-500/20 text-red-300',
+  [TagVariant.OUTLINE]: 'border border-slate-500 text-slate-200',
+};
 
 export interface TagBadge {
   variant: TagVariant;
@@ -22,14 +30,7 @@ export function Tag({ children, icon, variant, className }: TagProps): ReactElem
     <span
       className={cn(
         'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-semibold tracking-wide',
-        {
-          'bg-slate-600 text-slate-200': variant === 'default',
-          'bg-emerald-500/20 text-emerald-300': variant === 'mint',
-          'bg-blue-500/20 text-blue-300': variant === 'blue',
-          'bg-amber-500/20 text-amber-300': variant === 'yellow',
-          'bg-red-500/20 text-red-300': variant === 'red',
-          'border border-slate-500 text-slate-200': variant === 'outline'
-        },
+        VARIANT_CLASS[variant],
         className,
       )}
     >

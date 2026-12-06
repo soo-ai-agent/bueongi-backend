@@ -1,15 +1,4 @@
-export type SafetySpotType =
-  | 'cctv'
-  /** 가로등 — 간선도로 조명. 보안등과 원천이 달라 따로 센다. */
-  | 'lamp'
-  /** 보안등 — 골목 방범 조명. */
-  | 'security_lamp'
-  | 'emergency_bell'
-  | 'safehouse'
-  | 'police'
-  | 'pedestrian_signal'
-  /** 우범지역 — 안심시설이 아니라 안전 점수를 깎는 값이다. */
-  | 'crime_prone_area';
+import type { SafetySpotType } from '../enums/safetySpot';
 
 export interface SafetySpotStatus {
   type: SafetySpotType;

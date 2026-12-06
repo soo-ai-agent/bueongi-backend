@@ -1,20 +1,9 @@
+import type { RouteMapPoiType, SafetyAxisName } from '../enums/route';
+
 /**
  * 경로 응답의 공용 와이어 타입. 백엔드 안심 라우팅 응답과 동형이라 필드 리네임 금지.
  * features/route 밖(utils/dataProvenance 등)에서도 쓰여 최하위 계층(types)에 둔다.
  */
-
-/** 지도에 표시하는 POI 종류. 백엔드 markers 응답의 type 필드와 동형. */
-export type RouteMapPoiType =
-  | 'cctv'
-  | 'bell'
-  | 'store'
-  | 'police'
-  | 'safehouse'
-  | 'lamp'
-  | 'security_lamp'
-  | 'pedestrian_signal'
-  | 'start'
-  | 'end';
 
 /**
  * 경로 주변 POI(백엔드 markers 응답 동형). 서비스 파서(routeCompare 등)와 지도 컴포넌트가
@@ -62,15 +51,6 @@ export interface RouteScoreBreakdown {
   /** scoredAxes 가 가진 가중치 합(0~1). 1.0 이면 모든 축으로 쟀다는 뜻이다. */
   axisCoverage: number;
 }
-
-/** 안전 점수를 이루는 축. 백엔드 SafetyAxis 의 와이어 값과 동형. */
-export type SafetyAxisName =
-  | 'cctv'
-  | 'lamp'
-  | 'bell'
-  | 'safehouse'
-  | 'police'
-  | 'safePath';
 
 /**
  * 데이터 출처/기준일(P0-1·P0-3). 실데이터(safe-compare) 응답에만 존재 —

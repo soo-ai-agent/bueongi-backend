@@ -3,6 +3,7 @@ import { cn } from '../../common/components/ui/utils';
 import { useSafetySpotUpload, type SafetySpotUploadState, type UploadCsv } from '../hooks/useSafetySpotUpload';
 import { FACILITY_TYPES, safetySpotLabel } from '../lib/safetySpotLabels';
 import type { ReactElement } from 'react';
+import { UploadStatus } from '../enums/safetySpot';
 
 interface SafetySpotUploadPanelProps {
   onUploaded?: () => void; // 갱신 뒤 다시 부를 것이 없는 화면은 안 넘김
@@ -79,20 +80,20 @@ export function SafetySpotUploadPanel({ onUploaded, upload }: SafetySpotUploadPa
           type="button"
           data-testid="safety-spot-upload-submit"
           onClick={startUpload}
-          disabled={!file || status === 'uploading'}
+          disabled={!file || status === UploadStatus.UPLOADING}
           className="inline-flex items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-5 py-2.5 text-sm font-bold text-emerald-950 hover:bg-emerald-400 disabled:cursor-not-allowed disabled:bg-slate-600 disabled:text-slate-400"
         >
-          {status === 'uploading' ? (
+          {status === UploadStatus.UPLOADING ? (
             <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
             <Upload className="h-4 w-4" />
           )}
-          {status === 'uploading' ? '업로드 중…' : '업로드'}
+          {status === UploadStatus.UPLOADING ? '업로드 중…' : '업로드'}
         </button>
       </div>
 
       {/* 결과 */}
-      {status === 'success' && result && (
+      {status === UploadStatus.SUCCESS && result && (
         <div
           data-testid="safety-spot-upload-result"
           className="flex items-center gap-2 rounded-2xl border border-emerald-700/50 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200"
@@ -113,7 +114,7 @@ export function SafetySpotUploadPanel({ onUploaded, upload }: SafetySpotUploadPa
           </span>
         </div>
       )}
-      {status === 'error' && (
+      {status === UploadStatus.ERROR && (
         <div
           data-testid="safety-spot-upload-error"
           className="flex items-center gap-2 rounded-2xl border border-red-700/50 bg-red-500/10 px-4 py-3 text-sm text-red-200"

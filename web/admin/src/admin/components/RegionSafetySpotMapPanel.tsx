@@ -1,10 +1,10 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, ReactElement } from 'react';
 import { AlertCircle, ChevronRight, Inbox, Loader2, MapPinOff, RefreshCw, X } from 'lucide-react';
 import { StatusOverlay } from '../../common/components/banner/StatusOverlay';
-import { RegionMapLevel, RegionMapMessages } from '../enums/regionMap';
+import { RegionMapLevel, RegionMapMessages, RegionMapStatus } from '../enums/regionMap';
 import { safetySpotLabel } from '../lib/safetySpotLabels';
 import type { RegionSafetySpotMapView } from '../hooks/useRegionSafetySpotMap';
-import type { ReactElement } from 'react';
+import { AdminResourceStatus } from '../enums/resourceStatus';
 
 interface RegionSafetySpotMapPanelProps {
   map: RegionSafetySpotMapView;
@@ -32,10 +32,10 @@ const DISTRICT_SELECTED: string = 'fill-emerald-500/10 stroke-emerald-300';
  */
 export function RegionSafetySpotMapPanel({ map }: RegionSafetySpotMapPanelProps): ReactElement {
   const selecting: boolean = map.selectedCode !== '';
-  const spotsLoading: boolean = selecting && map.spotsStatus === 'loading';
-  const spotsFailed: boolean = selecting && map.spotsStatus === 'error';
+  const spotsLoading: boolean = selecting && map.spotsStatus === AdminResourceStatus.LOADING;
+  const spotsFailed: boolean = selecting && map.spotsStatus === AdminResourceStatus.ERROR;
   const spotsEmpty: boolean =
-    selecting && map.spotsStatus === 'ready' && map.spots.spots.length === 0;
+    selecting && map.spotsStatus === AdminResourceStatus.READY && map.spots.spots.length === 0;
   const nationwide: boolean = map.level === RegionMapLevel.SIDOS;
   /** 전국 단계는 시도 단위로, 시도 안에서는 시군구 단위로 센다. */
   const regionUnit: string = nationwide ? '시도' : '시군구';
@@ -189,7 +189,7 @@ export function RegionSafetySpotMapPanel({ map }: RegionSafetySpotMapPanelProps)
           {spotDots}
         </svg>
 
-        {map.status === 'loading' && (
+        {map.status === RegionMapStatus.LOADING && (
           <StatusOverlay
             testid="admin-region-map-loading"
             icon={<Loader2 className="h-6 w-6 animate-spin text-blue-400" aria-hidden />}
@@ -198,7 +198,7 @@ export function RegionSafetySpotMapPanel({ map }: RegionSafetySpotMapPanelProps)
           />
         )}
 
-        {map.status === 'unavailable' && (
+        {map.status === RegionMapStatus.UNAVAILABLE && (
           <StatusOverlay
             testid="admin-region-map-unavailable"
             icon={<MapPinOff className="h-6 w-6 text-amber-400" aria-hidden />}
@@ -207,7 +207,7 @@ export function RegionSafetySpotMapPanel({ map }: RegionSafetySpotMapPanelProps)
           />
         )}
 
-        {map.status === 'ready' && spotsLoading && (
+        {map.status === RegionMapStatus.READY && spotsLoading && (
           <StatusOverlay
             testid="admin-region-map-spots-loading"
             icon={<Loader2 className="h-6 w-6 animate-spin text-blue-400" aria-hidden />}
@@ -216,7 +216,7 @@ export function RegionSafetySpotMapPanel({ map }: RegionSafetySpotMapPanelProps)
           />
         )}
 
-        {map.status === 'ready' && spotsFailed && (
+        {map.status === RegionMapStatus.READY && spotsFailed && (
           <StatusOverlay
             testid="admin-region-map-spots-error"
             icon={<AlertCircle className="h-6 w-6 text-rose-400" aria-hidden />}
@@ -236,7 +236,7 @@ export function RegionSafetySpotMapPanel({ map }: RegionSafetySpotMapPanelProps)
           />
         )}
 
-        {map.status === 'ready' && spotsEmpty && (
+        {map.status === RegionMapStatus.READY && spotsEmpty && (
           <StatusOverlay
             testid="admin-region-map-spots-empty"
             icon={<Inbox className="h-6 w-6 text-slate-400" aria-hidden />}

@@ -1,4 +1,4 @@
-import type { SafetySpotType } from './safetySpotStatus';
+import type { SafetySpotType } from '../enums/safetySpot';
 
 export interface SafetySpotFillProgress {
   /** 'nationwide' 또는 개방자치단체코드 7자리. */

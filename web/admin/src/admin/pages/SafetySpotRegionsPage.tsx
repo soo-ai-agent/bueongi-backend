@@ -4,6 +4,7 @@ import { RegionSafetySpotPanel } from '../components/RegionSafetySpotPanel';
 import { useRegionSafetySpots } from '../hooks/useRegionSafetySpots';
 import type { ReactElement } from 'react';
 import type { RegionSafetySpotsView } from '../hooks/useRegionSafetySpots';
+import { AdminResourceStatus } from '../enums/resourceStatus';
 
 /** 시설 현황 — 자치단체별 적재 건수. "어느 지역이 비었나"를 답하는 화면이다. */
 export function SafetySpotRegionsPage(): ReactElement {
@@ -13,7 +14,7 @@ export function SafetySpotRegionsPage(): ReactElement {
     <AdminPage
       title="시설 현황 — 지역별"
       onReload={view.reload}
-      reloading={view.status === 'loading'}
+      reloading={view.status === AdminResourceStatus.LOADING}
     >
       <RegionSafetySpotMapPanel map={view.map} />
       <RegionSafetySpotPanel

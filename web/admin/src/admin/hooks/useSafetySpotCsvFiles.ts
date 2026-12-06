@@ -2,9 +2,10 @@ import { useCallback, useMemo, useState } from 'react';
 import { getSafetySpotCsvFiles, getSafetySpotCsvPage } from '../services/safetySpotCsvFile';
 import { SafetySpotCsvMessages } from '../enums/safetySpotCsv';
 import { FACILITY_TYPES } from '../lib/safetySpotLabels';
-import { useAdminResource, type AdminResourceStatus } from './useAdminResource';
+import { useAdminResource } from './useAdminResource';
 import type { SafetySpotCsvFile, SafetySpotCsvPage, SafetySpotCsvRowsParams } from '../types/safetySpotCsvFile';
 import type { AdminResource } from './useAdminResource';
+import type { AdminResourceStatus } from '../enums/resourceStatus';
 
 const EMPTY_FILES: SafetySpotCsvFile[] = [];
 

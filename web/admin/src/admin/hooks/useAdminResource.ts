@@ -4,9 +4,7 @@ import { ApiError } from '../../common/utils/apiError';
 import { isCanceledRequest } from '../../common/utils/httpClient';
 import { tokenStore } from '../lib/tokenStore';
 import type { NavigateFunction } from 'react-router';
-
-/** 데이터 화면 3상태(로딩·에러·정상). 관리자 패널의 status 타입과 동일하다. */
-export type AdminResourceStatus = 'loading' | 'error' | 'ready';
+import { AdminResourceStatus } from '../enums/resourceStatus';
 
 export interface AdminResource<T> {
   data: T;
@@ -30,17 +28,17 @@ export function useAdminResource<T>(
 ): AdminResource<T> {
   const navigate: NavigateFunction = useNavigate();
   const [data, setData] = useState<T>(initial);
-  const [status, setStatus] = useState<AdminResourceStatus>('loading');
+  const [status, setStatus] = useState<AdminResourceStatus>(AdminResourceStatus.LOADING);
   const [error, setError] = useState<string | undefined>(undefined);
   const [reloadKey, setReloadKey] = useState<number>(0);
 
   useEffect(() => {
     const controller: AbortController = new AbortController();
-    setStatus('loading');
+    setStatus(AdminResourceStatus.LOADING);
     load(controller.signal)
       .then((result) => {
         setData(result);
-        setStatus('ready');
+        setStatus(AdminResourceStatus.READY);
       })
       .catch((err: unknown) => {
         if (isCanceledRequest(err)) {
@@ -52,7 +50,7 @@ export function useAdminResource<T>(
           return;
         }
         setError(err instanceof ApiError ? err.userMessage : fallbackMessage);
-        setStatus('error');
+        setStatus(AdminResourceStatus.ERROR);
       });
     return () => controller.abort();
   }, [load, reloadKey, navigate, fallbackMessage]);

@@ -5,6 +5,8 @@ import { AdminSharePreview } from './AdminSharePreview';
 import { GuardianShare } from '../../share/pages/GuardianShare';
 import type { ShareTrackingScreen } from '../../share/hooks/useShareTracking';
 import type { ShareRouteContext } from '../../share/types/shareSession';
+import { RouteMapRouteType, RouteMapPoiType } from '../../common/enums/route';
+import { GuardianState } from '../../share/enums/guardian';
 
 /**
  * 보호자 화면과 관리자 미리보기는 **각자의 화면**이지만(조회 경로·집계 정책이 다르다) 겉모습은 같아야 한다.
@@ -21,16 +23,16 @@ const ROUTE: ShareRouteContext = {
     { lat: 37.5, lng: 127.0 },
     { lat: 37.53, lng: 127.03 },
   ],
-  markers: [{ type: 'cctv', x: 50, y: 50, lat: 37.51, lng: 127.01 }],
+  markers: [{ type: RouteMapPoiType.CCTV, x: 50, y: 50, lat: 37.51, lng: 127.01 }],
   totalDistanceM: 1234,
   totalTimeS: 900,
-  type: 'safe',
+  type: RouteMapRouteType.SAFE,
 };
 
 function screen(): ShareTrackingScreen {
   return {
     view: {
-      state: 'live', lat: 37.52, lng: 127.02, updatedAt: '2026-06-19T09:00:00Z',
+      state: GuardianState.LIVE, lat: 37.52, lng: 127.02, updatedAt: '2026-06-19T09:00:00Z',
       remainingMeters: 1234, remainingSeconds: 900, status: 'in_progress'
     },
     now: Date.parse('2026-06-19T09:00:03Z'),
@@ -41,10 +43,10 @@ function screen(): ShareTrackingScreen {
     location: { lat: 37.52, lng: 127.02 },
     framing: {
       showRoute: true, origin: ROUTE.path[0], destination: { lat: 37.53, lng: 127.03 },
-      path: ROUTE.path, pois: ROUTE.markers, routeType: 'safe'
+      path: ROUTE.path, pois: ROUTE.markers, routeType: RouteMapRouteType.SAFE
     },
     destinationName: '집',
-    effectiveState: 'live',
+    effectiveState: GuardianState.LIVE,
     missedArrivalStopped: false,
     arrivalLikelyStopped: false,
     remainingIsStale: false,

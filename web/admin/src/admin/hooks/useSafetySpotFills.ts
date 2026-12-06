@@ -5,9 +5,10 @@ import {
   fillSafetySpots, findFillInputProblem, getSafetySpotFills, MIN_MAX_CALLS, type SafetySpotFillInput
 } from '../services/safetySpotFill';
 import { useAdminErrorHandler } from './useAdminErrorHandler';
-import { useAdminResource, type AdminResourceStatus } from './useAdminResource';
+import { useAdminResource } from './useAdminResource';
 import type { SafetySpotFillResult, SafetySpotFillStatus } from '../types/safetySpotFill';
 import type { AdminResource } from './useAdminResource';
+import type { AdminResourceStatus } from '../enums/resourceStatus';
 
 const EMPTY_STATUSES: SafetySpotFillStatus[] = [];
 

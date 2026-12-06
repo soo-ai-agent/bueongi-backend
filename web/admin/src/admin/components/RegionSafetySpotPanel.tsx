@@ -3,11 +3,10 @@ import { safetySpotLabel } from '../lib/safetySpotLabels';
 import { sortedTypeKeys } from '../lib/regionSafetySpots';
 import type { RegionSafetySpotRow } from '../types/regionSafetySpot';
 import type { ReactElement } from 'react';
-
-export type RegionPanelStatus = 'loading' | 'error' | 'ready';
+import { AdminResourceStatus } from '../enums/resourceStatus';
 
 interface RegionSafetySpotPanelProps {
-  status: RegionPanelStatus;
+  status: AdminResourceStatus;
   regions: RegionSafetySpotRow[];
   keyword: string;
   onKeywordChange: (keyword: string) => void;
@@ -41,7 +40,7 @@ export function RegionSafetySpotPanel({
   status, regions, keyword, onKeywordChange, sidos, sido, onSidoChange, errorMessage, onRetry,
   selectedCodes, onSelectRegion,
 }: RegionSafetySpotPanelProps): ReactElement {
-  if (status === 'loading') {
+  if (status === AdminResourceStatus.LOADING) {
     return (
       <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-6">
         <p className="flex items-center gap-2 text-sm text-slate-400">
@@ -52,7 +51,7 @@ export function RegionSafetySpotPanel({
     );
   }
 
-  if (status === 'error') {
+  if (status === AdminResourceStatus.ERROR) {
     return (
       <section className="rounded-xl border border-rose-900/60 bg-rose-950/20 p-6">
         <p className="flex items-center gap-2 text-sm text-rose-200">

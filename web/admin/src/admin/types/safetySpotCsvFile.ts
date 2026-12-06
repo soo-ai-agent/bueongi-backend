@@ -1,5 +1,5 @@
-import type { SafetySpotType } from './safetySpotStatus';
 import type { CsvRowStatus, CsvSkipReason, SafetySpotCsvOrigin } from '../enums/safetySpotCsv';
+import type { SafetySpotType } from '../enums/safetySpot';
 
 export interface SafetySpotCsvFile {
   origin: SafetySpotCsvOrigin;

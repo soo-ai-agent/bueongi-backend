@@ -6,6 +6,7 @@ import { useAdminResource } from '../hooks/useAdminResource';
 import type { SafetySpotStatus } from '../types/safetySpotStatus';
 import type { ReactElement } from 'react';
 import type { AdminResource } from '../hooks/useAdminResource';
+import { AdminResourceStatus } from '../enums/resourceStatus';
 
 const EMPTY_FACILITIES: SafetySpotStatus[] = [];
 
@@ -25,7 +26,7 @@ export function SafetySpotPage(): ReactElement {
     <AdminPage
       title="시설 현황 — 종류별"
       onReload={reload}
-      reloading={status === 'loading'}
+      reloading={status === AdminResourceStatus.LOADING}
     >
       <SafetySpotStatusPanel
         status={status}

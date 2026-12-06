@@ -7,12 +7,13 @@ import {
 } from './safetySpotFill';
 import type { SafetySpotFillStatus } from '../types/safetySpotFill';
 import type { MockHttpClient } from '../../common/testing/mockHttpClient';
+import { SafetySpotType } from '../enums/safetySpot';
 
 const SECURITY_LAMP: SafetySpotFillStatus = {
-  type: 'security_lamp', label: '보안등', enabled: true, nationwideOnly: false, fills: [],
+  type: SafetySpotType.SECURITY_LAMP, label: '보안등', enabled: true, nationwideOnly: false, fills: [],
 };
 const POLICE: SafetySpotFillStatus = {
-  type: 'police', label: '치안시설', enabled: true, nationwideOnly: true, fills: [],
+  type: SafetySpotType.POLICE, label: '치안시설', enabled: true, nationwideOnly: true, fills: [],
 };
 
 function input(overrides: Partial<SafetySpotFillInput> = {}): SafetySpotFillInput {

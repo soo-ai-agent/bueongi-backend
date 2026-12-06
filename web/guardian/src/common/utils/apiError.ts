@@ -1,10 +1,5 @@
-export type StandardApiErrorCode =
-  | 'ORIGIN_REQUIRED'
-  | 'VALIDATION_FAILED'
-  | 'MALFORMED_REQUEST'
-  | 'SAME_ORIGIN_DESTINATION'
-  | 'TRIP_TOO_FAR'
-  | 'INVALID_KEYWORD';
+import { StandardApiErrorCode, ApiErrorKind } from '../enums/apiError';
+import { isRecord } from './isRecord';
 
 export interface ApiProblemDetail {
   title?: string; // 서버가 problem+json 을 안 주면 없음
@@ -38,7 +33,7 @@ export class ApiError extends Error {
 
 export interface ApiErrorLogEntry {
   context: string;
-  kind: 'api' | 'error' | 'unknown';
+  kind: ApiErrorKind;
   status?: number; // kind 가 api 가 아니면 상태코드가 없음
   code?: string; // kind 가 api 가 아니면 코드가 없음
   title?: string; // kind 가 api 가 아니면 제목이 없음
@@ -46,17 +41,13 @@ export interface ApiErrorLogEntry {
 }
 
 const STANDARD_API_ERROR_MESSAGES: Record<StandardApiErrorCode, string> = {
-  ORIGIN_REQUIRED: '현재 위치를 확인한 뒤 다시 시도해 주세요.',
-  VALIDATION_FAILED: '위치 정보가 올바르지 않아요. 목적지를 다시 선택해 주세요.',
-  MALFORMED_REQUEST: '요청 형식이 올바르지 않아요. 다시 시도해 주세요.',
-  SAME_ORIGIN_DESTINATION: '출발지와 도착지가 너무 가까워요. 다른 목적지를 선택해 주세요.',
-  TRIP_TOO_FAR: '현재 위치에서 너무 먼 목적지예요. 가까운 목적지를 다시 선택해 주세요.',
-  INVALID_KEYWORD: '검색어가 올바르지 않아요. 장소 이름을 다시 입력해 주세요.',
+  [StandardApiErrorCode.ORIGIN_REQUIRED]: '현재 위치를 확인한 뒤 다시 시도해 주세요.',
+  [StandardApiErrorCode.VALIDATION_FAILED]: '위치 정보가 올바르지 않아요. 목적지를 다시 선택해 주세요.',
+  [StandardApiErrorCode.MALFORMED_REQUEST]: '요청 형식이 올바르지 않아요. 다시 시도해 주세요.',
+  [StandardApiErrorCode.SAME_ORIGIN_DESTINATION]: '출발지와 도착지가 너무 가까워요. 다른 목적지를 선택해 주세요.',
+  [StandardApiErrorCode.TRIP_TOO_FAR]: '현재 위치에서 너무 먼 목적지예요. 가까운 목적지를 다시 선택해 주세요.',
+  [StandardApiErrorCode.INVALID_KEYWORD]: '검색어가 올바르지 않아요. 장소 이름을 다시 입력해 주세요.',
 };
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
-}
 
 function extractErrorCode(payload: Record<string, unknown>): string | undefined {
   if (typeof payload.code === 'string') {
@@ -110,7 +101,7 @@ export function toApiErrorLogEntry(context: string, error: unknown): ApiErrorLog
   if (error instanceof ApiError) {
     return {
       context,
-      kind: 'api',
+      kind: ApiErrorKind.API,
       status: error.status,
       ...(error.code ? { code: error.code } : {}),
       ...(error.title ? { title: error.title } : {}),
@@ -119,12 +110,12 @@ export function toApiErrorLogEntry(context: string, error: unknown): ApiErrorLog
 
   if (error instanceof Error) {
     return {
-      context, kind: 'error', name: error.name
+      context, kind: ApiErrorKind.ERROR, name: error.name
     };
   }
 
   return {
-    context, kind: 'unknown'
+    context, kind: ApiErrorKind.UNKNOWN
   };
 }
 
@@ -176,6 +167,17 @@ function toProblemDetailFromData(data: unknown): ApiProblemDetail {
   return toProblemDetail(data);
 }
 
+function isStandardApiErrorCode(code: string): code is StandardApiErrorCode {
+  return code in STANDARD_API_ERROR_MESSAGES;
+}
+
+function standardMessageOf(code: string | undefined): string | undefined {
+  if (code === undefined || !isStandardApiErrorCode(code)) {
+    return undefined;
+  }
+  return STANDARD_API_ERROR_MESSAGES[code];
+}
+
 /**
  * (status, 파싱된 본문, 폴백 메시지) → 표준 ApiError. axios 응답 인터셉터가 비2xx를 이 계약으로 일원화한다.
  * 에러 포맷/코드→메시지 매핑(422/401/403/404/409/500 등)은 fetch 시절 createApiError와 동일하게 보존한다.
@@ -186,10 +188,7 @@ export function apiErrorFromResponse(
   fallbackMessage: string,
 ): ApiError {
   const problem: ApiProblemDetail = toProblemDetailFromData(data);
-  const standardMessage: string | undefined =
-    problem.code && problem.code in STANDARD_API_ERROR_MESSAGES
-      ? STANDARD_API_ERROR_MESSAGES[problem.code as StandardApiErrorCode]
-      : undefined;
+  const standardMessage: string | undefined = standardMessageOf(problem.code);
   const message: string = `${fallbackMessage}: ${status}${problem.code ? ` (${problem.code})` : ''}`;
 
   return new ApiError(message, {
@@ -207,10 +206,7 @@ export async function createApiError(
   fallbackMessage: string,
 ): Promise<ApiError> {
   const problem: ApiProblemDetail = await readProblemDetail(response);
-  const standardMessage: string | undefined =
-    problem.code && problem.code in STANDARD_API_ERROR_MESSAGES
-      ? STANDARD_API_ERROR_MESSAGES[problem.code as StandardApiErrorCode]
-      : undefined;
+  const standardMessage: string | undefined = standardMessageOf(problem.code);
   const message: string = `${fallbackMessage}: ${response.status}${problem.code ? ` (${problem.code})` : ''}`;
 
   return new ApiError(message, {

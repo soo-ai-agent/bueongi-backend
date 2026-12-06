@@ -3,12 +3,13 @@ import { describe, expect, it } from 'vitest';
 import { STALE_THRESHOLD_MS, safetySpotHealth, summarizeCoverage } from './coverage';
 import type { SafetySpotStatus } from '../types/safetySpotStatus';
 import type { CoverageSummary } from './coverage';
+import { SafetySpotType } from '../enums/safetySpot';
 
 const NOW: number = 1_720_000_000_000;
 
 function safetySpot(overrides: Partial<SafetySpotStatus> = {}): SafetySpotStatus {
   return {
-    type: 'cctv', loadedCount: 1200, lastRefreshAtMs: NOW - 1000, lastRefreshCount: 1180,
+    type: SafetySpotType.CCTV, loadedCount: 1200, lastRefreshAtMs: NOW - 1000, lastRefreshCount: 1180,
     fileCount: 900, apiCount: 300, ...overrides
   };
 }
@@ -39,10 +40,10 @@ describe('summarizeCoverage', () => {
   it('총 적재 건수를 합산하고 비었/오래된 종류를 분류한다', () => {
     const summary: CoverageSummary = summarizeCoverage(
       [
-        safetySpot({ type: 'cctv', loadedCount: 1000, lastRefreshAtMs: NOW - 1000 }),
-        safetySpot({ type: 'police', loadedCount: 0, lastRefreshAtMs: NOW }),
+        safetySpot({ type: SafetySpotType.CCTV, loadedCount: 1000, lastRefreshAtMs: NOW - 1000 }),
+        safetySpot({ type: SafetySpotType.POLICE, loadedCount: 0, lastRefreshAtMs: NOW }),
         safetySpot({
-          type: 'lamp', loadedCount: 50, lastRefreshAtMs: NOW - STALE_THRESHOLD_MS - 1
+          type: SafetySpotType.LAMP, loadedCount: 50, lastRefreshAtMs: NOW - STALE_THRESHOLD_MS - 1
         }),
       ],
       NOW,
@@ -63,8 +64,8 @@ describe('summarizeCoverage', () => {
   it('종류별 비중(share)을 총 적재 대비로 계산한다', () => {
     const summary: CoverageSummary = summarizeCoverage(
       [
-        safetySpot({ type: 'cctv', loadedCount: 750 }),
-        safetySpot({ type: 'police', loadedCount: 250 }),
+        safetySpot({ type: SafetySpotType.CCTV, loadedCount: 750 }),
+        safetySpot({ type: SafetySpotType.POLICE, loadedCount: 250 }),
       ],
       NOW,
     );

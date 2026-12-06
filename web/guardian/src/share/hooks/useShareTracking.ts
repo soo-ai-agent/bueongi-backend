@@ -4,12 +4,12 @@ import type { RouteMapHandle } from '../../common/hooks/useRouteMap';
 import { getShareLocation, getShareRoute } from '../services/shareSession';
 import { isLocationStale } from '../lib/locationFreshness';
 import {
-  GUARDIAN_POLL_INTERVAL_MS, deriveState, isArrivalLikelyStopped, isMissedArrivalStopped, isSameRoute,
-  resolveGuardianFraming, type GuardianFraming, type GuardianState
+  GUARDIAN_POLL_INTERVAL_MS, deriveState, isArrivalLikelyStopped, isMissedArrivalStopped, isSameRoute, resolveGuardianFraming, type GuardianFraming
 } from '../lib/guardianShareModel';
 import { displayRemainingSeconds, formatRemaining } from '../../common/utils/tripEta';
 import type { ShareLocationResponse, ShareRouteContext, ShareRouteResult } from '../types/shareSession';
 import type { LatLng } from '../../common/types/geo';
+import { GuardianState } from '../enums/guardian';
 
 export interface ShareLocationView {
   state: GuardianState;
@@ -61,7 +61,7 @@ export function useShareTracking(
 ): ShareTrackingScreen {
   const token: string | undefined = useParams<{ token: string }>().token;
   const [view, setView] = useState<ShareLocationView>({
-    state: 'loading',
+    state: GuardianState.LOADING,
     lat: null,
     lng: null,
     updatedAt: null,
@@ -82,7 +82,7 @@ export function useShareTracking(
   async function pollOnce(): Promise<void> {
     if (!token) {
       setView({
-        state: 'error', lat: null, lng: null, updatedAt: null, remainingMeters: null,
+        state: GuardianState.ERROR, lat: null, lng: null, updatedAt: null, remainingMeters: null,
         remainingSeconds: null, status: 'in_progress'
       });
       return;
@@ -103,7 +103,7 @@ export function useShareTracking(
       }
       onFetchError?.(error);
       // 네트워크 일시 오류: 마지막 위치를 지우지 않고 error 상태로 수동 새로고침 유도.
-      setView((prev) => ({ ...prev, state: 'error' }));
+      setView((prev) => ({ ...prev, state: GuardianState.ERROR }));
     }
   }
 
@@ -160,7 +160,7 @@ export function useShareTracking(
   // live지만 마지막 갱신이 오래됐으면 '실시간'을 내리고 stale로 표기한다(거짓 안내 차단).
   // now가 1초마다 틱하므로 신선도는 저장값이 아닌 렌더 시점에 계산한다.
   const effectiveState: GuardianState =
-    view.state === 'live' && isLocationStale(view.updatedAt, now) ? 'stale' : view.state;
+    view.state === GuardianState.LIVE && isLocationStale(view.updatedAt, now) ? GuardianState.STALE : view.state;
   // 위치가 멈췄을 때(stale) 서버 판정(status)으로 배너를 가른다 — 목적지 근처면 도착 추정 안내,
   // 멀면 '미도착 의심 + 연락 유도' 격상. 서버 상태는 상호배타라 둘이 동시에 참일 수 없다.
   const arrivalLikelyStopped: boolean = isArrivalLikelyStopped(effectiveState, view.status);
@@ -169,7 +169,7 @@ export function useShareTracking(
   // 잔여 표기(사용자 화면과 동일 형식·감각): 갱신 중이면 절대 도착 목표(updated_at+remaining_seconds) 기준 라이브 카운트다운으로
   // 사용자 화면처럼 실시간으로 줄고, 끊김(stale)이면 카운트다운을 멈춰 마지막 보고 잔여를 그대로 둔다(오정보 방지).
   // 거리는 재추정 불가(속도 미상)이므로 마지막 보고값을 쓴다. 위치 응답값 우선, 없으면 경로 총량으로 폴백.
-  const remainingIsStale: boolean = effectiveState === 'stale';
+  const remainingIsStale: boolean = effectiveState === GuardianState.STALE;
   const remainingText: string | null = formatRemaining(
     displayRemainingSeconds({
       stale: remainingIsStale, updatedAt: view.updatedAt, remainingSeconds: view.remainingSeconds,

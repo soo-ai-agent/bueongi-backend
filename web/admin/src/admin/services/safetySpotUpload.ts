@@ -1,6 +1,7 @@
 import { requestSafetySpotUpload, type SafetySpotUploadQuery } from '../api/safetySpotUpload';
-import type { SafetySpotType } from '../types/safetySpotStatus';
 import type { SafetySpotUploadResult } from '../types/safetySpotUpload';
+import type { SafetySpotType } from '../enums/safetySpot';
+import { isRecord } from '../../common/utils/isRecord';
 
 /**
  * 관리자 — 안심시설 공공데이터 표준 CSV 업로드. multipart/form-data 로 백엔드에 올려 해당 종류의 파일 데이터를 교체한다(API 지역 데이터는 유지).
@@ -24,10 +25,7 @@ export async function uploadSafetySpotCsv(
   query: SafetySpotUploadQuery = {},
 ): Promise<SafetySpotUploadResult> {
   const data: unknown = await requestSafetySpotUpload(type, file, query);
-  const body: Record<string, unknown> =
-    data && typeof data === 'object'
-      ? (data as Record<string, unknown>)
-      : {};
+  const body: Record<string, unknown> = isRecord(data) ? data : {};
   return {
     type, coordSystem: str(body.coordSystem), received: num(body.received), saved: num(body.saved),
     skipped: num(body.skipped)

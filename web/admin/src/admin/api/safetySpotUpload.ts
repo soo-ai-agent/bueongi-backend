@@ -1,7 +1,6 @@
-import type { AxiosInstance } from 'axios';
+import type { AxiosInstance, AxiosResponse } from 'axios';
 import { adminHttpClient } from './adminClient';
-import type { SafetySpotType } from '../types/safetySpotStatus';
-import type { AxiosResponse } from 'axios';
+import type { SafetySpotType } from '../enums/safetySpot';
 
 export interface SafetySpotUploadQuery {
   /** 주입 가능한 axios 클라이언트(테스트는 목 어댑터 인스턴스를 주입). 기본은 adminHttpClient. */

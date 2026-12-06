@@ -3,12 +3,10 @@ import { cn } from '../../common/components/ui/utils';
 import { ActiveSharesList } from './ActiveSharesList';
 import type { ActiveShareSession, ShareStatus } from '../types/shareStatus';
 import type { ReactElement } from 'react';
-
-/** 데이터 화면 3상태(로딩·에러·정상). */
-export type OpsStatusPanelStatus = 'loading' | 'error' | 'ready';
+import { AdminResourceStatus } from '../enums/resourceStatus';
 
 interface OpsStatusPanelProps {
-  status: OpsStatusPanelStatus;
+  status: AdminResourceStatus;
   share: ShareStatus;
   // 세션 목록은 별도 조회라 아직 안 왔을 수 있다.
   sessions?: ActiveShareSession[];
@@ -63,7 +61,7 @@ export function OpsStatusPanel({
   onRetry,
   showSessions = true,
 }: OpsStatusPanelProps): ReactElement {
-  if (status === 'loading') {
+  if (status === AdminResourceStatus.LOADING) {
     return (
       <div
         data-testid="admin-ops-status-loading"
@@ -75,7 +73,7 @@ export function OpsStatusPanel({
     );
   }
 
-  if (status === 'error') {
+  if (status === AdminResourceStatus.ERROR) {
     return (
       <div
         data-testid="admin-ops-status-error"

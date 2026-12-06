@@ -6,6 +6,8 @@ import { getAdminShareLocation, getAdminShareRoute } from '../services/shareStat
 import { ApiError } from '../../common/utils/apiError';
 import { tokenStore } from '../lib/tokenStore';
 import type { ShareTrackingScreen } from '../../share/hooks/useShareTracking';
+import { RouteMapRouteType } from '../../common/enums/route';
+import { GuardianState } from '../../share/enums/guardian';
 
 const useShareTracking: Mock = vi.hoisted(() => vi.fn());
 
@@ -15,7 +17,7 @@ vi.mock('../../share/hooks/useShareTracking', () => ({ useShareTracking }));
 function stubScreen(): ShareTrackingScreen {
   return {
     view: {
-      state: 'loading', lat: null, lng: null, updatedAt: null, remainingMeters: null,
+      state: GuardianState.LOADING, lat: null, lng: null, updatedAt: null, remainingMeters: null,
       remainingSeconds: null, status: 'in_progress'
     },
     now: 0,
@@ -26,10 +28,10 @@ function stubScreen(): ShareTrackingScreen {
     location: null,
     framing: {
       showRoute: false, origin: null, destination: null, path: undefined, pois: [],
-      routeType: 'safe'
+      routeType: RouteMapRouteType.SAFE
     },
     destinationName: null,
-    effectiveState: 'loading',
+    effectiveState: GuardianState.LOADING,
     missedArrivalStopped: false,
     arrivalLikelyStopped: false,
     remainingIsStale: false,

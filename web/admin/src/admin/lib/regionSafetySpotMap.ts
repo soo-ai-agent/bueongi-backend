@@ -2,9 +2,9 @@ import { POI_BORDER } from '../../common/lib/routeMapMarkers';
 import { safetySpotLabel } from './safetySpotLabels';
 import { sidoRank } from './regionSafetySpots';
 import { RegionMapLevel } from '../enums/regionMap';
-import type { RouteMapPoiType } from '../../common/types/route';
 import type { KoreaDistrict, KoreaDistrictMap } from '../types/koreaDistrict';
 import type { RegionSafetySpot, RegionSafetySpotRow, RegionSafetySpots } from '../types/regionSafetySpot';
+import { RouteMapPoiType } from '../../common/enums/route';
 
 /** 경계 자료가 300KB 를 넘어 이 화면을 열 때만 받는다(다른 관리자 화면 번들에 안 섞인다). */
 export async function loadKoreaDistrictMap(): Promise<KoreaDistrictMap> {
@@ -275,13 +275,13 @@ const UNKNOWN_SPOT_COLOR: string = '#94a3b8';
 
 // 관리자 화면의 와이어 종류 ↔ 사용자 지도 마커 종류. 색 토큰을 한 곳(POI_BORDER)에서만 관리한다.
 const POI_TYPE_BY_SPOT_TYPE: Record<string, RouteMapPoiType> = {
-  cctv: 'cctv',
-  lamp: 'lamp',
-  security_lamp: 'security_lamp',
-  emergency_bell: 'bell',
-  safehouse: 'safehouse',
-  police: 'police',
-  pedestrian_signal: 'pedestrian_signal',
+  cctv: RouteMapPoiType.CCTV,
+  lamp: RouteMapPoiType.LAMP,
+  security_lamp: RouteMapPoiType.SECURITY_LAMP,
+  emergency_bell: RouteMapPoiType.BELL,
+  safehouse: RouteMapPoiType.SAFEHOUSE,
+  police: RouteMapPoiType.POLICE,
+  pedestrian_signal: RouteMapPoiType.PEDESTRIAN_SIGNAL,
 };
 
 export function spotColor(type: string): string {

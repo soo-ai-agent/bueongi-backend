@@ -1,5 +1,5 @@
 import type { LatLng } from '../../common/types/geo';
-import type { RouteMapPoi, RouteMapPoiType } from '../../common/types/route';
+import type { RouteMapPoi } from '../../common/types/route';
 import { getShareApiBaseUrl } from '../../common/utils/env';
 import type {
   ShareLocationResponse, ShareRouteContext, ShareRouteContextResponse, ShareRouteMarkerResponse,
@@ -8,6 +8,7 @@ import type {
 import { requestShareLocation, requestShareRoute, type ShareRequestOptions } from '../api/shareSession';
 import type { AxiosResponse } from 'axios';
 import type { ShareRouteResponse } from '../types/shareSession';
+import { RouteMapPoiType } from '../../common/enums/route';
 
 /**
  * 위치 공유 조회 클라이언트(보호자 웹·관리자 미리보기).
@@ -17,15 +18,15 @@ import type { ShareRouteResponse } from '../types/shareSession';
  */
 
 const ROUTE_MAP_POI_TYPES: readonly RouteMapPoiType[] = [
-  'cctv',
-  'bell',
-  'store',
-  'police',
-  'safehouse',
-  'lamp',
-  'pedestrian_signal',
-  'start',
-  'end',
+  RouteMapPoiType.CCTV,
+  RouteMapPoiType.BELL,
+  RouteMapPoiType.STORE,
+  RouteMapPoiType.POLICE,
+  RouteMapPoiType.SAFEHOUSE,
+  RouteMapPoiType.LAMP,
+  RouteMapPoiType.PEDESTRIAN_SIGNAL,
+  RouteMapPoiType.START,
+  RouteMapPoiType.END,
 ];
 
 export interface ShareClientOptions extends ShareRequestOptions {
@@ -41,13 +42,18 @@ function isOkStatus(status: number): boolean {
   return status >= 200 && status < 300;
 }
 
+function isRouteMapPoiType(type: string): type is RouteMapPoiType {
+  return ROUTE_MAP_POI_TYPES.some((known) => known === type);
+}
+
 /** 와이어 마커 → 지도 마커. 이 빌드가 모르는 새 시설 종류는 그리지 않는다(null → 스킵). */
 function toRouteMapPoi(marker: ShareRouteMarkerResponse): RouteMapPoi | null {
-  if (!ROUTE_MAP_POI_TYPES.includes(marker.type as RouteMapPoiType)) {
+  const type: string = marker.type;
+  if (!isRouteMapPoiType(type)) {
     return null;
   }
   const poi: RouteMapPoi = {
-    type: marker.type as RouteMapPoiType,
+    type,
     x: marker.x,
     y: marker.y,
     lat: marker.lat,

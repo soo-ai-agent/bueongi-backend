@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, ReactElement } from 'react';
 import { AlertCircle, CheckCircle2, Download, Loader2 } from 'lucide-react';
 import { cn } from '../../common/components/ui/utils';
 import { SafetySpotFillMessages } from '../enums/safetySpotFill';
@@ -7,7 +7,7 @@ import type { SafetySpotFillsView } from '../hooks/useSafetySpotFills';
 import type {
   SafetySpotFillProgress, SafetySpotFillResult, SafetySpotFillStatus
 } from '../types/safetySpotFill';
-import type { ReactElement } from 'react';
+import { AdminResourceStatus } from '../enums/resourceStatus';
 
 interface SafetySpotFillPanelProps {
   view: SafetySpotFillsView;
@@ -214,7 +214,7 @@ function FillProgressTable({ statuses }: { statuses: SafetySpotFillStatus[] }): 
 }
 
 export function SafetySpotFillPanel({ view }: SafetySpotFillPanelProps): ReactElement {
-  if (view.status === 'error') {
+  if (view.status === AdminResourceStatus.ERROR) {
     return (
       <p data-testid="admin-fill-load-error" className="flex items-center gap-2 text-sm text-red-300">
         <AlertCircle className="h-4 w-4" />

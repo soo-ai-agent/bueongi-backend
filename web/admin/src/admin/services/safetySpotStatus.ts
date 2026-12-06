@@ -1,6 +1,7 @@
 import { requestSafetySpotStatus, type SafetySpotStatusQuery } from '../api/safetySpotStatus';
-import type { SafetySpotStatus, SafetySpotType } from '../types/safetySpotStatus';
-import { FACILITY_TYPES } from '../lib/safetySpotLabels';
+import type { SafetySpotStatus } from '../types/safetySpotStatus';
+import { isKnownSafetySpotType } from '../lib/safetySpotLabels';
+import { isRecord } from '../../common/utils/isRecord';
 
 /**
  * 관리자 — 안심시설 데이터 현황. same-origin(/api/admin/safety-spot-status) 호출.
@@ -21,15 +22,15 @@ function nullableNum(value: unknown): number | null {
 }
 
 function parseSafetySpot(raw: unknown): SafetySpotStatus | null {
-  if (!raw || typeof raw !== 'object') {
+  if (!isRecord(raw)) {
     return null;
   }
-  const r: Record<string, unknown> = raw as Record<string, unknown>;
-  if (typeof r.type !== 'string' || !FACILITY_TYPES.includes(r.type as SafetySpotType)) {
+  const r: Record<string, unknown> = raw;
+  if (typeof r.type !== 'string' || !isKnownSafetySpotType(r.type)) {
     return null;
   }
   return {
-    type: r.type as SafetySpotType, loadedCount: num(r.loadedCount),
+    type: r.type, loadedCount: num(r.loadedCount),
     lastRefreshAtMs: nullableNum(r.lastRefreshAtMs),
     lastRefreshCount: nullableNum(r.lastRefreshCount),
     fileCount: num(r.fileCount), apiCount: num(r.apiCount)
@@ -41,10 +42,7 @@ export async function getSafetySpotStatus(
   query: SafetySpotStatusQuery = {},
 ): Promise<SafetySpotStatusResult> {
   const data: unknown = await requestSafetySpotStatus(query);
-  const body: Record<string, unknown> =
-    data && typeof data === 'object'
-      ? (data as Record<string, unknown>)
-      : {};
+  const body: Record<string, unknown> = isRecord(data) ? data : {};
   const rows: unknown[] = Array.isArray(body.safetySpots) ? body.safetySpots : [];
   return {
     safetySpots: rows.map(parseSafetySpot).filter((r): r is SafetySpotStatus => r !== null),

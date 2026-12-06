@@ -1,3 +1,5 @@
+import { isRecord } from '../../common/utils/isRecord';
+
 /**
  * 관리자 인증 토큰 저장소 — 메모리 보관 + **sessionStorage 미러**(localStorage 금지).
  *
@@ -37,8 +39,8 @@ function readStoredTokens(): AdminTokenPair | null {
     if (raw === null) {
       return null;
     }
-    const parsed: Partial<AdminTokenPair> = JSON.parse(raw) as Partial<AdminTokenPair>;
-    if (typeof parsed.accessToken !== 'string' || typeof parsed.refreshToken !== 'string') {
+    const parsed: unknown = JSON.parse(raw);
+    if (!isRecord(parsed) || typeof parsed.accessToken !== 'string' || typeof parsed.refreshToken !== 'string') {
       return null;
     }
     return { accessToken: parsed.accessToken, refreshToken: parsed.refreshToken };

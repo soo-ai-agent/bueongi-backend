@@ -1,19 +1,10 @@
 import { Video, Bell, Store, Shield, Home, Lightbulb, PersonStanding } from 'lucide-react';
 import { motion } from 'motion/react';
 import type { ReactElement } from 'react';
+import { RouteMapPoiType } from '../../enums/route';
 
 interface POI {
-  type:
-    | 'cctv'
-    | 'bell'
-    | 'store'
-    | 'police'
-    | 'safehouse'
-    | 'lamp'
-    | 'security_lamp'
-    | 'pedestrian_signal'
-    | 'start'
-    | 'end';
+  type: RouteMapPoiType;
   x: number; // percentage 0-100
   y: number; // percentage 0-100
 }
@@ -24,57 +15,57 @@ interface MapMockProps {
 }
 
 export function MapMock({ pois, active }: MapMockProps): ReactElement {
-  const getPOIIcon = (type: string): ReactElement | null => {
+  const getPOIIcon = (type: RouteMapPoiType): ReactElement | null => {
     switch (type) {
-      case 'cctv':
+      case RouteMapPoiType.CCTV:
         return (
           <div className="bg-slate-600 p-1.5 rounded-full border-2 border-emerald-400 shadow-md">
             <Video className="w-4 h-4 text-emerald-400" />
           </div>
         );
-      case 'bell':
+      case RouteMapPoiType.BELL:
         return (
           <div className="bg-slate-600 p-1.5 rounded-full border-2 border-red-400 shadow-md">
             <Bell className="w-4 h-4 text-red-400" />
           </div>
         );
-      case 'store':
+      case RouteMapPoiType.STORE:
         return (
           <div className="bg-slate-600 p-1.5 rounded-full border-2 border-blue-400 shadow-md">
             <Store className="w-4 h-4 text-blue-400" />
           </div>
         );
-      case 'police':
+      case RouteMapPoiType.POLICE:
         return (
           <div className="bg-slate-600 p-1.5 rounded-full border-2 border-blue-500 shadow-md">
             <Shield className="w-4 h-4 text-blue-400" />
           </div>
         );
-      case 'safehouse':
+      case RouteMapPoiType.SAFEHOUSE:
         return (
           <div className="bg-slate-600 p-1.5 rounded-full border-2 border-violet-400 shadow-md">
             <Home className="w-4 h-4 text-violet-400" />
           </div>
         );
-      case 'lamp':
+      case RouteMapPoiType.LAMP:
         return (
           <div className="bg-slate-600 p-1.5 rounded-full border-2 border-amber-400 shadow-md">
             <Lightbulb className="w-4 h-4 text-amber-400" />
           </div>
         );
-      case 'pedestrian_signal':
+      case RouteMapPoiType.PEDESTRIAN_SIGNAL:
         return (
           <div className="bg-slate-600 p-1.5 rounded-full border-2 border-cyan-400 shadow-md">
             <PersonStanding className="w-4 h-4 text-cyan-400" />
           </div>
         );
-      case 'start':
+      case RouteMapPoiType.START:
         return (
           <div className="bg-slate-200 p-2 rounded-full border-4 border-slate-600 shadow-md">
             <div className="w-3 h-3 bg-slate-800 rounded-full" />
           </div>
         );
-      case 'end':
+      case RouteMapPoiType.END:
         return (
           <div className="bg-blue-500 p-2 rounded-full border-4 border-slate-600 shadow-md">
             <div className="w-3 h-3 bg-slate-100 rounded-full" />

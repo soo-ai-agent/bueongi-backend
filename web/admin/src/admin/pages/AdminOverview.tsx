@@ -7,6 +7,7 @@ import { useAdminResource } from '../hooks/useAdminResource';
 import type { ShareStatus } from '../types/shareStatus';
 import type { ReactElement } from 'react';
 import type { AdminResource } from '../hooks/useAdminResource';
+import { AdminResourceStatus } from '../enums/resourceStatus';
 
 const EMPTY_SHARE_STATUS: ShareStatus = { activeSessions: 0 };
 
@@ -56,9 +57,9 @@ export function AdminOverview(): ReactElement {
       title="개요"
       description="운영 현황 요약 — 항목을 눌러 상세 페이지로 이동하세요."
       onReload={reload}
-      reloading={status === 'loading'}
+      reloading={status === AdminResourceStatus.LOADING}
     >
-      {status === 'loading' && (
+      {status === AdminResourceStatus.LOADING && (
         <div
           data-testid="admin-overview-loading"
           className="flex items-center justify-center gap-3 rounded-2xl border border-slate-700 bg-slate-800/60 py-10 text-slate-400"
@@ -68,7 +69,7 @@ export function AdminOverview(): ReactElement {
         </div>
       )}
 
-      {status === 'error' && (
+      {status === AdminResourceStatus.ERROR && (
         <div
           data-testid="admin-overview-error"
           className="flex flex-col items-center justify-center gap-4 rounded-2xl border border-slate-700 bg-slate-800/60 py-10 text-center"
@@ -87,7 +88,7 @@ export function AdminOverview(): ReactElement {
         </div>
       )}
 
-      {status === 'ready' && (
+      {status === AdminResourceStatus.READY && (
         <div data-testid="admin-overview-cards" className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <OverviewCard
             label="활성 공유 세션"
