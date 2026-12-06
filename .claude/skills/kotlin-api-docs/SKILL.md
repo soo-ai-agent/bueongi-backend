@@ -89,7 +89,7 @@ class TodoControllerDocsTest {
 }
 ```
 
-- 서비스는 mockito-kotlin `mock()` 으로 세운다. 문서 테스트는 **컨트롤러의 입출력 모양**을 검증하는 것이지 업무 규칙을 검증하는 것이 아니다.
+- 애플리케이션 서비스는 mockito-kotlin `mock()` 으로 세운다. 문서 테스트는 **컨트롤러의 입출력 모양**을 검증하는 것이지 업무 규칙을 검증하는 것이 아니다.
 
 - 응답은 래퍼 없이 응답 DTO 본문 그대로다 — `result`·`data` 같은 껍데기 필드는 없다. 실패 응답을 문서화할 때는 `ProblemDetail` 필드(`title`·`status`·`detail`·`code`·`errors`)를 적는다.
 
@@ -130,7 +130,7 @@ include::{snippets}/todoCreate/response-fields.adoc[]
 | 엔드포인트·응답 필드·에러 `code` 를 바꾸고 API 계약 문서를 안 고침 | 클라이언트가 옛 계약을 보고 붙는다 | Important |
 | API 계약 문서의 예시를 실호출 없이 추측으로 적음 | 문서가 코드와 어긋난다 | Important |
 | (도입 시) 응답 필드 일부만 문서화 | 테스트 실패 — 빠진 필드가 있으면 REST Docs 가 거부한다 | Critical |
-| (도입 시) 문서 테스트에서 `@SpringBootTest`·실제 서비스 사용 | 느려지고 통합 테스트로 변질 | Important |
+| (도입 시) 문서 테스트에서 `@SpringBootTest`·실제 애플리케이션 서비스 사용 | 느려지고 통합 테스트로 변질 | Important |
 | (도입 시) 스니펫만 만들고 `index.adoc` 에 include 누락 | 문서에 안 나옴 | Important |
 | (도입 시) 스니펫 이름이 중복되거나 도메인·동작을 안 드러냄 | 문서에서 찾을 수 없음 | Important |
 | `description` 이 필드명 반복 (`"title"` → `"title"`) | 문서로서 가치 없음 | Code Smell |

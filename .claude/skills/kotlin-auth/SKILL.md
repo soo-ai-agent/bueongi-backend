@@ -8,7 +8,7 @@ description: 인증과 인가 규칙. core-auth 의 SecurityConfig(관리자 체
 
 # 인증과 인가
 
-**자리:** 보안 설정은 `core/core-auth/…/core/auth/domain/config/SecurityConfig.kt` 한 곳이다.
+**자리:** 보안 설정은 `core/core-auth/…/core/auth/config/SecurityConfig.kt` 한 곳이다.
 
 ## 보안 구조 — 체인 둘
 

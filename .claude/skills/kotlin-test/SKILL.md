@@ -39,14 +39,14 @@ class TodoAppenderTest {
     fun `제목이 있으면 저장한다`() {
         whenever(todoStore.save(any())).thenReturn(todoRecord(title = "장보기"))
 
-        val result: TodoResult = appender.append(memberId = 1L, command = TodoCreateCommand("장보기"))
+        val result: TodoResult = appender.append(memberId = 1L, title = "장보기")
 
         assertThat(result.title).isEqualTo("장보기")
     }
 
     @Test
     fun `제목이 공백이면 예외를 던진다`() {
-        assertThatThrownBy { appender.append(memberId = 1L, command = TodoCreateCommand("  ")) }
+        assertThatThrownBy { appender.append(memberId = 1L, title = "  ") }
             .isInstanceOf(TodoTitleBlankException::class.java)
     }
 }
@@ -56,13 +56,13 @@ class TodoAppenderTest {
 // ❌ 한 메서드에 여러 기능 — 앞에서 실패하면 뒤는 확인조차 안 된다
 @Test
 fun `todo 생성 테스트`() {
-    val created = appender.append(1L, TodoCreateCommand("장보기"))
+    val created = appender.append(1L, "장보기")
     assertThat(created.title).isEqualTo("장보기")
 
     val toggled = updater.toggle(created.id)          // 다른 기능
     assertThat(toggled.done).isTrue()
 
-    assertThatThrownBy { appender.append(1L, TodoCreateCommand("")) }  // 또 다른 기능
+    assertThatThrownBy { appender.append(1L, "") }  // 또 다른 기능
 }
 ```
 
@@ -96,7 +96,7 @@ fun `todo 생성 테스트`() {
 | 도메인 서비스 | 조회·저장 결과 변환, 없음 처리 | Store·리포지토리를 `mock()` 또는 testFixtures 의 인메모리 대역 | 없음 |
 | 엔티티·저장 모델·도메인 모델 | 상태 변경 규칙과 불변식, 자기 값으로 하는 계산 | 목 없이 직접 생성 | 없음 |
 | 요청 DTO | 변환 메서드, 검증이 필요한 값 다듬기 | 없음 | 없음 |
-| 컨트롤러 (입출력 모양·상태코드·`ProblemDetail`) | `@WebMvcTest` — `core-app` 에만 | 서비스를 `@MockitoBean` | `context` |
+| 컨트롤러 (입출력 모양·상태코드·`ProblemDetail`) | `@WebMvcTest` — `core-app` 에만 | 애플리케이션 서비스를 `@MockitoBean` | `context` |
 | Store·리포지토리 구현 (SQL·PostGIS 공간 쿼리·대량 적재) | 실제 PostGIS 에 대고 | 없음 | `context` |
 
 - **DB 가 필요한 테스트는 `@Tag("context")` 를 붙이고 실제 PostGIS 에 대고 돈다.** 개발 PC·CI 는 docker compose 의

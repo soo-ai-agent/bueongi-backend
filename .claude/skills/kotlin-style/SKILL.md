@@ -275,9 +275,9 @@ fun label(): String =
         is Paid -> "결제됨"
     }
 
-// ✅ = 뒤에서 줄을 바꾼 식 본문 — 식 하나가 여러 줄로 펴짐 (core-common 의 ApiException.toProblemDetail 과 같은 모양)
-fun toProblemDetail(): ProblemDetail =
-    ProblemDetail.forStatusAndDetail(status, detail).apply {
+// ✅ = 뒤에서 줄을 바꾼 식 본문 — 식 하나가 여러 줄로 펴짐 (core-common 의 ApiControllerAdvice 에 있는 toProblemDetail 과 같은 모양)
+private fun ApiException.toProblemDetail(): ProblemDetail =
+    ProblemDetail.forStatusAndDetail(kind.toHttpStatus(), detail).apply {
         setProperty("code", code)
     }
 ```
@@ -286,7 +286,7 @@ fun toProblemDetail(): ProblemDetail =
 
 ## 5. 예외 — 잡는 쪽 규칙
 
-**실패 표현은 `kotlin-error` 가 기준이다.** 도메인 실패는 status·code 를 스스로 가진 `ApiException` 하위 예외로 던진다.
+**실패 표현은 `kotlin-error` 가 기준이다.** 도메인 실패는 실패 종류·code 를 가진 `ApiException` 하위 예외로 던진다. 상태코드로 옮기는 것은 컨트롤러 계층이다.
 예상 가능한 실패를 `Result`·`runCatching` 반환으로 바꾸지 않는다 — 실패 표현이 두 갈래가 되어 호출부마다 다루는 법이 달라진다.
 
 **코루틴 안에서 광범위하게 잡았다면 취소를 되살린다.** 이 백엔드의 기본은 Spring MVC 라 코루틴이 필수는 아니지만, 코루틴을 쓰는 코드에는 예외 없이 적용한다.

@@ -57,7 +57,7 @@ Kotlin 1.9.25 + Spring Boot 3.4.0 + Java 21, Gradle 멀티모듈 백엔드의 �
 
 ## 책임을 누구에게 줄지
 
-판단과 계산을 어느 객체에 둘지는 [oop-responsibility-design](oop-responsibility-design/SKILL.md) 이 정한다. 서비스가 길어질 때,
+판단과 계산을 어느 객체에 둘지는 [oop-responsibility-design](oop-responsibility-design/SKILL.md) 이 정한다. 애플리케이션 서비스가 길어질 때,
 종류별 분기가 늘 때, 값을 꺼내 바깥에서 계산하는 코드를 볼 때 읽는다. 8단계 상세 과정은 같은 폴더의 `reference.md` 에 있다.
 Kotlin 규칙 24종과 별개이고, 어긋나면 5대 원칙을 따른다.
 
@@ -80,7 +80,7 @@ Kotlin 규칙 24종과 별개이고, 어긋나면 5대 원칙을 따른다.
 | 스킬                                        | 언제                                                                                                                |
 |---------------------------------------------|---------------------------------------------------------------------------------------------------------------------|
 | [kotlin-style](kotlin-style/SKILL.md)       | 조건, 분기, 반복의 Kotlin 문법: sealed 상태, `else` 없는 `when`, null 좁히기, 함수 본문 모양, 코루틴 취소 예외      |
-| [kotlin-error](kotlin-error/SKILL.md)       | 실패 분기를 만들 때: `ApiException` 하위 예외가 status, code 를 스스로 갖는다, `ProblemDetail`, 상태코드, 로그 레벨 |
+| [kotlin-error](kotlin-error/SKILL.md)       | 실패 분기를 만들 때: 실패 종류와 code 만 갖는 `ApiException`, HTTP 번역은 컨트롤러 계층, `ProblemDetail`, 로그 레벨 |
 | [kotlin-auth](kotlin-auth/SKILL.md)         | 로그인, 권한, "내 것만 조회": 소유자 스코프, 401, 403, 404 구분                                                     |
 | [kotlin-client](kotlin-client/SKILL.md)     | 외부 API 연동: 처음 붙일 때 실응답부터 확인하는 법, `clients/client-*`, `internal` 캡슐화, 타임아웃, 쿼터, 폴백     |
 | [kotlin-config](kotlin-config/SKILL.md)     | 설정값, 접속 정보, API 키: 모듈별 yml, default, `local` 프로파일, 비밀값 주입, 로컬 PostGIS                         |

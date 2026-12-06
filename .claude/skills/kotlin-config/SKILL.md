@@ -131,6 +131,8 @@ data class ExampleApiProperties(
 
 - 비동기 리스너용 executor 처럼 앱 전역 설정은 `core-common/.../common/config/` 에 둔다.
 
+- 한 도메인 모듈만 쓰는 `@Configuration` 은 그 모듈 패키지 바로 아래 `config/` 에 둔다 — `domain/` 아래가 아니다(**kotlin-module-layout**).
+
 ## 설정으로 뺄 것과 코드에 둘 것
 
 기준은 하나다 — **환경(로컬·운영)마다 달라지는 값인가.**

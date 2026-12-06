@@ -2,12 +2,15 @@
 paths:
   - "core/**/application/**"
 name: kotlin-application-service
-description: 애플리케이션 서비스 작성과 리뷰 규칙. application/service 의 XxxService 클래스, 유스케이스 오케스트레이션, @Transactional 트랜잭션 경계, 도메인 서비스 조합, 응답 DTO 변환, 도메인 간 이벤트를 다룰 때 사용한다. 조회·저장·판단 같은 재사용 단위는 kotlin-domain-service 가 다룬다. "유스케이스 추가", "서비스 추가", "트랜잭션 경계" 요청에도 사용할 것.
+description: 애플리케이션 서비스 작성과 리뷰 규칙. application/service 의 XxxService 클래스, 유스케이스 오케스트레이션, 유스케이스 입력(Command), @Transactional 트랜잭션 경계, 도메인 서비스 조합, 응답 DTO 변환, 도메인 간 이벤트를 다룰 때 사용한다. 조회·저장·판단 같은 재사용 단위는 kotlin-domain-service 가 다룬다. "유스케이스 추가", "서비스 추가", "트랜잭션 경계" 요청에도 사용할 것.
 ---
 
 # Application Service
 
-**자리:** `core/core-<도메인>/…/core/<도메인>/application/service/XxxService.kt` (예: `TodoService`)
+**자리:** `core/core-<도메인>/…/core/<도메인>/application/service/XxxService.kt` (예: `TodoService`),
+유스케이스 입력은 `application/command/XxxCommand.kt` (예: `TodoCreateCommand`)
+
+이 문서에서 "서비스"라고만 쓰면 애플리케이션 서비스다.
 
 ## 서비스는 둘이다 — 애플리케이션 서비스와 도메인 서비스
 
@@ -18,10 +21,13 @@ description: 애플리케이션 서비스 작성과 리뷰 규칙. application/s
 | 등록      | `@Service`                                    | `@Component`                                          |
 | 하는 일   | 유스케이스 하나의 흐름 조립                   | 조회·저장·판단 같은 재사용 단위 하나                  |
 | 트랜잭션  | **경계를 소유한다**                           | 걸지 않는다                                           |
+| 입력      | `Command` (`application/command/`)            | 값·도메인 모델 (`Command` 를 모른다)                  |
 | 반환      | 응답 DTO (`api/response` 를 아는 유일한 계층) | 도메인 모델                                           |
+| HTTP      | 모른다                                        | 모른다                                                |
 | 부르는 쪽 | 컨트롤러                                      | 애플리케이션 서비스, 같은 도메인의 다른 도메인 서비스 |
 
 참조는 `application` → `domain` 한 방향이다. 도메인 서비스가 애플리케이션 서비스를 부르면 위반이다.
+**HTTP 번역(상태코드·`ProblemDetail`)은 둘 다 하지 않는다 — 컨트롤러 계층의 일이다**(**kotlin-error**).
 
 ## 역할 — 흐름과 트랜잭션 경계만
 
@@ -46,7 +52,7 @@ class TodoService(
 
     @Transactional
     fun create(memberId: Long, command: TodoCreateCommand): TodoResponse {
-        val result: TodoResult = todoAppender.append(memberId, command)
+        val result: TodoResult = todoAppender.append(memberId, command.title)
         return TodoResponse.from(result)
     }
 
@@ -67,6 +73,12 @@ class TodoService(
   스스로 트랜잭션을 건다(**kotlin-repository** 「대량 적재」). 서비스는 그 메서드를 한 번 부르기만 하고 바깥에 또 걸지 않는다.
 
 - 도메인 서비스(`Finder`/`Appender`/`Sender`)에는 트랜잭션을 걸지 않는다. 경계가 두 곳이 되면 커밋 시점을 알 수 없다.
+
+- **입력은 `Command` 다.** `application/command/` 에 두고, 요청 DTO 가 `toCommand()` 로 만들어 컨트롤러가 넘긴다(**kotlin-dto**).
+  도메인 서비스에는 `Command` 를 통째로 넘기지 않고 값을 풀어 넘긴다(`command.title`) — `domain` 은 `application` 을 모른다.
+
+- **HTTP 를 모른다.** `HttpStatus`·`ResponseEntity`·`ProblemDetail` 을 쓰지 않는다. 실패는 예외로 알리고,
+  상태코드로 옮기는 것은 컨트롤러 계층이다(**kotlin-error**).
 
 - 서비스는 리포지토리·엔티티를 직접 만지지 않는다. 도메인 서비스만 부른다.
 
@@ -130,19 +142,21 @@ orderEventPublisher.orderCompleted(orderId)
 
 ## 적발 신호
 
-| 신호                                        | 문제                                | 심각도    |
-|---------------------------------------------|-------------------------------------|-----------|
-| 리포지토리·엔티티 직접 사용                 | 도메인 서비스 우회                  | Critical  |
-| 트랜잭션 애너테이션 없는 다단계 쓰기        | 부분 반영 위험                      | Critical  |
-| 도메인 서비스에도 `@Transactional`          | 경계 중복                           | Critical  |
-| 엔티티 반환                                 | 레이어 침범                         | Critical  |
-| 도메인 모델을 그대로 반환(응답 변환 누락)   | 컨트롤러가 변환을 떠안는다          | Important |
-| 트랜잭션 안 외부 시스템 호출                | 롤백 범위 오염·지연                 | Critical  |
-| 조회 전용에 `readOnly` 누락                 | 불필요한 더티 체킹                  | Important |
-| 서비스에 쿼리·변환 상세, 업무 판단          | 재사용 불가·비대화                  | Important |
-| 애플리케이션 서비스가 `domain/` 아래에 있음 | 두 서비스가 한 폴더에 섞인다        | Important |
-| 다른 도메인 모듈의 클래스 주입              | 경계 침범                           | Critical  |
-| 도메인을 넘는 이벤트 리스너에 `@Async` 없음 | 발행 도메인 스레드가 남의 일에 묶임 | Critical  |
+| 신호                                                                   | 문제                                | 심각도    |
+|------------------------------------------------------------------------|-------------------------------------|-----------|
+| 리포지토리·엔티티 직접 사용                                            | 도메인 서비스 우회                  | Critical  |
+| 트랜잭션 애너테이션 없는 다단계 쓰기                                   | 부분 반영 위험                      | Critical  |
+| 도메인 서비스에도 `@Transactional`                                     | 경계 중복                           | Critical  |
+| 엔티티 반환                                                            | 레이어 침범                         | Critical  |
+| 도메인 모델을 그대로 반환(응답 변환 누락)                              | 컨트롤러가 변환을 떠안는다          | Important |
+| 트랜잭션 안 외부 시스템 호출                                           | 롤백 범위 오염·지연                 | Critical  |
+| 조회 전용에 `readOnly` 누락                                            | 불필요한 더티 체킹                  | Important |
+| 서비스에 쿼리·변환 상세, 업무 판단                                     | 재사용 불가·비대화                  | Important |
+| 애플리케이션 서비스가 `domain/` 아래에 있음                            | 두 서비스가 한 폴더에 섞인다        | Important |
+| `Command` 가 `domain/` 아래에 있거나 도메인 서비스가 `Command` 를 받음 | 유스케이스 입력이 도메인으로 샌다   | Important |
+| `HttpStatus`·`ResponseEntity`·`ProblemDetail` 사용                     | HTTP 번역은 컨트롤러 계층의 일      | Critical  |
+| 다른 도메인 모듈의 클래스 주입                                         | 경계 침범                           | Critical  |
+| 도메인을 넘는 이벤트 리스너에 `@Async` 없음                            | 발행 도메인 스레드가 남의 일에 묶임 | Critical  |
 
 ## 체크리스트
 

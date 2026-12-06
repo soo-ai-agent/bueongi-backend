@@ -11,7 +11,7 @@ description: 저장소 접근 작성과 리뷰 규칙. storage/db-core·redis-co
 
 ## 저장소 접근은 여기서 끝난다
 
-SQL·JPQL·Redis 명령·파일 경로는 storage 모듈 밖으로 새지 않는다. 서비스·컨트롤러에 쿼리 문자열이 있으면 위반이다.
+SQL·JPQL·Redis 명령·파일 경로는 storage 모듈 밖으로 새지 않는다. 애플리케이션 서비스·도메인 서비스·컨트롤러에 쿼리 문자열이 있으면 위반이다.
 
 core 가 보는 것은 **Store 인터페이스(또는 JpaRepository)와 storage 소유의 불변 저장 모델**뿐이다.
 
@@ -160,7 +160,7 @@ interface TodoRepository : JpaRepository<TodoEntity, Long> {
 | 신호                                                                  | 문제                           | 심각도    |
 |-----------------------------------------------------------------------|--------------------------------|-----------|
 | 소유자 조건 없이 id 로만 조회 후 코드에서 비교                        | 권한 우회 위험                 | Critical  |
-| 서비스·컨트롤러에 쿼리 문자열                                         | 저장소 격리 붕괴               | Critical  |
+| 애플리케이션 서비스·도메인 서비스·컨트롤러에 쿼리 문자열              | 저장소 격리 붕괴               | Critical  |
 | Store 인터페이스 시그니처에 JTS·Hibernate·`ResultSet`·인덱스 자료구조 | 저장 기술이 core 로 샘         | Critical  |
 | 조각 교체의 삭제와 삽입이 다른 트랜잭션                               | 실패 시 기존 데이터가 사라진다 | Critical  |
 | 벌크 `@Modifying` 에 컨텍스트 정리 없음                               | 낡은 엔티티 사용               | Critical  |
