@@ -7,7 +7,7 @@ import type { MockHttpClient } from '../../common/testing/mockHttpClient';
 import type { SafetySpotStatusResult } from './safetySpotStatus';
 
 describe('getSafetySpotStatus', () => {
-  it('/api/admin/safety-spot-status를 GET하고 응답을 매핑한다', async () => {
+  it('/api/admin/safety-spot-types를 GET하고 응답을 매핑한다', async () => {
     const { client, calls }: MockHttpClient = mockHttpClient(() => ({
       status: 200,
       data: {
@@ -21,7 +21,7 @@ describe('getSafetySpotStatus', () => {
     }));
     const result: SafetySpotStatusResult = await getSafetySpotStatus({ httpClient: client });
 
-    expect(calls[0].url).toBe('/api/admin/safety-spot-status');
+    expect(calls[0].url).toBe('/api/admin/safety-spot-types');
     expect(calls[0].method).toBe('get');
     expect(result.safetySpots).toHaveLength(1);
     expect(result.safetySpots[0]).toEqual({

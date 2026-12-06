@@ -21,37 +21,47 @@
 
 `/api/admin/**`는 `SecurityConfig`가 `ROLE_ADMIN`으로 보호한다(Bearer JWT, access token). 그 밖의 경로는 인증 없이 호출한다.
 
-| 메서드 | 경로                                                 | 인증   | 설명                              |
-|--------|------------------------------------------------------|--------|-----------------------------------|
-| `GET`  | `/api/health`                                        | 없음   | 기동 확인과 위치 공유 저장소 종류 |
-| `GET`  | `/api/app-info`                                      | 없음   | 서버 버전과 앱 업데이트 기준      |
-| `GET`  | `/api/places/search`                                 | 없음   | 장소 검색                         |
-| `POST` | `/api/routes`                                        | 없음   | 경로 옵션 목록(safe, main, fast)  |
-| `GET`  | `/api/safety-spots/nearby`                           | 없음   | 주변 안심시설 집계와 마커         |
-| `POST` | `/share/create`                                      | 없음   | 위치 공유 생성                    |
-| `POST` | `/share/{token}/location`                            | 소유자 | 위치 갱신                         |
-| `GET`  | `/share/{token}/location`                            | 없음   | 보호자 위치 조회                  |
-| `POST` | `/share/{token}/route`                               | 소유자 | 공유 경로 올리기                  |
-| `GET`  | `/share/{token}/route`                               | 없음   | 보호자 경로 조회                  |
-| `POST` | `/share/{token}/end`                                 | 소유자 | 공유 종료                         |
-| `POST` | `/share/{token}/watching`                            | 소유자 | 보호자 시청 여부                  |
-| `POST` | `/api/v1/auth/admin/login`                           | 없음   | 관리자 로그인                     |
-| `POST` | `/api/v1/auth/local/token/refresh`                   | 없음   | 관리자 토큰 갱신                  |
-| `GET`  | `/api/admin/me`                                      | 관리자 | 로그인한 관리자 정보              |
-| `GET`  | `/api/admin/share-status`                            | 관리자 | 활성 공유 수                      |
-| `GET`  | `/api/admin/share-sessions`                          | 관리자 | 활성 공유 목록                    |
-| `GET`  | `/api/admin/share-sessions/{token}/location`         | 관리자 | 공유 위치 조회(시청 기록 없음)    |
-| `GET`  | `/api/admin/share-sessions/{token}/route`            | 관리자 | 공유 경로 조회                    |
-| `GET`  | `/api/admin/safety-spot-status`                      | 관리자 | 시설 적재 현황                    |
-| `GET`  | `/api/admin/safety-spot-status/regions`              | 관리자 | 지역별 시설 현황                  |
-| `GET`  | `/api/admin/safety-spot-status/regions/{code}/spots` | 관리자 | 지역 시설 목록                    |
-| `GET`  | `/api/admin/safety-spot-csv-files`                   | 관리자 | 시설 CSV 파일 목록                |
-| `GET`  | `/api/admin/safety-spot-csv-files/rows`              | 관리자 | 시설 CSV 행 쪽 조회               |
-| `POST` | `/api/admin/safety-spots/{type}/upload`              | 관리자 | 시설 CSV 업로드(multipart)        |
-| `POST` | `/api/admin/safety-spots/{type}/fill`                | 관리자 | 시설 외부 API 받기                |
-| `GET`  | `/api/admin/safety-spot-fills`                       | 관리자 | 시설 외부 API 받기 진행 현황      |
+| 메서드 | 경로                                          | 인증   | 설명                              |
+|--------|-----------------------------------------------|--------|-----------------------------------|
+| `GET`  | `/api/health`                                 | 없음   | 기동 확인과 위치 공유 저장소 종류 |
+| `GET`  | `/api/app-info`                               | 없음   | 서버 버전과 앱 업데이트 기준      |
+| `GET`  | `/api/places/search`                          | 없음   | 장소 검색                         |
+| `POST` | `/api/routes`                                 | 없음   | 경로 옵션 목록(safe, main, fast)  |
+| `GET`  | `/api/safety-spots/nearby`                    | 없음   | 주변 안심시설 집계와 마커         |
+| `POST` | `/share/create`                               | 없음   | 위치 공유 생성                    |
+| `POST` | `/share/{token}/location`                     | 소유자 | 위치 갱신                         |
+| `GET`  | `/share/{token}/location`                     | 없음   | 보호자 위치 조회                  |
+| `POST` | `/share/{token}/route`                        | 소유자 | 공유 경로 올리기                  |
+| `GET`  | `/share/{token}/route`                        | 없음   | 보호자 경로 조회                  |
+| `POST` | `/share/{token}/end`                          | 소유자 | 공유 종료                         |
+| `POST` | `/share/{token}/watching`                     | 소유자 | 보호자 시청 여부                  |
+| `POST` | `/api/v1/auth/admin/login`                    | 없음   | 관리자 로그인                     |
+| `POST` | `/api/v1/auth/local/token/refresh`            | 없음   | 관리자 토큰 갱신                  |
+| `GET`  | `/api/admin/me`                               | 관리자 | 로그인한 관리자 정보              |
+| `GET`  | `/api/admin/share-status`                     | 관리자 | 활성 공유 수                      |
+| `GET`  | `/api/admin/share-sessions`                   | 관리자 | 활성 공유 목록                    |
+| `GET`  | `/api/admin/share-sessions/{token}/location`  | 관리자 | 공유 위치 조회(시청 기록 없음)    |
+| `GET`  | `/api/admin/share-sessions/{token}/route`     | 관리자 | 공유 경로 조회                    |
+| `GET`  | `/api/admin/safety-spot-types`                | 관리자 | 시설 종류별 적재 현황             |
+| `GET`  | `/api/admin/safety-spot-regions`              | 관리자 | 지역별 시설 현황                  |
+| `GET`  | `/api/admin/safety-spot-regions/{code}`       | 관리자 | 한 지역과 그 지역의 시설          |
+| `GET`  | `/api/admin/safety-spot-csv-files`            | 관리자 | 시설 CSV 파일 목록                |
+| `GET`  | `/api/admin/safety-spot-csv-rows`             | 관리자 | 시설 CSV 행 쪽 조회               |
+| `POST` | `/api/admin/safety-spot-types/{type}/uploads` | 관리자 | 시설 CSV 업로드(multipart)        |
+| `POST` | `/api/admin/safety-spots/{type}/fill`         | 관리자 | 시설 외부 API 받기                |
+| `GET`  | `/api/admin/safety-spot-fills`                | 관리자 | 시설 외부 API 받기 진행 현황      |
 
 인증 열의 "소유자"는 요청 본문의 `owner_secret`으로 공유 소유자임을 증명한다는 뜻이다.
+
+관리자 시설 경로 다섯은 2026-12-06 에 자원 이름으로 바꿨다. 요청 값과 응답 본문은 그대로다.
+
+| 전                                                       | 후                                                 |
+|----------------------------------------------------------|----------------------------------------------------|
+| `GET /api/admin/safety-spot-status`                      | `GET /api/admin/safety-spot-types`                 |
+| `GET /api/admin/safety-spot-status/regions`              | `GET /api/admin/safety-spot-regions`               |
+| `GET /api/admin/safety-spot-status/regions/{code}/spots` | `GET /api/admin/safety-spot-regions/{code}`        |
+| `GET /api/admin/safety-spot-csv-files/rows`              | `GET /api/admin/safety-spot-csv-rows`              |
+| `POST /api/admin/safety-spots/{type}/upload`             | `POST /api/admin/safety-spot-types/{type}/uploads` |
 
 ## 공통 에러 스키마
 

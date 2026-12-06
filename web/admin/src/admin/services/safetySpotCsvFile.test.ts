@@ -13,7 +13,7 @@ describe('CSV 파일 내용', () => {
 
     await getSafetySpotCsvPage(params, { httpClient: mock.client });
 
-    expect(mock.calls[0].url).toBe('/api/admin/safety-spot-csv-files/rows');
+    expect(mock.calls[0].url).toBe('/api/admin/safety-spot-csv-rows');
     expect(mock.calls[0].params).toEqual(params);
   });
 });

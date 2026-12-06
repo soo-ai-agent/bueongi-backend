@@ -17,7 +17,7 @@ class CsvViewerController(
         return csvViewerService.list()
     }
 
-    @GetMapping("/api/admin/safety-spot-csv-files/rows")
+    @GetMapping("/api/admin/safety-spot-csv-rows")
     fun readPage(
         @RequestParam origin: SafetySpotCsvOrigin,
         @RequestParam name: String,

@@ -14,7 +14,7 @@ import org.springframework.web.multipart.MultipartFile
 class UploadController(
     private val uploadService: UploadService,
 ) {
-    @PostMapping("/api/admin/safety-spots/{type}/upload", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
+    @PostMapping("/api/admin/safety-spot-types/{type}/uploads", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
     fun upload(
         @PathVariable type: SafetySpotType,
         @RequestParam("file") file: MultipartFile,

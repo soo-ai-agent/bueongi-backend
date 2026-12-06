@@ -23,7 +23,7 @@ export async function requestSafetySpotCsvRows(
 ): Promise<SafetySpotCsvPage> {
   const client: AxiosInstance = query.httpClient ?? adminHttpClient;
   const response: AxiosResponse<SafetySpotCsvPage> = await client.request<SafetySpotCsvPage>({
-    url: `/api/admin/safety-spot-csv-files/rows`,
+    url: `/api/admin/safety-spot-csv-rows`,
     method: 'GET',
     params,
     headers: { Accept: 'application/json' },

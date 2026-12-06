@@ -11,7 +11,7 @@
 
 ## 한눈에 보기
 
-CSV 는 서버가 스스로 읽지 않는다. 관리자가 `POST /api/admin/safety-spots/{type}/upload`로 올릴 때만 DB 에 들어간다. 아래 건수는 파일을
+CSV 는 서버가 스스로 읽지 않는다. 관리자가 `POST /api/admin/safety-spot-types/{type}/uploads`로 올릴 때만 DB 에 들어간다. 아래 건수는 파일을
 하나씩 따로 올려 잰 값이다.
 
 | 원본 CSV                                                     | 올리는 종류      | 읽은 줄 | 넘긴 줄 | 빠진 줄 |   DB 행 |
@@ -61,7 +61,7 @@ sequenceDiagram
     participant F as SafetySpotCsvFormat
     participant L as SafetySpotCsvLocationReader
 
-    A->>C: POST /api/admin/safety-spots/(type)/upload
+    A->>C: POST /api/admin/safety-spot-types/(type)/uploads
     Note right of C: (type)은 StringToSafetySpotTypeConverter 가 바꾼다.<br/>모르는 종류면 400 UNKNOWN_SAFETY_SPOT_TYPE
     C->>U: upload(type, file.bytes)
     U->>U: unzipIfNeeded(bytes)

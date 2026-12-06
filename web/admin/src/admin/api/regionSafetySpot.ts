@@ -6,7 +6,7 @@ import type { AxiosResponse } from 'axios';
 export async function requestRegionSafetySpots(query: SafetySpotStatusQuery = {}): Promise<unknown> {
   const client: AxiosInstance = query.httpClient ?? adminHttpClient;
   const response: AxiosResponse<unknown> = await client.request<unknown>({
-    url: '/api/admin/safety-spot-status/regions',
+    url: '/api/admin/safety-spot-regions',
     method: 'GET',
     headers: { Accept: 'application/json' },
     errorMessage: '지역별 시설 현황을 불러오지 못했습니다.',
@@ -22,7 +22,7 @@ export async function requestRegionSpots(
 ): Promise<unknown> {
   const client: AxiosInstance = query.httpClient ?? adminHttpClient;
   const response: AxiosResponse<unknown> = await client.request<unknown>({
-    url: `/api/admin/safety-spot-status/regions/${encodeURIComponent(code)}/spots`,
+    url: `/api/admin/safety-spot-regions/${encodeURIComponent(code)}`,
     method: 'GET',
     params: { limit },
     headers: { Accept: 'application/json' },

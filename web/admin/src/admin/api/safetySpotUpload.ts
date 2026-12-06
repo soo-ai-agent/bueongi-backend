@@ -16,7 +16,7 @@ export async function requestSafetySpotUpload(
   const form: FormData = new FormData();
   form.append('file', file);
   const response: AxiosResponse<unknown> = await client.request<unknown>({
-    url: `/api/admin/safety-spots/${encodeURIComponent(type)}/upload`,
+    url: `/api/admin/safety-spot-types/${encodeURIComponent(type)}/uploads`,
     method: 'POST',
     data: form,
     headers: { Accept: 'application/json' },

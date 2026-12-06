@@ -198,21 +198,21 @@ curl -i -H "Authorization: Bearer ${ADMIN_ACCESS_TOKEN}" http://localhost:8119/a
 
 관리자 API입니다.
 
-| 메서드 | 경로                                                 | 설명                         |
-|--------|------------------------------------------------------|------------------------------|
-| `GET`  | `/api/admin/me`                                      | 로그인한 관리자 정보         |
-| `GET`  | `/api/admin/share-status`                            | 활성 공유 수                 |
-| `GET`  | `/api/admin/share-sessions`                          | 활성 공유 목록               |
-| `GET`  | `/api/admin/share-sessions/{token}/location`         | 공유 위치 조회               |
-| `GET`  | `/api/admin/share-sessions/{token}/route`            | 공유 경로 조회               |
-| `GET`  | `/api/admin/safety-spot-status`                      | 시설 적재 현황               |
-| `GET`  | `/api/admin/safety-spot-status/regions`              | 지역별 시설 현황             |
-| `GET`  | `/api/admin/safety-spot-status/regions/{code}/spots` | 지역 시설 목록               |
-| `GET`  | `/api/admin/safety-spot-csv-files`                   | 시설 CSV 파일 목록           |
-| `GET`  | `/api/admin/safety-spot-csv-files/rows`              | 시설 CSV 행 쪽 조회          |
-| `POST` | `/api/admin/safety-spots/{type}/upload`              | 시설 CSV 업로드(multipart)   |
-| `POST` | `/api/admin/safety-spots/{type}/fill`                | 시설 외부 API 받기           |
-| `GET`  | `/api/admin/safety-spot-fills`                       | 시설 외부 API 받기 진행 현황 |
+| 메서드 | 경로                                          | 설명                         |
+|--------|-----------------------------------------------|------------------------------|
+| `GET`  | `/api/admin/me`                               | 로그인한 관리자 정보         |
+| `GET`  | `/api/admin/share-status`                     | 활성 공유 수                 |
+| `GET`  | `/api/admin/share-sessions`                   | 활성 공유 목록               |
+| `GET`  | `/api/admin/share-sessions/{token}/location`  | 공유 위치 조회               |
+| `GET`  | `/api/admin/share-sessions/{token}/route`     | 공유 경로 조회               |
+| `GET`  | `/api/admin/safety-spot-types`                | 시설 종류별 적재 현황        |
+| `GET`  | `/api/admin/safety-spot-regions`              | 지역별 시설 현황             |
+| `GET`  | `/api/admin/safety-spot-regions/{code}`       | 한 지역과 그 지역의 시설     |
+| `GET`  | `/api/admin/safety-spot-csv-files`            | 시설 CSV 파일 목록           |
+| `GET`  | `/api/admin/safety-spot-csv-rows`             | 시설 CSV 행 쪽 조회          |
+| `POST` | `/api/admin/safety-spot-types/{type}/uploads` | 시설 CSV 업로드(multipart)   |
+| `POST` | `/api/admin/safety-spots/{type}/fill`         | 시설 외부 API 받기           |
+| `GET`  | `/api/admin/safety-spot-fills`                | 시설 외부 API 받기 진행 현황 |
 
 ## 프로젝트 구조
 

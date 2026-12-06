@@ -28,7 +28,7 @@ describe('한 지역의 시설 지점', () => {
 
     await getRegionSpots('3130000', { httpClient: mock.client });
 
-    expect(mock.calls[0].url).toBe('/api/admin/safety-spot-status/regions/3130000/spots');
+    expect(mock.calls[0].url).toBe('/api/admin/safety-spot-regions/3130000');
     expect(mock.calls[0].params).toEqual({ limit: REGION_SPOT_LIMIT });
   });
 
@@ -70,7 +70,7 @@ describe('한 지역의 시설 지점', () => {
     await getRegionSpots('지역 미상/1', { httpClient: mock.client });
 
     expect(mock.calls[0].url).toBe(
-      `/api/admin/safety-spot-status/regions/${encodeURIComponent('지역 미상/1')}/spots`,
+      `/api/admin/safety-spot-regions/${encodeURIComponent('지역 미상/1')}`,
     );
   });
 });
