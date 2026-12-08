@@ -78,6 +78,7 @@ Kotlin 규칙 24종과 별개이고, 어긋나면 5대 원칙을 따른다.
 ## 커밋할 때
 
 커밋 메시지, 커밋 나누기, 커밋 전 검증은 [commit-convention](commit-convention/SKILL.md) 을 따른다.
+섞인 변경이나 이미 만든 커밋을 역할별로 나누는 절차는 [commit-splitting](commit-splitting/SKILL.md) 이 맡는다.
 그 스킬대로 `git log --format=%s -20` 의 기존 형식이 앞선다. 이 저장소는 `type(scope): 제목` 이다.
 
 ## 기능 하나를 만들 때: 아래에서 위로
