@@ -229,17 +229,6 @@ Markdown diff는 수정한 파일의 종류가 아니라 변경 전후의 의미
 - 참조형 링크 정의는 관련 절의 끝이나 문서 끝에 모으고 정의 앞뒤에 빈 줄 하나를 둡니다.
 - 참조 식별자는 `link1`보다 `python-style`처럼 대상을 드러내는 이름을 사용합니다.
 
-```markdown
-Python 구현과 테스트의 표현 규칙은 [Python 코딩 스타일](coding_style.md)을 기준으로 합니다.
-```
-
-```markdown
-설치 전에 [CDN 배포 스크립트][cdn-script]와 [사용 안내][usage-guide]의 내용을 확인합니다.
-
-[cdn-script]: https://cdn.gyuri.net/shell-script/gyuri-fastapi/start.sh
-[usage-guide]: https://cdn.gyuri.net/shell-script/gyuri-fastapi/usage.html
-```
-
 ## Blockquote
 
 - blockquote는 상태, 버전과 기준 시점처럼 본문과 구분할 metadata 또는 짧은 인용에 사용합니다.
