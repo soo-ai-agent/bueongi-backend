@@ -1,17 +1,16 @@
 # route, safetyspot 서비스 함수 목록 - 추상화 레벨 검토용
 
-route 모듈(`core/core-route`)과 안심시설 저장 모듈(`storage/db-core`)의 서비스 영역 클래스와 함수를 파일 단위로 정리한
-목록이다.
+route 모듈(`core/core-route`)과 안심시설 저장 모듈(`storage/db-core`)의 서비스 영역 클래스와 함수를 파일 단위로 정리한 목록이다.
 
-각 함수가 어떤 동작 유형인지 표시해서, 한 클래스 안에 서로 다른 유형이 섞여 있는지(추상화 레벨이 맞는지)를 검토하는 데
-쓴다.
+각 함수가 어떤 동작 유형인지 표시해서, 한 클래스 안에 서로 다른 유형이 섞여 있는지(추상화 레벨이 맞는지)를 검토하는 데 쓴다.
 
 > 작성 기준 시점: 2026-11-25<br>
 > 기준 브랜치: `feat/nearby-safety-spot-counts`
 
 ## 동작 유형 분류
 
-CRUD처럼 함수 하나가 한 유형만 갖는 것을 목표로 한다. 이 문서에서 쓰는 유형은 아래 여덟 가지다.
+CRUD처럼 함수 하나가 한 유형만 갖는 것을 목표로 한다.  
+이 문서에서 쓰는 유형은 아래 여덟 가지다.
 
 | 유형 | 뜻                                                                  | 예                           |
 |------|---------------------------------------------------------------------|------------------------------|
@@ -23,13 +22,15 @@ CRUD처럼 함수 하나가 한 유형만 갖는 것을 목표로 한다. 이 �
 | 저장 | 상태를 바꾼다(파일 쓰기, DB 행 교체)                                | `save`, `appendNew`          |
 | 흐름 | 다른 컴포넌트를 순서대로 불러 유스케이스를 완성한다(자기 판단 없음) | `RouteOptionService.find`    |
 
-한 함수에 두 유형이 겹쳐 있으면 쪼갤 후보다. 한 클래스의 공개 함수들이 서로 다른 유형이면 클래스를 나눌 후보다.
+한 함수에 두 유형이 겹쳐 있으면 쪼갤 후보다.  
+한 클래스의 공개 함수들이 서로 다른 유형이면 클래스를 나눌 후보다.
 
 ## 1. route 모듈: domain/service
 
 ### RouteOptionService (`domain/service/RouteOptionService.kt`)
 
-경로 비교 유스케이스(`POST /api/routes`)의 흐름 조립. 도메인 서비스 계층.
+경로 비교 유스케이스(`POST /api/routes`)의 흐름 조립.  
+도메인 서비스 계층.
 
 | 함수          | 공개 | 유형 | 역할                                                          |
 |---------------|------|------|---------------------------------------------------------------|
@@ -45,18 +46,15 @@ CRUD처럼 함수 하나가 한 유형만 갖는 것을 목표로 한다. 이 �
 
 이름 변경 이력은 다음과 같다.
 
-- 원래 이름 `safeCompare`는 비교(내부 단계)를 말하고 반환(경로 옵션 목록)을 말하지 못해 `findRouteOptions`로 바꿨다
-  (2026-09-26).
-- 클래스 이름 `SafeRouteService`가 safe 하나만 돌려주는 것처럼 읽혀, 클래스를 `RouteOptionService`로 바꾸고 메서드는
-  `find`로 줄였다(2026-11-21).
-- 엔드포인트를 `POST /api/routes/safe-compare`에서 `POST /api/routes`로 바꿨다. 모바일이 동시에 배포되므로 옛 경로는
-  남기지 않았다.
-- 컨트롤러도 실제로 다루는 대상(경로 선택지)을 클래스 이름이 말하도록 `RouteController.findRouteOptions`를
-  `RouteOptionController.find`로
-  바꿨다(2026-11-23). 경로 `POST /api/routes`는 그대로다.
+- 원래 이름 `safeCompare`는 비교(내부 단계)를 말하고 반환(경로 옵션 목록)을 말하지 못해 `findRouteOptions`로 바꿨다 (2026-09-26).
+- 클래스 이름 `SafeRouteService`가 safe 하나만 돌려주는 것처럼 읽혀, 클래스를 `RouteOptionService`로 바꾸고 메서드는 `find`로 줄였다(2026-11-21).
+- 엔드포인트를 `POST /api/routes/safe-compare`에서 `POST /api/routes`로 바꿨다.  
+  모바일이 동시에 배포되므로 옛 경로는 남기지 않았다.
+- 컨트롤러도 실제로 다루는 대상(경로 선택지)을 클래스 이름이 말하도록 `RouteController.findRouteOptions`를 `RouteOptionController.find`로 바꿨다(2026-11-23).  
+  경로 `POST /api/routes`는 그대로다.
 
-자기 판단은 "기본 경로가 없으면 예외"와 "reroute면 우회 생략" 분기 둘뿐이고 나머지는 협력자 호출이다. 유형이 하나로
-통일되어 있다.
+자기 판단은 "기본 경로가 없으면 예외"와 "reroute면 우회 생략" 분기 둘뿐이고 나머지는 협력자 호출이다.  
+유형이 하나로 통일되어 있다.
 
 ### RouteFinder (`domain/service/RouteFinder.kt`)
 
@@ -73,16 +71,17 @@ Tmap에서 경로를 받아 오는 조회 창구.
 | `List<TmapCoord>.toGeoPoints()`              | 파일 내 | 변환        | Tmap 좌표 목록을 `GeoPoint` 목록으로                              |
 | `GeoPoint.toTmapCoord()`                     | 파일 내 | 변환        | `GeoPoint`를 Tmap 좌표로                                          |
 
-우회 허용 한도는 안전 선호(`SafetyPreference`)마다 다르다. `BALANCED`는 +20%, `SAFE`는 +35%, `SAFEST`는 +60%다.
+우회 허용 한도는 안전 선호(`SafetyPreference`)마다 다르다.  
+`BALANCED`는 +20%, `SAFE`는 +35%, `SAFEST`는 +60%다.
 
-`findSafer`는 조회(우회 경로 받기)와 선별(거리 한도 거르기)이 한 함수에 있다. 이름은 조회(find)만 말한다.
+`findSafer`는 조회(우회 경로 받기)와 선별(거리 한도 거르기)이 한 함수에 있다.  
+이름은 조회(find)만 말한다.
 
 이름 변경 이력은 다음과 같다.
 
 - 한 번만 쓰이던 `RouteRequest.endName()`은 호출부(`fetch`)로 합쳤다.
-- 클래스 이름(`RouteFinder`)이 이미 경로를 말해, 메서드 이름의 `RouteList`를 지웠다. `findRouteList`는 `find`로,
-  `findSaferRouteList`는
-  `findSafer`로, 비공개 `fetchRoute`는 `fetch`로 줄였다(2026-11-23).
+- 클래스 이름(`RouteFinder`)이 이미 경로를 말해, 메서드 이름의 `RouteList`를 지웠다.  
+  `findRouteList`는 `find`로, `findSaferRouteList`는 `findSafer`로, 비공개 `fetchRoute`는 `fetch`로 줄였다(2026-11-23).
 
 ### RouteCandidateMerger (`domain/service/RouteCandidateMerger.kt`)
 
@@ -94,13 +93,11 @@ Tmap이 중복해서 주는 비슷한 경로를 하나로 뭉친다.
 | `isNearDuplicateOfAny(candidate, kept)` | 비공개 | 계산 | 이미 남긴 경로 중 하나라도 거의 같은지                            |
 | `isNearDuplicate(first, second)`        | 비공개 | 계산 | 두 경로가 15m 안으로 붙어 가는 길이가 짧은 쪽의 90% 이상인지      |
 
-`merge` 본문의 중첩 반복 안에 있던 겹침 판정을 2026-11-30 `isNearDuplicateOfAny`, `isNearDuplicate`로 꺼냈다. 한쪽
-기준으로만 재면 짧은
-경로가 긴 경로 안에 포함될 때를 놓쳐서 양쪽으로 재어 큰 값을 쓴다.
+`merge` 본문의 중첩 반복 안에 있던 겹침 판정을 2026-11-30 `isNearDuplicateOfAny`, `isNearDuplicate`로 꺼냈다.  
+한쪽 기준으로만 재면 짧은 경로가 긴 경로 안에 포함될 때를 놓쳐서 양쪽으로 재어 큰 값을 쓴다.
 
-`merge`는 원래 이름이 `toCandidates`(변환)였는데 실제는 두 단계 중복 제거가 주제라, 클래스 이름과 같은 `merge`로
-바꿨다(2026-09-26). 후보 모델 변환은 `RouteFinder`로
-옮겼다.
+`merge`는 원래 이름이 `toCandidates`(변환)였는데 실제는 두 단계 중복 제거가 주제라, 클래스 이름과 같은 `merge`로 바꿨다(2026-09-26).  
+후보 모델 변환은 `RouteFinder`로 옮겼다.
 
 ### RouteTypeAssigner (`domain/service/RouteTypeAssigner.kt`)
 
@@ -114,10 +111,11 @@ Tmap이 중복해서 주는 비슷한 경로를 하나로 뭉친다.
 | `pickFast(candidates, safeIndex)`            | 비공개   | 선별        | 빠름: 안심을 뺀 나머지 중 시간 최단                           |
 | `pickMain(candidates, safeIndex, fastIndex)` | 비공개   | 선별        | 일반: 앞의 둘과 우회 후보를 뺀 나머지 중 점수 최고            |
 
-동점이면 앞선 후보가 이긴다. 2026-11-30 한 함수(38줄)에서 셋을 한꺼번에 고르던 것을 유형마다 이름 있는 함수로 나눴다.
+동점이면 앞선 후보가 이긴다.  
+2026-11-30 한 함수(38줄)에서 셋을 한꺼번에 고르던 것을 유형마다 이름 있는 함수로 나눴다.
 
-계산은 `SafetyScorer`에 맡기고 있어서 실질은 선별이다. "점수 매기기"와 "유형별 고르기"가 한 본문에 있어 고르기를
-`pickIndexPerType`으로 분리했다(2026-09-26).
+계산은 `SafetyScorer`에 맡기고 있어서 실질은 선별이다.  
+"점수 매기기"와 "유형별 고르기"가 한 본문에 있어 고르기를 `pickIndexPerType`으로 분리했다(2026-09-26).
 
 ### RouteTypeCatalog (`domain/service/RouteTypeCatalog.kt`)
 
@@ -149,9 +147,8 @@ Tmap이 중복해서 주는 비슷한 경로를 하나로 뭉친다.
 
 ### SafetySpotWaypointPlanner (`domain/safety/service/SafetySpotWaypointPlanner.kt`)
 
-안심시설 뭉치로 우회 경로의 경유지를 계획한다. 원래 이름은 `SafeWaypointFinder`였는데 조회(find)가 아니라 뭉치 계산과
-조합 선별이 주제이고, 재료가 안심시설(SafetySpot)임을 이름에
-담아 바꿨다(2026-09-26).
+안심시설 뭉치로 우회 경로의 경유지를 계획한다.  
+원래 이름은 `SafeWaypointFinder`였는데 조회(find)가 아니라 뭉치 계산과 조합 선별이 주제이고, 재료가 안심시설(SafetySpot)임을 이름에 담아 바꿨다(2026-09-26).
 
 | 함수                                                  | 공개   | 유형        | 역할                                                                     |
 |-------------------------------------------------------|--------|-------------|--------------------------------------------------------------------------|
@@ -169,32 +166,23 @@ Tmap이 중복해서 주는 비슷한 경로를 하나로 뭉친다.
 
 `cluster`의 변천은 다음과 같다.
 
-1. 원래 이름은 `findSafetySpotClusters`(조회)였는데 실제는 corridor 조회, 격자 묶기, 평균 중심 계산, 정렬과 절단까지
-   하는 계산이라 `clusterSafetySpots`로
-   바꿨다(2026-09-26).
+1. 원래 이름은 `findSafetySpotClusters`(조회)였는데 실제는 corridor 조회, 격자 묶기, 평균 중심 계산, 정렬과 절단까지 하는 계산이라 `clusterSafetySpots`로 바꿨다(2026-09-26).
 2. 뭉치 하나의 대표 좌표 고르기는 결과 타입이 갖도록 `SafetySpotCluster.from(spots)`으로 옮겼다(2026-11-21).
-3. 조회(시설 저장소를 읽음)와 계산(받은 목록만 씀)이 한 함수에 있어, 비공개 `findNearRoute`와 `groupIntoClusters` 둘로
-   나눴다(2026-11-21).
-4. `groupIntoClusters`의 격자 묶기와 정렬은 `SafetySpotCluster.groupByCell(spots)`으로 옮기고(격자 크기 상수
-   `CELL_DEG`도 함께), 최대 6개로
-   자르기(`MAX_CLUSTERS`)만 `cluster`에 남겼다(2026-11-23).
-5. 클래스 이름이 이미 말하는 SafetySpot과 Waypoint를 메서드 이름에서 지웠다. `clusterSafetySpots`는 `cluster`로,
-   `pickWaypoints`는 `pick`으로, 비공개
-   `findSpotsNearRoute`는 `findNearRoute`로 줄였다(2026-11-23).
-6. 시설 조회가 종류 여러 개를 한 번에 읽는 `SafetySpotSource.findAlongPath` 한 줄이 되어, 비공개 `findNearRoute`를
-   없애고 `cluster`
-   본문에 넣었다(2026-11-29).
+3. 조회(시설 저장소를 읽음)와 계산(받은 목록만 씀)이 한 함수에 있어, 비공개 `findNearRoute`와 `groupIntoClusters` 둘로 나눴다(2026-11-21).
+4. `groupIntoClusters`의 격자 묶기와 정렬은 `SafetySpotCluster.groupByCell(spots)`으로 옮기고(격자 크기 상수 `CELL_DEG`도 함께), 최대 6개로 자르기(`MAX_CLUSTERS`)만 `cluster`에 남겼다(2026-11-23).
+5. 클래스 이름이 이미 말하는 SafetySpot과 Waypoint를 메서드 이름에서 지웠다.  
+   `clusterSafetySpots`는 `cluster`로, `pickWaypoints`는 `pick`으로, 비공개 `findSpotsNearRoute`는 `findNearRoute`로 줄였다(2026-11-23).
+6. 시설 조회가 종류 여러 개를 한 번에 읽는 `SafetySpotSource.findAlongPath` 한 줄이 되어, 비공개 `findNearRoute`를 없애고 `cluster` 본문에 넣었다(2026-11-29).
 
-`pick`은 거르기(선별)와 계획 만들기(조립) 두 단계가 있어, 본문을 비공개 `filterMiddleClusters`와 `buildPlans` 둘로
-나눴다(2026-09-26). 호출부가 한 곳뿐이라 공개
-함수는 하나로 유지했다. 경유지 묶음의 낱말은 `combo`(줄임말)에서 `plan`(계획)으로 통일했다. 계획 하나가 우회 경로 요청
-한 번이 된다.
+`pick`은 거르기(선별)와 계획 만들기(조립) 두 단계가 있어, 본문을 비공개 `filterMiddleClusters`와 `buildPlans` 둘로 나눴다(2026-09-26).  
+호출부가 한 곳뿐이라 공개 함수는 하나로 유지했다.  
+경유지 묶음의 낱말은 `combo`(줄임말)에서 `plan`(계획)으로 통일했다.  
+계획 하나가 우회 경로 요청 한 번이 된다.
 
 ### SafetyScorer (`domain/safety/service/SafetyScorer.kt`)
 
-경로 하나의 안전 점수를 매긴다. 경로 근처 시설을 시설 저장소에서 읽어 세고, 계산은 `SafetyScoreCalculator`에, 응답 칸
-조립은
-`SafetyScoreDetail.from`에 맡긴다.
+경로 하나의 안전 점수를 매긴다.  
+경로 근처 시설을 시설 저장소에서 읽어 세고, 계산은 `SafetyScoreCalculator`에, 응답 칸 조립은 `SafetyScoreDetail.from`에 맡긴다.
 
 | 함수                               | 공개   | 유형 | 역할                                                            |
 |------------------------------------|--------|------|-----------------------------------------------------------------|
@@ -207,7 +195,9 @@ Tmap이 중복해서 주는 비슷한 경로를 하나로 뭉친다.
 
 ### SafetyScoreCalculator (`domain/safety/service/SafetyScoreCalculator.kt`)
 
-시설 수로 점수(0~100)를 계산하는 순수 계산이다. 시설 저장소를 모른다. 반포화점과 감점 상수도 여기 있다.
+시설 수로 점수(0~100)를 계산하는 순수 계산이다.  
+시설 저장소를 모른다.  
+반포화점과 감점 상수도 여기 있다.
 
 | 함수                                               | 공개   | 유형 | 역할                                               |
 |----------------------------------------------------|--------|------|----------------------------------------------------|
@@ -219,13 +209,11 @@ Tmap이 중복해서 주는 비슷한 경로를 하나로 뭉친다.
 | `fill(value, halfPoint)`                           | 비공개 | 계산 | 포화 곡선 `v/(v+half)`                             |
 | `saturate(value, saturationCeiling)`               | 비공개 | 계산 | 0~1로 자르는 비율                                  |
 
-자료 있는 항목의 가중치 합은 `SafetyWeights.coveredSum(coverage)`가, 소수 반올림과 항목 이름 목록은
-`SafetyScoreDetail.from`이 갖는다.
+자료 있는 항목의 가중치 합은 `SafetyWeights.coveredSum(coverage)`가, 소수 반올림과 항목 이름 목록은 `SafetyScoreDetail.from`이 갖는다.
 
-2026-11-30 에 셋으로 나눴다. 전에는 한 클래스(231줄)에 시설 조회, 점수 공식, 반올림과 응답 조립이 함께 있었고 비공개
-11개 중 9개가
-시설 저장소를 쓰지 않는 계산이었다. 한 번만 쓰이던 비공개 `spotTypesOf(axis)`는 `SPOT_TYPES_BY_ITEM.getValue(item)`으로
-합쳤다.
+2026-11-30 에 셋으로 나눴다.  
+전에는 한 클래스(231줄)에 시설 조회, 점수 공식, 반올림과 응답 조립이 함께 있었고 비공개 11개 중 9개가 시설 저장소를 쓰지 않는 계산이었다.  
+한 번만 쓰이던 비공개 `spotTypesOf(axis)`는 `SPOT_TYPES_BY_ITEM.getValue(item)`으로 합쳤다.  
 안심귀갓길 항목과 그 함수 둘(`hasSafePathNear`, `safePathOverlapRatio`)은 자료가 없어 2026-11-30 지웠다.
 
 ### SafetyWeightsCatalog (`domain/safety/service/SafetyWeightsCatalog.kt`)
@@ -237,8 +225,8 @@ Tmap이 중복해서 주는 비슷한 경로를 하나로 뭉친다.
 | `weightsAt(time)` | 공개 | 조회 | 밤이면 `NIGHT`, 낮이면 `DAY` 가중치      |
 | `isNight(time)`   | 공개 | 계산 | 서울 월별 일출, 일몰표로 밤인지 판정한다 |
 
-조회와 그 판정 재료가 같이 있다. 프로덕션에서 `isNight`를 부르는 곳은 `weightsAt`뿐이고, 나머지 사용처는
-`SafetyWeightsCatalogTest`다.
+조회와 그 판정 재료가 같이 있다.  
+프로덕션에서 `isNight`를 부르는 곳은 `weightsAt`뿐이고, 나머지 사용처는 `SafetyWeightsCatalogTest`다.
 
 ## 3. route 모듈: domain/marker/service
 
@@ -256,19 +244,21 @@ Tmap이 중복해서 주는 비슷한 경로를 하나로 뭉친다.
 - 시설을 마커로 바꾸기: `domain/marker/model/SafetySpotPoi.kt`의 `SafetySpotPoint.toPoi(markerType)`
 - 미니맵 백분율 좌표로 바꾸기: 같은 파일의 `List<SafetySpotPoi>.toMiniMapPercent()`
 
-예전의 비공개 `spreadAlongPath`는 `pickEvenly`로 옮겨져 지금은 없다. 클래스 안에는 조립 하나만 남았다.
+예전의 비공개 `spreadAlongPath`는 `pickEvenly`로 옮겨져 지금은 없다.  
+클래스 안에는 조립 하나만 남았다.
 
 `build`는 원래 `buildMarkers`였는데 클래스 이름(`RouteMarkerBuilder`)이 이미 마커를 말해 줄였다(2026-11-23).
 
 ## 4. safetyspot 패키지: storage/db-core
 
-시설은 PostgreSQL + PostGIS의 `safety_spot` 테이블에 있다. 이 절은 2026-11-29 코드 기준으로 다시 썼다. 경로는
-`storage/db-core/.../db/core/safetyspot/` 아래이고, 폴더는 저장 매체(`common`, `postgis`, `file`)로 가른다.
+시설은 PostgreSQL + PostGIS의 `safety_spot` 테이블에 있다.  
+이 절은 2026-11-29 코드 기준으로 다시 썼다.  
+경로는 `storage/db-core/.../db/core/safetyspot/` 아래이고, 폴더는 저장 매체(`common`, `postgis`, `file`)로 가른다.
 
 ### SafetySpotSource (`common/store/SafetySpotSource.kt`)
 
-읽기 창구 인터페이스. route 모듈이 보는 것은 이 인터페이스뿐이다. 같은 종류의 같은 좌표(소수 5자리)는 넣을 때 한 행만
-남는다.
+읽기 창구 인터페이스. route 모듈이 보는 것은 이 인터페이스뿐이다.  
+같은 종류의 같은 좌표(소수 5자리)는 넣을 때 한 행만 남는다.
 
 | 멤버                                             | 유형 | 역할                                             |
 |--------------------------------------------------|------|--------------------------------------------------|
@@ -297,9 +287,9 @@ Tmap이 중복해서 주는 비슷한 경로를 하나로 뭉친다.
 
 ### PostgisSafetySpotStore (`postgis/store/PostgisSafetySpotStore.kt`)
 
-두 인터페이스의 구현체. 시설 읽기는 `SafetySpotRepository`에 맡기고, 엔티티로 다루지 않는 일(묶음 넣기, 지역별 집계,
-업로드 기록)만 JDBC SQL 로
-직접 한다. 업로드 교체는 지우고 넣기를 한 트랜잭션으로 묶는다.
+두 인터페이스의 구현체.  
+시설 읽기는 `SafetySpotRepository`에 맡기고, 엔티티로 다루지 않는 일(묶음 넣기, 지역별 집계, 업로드 기록)만 JDBC SQL 로 직접 한다.  
+업로드 교체는 지우고 넣기를 한 트랜잭션으로 묶는다.
 
 | 함수                                        | 공개           | 유형 | 역할                                                        |
 |---------------------------------------------|----------------|------|-------------------------------------------------------------|
@@ -318,8 +308,8 @@ Tmap이 중복해서 주는 비슷한 경로를 하나로 뭉친다.
 
 ### SafetySpotRepository (`postgis/store/SafetySpotRepository.kt`)
 
-`SafetySpotPoint` 엔티티의 JPA 리포지토리. 공간 조회 셋은 거리 조건이 PostGIS 함수라 네이티브 SQL 이고, 나머지는
-메서드 이름 쿼리나 JPQL 이다.
+`SafetySpotPoint` 엔티티의 JPA 리포지토리.  
+공간 조회 셋은 거리 조건이 PostGIS 함수라 네이티브 SQL 이고, 나머지는 메서드 이름 쿼리나 JPQL 이다.
 
 | 함수                                       | 유형 | 역할                                |
 |--------------------------------------------|------|-------------------------------------|
@@ -333,17 +323,18 @@ Tmap이 중복해서 주는 비슷한 경로를 하나로 뭉친다.
 | `deleteByTypeAndOrigin(type, origin)`      | 저장 | 한 출처의 행을 한 문장으로 지운다   |
 | `deleteByTypeAndOriginAndApiScopeIn(...)`  | 저장 | 그 지역들에서 받은 API 행을 지운다  |
 
-종류 칸의 와이어 값(`emergency_bell` 등)과 enum 사이 변환은 `SafetySpotTypeConverter`가, 출처 칸(`upload`, `api`)은
-`SafetySpotOriginConverter`가 한다.
+종류 칸의 와이어 값(`emergency_bell` 등)과 enum 사이 변환은 `SafetySpotTypeConverter`가, 출처 칸(`upload`, `api`)은 `SafetySpotOriginConverter`가 한다.
 
 ### SafetySpotUploadRecordRepository (`postgis/store/SafetySpotUploadRecordRepository.kt`)
 
-종류마다 마지막 업로드(`safety_spot_upload` 테이블)의 JPA 리포지토리다. 키는 종류의 와이어 값이다. 따로 적은 함수 없이
-`findById`, `save`만 쓴다.
+종류마다 마지막 업로드(`safety_spot_upload` 테이블)의 JPA 리포지토리다.  
+키는 종류의 와이어 값이다.  
+따로 적은 함수 없이 `findById`, `save`만 쓴다.
 
 ### SafetySpotFillRepository (`postgis/store/SafetySpotFillRepository.kt`)
 
-외부 API 받기가 어디까지 갔는지(`safety_spot_fill` 테이블)의 JPA 리포지토리. 키는 (종류 와이어 값, 범위)다.
+외부 API 받기가 어디까지 갔는지(`safety_spot_fill` 테이블)의 JPA 리포지토리.  
+키는 (종류 와이어 값, 범위)다.
 
 | 함수                                           | 유형 | 역할                                      |
 |------------------------------------------------|------|-------------------------------------------|
@@ -355,7 +346,8 @@ Tmap이 중복해서 주는 비슷한 경로를 하나로 뭉친다.
 
 ### SafetySpotUploadStore (`file/store/SafetySpotUploadStore.kt`)
 
-관리자가 올린 CSV 원본을 `{uploadDir}/originals/{code}.csv`에 종류마다 최신 하나만 둔다. 시설 자체는 DB에 있다.
+관리자가 올린 CSV 원본을 `{uploadDir}/originals/{code}.csv`에 종류마다 최신 하나만 둔다.  
+시설 자체는 DB에 있다.
 
 | 함수                        | 공개 | 유형 | 역할                                      |
 |-----------------------------|------|------|-------------------------------------------|
@@ -365,11 +357,9 @@ Tmap이 중복해서 주는 비슷한 경로를 하나로 뭉친다.
 
 ### SafetySpotCsvFileStore (`file/store/SafetySpotCsvFileStore.kt`)
 
-`data/source/` 아래 종류 폴더(`cctv`, `bell`, `lamp`, `street-lamp`, `police`)의 원본 CSV와 업로드 원본을 목록과
-바이트로 내준다.
-폴더 위치는 `BUEONGI_FACILITY_SOURCE_DIR`(기본 `data/source`)다. 행 판정은 `core-admin-safety-spot`의
-`domain/csvparser/format/SafetySpotCsvFormat`이 하고, 쪽으로 자르는 것은
-`domain/csvviewer/implement/CsvViewerPageBuilder`가 한다.
+`data/source/` 아래 종류 폴더(`cctv`, `bell`, `lamp`, `street-lamp`, `police`)의 원본 CSV와 업로드 원본을 목록과 바이트로 내준다.  
+폴더 위치는 `BUEONGI_FACILITY_SOURCE_DIR`(기본 `data/source`)다.  
+행 판정은 `core-admin-safety-spot`의 `domain/csvparser/format/SafetySpotCsvFormat`이 하고, 쪽으로 자르는 것은 `domain/csvviewer/implement/CsvViewerPageBuilder`가 한다.
 
 | 함수                                                   | 공개   | 유형 | 역할                                                 |
 |--------------------------------------------------------|--------|------|------------------------------------------------------|
@@ -388,13 +378,14 @@ Tmap이 중복해서 주는 비슷한 경로를 하나로 뭉친다.
 
 ### 테스트 대역 (`src/testFixtures`)
 
-`FakeSafetySpotSource`는 PostGIS 구현과 같은 규칙을 메모리 격자 색인(`GridSpatialIndex`)으로 흉내 낸다.
-`FakeSafetySpotWriter`는 받은 것을 그대로
-기억한다. 둘 다 `java-test-fixtures`로 다른 모듈의 테스트에 노출한다.
+`FakeSafetySpotSource`는 PostGIS 구현과 같은 규칙을 메모리 격자 색인(`GridSpatialIndex`)으로 흉내 낸다.  
+`FakeSafetySpotWriter`는 받은 것을 그대로 기억한다.  
+둘 다 `java-test-fixtures`로 다른 모듈의 테스트에 노출한다.
 
 ## 5. 유형이 겹치거나 이름과 어긋난 함수: 검토 후보
 
-위 표에서 유형이 둘 이상이거나, 이름이 말하는 유형과 실제가 다른 함수만 모았다. 고치라는 판정이 아니라 검토 입구다.
+위 표에서 유형이 둘 이상이거나, 이름이 말하는 유형과 실제가 다른 함수만 모았다.  
+고치라는 판정이 아니라 검토 입구다.
 
 | 대상                                      | 무엇이 겹쳤나                            | 판정 |
 |-------------------------------------------|------------------------------------------|------|
@@ -409,24 +400,20 @@ Tmap이 중복해서 주는 비슷한 경로를 하나로 뭉친다.
 
 판정마다 근거는 다음과 같다.
 
-- `RouteFinder.findSafer`: 한도 계산은 비공개 `maxDetourDistanceMeters`로 분리했다. 한도 거르기 자체는 "쓸 만한 우회
-  경로 조회"라는 주제의 일부라 함수는 유지한다.
-- `RouteCandidateMerger.merge`: `toCandidates`를 `merge`로 바꿔 클래스 이름(Merger)이 말하는 주제와 맞췄다. 겹침 판정은
-  비공개
-  `isNearDuplicate`로 꺼냈다.
-- `RouteTypeAssigner.assignOneRoutePerType`: 유형별 고르기를 비공개 `pickIndexPerType`으로 분리하고, 그 안을 `pickSafe`,
-  `pickFast`,
-  `pickMain`으로 다시 나눴다.
-- `SafetySpotWaypointPlanner.cluster`: `clusterSafetySpots`를 거쳐 `cluster`로 바꿨다. 클래스도 `SafeWaypointFinder`에서
-  `SafetySpotWaypointPlanner`로 바꿨다.
-- `SafetySpotWaypointPlanner.pick`: 비공개 `filterMiddleClusters`와 `buildPlans`로 분리했다. combo 낱말은 plan으로
-  통일했다.
-- `SafetyScorer`: 공개 함수 유형은 계산 하나로 통일돼 있고, 나눠도 쓰는 곳이 이 클래스뿐이라 지금은 얻는 게 없다.
+- `RouteFinder.findSafer`: 한도 계산은 비공개 `maxDetourDistanceMeters`로 분리했다.  
+  한도 거르기 자체는 "쓸 만한 우회 경로 조회"라는 주제의 일부라 함수는 유지한다.
+- `RouteCandidateMerger.merge`: `toCandidates`를 `merge`로 바꿔 클래스 이름(Merger)이 말하는 주제와 맞췄다.  
+  겹침 판정은 비공개 `isNearDuplicate`로 꺼냈다.
+- `RouteTypeAssigner.assignOneRoutePerType`: 유형별 고르기를 비공개 `pickIndexPerType`으로 분리하고, 그 안을 `pickSafe`, `pickFast`, `pickMain`으로 다시 나눴다.
+- `SafetySpotWaypointPlanner.cluster`: `clusterSafetySpots`를 거쳐 `cluster`로 바꿨다.  
+  클래스도 `SafeWaypointFinder`에서 `SafetySpotWaypointPlanner`로 바꿨다.
+- `SafetySpotWaypointPlanner.pick`: 비공개 `filterMiddleClusters`와 `buildPlans`로 분리했다. combo 낱말은 plan으로 통일했다.
+- `SafetyScorer`: 공개 함수 유형은 계산 하나로 통일돼 있고, 나눠도 쓰는 곳이 이 클래스뿐이라 지금은 얻는 게 없다.  
   세기(`countAlong`)를 다른 곳이 또 쓰게 되면 그때 분리한다.
-- `PostgisSafetySpotStore`: 읽기와 쓰기 두 창구를 한 클래스가 구현한다. 둘 다 같은 테이블과 출처 규칙을 써서 나누면
-  SQL과 좌표 중복 규칙이 두 파일로 갈린다.
-- `SafetyWeightsCatalog.isNight`: 일출, 일몰 경계 판정 자체가 테스트로 검증할 규칙이라 공개로 둔다. 비공개로 내리고
-  `weightsAt` 결과로 우회 검증하면 테스트가 더 흐려진다.
+- `PostgisSafetySpotStore`: 읽기와 쓰기 두 창구를 한 클래스가 구현한다.  
+  둘 다 같은 테이블과 출처 규칙을 써서 나누면 SQL과 좌표 중복 규칙이 두 파일로 갈린다.
+- `SafetyWeightsCatalog.isNight`: 일출, 일몰 경계 판정 자체가 테스트로 검증할 규칙이라 공개로 둔다.  
+  비공개로 내리고 `weightsAt` 결과로 우회 검증하면 테스트가 더 흐려진다.
 
 반대로 유형이 하나로 깔끔한 것은 다음과 같다.
 
