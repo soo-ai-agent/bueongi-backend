@@ -28,10 +28,13 @@
 
 ## CSV 읽기
 
-원본 세 파일의 필드, 지역 코드 칸이 없는 자치단체 파일을 좌표로 채우는 과정, 위치를 WGS84 로 맞추는 과정과 메서드 호출 순서는 [CSV_TO_DB.md의 보안등 절](../CSV_TO_DB.md#보안등-파일-3개)에 있다.  
+원본 세 파일의 필드는 [CSV_TO_DB.md의 보안등 절](../CSV_TO_DB.md#보안등-파일-3개)에 있다.  
+지역 코드 칸이 없는 자치단체 파일을 좌표로 채우는 과정도 같은 절에 있다.  
+위치를 WGS84 로 맞추는 과정과 메서드 호출 순서도 같은 절에 있다.  
 업로드 규격은 가로등과 같다(`csvFormatOf`).
 
-외부 API 응답에서는 `latitude`, `longitude`(좌표), `lmpLcNm`(이름), `rdnmadr` 또는 `lnmadr`(주소), `phoneNumber`(전화), `insttCode`(지역 코드)를 읽는다.
+외부 API 응답에서는 `latitude`, `longitude`(좌표), `lmpLcNm`(이름), `rdnmadr` 또는 `lnmadr`(주소)를 읽는다.  
+`phoneNumber`(전화), `insttCode`(지역 코드)도 읽는다.
 
 ## 흐름
 
@@ -82,4 +85,5 @@ flowchart LR
 - 자치단체 파일 두 개처럼 지역 코드 칸이 없는 CSV는 업로드할 때 좌표로 자치단체를 찾아 붙인다(20km 안에서 가장 가까운 CCTV의 `개방자치단체코드`, 약 1km 칸마다 한 번).  
   CCTV가 먼저 올라가 있어야 찾을 수 있다.
 - API 키(`DATA_GO_KR_SERVICE_KEY`)가 없으면 API 채우기는 꺼지고 업로드분만 쓴다.
-- 업로드분과 API 로 받은 행은 DB(운영 compose의 `db-data` 볼륨)에, 관리자 미리보기용 원본 CSV(`originals/security_lamp.csv`)는 `facility-uploads` 볼륨에 남는다.
+- 업로드분과 API 로 받은 행은 DB(운영 compose의 `db-data` 볼륨)에 남는다.  
+  관리자 미리보기용 원본 CSV(`originals/security_lamp.csv`)는 `facility-uploads` 볼륨에 남는다.

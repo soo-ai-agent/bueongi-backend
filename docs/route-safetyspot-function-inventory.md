@@ -50,7 +50,8 @@ CRUD처럼 함수 하나가 한 유형만 갖는 것을 목표로 한다.
 - 클래스 이름 `SafeRouteService`가 safe 하나만 돌려주는 것처럼 읽혀, 클래스를 `RouteOptionService`로 바꾸고 메서드는 `find`로 줄였다(2026-11-21).
 - 엔드포인트를 `POST /api/routes/safe-compare`에서 `POST /api/routes`로 바꿨다.  
   모바일이 동시에 배포되므로 옛 경로는 남기지 않았다.
-- 컨트롤러도 실제로 다루는 대상(경로 선택지)을 클래스 이름이 말하도록 `RouteController.findRouteOptions`를 `RouteOptionController.find`로 바꿨다(2026-11-23).  
+- 컨트롤러도 실제로 다루는 대상(경로 선택지)을 클래스 이름이 말하게 했다.  
+  `RouteController.findRouteOptions`를 `RouteOptionController.find`로 바꿨다(2026-11-23).  
   경로 `POST /api/routes`는 그대로다.
 
 자기 판단은 "기본 경로가 없으면 예외"와 "reroute면 우회 생략" 분기 둘뿐이고 나머지는 협력자 호출이다.  
@@ -166,13 +167,18 @@ Tmap이 중복해서 주는 비슷한 경로를 하나로 뭉친다.
 
 `cluster`의 변천은 다음과 같다.
 
-1. 원래 이름은 `findSafetySpotClusters`(조회)였는데 실제는 corridor 조회, 격자 묶기, 평균 중심 계산, 정렬과 절단까지 하는 계산이라 `clusterSafetySpots`로 바꿨다(2026-09-26).
+1. 원래 이름은 `findSafetySpotClusters`(조회)였다.  
+   실제는 corridor 조회, 격자 묶기, 평균 중심 계산, 정렬과 절단까지 하는 계산이라 `clusterSafetySpots`로 바꿨다(2026-09-26).
 2. 뭉치 하나의 대표 좌표 고르기는 결과 타입이 갖도록 `SafetySpotCluster.from(spots)`으로 옮겼다(2026-11-21).
 3. 조회(시설 저장소를 읽음)와 계산(받은 목록만 씀)이 한 함수에 있어, 비공개 `findNearRoute`와 `groupIntoClusters` 둘로 나눴다(2026-11-21).
-4. `groupIntoClusters`의 격자 묶기와 정렬은 `SafetySpotCluster.groupByCell(spots)`으로 옮기고(격자 크기 상수 `CELL_DEG`도 함께), 최대 6개로 자르기(`MAX_CLUSTERS`)만 `cluster`에 남겼다(2026-11-23).
+4. `groupIntoClusters`의 격자 묶기와 정렬은 `SafetySpotCluster.groupByCell(spots)`으로 옮겼다(2026-11-23).  
+   격자 크기 상수 `CELL_DEG`도 함께 옮겼다.  
+   최대 6개로 자르기(`MAX_CLUSTERS`)만 `cluster`에 남겼다.
 5. 클래스 이름이 이미 말하는 SafetySpot과 Waypoint를 메서드 이름에서 지웠다.  
-   `clusterSafetySpots`는 `cluster`로, `pickWaypoints`는 `pick`으로, 비공개 `findSpotsNearRoute`는 `findNearRoute`로 줄였다(2026-11-23).
-6. 시설 조회가 종류 여러 개를 한 번에 읽는 `SafetySpotSource.findAlongPath` 한 줄이 되어, 비공개 `findNearRoute`를 없애고 `cluster` 본문에 넣었다(2026-11-29).
+   `clusterSafetySpots`는 `cluster`로, `pickWaypoints`는 `pick`으로 줄였다(2026-11-23).  
+   비공개 `findSpotsNearRoute`는 `findNearRoute`로 줄였다.
+6. 시설 조회가 종류 여러 개를 한 번에 읽는 `SafetySpotSource.findAlongPath` 한 줄이 되었다.  
+   그래서 비공개 `findNearRoute`를 없애고 `cluster` 본문에 넣었다(2026-11-29).
 
 `pick`은 거르기(선별)와 계획 만들기(조립) 두 단계가 있어, 본문을 비공개 `filterMiddleClusters`와 `buildPlans` 둘로 나눴다(2026-09-26).  
 호출부가 한 곳뿐이라 공개 함수는 하나로 유지했다.  
@@ -323,7 +329,8 @@ Tmap이 중복해서 주는 비슷한 경로를 하나로 뭉친다.
 | `deleteByTypeAndOrigin(type, origin)`      | 저장 | 한 출처의 행을 한 문장으로 지운다   |
 | `deleteByTypeAndOriginAndApiScopeIn(...)`  | 저장 | 그 지역들에서 받은 API 행을 지운다  |
 
-종류 칸의 와이어 값(`emergency_bell` 등)과 enum 사이 변환은 `SafetySpotTypeConverter`가, 출처 칸(`upload`, `api`)은 `SafetySpotOriginConverter`가 한다.
+종류 칸의 와이어 값(`emergency_bell` 등)과 enum 사이 변환은 `SafetySpotTypeConverter`가 한다.  
+출처 칸(`upload`, `api`)은 `SafetySpotOriginConverter`가 한다.
 
 ### SafetySpotUploadRecordRepository (`postgis/store/SafetySpotUploadRecordRepository.kt`)
 
@@ -359,7 +366,8 @@ Tmap이 중복해서 주는 비슷한 경로를 하나로 뭉친다.
 
 `data/source/` 아래 종류 폴더(`cctv`, `bell`, `lamp`, `street-lamp`, `police`)의 원본 CSV와 업로드 원본을 목록과 바이트로 내준다.  
 폴더 위치는 `BUEONGI_FACILITY_SOURCE_DIR`(기본 `data/source`)다.  
-행 판정은 `core-admin-safety-spot`의 `domain/csvparser/format/SafetySpotCsvFormat`이 하고, 쪽으로 자르는 것은 `domain/csvviewer/implement/CsvViewerPageBuilder`가 한다.
+행 판정은 `core-admin-safety-spot`의 `domain/csvparser/format/SafetySpotCsvFormat`이 한다.  
+쪽으로 자르는 것은 `domain/csvviewer/implement/CsvViewerPageBuilder`가 한다.
 
 | 함수                                                   | 공개   | 유형 | 역할                                                 |
 |--------------------------------------------------------|--------|------|------------------------------------------------------|
@@ -404,7 +412,8 @@ Tmap이 중복해서 주는 비슷한 경로를 하나로 뭉친다.
   한도 거르기 자체는 "쓸 만한 우회 경로 조회"라는 주제의 일부라 함수는 유지한다.
 - `RouteCandidateMerger.merge`: `toCandidates`를 `merge`로 바꿔 클래스 이름(Merger)이 말하는 주제와 맞췄다.  
   겹침 판정은 비공개 `isNearDuplicate`로 꺼냈다.
-- `RouteTypeAssigner.assignOneRoutePerType`: 유형별 고르기를 비공개 `pickIndexPerType`으로 분리하고, 그 안을 `pickSafe`, `pickFast`, `pickMain`으로 다시 나눴다.
+- `RouteTypeAssigner.assignOneRoutePerType`: 유형별 고르기를 비공개 `pickIndexPerType`으로 분리했다.  
+  그 안을 `pickSafe`, `pickFast`, `pickMain`으로 다시 나눴다.
 - `SafetySpotWaypointPlanner.cluster`: `clusterSafetySpots`를 거쳐 `cluster`로 바꿨다.  
   클래스도 `SafeWaypointFinder`에서 `SafetySpotWaypointPlanner`로 바꿨다.
 - `SafetySpotWaypointPlanner.pick`: 비공개 `filterMiddleClusters`와 `buildPlans`로 분리했다. combo 낱말은 plan으로 통일했다.

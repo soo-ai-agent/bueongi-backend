@@ -13,8 +13,11 @@
 3. 상세 구현은 구현 레이어로 분리하고 재사용 가능한 단위로 씁니다(예: `SafetyScorer`, `SafetySpotWaypointPlanner`, `RouteFinder`).
 4. 저장소 접근은 storage 모듈(`storage:db-core`, `storage:redis-core`)로 격리합니다.  
    DB, 파일과 Redis 접근 코드는 storage 밖에 두지 않습니다.
-5. 참조는 상위에서 하위로 한 방향입니다: `core-app` -> `core-<도메인>` -> (`core-common`, `core-enum`, storage, clients, support). storage와 clients는 서로 참조하지 않고 `core-<도메인>`, `core-common`도 참조하지 않습니다.  
-   둘이 쓸 수 있는 것은 support와, storage의 `core-enum`(저장하는 enum)뿐입니다. clients 안에서는 구현 모듈이 자기 계약 모듈만 참조합니다(`client-tmap-place` -> `client-place`). support는 아무것도 참조하지 않습니다.  
+5. 참조는 상위에서 하위로 한 방향입니다: `core-app` -> `core-<도메인>` -> (`core-common`, `core-enum`, storage, clients, support).  
+   storage와 clients는 서로 참조하지 않고 `core-<도메인>`, `core-common`도 참조하지 않습니다.  
+   둘이 쓸 수 있는 것은 support와, storage의 `core-enum`(저장하는 enum)뿐입니다.  
+   clients 안에서는 구현 모듈이 자기 계약 모듈만 참조합니다(`client-tmap-place` -> `client-place`).  
+   support는 아무것도 참조하지 않습니다.  
    도메인 모듈끼리는 참조하지 않습니다.
 6. 외부 시스템과 프레임워크에 의존하는 로직은 도메인 모델 밖(clients, storage)에 둡니다.
 

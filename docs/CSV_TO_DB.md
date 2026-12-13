@@ -3,7 +3,12 @@
 관리자가 올린 안심시설 CSV 가 어떤 파일의 어떤 메서드를 거쳐 PostgreSQL 의 `safety_spot` 행이 되는지 정리한다.  
 앞부분은 모든 종류에 공통인 순서와 위치를 맞추는 과정이고, 뒷부분은 `data/source/`에 보관한 원본 CSV 하나하나가 그 순서에서 어떻게 갈리는지다.
 
-관련 문서: [DATA_STORAGE.md](DATA_STORAGE.md)(테이블 구조), [API.md](API.md), [원본 CSV 원장](../data/source/README.md), [안심시설별 문서](safety-spots/)
+관련 문서:
+
+- [DATA_STORAGE.md](DATA_STORAGE.md)(테이블 구조)
+- [API.md](API.md)
+- [원본 CSV 원장](../data/source/README.md)
+- [안심시설별 문서](safety-spots/)
 
 > 기준: 2026-12-01, `main`(한국 범위 검사 반영)<br>
 > 건수: 빈 DB(PostgreSQL 16 + PostGIS)에 서버를 띄우고 `data/source` 원본을 실제로 올려 잰 값
@@ -272,7 +277,8 @@ sequenceDiagram
 표의 "첫 줄의 값"은 그 파일의 첫 데이터 줄이고, `safety_spot` 열이 `-`인 필드는 서버가 읽지 않는다.
 
 CSV 마다 갈리는 곳은 다섯 군데다.  
-형식(`csvFormatOf`), 좌표를 읽는 길(`SafetySpotCsvLocationReader.read`), 종류별로 빼는 줄 (`isSecurityPurpose`), 지역 코드 채우기(`UploadRegionCodeFiller.fill`), 그리고 넘길 줄이 없을 때의 400 이다.  
+형식(`csvFormatOf`), 좌표를 읽는 길(`SafetySpotCsvLocationReader.read`), 종류별로 빼는 줄(`isSecurityPurpose`)이 셋이다.  
+나머지 둘은 지역 코드 채우기(`UploadRegionCodeFiller.fill`)와 넘길 줄이 없을 때의 400 이다.  
 순서도는 그 갈래만 메서드 이름으로 그리고, 나머지 공통 호출은 한 칸으로 줄였다.
 
 | CSV                       | 형식(`SafetySpotCsvFormat`)  | `location`이 읽는 칸     | 목적으로 빼는 줄       | 지역 코드 채우기    |
@@ -578,7 +584,8 @@ flowchart TD
 |   14 | 응답                         | `UploadResponse`                                      | `from`                                             |
 
 1~9 번과 14 번은 `core/core-admin-safety-spot`에 있다.  
-다만 3, 5 번의 범용 파서(`CsvText.kt`, `CsvTable`, `CsvRowSplitter`)는 `support/util`에, 9 번의 `RegionCodeFinder`는 `storage/db-core`에 있다.  
+다만 3, 5 번의 범용 파서(`CsvText.kt`, `CsvTable`, `CsvRowSplitter`)는 `support/util`에 있다.  
+9 번의 `RegionCodeFinder`는 `storage/db-core`에 있다.  
 10~13 번은 `storage/db-core`에 있다.  
 종류별 형식 값은 `SafetySpotCsvFormatByType.kt`의 `csvFormatOf` 한 곳에 있다.
 

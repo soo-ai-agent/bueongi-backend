@@ -109,7 +109,8 @@ storage/redis-core/src/testFixtures/kotlin/.../store/InMemoryShareSessionStore.k
 
 ## 6. 진행 상태 판정
 
-보호자가 `GET /share/{token}/location`을 부를 때마다 `ShareService`가 진행 상태(`status`)를 계산해 응답에 싣는다 (`SharePolicy.kt`의 `progressStatus`).  
+보호자가 `GET /share/{token}/location`을 부를 때마다 `ShareService`가 진행 상태(`status`)를 계산해 응답에 싣는다.  
+계산은 `SharePolicy.kt`의 `progressStatus`가 한다.  
 주기적으로 훑는 감시는 없고, 이 상태로 운영자에게 알리지도 않는다.
 
 - 예정 시각 초과: `expected_arrival_at` 뒤 300초가 지났다.  
@@ -140,7 +141,9 @@ storage/redis-core/src/testFixtures/kotlin/.../store/InMemoryShareSessionStore.k
 ## 9. Redis 장애 시 동작 정책
 
 - 저장소는 Redis 하나다(2026-11-25 통일).  
-  `RedisShareSessionStore`는 Redis 접근 실패(`DataAccessException`)를 `LocationStoreUnavailableException`으로 바꾸고, `ShareStoreAdvice`가 503 `SHARE_STORE_UNAVAILABLE`과 `Retry-After: 5`로 응답하고 ERROR 로그(`미처리 예외 | 공유 저장소 | 503 | ...`)를 남긴다.  
+  `RedisShareSessionStore`는 Redis 접근 실패(`DataAccessException`)를 `LocationStoreUnavailableException`으로 바꾼다.  
+  `ShareStoreAdvice`가 503 `SHARE_STORE_UNAVAILABLE`과 `Retry-After: 5`로 응답한다.  
+  ERROR 로그(`미처리 예외 | 공유 저장소 | 503 | ...`)도 남긴다.  
   운영 알림은 앱이 보내지 않는다.  
   서버의 로그 감시가 ERROR 로그와 5xx 요청 로그를 보고 알린다.
 - 폴백 저장소는 두지 않는다.  

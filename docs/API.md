@@ -13,7 +13,9 @@
 - Base URL(dev): `http://localhost:8119`
 - 포트: 기본 `application.yml`의 `server.port`는 `8080`이고, `local` 프로파일(`application-local.yml`)이 `8119`로 둔다.  
   `SERVER_PORT`를 주면 그 값이 우선한다.
-- CORS: `/api/**`와 `/share/**`는 `BUEONGI_CORS_ORIGINS`(쉼표 구분, 기본 `https://localhost:3619,http://localhost:3619`)만 허용하고, 메서드는 `GET`, `POST`, `OPTIONS`만 허용한다.  
+- CORS: `/api/**`와 `/share/**`는 `BUEONGI_CORS_ORIGINS`에 적은 origin 만 허용한다.  
+  값은 쉼표로 구분하고, 기본은 `https://localhost:3619,http://localhost:3619`이다.  
+  메서드는 `GET`, `POST`, `OPTIONS`만 허용한다.  
   출처: `core-common/.../config/WebCorsConfig.kt`.
 - 위치 공유(`/share`)를 뺀 앱 API는 상태를 저장하지 않는다.  
   경로 응답은 routeId가 아니라 좌표 기반이라 새로고침이나 직접 진입에도 끊기지 않는다.
@@ -72,7 +74,8 @@
 
 검증, 파싱, 도메인, 프레임워크 실패는 모두 RFC 7807 ProblemDetail에 `code`를 더한 아래 스키마로 응답한다.  
 출처: `core-common/.../error/ApiControllerAdvice.kt`, `ApiException.kt`.  
-관리자 인증 실패는 필터가 같은 본문을 직접 쓰고 (`core-auth/.../config/ErrorResponseWriter.kt`), 위치 공유 저장소 장애는 `core-share`의 `ShareStoreAdvice`가 처리한다.
+관리자 인증 실패는 필터가 같은 본문을 직접 쓴다(`core-auth/.../config/ErrorResponseWriter.kt`).  
+위치 공유 저장소 장애는 `core-share`의 `ShareStoreAdvice`가 처리한다.
 
 - `Content-Type: application/problem+json`
 - Body:
@@ -183,7 +186,8 @@
 ## `GET /api/places/search`: 장소 검색
 
 Tmap POI 통합 검색으로 장소를 찾는다.  
-출처: `core-place/.../controller/PlaceController.kt`, `PlaceSearchRequest.kt`, `PlaceSearchService.kt`, `clients/client-tmap-place/.../TmapPlaceClient.kt`.
+출처: `core-place/.../controller/PlaceController.kt`, `PlaceSearchRequest.kt`, `PlaceSearchService.kt`.  
+클라이언트 출처: `clients/client-tmap-place/.../TmapPlaceClient.kt`.
 
 요청: `?keyword=<검색어>`(query parameter)
 
@@ -212,7 +216,8 @@ Tmap POI 통합 검색으로 장소를 찾는다.
 
 Tmap 실경로와 안심시설 실데이터로 safe, main, fast 경로를 만든다.  
 앱이 실제로 쓰는 경로 탐색이다.  
-출처: `core-route/.../controller/RouteOptionController.kt`, `RouteRequest.kt`, `RouteOption.kt`, `domain/service/RouteOptionService.kt`.
+출처: `core-route/.../controller/RouteOptionController.kt`, `RouteRequest.kt`, `RouteOption.kt`.  
+서비스 출처: `domain/service/RouteOptionService.kt`.
 
 요청 본문(`RouteRequest`):
 
@@ -236,7 +241,8 @@ Tmap 실경로와 안심시설 실데이터로 safe, main, fast 경로를 만든
 - `routeType`(선택): 받아서 해석은 하지만 응답에는 영향이 없다.
 
 200 응답(`List<RouteOption>`): safe는 항상 있고, main과 fast는 고를 후보가 남을 때만 실린다.  
-각 항목은 기본 필드 `id`, `name`, `time`, `dist`, `desc`, `tags`, `type` 일곱에 `path`, `steps`, `score`, `markers`, `scoreDetail`, `source`를 함께 싣는다.
+각 항목은 기본 필드 `id`, `name`, `time`, `dist`, `desc`, `tags`, `type` 일곱을 싣는다.  
+여기에 `path`, `steps`, `score`, `markers`, `scoreDetail`, `source`를 함께 싣는다.
 
 Tmap 키가 없거나 후보 호출이 전부 실패하면 503 `ROUTE_SEARCH_UNAVAILABLE`로 알린다.  
 직선거리로 지어낸 경로를 내보내지 않는다.
@@ -260,7 +266,8 @@ Tmap 키가 없거나 후보 호출이 전부 실패하면 503 `ROUTE_SEARCH_UNA
 ## `GET /api/safety-spots/nearby`: 주변 안심시설
 
 지정한 좌표 주변의 안심시설을 종류별로 세고, 지도에 그릴 마커를 돌려준다.  
-출처: `core-safety-spot/.../controller/SafetySpotController.kt`, `NearbySafetySpotsRequest.kt`, `NearbySafetySpotsResponse.kt`, `domain/nearby/service/NearbySafetySpotService.kt`.
+출처: `core-safety-spot/.../controller/SafetySpotController.kt`, `NearbySafetySpotsRequest.kt`.  
+응답과 서비스 출처: `NearbySafetySpotsResponse.kt`, `domain/nearby/service/NearbySafetySpotService.kt`.
 
 요청: `?lat=<위도>&lng=<경도>`(필수).  
 범위 밖이면 400 `VALIDATION_FAILED`.
@@ -288,7 +295,8 @@ Tmap 키가 없거나 후보 호출이 전부 실패하면 503 `ROUTE_SEARCH_UNA
 
 귀가 중인 사용자가 공유 토큰을 발급받아 외부 메신저로 URL을 직접 공유하면, 보호자는 토큰 URL만으로(로그인 없이) 위치를 5초 폴링으로 본다.  
 다른 앱 API와 달리 상태가 있으며, Redis TTL로 1~3시간 후 자동 만료된다.  
-출처: `core-share/.../controller/ShareController.kt`, `api/request/*`, `api/response/*`, `domain/service/ShareService.kt`, `storage/redis-core/.../store/RedisShareSessionStore.kt`.
+출처: `core-share/.../controller/ShareController.kt`, `api/request/*`, `api/response/*`, `domain/service/ShareService.kt`.  
+저장소 출처: `storage/redis-core/.../store/RedisShareSessionStore.kt`.
 
 - 경로 prefix: 보호자가 브라우저로 직접 여는 공개 URL이라 앱 전용 `/api`와 분리해 `/share` 아래에 둔다.  
   CORS는 `/api/**`와 같은 정책을 `/share/**`에도 적용한다.
@@ -413,7 +421,8 @@ Tmap 키가 없거나 후보 호출이 전부 실패하면 503 `ROUTE_SEARCH_UNA
 - `path`: 좌표 목록, 최대 4000개.  
   생략하면 빈 목록이다.
 - `markers`: 최대 300개.  
-  `type`은 `cctv`, `bell`, `store`, `police`, `safehouse`, `lamp`, `security_lamp`, `pedestrian_signal` 중 하나이고 `lat`, `lng`, `x`, `y`는 필수다.  
+  `type`은 `cctv`, `bell`, `store`, `police`, `safehouse`, `lamp`, `security_lamp`, `pedestrian_signal` 중 하나다.  
+  `lat`, `lng`, `x`, `y`는 필수다.  
   `name`, `purpose`, `camera_count`, `address`, `phone`은 선택이다.
 - `total_distance_m`, `total_time_s`(필수, 0 이상): 전체 거리(m)와 시간(초).
 - `type`(필수): `safe`, `main`, `fast` 중 하나.  

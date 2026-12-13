@@ -162,12 +162,14 @@ main() 시작
 - **안 되면**: 기동이 실패한다.  
   실행 중 끊기면 안심시설을 쓰는 API 가 오류를 낸다.
 - 외부 "API"라기보다 우리 인프라다.  
-  접속은 `BUEONGI_DB_URL`, `BUEONGI_DB_USERNAME`, `BUEONGI_DB_PASSWORD`이고 (`db-core.yml`), 저장 구조는 [`DATA_STORAGE.md`](DATA_STORAGE.md)에 있다.
+  접속은 `BUEONGI_DB_URL`, `BUEONGI_DB_USERNAME`, `BUEONGI_DB_PASSWORD`이다(`db-core.yml`).  
+  저장 구조는 [`DATA_STORAGE.md`](DATA_STORAGE.md)에 있다.
 
 ### Redis 위치 공유 저장: `storage:redis-core`
 
 - **언제**: 공유 세션 읽기/쓰기마다(필수).
-- **안 되면**: 위치 공유 API 만 503(`LocationStoreUnavailableException`, 코드 `SHARE_STORE_UNAVAILABLE`)을 돌려주고 ERROR 로그를 남긴다(`ShareStoreAdvice`).  
+- **안 되면**: 위치 공유 API 만 503 을 돌려주고 ERROR 로그를 남긴다(`ShareStoreAdvice`).  
+  예외는 `LocationStoreUnavailableException`, 코드는 `SHARE_STORE_UNAVAILABLE`이다.  
   서버 기동과 다른 API 는 영향이 없다.
 - 외부 "API"라기보다 우리 인프라다.  
   연결은 Spring Boot 자동구성(`spring.data.redis.url`)이 첫 사용 때 맺는다.
@@ -182,17 +184,23 @@ main() 시작
                                      └──> 공공데이터 clients 4종 (clone().build())
 ```
 
-- **타임아웃은 yml 한 곳에서 전부 적용된다**(`application.yml`의 `spring.http.client`): 연결 3초 (`BUEONGI_HTTP_CONNECT_TIMEOUT`), 응답 10초(`BUEONGI_HTTP_READ_TIMEOUT`).  
+- **타임아웃은 yml 한 곳에서 전부 적용된다**(`application.yml`의 `spring.http.client`).  
+  연결 3초(`BUEONGI_HTTP_CONNECT_TIMEOUT`), 응답 10초(`BUEONGI_HTTP_READ_TIMEOUT`)다.  
   미설정이면 무한대라, 외부가 느려지는 "슬로우 장애"에서 우리 스레드가 전부 잡혀 전체 장애로 번진다.
 - **키는 생성자에서 주입**받는다(`@Value`).  
   경로와 공공데이터 클라이언트는 키가 비어 있으면 `isEnabled = false`라 **호출 자체를 안 한다.** 장소 검색 클라이언트에는 이 게이트가 없다(3절).
 - **통신 응답 모양(JSON 구조)은 clients 모듈 밖으로 안 나간다.**
-  - 경로: 클라이언트가 외부 JSON 을 자기 타입(`TmapRoute`)으로 받아 내보내고, core 의 경계 한 곳(`RouteFinder`)이 도메인 모델 `RouteCandidate`, `NavigationStep`으로 바꾼다.  
+  - 경로: 클라이언트가 외부 JSON 을 자기 타입(`TmapRoute`)으로 받아 내보낸다.  
+    core 의 경계 한 곳(`RouteFinder`)이 도메인 모델 `RouteCandidate`, `NavigationStep`으로 바꾼다.  
     Tmap 을 아는 core 파일은 그 하나다 (`RouteTmapBoundaryTest`가 지킨다).
   - 장소: core 는 Tmap 을 모른다.  
-    계약 모듈 `clients:client-place`의 `PlaceSearchClient`, `Place`만 알고, `clients:client-tmap-place`의 `TmapPlaceClient`가 그 계약을 구현한다.  
-    공급자를 바꾸면 계약을 구현한 새 clients 모듈을 만들고 `core-app`의 의존 한 줄(새 모듈이 자기 yml 을 가지면 `application.yml` import 한 줄도)을 바꾼다. core 와 core 의 테스트는 그대로다.
-  - 장소 구현을 경로용 `client-tmap`과 다른 모듈에 둔 이유: `client-tmap`은 `core-route` 때문에 늘 클래스패스에 남아, 그 안에 장소 구현이 있으면 새 공급자와 `PlaceSearchClient` 빈이 둘이 되어 부팅이 멈춘다.
+    core 는 계약 모듈 `clients:client-place`의 `PlaceSearchClient`, `Place`만 안다.  
+    `clients:client-tmap-place`의 `TmapPlaceClient`가 그 계약을 구현한다.  
+    공급자를 바꾸면 계약을 구현한 새 clients 모듈을 만들고 `core-app`의 의존 한 줄을 바꾼다.  
+    새 모듈이 자기 yml 을 가지면 `application.yml` import 한 줄도 바꾼다.  
+    core 와 core 의 테스트는 그대로다.
+  - 장소 구현을 경로용 `client-tmap`과 다른 모듈에 둔 이유: `client-tmap`은 `core-route` 때문에 늘 클래스패스에 남는다.  
+    그 안에 장소 구현이 있으면 새 공급자와 `PlaceSearchClient` 빈이 둘이 되어 부팅이 멈춘다.
 
 ### Tmap 경로: 요청 한 번의 여정
 
@@ -258,7 +266,8 @@ TmapRouteClient.fetch(출발, 도착, 도착 이름, 옵션, 경유지): 한 번
 ```
 
 `RouteFinder`가 받은 `TmapRoute`를 `RouteCandidate`로 바꾸고, null 인 옵션은 후보에서 뺀다.  
-세 옵션이 **전부** null 이면 `RouteOptionService`가 `RouteSearchUnavailableException`을 던져 503 `ROUTE_SEARCH_UNAVAILABLE`("지금은 경로를 찾을 수 없습니다")로 응답한다.  
+세 옵션이 **전부** null 이면 `RouteOptionService`가 `RouteSearchUnavailableException`을 던진다.  
+응답은 503 `ROUTE_SEARCH_UNAVAILABLE`("지금은 경로를 찾을 수 없습니다")이다.  
 폴백 경로는 만들지 않는다.  
 요청 로그에는 상태 코드 503 이 실린 줄이 남는다.
 

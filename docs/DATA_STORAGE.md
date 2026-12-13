@@ -2,7 +2,12 @@
 
 부엉이 백엔드가 데이터를 어디에, 어떤 모양으로 저장하고, 서버가 켜질 때와 실행 중에 그 데이터가 어떻게 움직이는지 정리한다.
 
-관련 문서: [API.md](API.md), [EXTERNAL_SERVICES.md](EXTERNAL_SERVICES.md), [LOCATION_SHARING_DESIGN.md](LOCATION_SHARING_DESIGN.md), [CSV_TO_DB.md](CSV_TO_DB.md)
+관련 문서:
+
+- [API.md](API.md)
+- [EXTERNAL_SERVICES.md](EXTERNAL_SERVICES.md)
+- [LOCATION_SHARING_DESIGN.md](LOCATION_SHARING_DESIGN.md)
+- [CSV_TO_DB.md](CSV_TO_DB.md)
 
 ## 결론
 
@@ -62,14 +67,17 @@ Redis 가 내려가 있으면 위치 공유 API 만 503 을 돌려주고 다른 
 2026-11-29 까지는 종류마다 타입이 따로 있었다(`CctvSpot` 등 8개).
 
 폴더는 저장 매체로 가른다.  
-`SafetySpotPoint`, 좌표, 조회와 쓰기 창구, 지역 코드 찾기(`RegionCodeFinder`)는 `common/`이고, DB 저장과 조회(`PostgisSafetySpotStore`, `SafetySpotRepository`)는 `postgis/`, CSV 원본 보관과 읽기(`SafetySpotUploadStore`, `SafetySpotCsvFileStore`)는 `file/`이다.  
+`SafetySpotPoint`, 좌표, 조회와 쓰기 창구, 지역 코드 찾기(`RegionCodeFinder`)는 `common/`이다.  
+DB 저장과 조회(`PostgisSafetySpotStore`, `SafetySpotRepository`)는 `postgis/`이다.  
+CSV 원본 보관과 읽기(`SafetySpotUploadStore`, `SafetySpotCsvFileStore`)는 `file/`이다.  
 테이블은 `src/main/resources/db/migration/V202611251400__create_safety_spot.sql`(Flyway)이 만든다.
 
 core 는 DB 를 직접 모른다.  
 조회는 `SafetySpotSource`, 쓰기는 `SafetySpotWriter` 인터페이스만 본다.  
 테스트는 메모리 대역(`FakeSafetySpotSource`)을 쓴다.
 
-CSV 를 해석하는 코드는 storage 가 아니라 core 의 시설별 형식이다: `core-admin-safety-spot/.../domain/csvparser/format/SafetySpotCsvFormat.kt`.  
+CSV 를 해석하는 코드는 storage 가 아니라 core 의 시설별 형식이다.  
+파일은 `core-admin-safety-spot/.../domain/csvparser/format/SafetySpotCsvFormat.kt`이다.  
 업로드와 원본 미리보기가 이 형식 하나로 판정한다.
 
 외부 API 로 받는 코드는 storage 가 아니라 `core/core-safety-spot/.../domain/{streetlamp,securitylamp,safehouse,police}/`에 있다.  
@@ -362,9 +370,11 @@ redis.expire(key, timeLeft)
 세션은 최대 3시간 뒤 사라진다.  
 이름, 전화번호 같은 개인정보는 저장하지 않는다.
 
-연결 주소는 `BUEONGI_REDIS_URL`(기본 `redis://localhost:6379`)이고, Spring Boot 자동구성의 `spring.data.redis.url`로 들어간다(`redis-core.yml`).  
+연결 주소는 `BUEONGI_REDIS_URL`(기본 `redis://localhost:6379`)이다.  
+이 값은 Spring Boot 자동구성의 `spring.data.redis.url`로 들어간다(`redis-core.yml`).  
 연결은 첫 사용 때 맺는다.  
-운영 코드의 저장소는 `RedisShareSessionStore` 하나뿐이고, `InMemoryShareSessionStore`는 테스트 픽스처(`storage/redis-core/src/testFixtures`)에만 있다.
+운영 코드의 저장소는 `RedisShareSessionStore` 하나뿐이다.  
+`InMemoryShareSessionStore`는 테스트 픽스처(`storage/redis-core/src/testFixtures`)에만 있다.
 
 ```mermaid
 flowchart LR
