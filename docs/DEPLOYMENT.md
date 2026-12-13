@@ -23,7 +23,9 @@
 [backend] ──▶ [redis]  위치 공유 세션(1~3시간 상한)
 ```
 
-- 이미지는 `ghcr.io/soo-ai-agent/bueongi-web-guardian`(보호자 웹), `ghcr.io/soo-ai-agent/bueongi-web-admin`(관리자 웹)과 `ghcr.io/soo-ai-agent/bueongi-backend`(백엔드)입니다.  
+- 이미지는 세 개입니다.  
+  보호자 웹은 `ghcr.io/soo-ai-agent/bueongi-web-guardian`, 관리자 웹은 `ghcr.io/soo-ai-agent/bueongi-web-admin`입니다.  
+  백엔드는 `ghcr.io/soo-ai-agent/bueongi-backend`입니다.  
   셋 다 이 저장소에서 만듭니다.  
   웹 소스는 `web/guardian`, `web/admin`에 있습니다.
 - 보호자 웹이 공개 문입니다.  
@@ -33,7 +35,8 @@
   공개 문에서 위에 없는 경로는 404입니다.
 - compose는 백엔드 포트를 호스트에 열지 않습니다.  
   바깥 요청은 모두 두 웹 컨테이너의 nginx를 거쳐 백엔드로 갑니다.
-- compose와 `Dockerfile`은 백엔드 주소를 8119로 잡습니다(`BACKEND_ORIGIN: http://backend:8119`, `EXPOSE 8119`, 헬스체크 `http://localhost:8119/api/health`).
+- compose와 `Dockerfile`은 백엔드 주소를 8119로 잡습니다.  
+  해당 값은 `BACKEND_ORIGIN: http://backend:8119`, `EXPOSE 8119`, 헬스체크 `http://localhost:8119/api/health`입니다.
 - nginx 프록시 규칙은 dev(vite) 프록시를 운영에 옮긴 것입니다.  
   단일 세그먼트 `/share/{token}`은 보호자 뷰어이고, `/share/create`와 `/share/{token}/...`는 백엔드 API입니다.
 - 관리자 웹의 nginx만 큰 요청 본문(128MB, 안심시설 CSV 업로드)을 받습니다.  
@@ -148,7 +151,8 @@ GHCR 패키지가 private이면 배포 서버에서 `read:packages` 권한 PAT�
 1. **HTTPS 필수**: 위치(geolocation)와 클립보드는 브라우저 보안 컨텍스트(https)에서만 동작합니다.  
    공개 배포를 http로 열면 현재 위치와 위치 공유가 모두 막힙니다.  
    `tls` 프로필(Caddy 자동 인증서)이나 앞단 TLS 프록시를 씁니다.
-2. **도메인 결합**: 보호자 웹 이미지의 `VITE_SHARE_API_BASE_URL`(빌드 때 인라인), 백엔드의 `PUBLIC_ORIGIN`(런타임 환경변수)과 Kakao 콘솔 등록 도메인이 같은 공개 origin이어야 합니다.  
+2. **도메인 결합**: 아래 세 값이 같은 공개 origin이어야 합니다.  
+   보호자 웹 이미지의 `VITE_SHARE_API_BASE_URL`(빌드 때 인라인), 백엔드의 `PUBLIC_ORIGIN`(런타임 환경변수), Kakao 콘솔 등록 도메인입니다.  
    도메인이 바뀌면 Variable을 고친 뒤 `web-publish`를 다시 돌려 이미지를 재빌드합니다.
 3. **키가 없어도 서버는 뜹니다**: 외부 키는 모두 선택입니다.  
    다만 `TMAP_APP_KEY`가 없으면 경로 비교는 503 `ROUTE_SEARCH_UNAVAILABLE`, 장소 검색은 503 `PLACE_SEARCH_UNAVAILABLE`을 돌려줍니다.  
