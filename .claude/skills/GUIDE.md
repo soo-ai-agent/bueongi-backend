@@ -24,10 +24,10 @@ Kotlin 1.9.25 + Spring Boot 3.4.0 + Java 21, Gradle 멀티모듈 백엔드의 �
 | 서비스      | 애플리케이션 서비스 `application/service/`(유스케이스, 트랜잭션) + 도메인 서비스 `domain/service/`(재사용 단위)       |
 | 지원        | `support/logging`, `support/util`                                                                                     |
 | DB          | **PostgreSQL 16 + PostGIS**, 스키마는 Flyway(`storage/db-core/src/main/resources/db/migration/`)                      |
-| 에러 응답   | Spring `ProblemDetail` + `code` 속성. 응답 래퍼(`{result, data, error}`)는 없다                                       |
+| 에러 응답   | Spring `ProblemDetail` + `code` 속성, 응답 래퍼(`{result, data, error}`)는 없다                                       |
 | 테스트      | JUnit5 + AssertJ + **mockito-kotlin 5.2.1**. 컨텍스트, DB 테스트는 `@Tag("context")`, `unitTest` 태스크가 그것을 뺀다 |
-| 프로파일    | 기본(default) + `local`(`application-local.yml`). 비밀값은 환경변수, `.env.local`                                     |
-| URL         | 자원 복수형, 하이픈, 동사 금지. 기존 경로는 승인 전까지 유지, `/api/v1` 버저닝은 요구하지 않는다                      |
+| 프로파일    | 기본(default) + `local`(`application-local.yml`), 비밀값은 환경변수와 `.env.local`                                    |
+| URL         | 자원 복수형, 하이픈, 동사 금지 (기존 경로는 승인 전까지 유지, `/api/v1` 버저닝은 요구하지 않는다)                     |
 
 ## 일하는 방식
 
@@ -99,7 +99,7 @@ Kotlin 규칙 24종과 별개이고, 어긋나면 5대 원칙을 따른다.
 | 1   | [kotlin-entity](kotlin-entity/SKILL.md)                           | 테이블, 상태 변경: `@Entity`, `protected set` + 행위 메서드, 애그리게이트 (JPA 를 쓰는 storage 모듈만)   |
 | 2   | [kotlin-migration](kotlin-migration/SKILL.md)                     | **테이블을 바꾸면 반드시 함께**: PostgreSQL/PostGIS Flyway 파일 이름, 자리, 무중단 배포 순서             |
 | 3   | [kotlin-repository](kotlin-repository/SKILL.md)                   | 쿼리 추가, 공간 쿼리, 대량 적재: Store 인터페이스, 페이징, N+1, 시퀀스 키 배치                           |
-| 4   | [kotlin-domain-service](kotlin-domain-service/SKILL.md)           | 재사용 단위: `Finder`, `Appender`, `Calculator`. 저장 모델과 도메인 사이 변환, 한 모델에 둘 수 없는 판단 |
+| 4   | [kotlin-domain-service](kotlin-domain-service/SKILL.md)           | 재사용 단위(`Finder`, `Appender`, `Calculator`), 저장 모델과 도메인 사이 변환, 한 모델에 둘 수 없는 판단 |
 | 5   | [kotlin-application-service](kotlin-application-service/SKILL.md) | 업무 흐름: 유스케이스 조립, `@Transactional` 경계, 도메인 모델 반환                                      |
 | 6   | [kotlin-dto](kotlin-dto/SKILL.md)                                 | 요청, 응답 형태: `Request`, `Response` 이름 규약, 검증 애너테이션                                        |
 | 7   | [kotlin-controller](kotlin-controller/SKILL.md)                   | 엔드포인트: `@RestController`, 요청 변환, 인증 정보 추출                                                 |
@@ -129,9 +129,9 @@ Kotlin 규칙 24종과 별개이고, 어긋나면 5대 원칙을 따른다.
 
 | 심각도         | 뜻                                                                 | 리뷰에서                                            |
 |----------------|--------------------------------------------------------------------|-----------------------------------------------------|
-| **Critical**   | 계층 붕괴, 데이터, 보안 사고, 와이어 계약 파손, 변경이 번지는 구조 | **머지 차단.** 머지 전에 고친다                     |
-| **Important**  | 유지보수성, 가독성, 과설계                                         | 수정 권장 코멘트. 고치지 않으면 PR 에 이유를 남긴다 |
-| **Code Smell** | 취향에 가까운 작은 냄새                                            | 참고 코멘트. 그 줄을 고칠 일이 생기면 함께 고친다   |
+| **Critical**   | 계층 붕괴, 데이터, 보안 사고, 와이어 계약 파손, 변경이 번지는 구조 | **머지 차단**: 머지 전에 고친다                     |
+| **Important**  | 유지보수성, 가독성, 과설계                                         | 수정 권장 코멘트: 고치지 않으면 PR 에 이유를 남긴다 |
+| **Code Smell** | 취향에 가까운 작은 냄새                                            | 참고 코멘트: 그 줄을 고칠 일이 생기면 함께 고친다   |
 
 각 스킬의 적발 신호 표는 이 세 단계만 쓴다.
 

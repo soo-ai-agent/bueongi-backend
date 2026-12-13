@@ -34,7 +34,7 @@ description: Kotlin 의 조건·분기·반복 문법 규칙. sealed 타입 상�
 | 실패 표현            | `kotlin-error` 를 따른다 - 도메인 실패를 `Result`, `runCatching` 으로 바꾸지 않는다                                |
 | 코루틴에서 예외 잡기 | `CancellationException` 은 반드시 다시 던지기                                                                      |
 | 컬렉션 접근          | `first()` 대신 `firstOrNull()`                                                                                     |
-| 함수 본문            | 블록 본문(`{ return … }`)이 기본. 식 본문은 `=` 바로 뒤에서 줄을 바꿀 때만 - 한 줄 `fun x(): T = …` 은 쓰지 않는다 |
+| 함수 본문            | 블록 본문(`{ return … }`)이 기본, 식 본문은 `=` 바로 뒤에서 줄을 바꿀 때만 (한 줄 `fun x(): T = …` 은 쓰지 않는다) |
 
 ## 1. 상태를 먼저 올바르게 표현한다
 
