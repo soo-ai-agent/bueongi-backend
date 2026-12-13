@@ -1,6 +1,7 @@
 # 보안등: 데이터 수집과 표시
 
-보안등 데이터가 어디서 와서 어떻게 저장되고 어디에 보이는지 정리한다. 여러 시설에 공통인 저장 구조는 [DATA_STORAGE.md](../DATA_STORAGE.md)를 본다.
+보안등 데이터가 어디서 와서 어떻게 저장되고 어디에 보이는지 정리한다. 여러 시설에 공통인 저장 구조는
+[DATA_STORAGE.md](../DATA_STORAGE.md)를 본다.
 
 > 기준: 2026-11-25, 브랜치 `feat/nearby-safety-spot-counts`<br>
 > 건수: `data/source` 원본을 실제 업로드 파서로 읽어 센 값
@@ -26,10 +27,12 @@
 
 ## CSV 읽기
 
-원본 세 파일의 필드, 지역 코드 칸이 없는 자치단체 파일을 좌표로 채우는 과정, 위치를 WGS84 로 맞추는 과정과 메서드 호출 순서는
+원본 세 파일의 필드, 지역 코드 칸이 없는 자치단체 파일을 좌표로 채우는 과정, 위치를 WGS84 로 맞추는 과정과 메서드 호출
+순서는
 [CSV_TO_DB.md의 보안등 절](../CSV_TO_DB.md#보안등-파일-3개)에 있다. 업로드 규격은 가로등과 같다(`csvFormatOf`).
 
-외부 API 응답에서는 `latitude`, `longitude`(좌표), `lmpLcNm`(이름), `rdnmadr` 또는 `lnmadr`(주소), `phoneNumber`(전화), `insttCode`(지역
+외부 API 응답에서는 `latitude`, `longitude`(좌표), `lmpLcNm`(이름), `rdnmadr` 또는 `lnmadr`(주소), `phoneNumber`(전화),
+`insttCode`(지역
 코드)를 읽는다.
 
 ## 흐름
@@ -59,9 +62,11 @@ flowchart LR
     C --> E3
 ```
 
-- 외부 API는 관리자가 받기를 실행할 때만 부른다(`POST /api/admin/safety-spots/security_lamp/fill`). `scope`를 생략하면 전국을, 개방자치단체코드를 주면 그
+- 외부 API는 관리자가 받기를 실행할 때만 부른다(`POST /api/admin/safety-spots/security_lamp/fill`). `scope`를 생략하면
+  전국을, 개방자치단체코드를 주면 그
   자치단체만 받는다.
-- 받은 보안등은 `origin=api`로 넣고, 시설마다의 자치단체 코드를 `api_scope`에 남긴다. 같은 좌표(소수 5자리)의 보안등이 이미
+- 받은 보안등은 `origin=api`로 넣고, 시설마다의 자치단체 코드를 `api_scope`에 남긴다. 같은 좌표(소수 5자리)의 보안등이
+  이미
   있으면 넣지 않는다. 업로드로 들어온 것과 좌표가 같으면 걸러지고, 좌표가 조금 다르면 함께 남는다.
 - 업로드할 때 업로드에 든 자치단체와 `api_scope`가 같은 API 행을 DB에서 지운다.
 - 2026-11-28 빈 DB 에 부천시(3860000)를 받아 9,539건 가운데 7,407건이 들어갔다. 2,132건은 좌표가 같은 중복이었다.
@@ -75,8 +80,10 @@ flowchart LR
 
 ## 알아둘 점
 
-- 자치단체 파일 두 개처럼 지역 코드 칸이 없는 CSV는 업로드할 때 좌표로 자치단체를 찾아 붙인다(20km 안에서 가장 가까운 CCTV의 `개방자치단체코드`, 약 1km 칸마다 한 번). CCTV가 먼저 올라가
+- 자치단체 파일 두 개처럼 지역 코드 칸이 없는 CSV는 업로드할 때 좌표로 자치단체를 찾아 붙인다(20km 안에서 가장 가까운
+  CCTV의 `개방자치단체코드`, 약 1km 칸마다 한 번). CCTV가 먼저 올라가
   있어야 찾을 수 있다.
 - API 키(`DATA_GO_KR_SERVICE_KEY`)가 없으면 API 채우기는 꺼지고 업로드분만 쓴다.
-- 업로드분과 API 로 받은 행은 DB(운영 compose의 `db-data` 볼륨)에, 관리자 미리보기용 원본 CSV(`originals/security_lamp.csv`)는
+- 업로드분과 API 로 받은 행은 DB(운영 compose의 `db-data` 볼륨)에, 관리자 미리보기용 원본
+  CSV(`originals/security_lamp.csv`)는
   `facility-uploads` 볼륨에 남는다.

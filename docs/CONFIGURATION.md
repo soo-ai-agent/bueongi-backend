@@ -1,6 +1,7 @@
 # 환경변수
 
-모든 설정은 환경변수로 넣습니다. 관리자 인증 값과 DB 비밀번호 외에는 비워 두면 기본값이나 폴백으로 동작합니다. 시크릿은 코드, 로그와 커밋에 넣지 않습니다.
+모든 설정은 환경변수로 넣습니다. 관리자 인증 값과 DB 비밀번호 외에는 비워 두면 기본값이나 폴백으로 동작합니다. 시크릿은
+코드, 로그와 커밋에 넣지 않습니다.
 
 ## 필수
 
@@ -39,7 +40,8 @@
 | `BUEONGI_HTTP_CONNECT_TIMEOUT`        | `3s`                                                                  | 외부 API 연결 타임아웃                                                           |
 | `BUEONGI_HTTP_READ_TIMEOUT`           | `10s`                                                                 | 외부 API 응답 타임아웃                                                           |
 
-- 공공데이터 키 네 종류는 관리자가 외부 API 받기를 실행할 때만 쓰입니다. 비어 있으면 그 종류의 받기가 503 `FILL_SOURCE_DISABLED`를 돌려줍니다.
+- 공공데이터 키 네 종류는 관리자가 외부 API 받기를 실행할 때만 쓰입니다. 비어 있으면 그 종류의 받기가 503
+  `FILL_SOURCE_DISABLED`를 돌려줍니다.
 - 운영 알림은 앱이 보내지 않습니다. 서버의 로그 감시가 ERROR 로그와 5xx 요청 로그를 보고 알립니다.
 - CCTV 원천 CSV는 [`data/source/README.md`](../data/source/README.md)를 참고합니다.
 
@@ -62,7 +64,8 @@ export BUEONGI_ADMIN_PASSWORD_HASH="$(htpasswd -bnBC 12 admin '원하는 비밀�
 - 키를 바꿀 때는 공개키와 개인키를 같은 쌍으로 함께 바꿉니다. 이전에 발급한 토큰은 바로 무효가 됩니다.
 - 두 키가 같은 쌍이 아니거나 하나만 넣으면 서버가 뜨지 않습니다.
 
-로그인을 확인하려면 `POST /api/v1/auth/admin/login`으로 토큰을 받은 뒤 access token으로 `/api/admin/me`가 200을 돌려주는지 봅니다. 리프레시 토큰으로는 관리자
+로그인을 확인하려면 `POST /api/v1/auth/admin/login`으로 토큰을 받은 뒤 access token으로 `/api/admin/me`가 200을
+돌려주는지 봅니다. 리프레시 토큰으로는 관리자
 API를 부를 수 없습니다.
 
 ```bash

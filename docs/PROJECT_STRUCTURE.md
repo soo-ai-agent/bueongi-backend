@@ -1,6 +1,7 @@
 # 프로젝트 구조
 
-도메인마다 모듈을 하나씩 둡니다. 한 기능의 컨트롤러부터 서비스까지가 한 모듈 안에서 끝납니다. 레이어 이름과 패키지 규약은
+도메인마다 모듈을 하나씩 둡니다. 한 기능의 컨트롤러부터 서비스까지가 한 모듈 안에서 끝납니다. 레이어 이름과 패키지
+규약은
 [team-dodn/spring-boot-kotlin-template](https://github.com/team-dodn/spring-boot-kotlin-template)을 따릅니다.
 
 ```text
@@ -38,20 +39,28 @@ data/source/                 # 안심시설 원본 CSV(gzip) 보관
 compose.yaml                 # 로컬 개발용 PostGIS, Redis
 ```
 
-- 도메인 모듈 안은 `api/`(`controller/`, `request/`, `response/`)와 `domain/`(`service/`, `model/`, 필요하면 `config/`, `error/`)으로
+- 도메인 모듈 안은 `api/`(`controller/`, `request/`, `response/`)와 `domain/`(`service/`, `model/`, 필요하면 `config/`,
+  `error/`)으로
   나눕니다. 역할별 폴더는 파일이 10개를 넘을 때부터 나눕니다.
-- 한 도메인 안에 주제가 여럿이면 `domain/` 아래를 주제로 먼저 나누고 그 안에 `service/`, `model/`, `error/`를 둡니다(예: `core-safety-spot`의
+- 한 도메인 안에 주제가 여럿이면 `domain/` 아래를 주제로 먼저 나누고 그 안에 `service/`, `model/`, `error/`를 둡니다(예:
+  `core-safety-spot`의
   `domain/fill`, `domain/nearby`, `domain/police`, `core-route`의 `domain/safety`, `domain/marker`,
   `core-admin-safety-spot`의 `domain/upload`, `domain/csvviewer`, `domain/status`, `domain/csvparser`).
-- `service/`에 서비스와 도구가 섞여 구분이 안 되면 `service/`에는 `@Service`만 두고, 도구는 역할 이름 폴더로 옮깁니다(예:
+- `service/`에 서비스와 도구가 섞여 구분이 안 되면 `service/`에는 `@Service`만 두고, 도구는 역할 이름 폴더로
+  옮깁니다(예:
   `core-admin-safety-spot`의 `domain/csvparser/format`, `reader`, 서비스 하나만 쓰는 도구는 `implement`). 방향은
   `AdminSafetySpotPackageRuleTest`가 지킵니다.
 - 도메인 모듈끼리는 참조하지 않습니다. 공유가 필요하면 `core-common`이나 `storage` 인터페이스를 거칩니다.
-- storage 모듈은 저장 기술마다 하나입니다. 도메인은 패키지로 가르고, 그 아래를 저장 매체(`common`, `postgis`, `file`)로, 다시 역할(`store`,
-  `model`)로 나눕니다(예: `storage/db-core/.../db/core/safetyspot/postgis/store/`). `common`은 어느 매체에도 묶이지 않는 창구 인터페이스와 값
+- storage 모듈은 저장 기술마다 하나입니다. 도메인은 패키지로 가르고, 그 아래를 저장 매체(`common`, `postgis`, `file`)로,
+  다시 역할(`store`,
+  `model`)로 나눕니다(예: `storage/db-core/.../db/core/safetyspot/postgis/store/`). `common`은 어느 매체에도 묶이지 않는
+  창구 인터페이스와 값
   타입입니다. `redis-core`는 매체가 하나라 도메인 아래에 바로 `store`, `model`을 둡니다.
 - `/api/admin/**`은 모듈이 아니라 경로 규약입니다. 관리자 조회도 그 데이터를 가진 도메인 모듈이 답합니다.
-- `@WebMvcTest`, `@SpringBootTest`는 `core-app`에만 둡니다. 모듈을 넘나드는 테스트 대역은 `java-test-fixtures`로 노출합니다(예:
-  `storage:redis-core`의 `InMemoryShareSessionStore`, `storage:db-core`의 `FakeSafetySpotSource`, `FakeSafetySpotWriter`).
-- 모듈마다 자기 설정 yml을 갖고(`db-core.yml`, `client-tmap.yml` 등), `application.yml`이 `spring.config.import`로 합칩니다.
+- `@WebMvcTest`, `@SpringBootTest`는 `core-app`에만 둡니다. 모듈을 넘나드는 테스트 대역은 `java-test-fixtures`로
+  노출합니다(예:
+  `storage:redis-core`의 `InMemoryShareSessionStore`, `storage:db-core`의 `FakeSafetySpotSource`,
+  `FakeSafetySpotWriter`).
+- 모듈마다 자기 설정 yml을 갖고(`db-core.yml`, `client-tmap.yml` 등), `application.yml`이 `spring.config.import`로
+  합칩니다.
 - DB 스키마는 Flyway가 관리합니다. 마이그레이션 파일은 `storage/db-core/src/main/resources/db/migration/`에 둡니다.

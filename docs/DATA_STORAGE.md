@@ -1,26 +1,31 @@
 # 데이터 저장 구조
 
-부엉이 백엔드가 데이터를 어디에, 어떤 모양으로 저장하고, 서버가 켜질 때와 실행 중에 그 데이터가 어떻게 움직이는지 정리한다.
+부엉이 백엔드가 데이터를 어디에, 어떤 모양으로 저장하고, 서버가 켜질 때와 실행 중에 그 데이터가 어떻게 움직이는지
+정리한다.
 
 관련 문서: [API.md](API.md), [EXTERNAL_SERVICES.md](EXTERNAL_SERVICES.md),
 [LOCATION_SHARING_DESIGN.md](LOCATION_SHARING_DESIGN.md), [CSV_TO_DB.md](CSV_TO_DB.md)
 
 ## 결론
 
-안심시설(CCTV, 보안등, 비상벨 등)은 **PostgreSQL + PostGIS**(공간 질의를 하는 확장)에 둔다. 테이블은 셋이다. 시설 한 곳이
+안심시설(CCTV, 보안등, 비상벨 등)은 **PostgreSQL + PostGIS**(공간 질의를 하는 확장)에 둔다. 테이블은 셋이다. 시설 한
+곳이
 `safety_spot` 한 행이고, 종류별 마지막 업로드의 줄 수와 시각이 `safety_spot_upload`에, 외부 API 받기의 진행 위치가
 `safety_spot_fill`에 남는다.
 
-경로 검색 같은 조회는 DB에 공간 질의를 보낸다. 서버 메모리에는 시설을 두지 않는다. 그래서 업로드 결과가 재배포 때 사라지지 않고, 서버를 여러 대로 늘려도 모두 같은 데이터를 본다.
+경로 검색 같은 조회는 DB에 공간 질의를 보낸다. 서버 메모리에는 시설을 두지 않는다. 그래서 업로드 결과가 재배포 때
+사라지지 않고, 서버를 여러 대로 늘려도 모두 같은 데이터를 본다.
 
-위치 공유 세션은 **Redis**(만료 시각이 되면 스스로 지워지는 키-값 저장소)에만 둔다. 메모리 대체 저장소는 없다. Redis 가 내려가 있으면 위치 공유 API 만 503 을 돌려주고 다른 API 는
+위치 공유 세션은 **Redis**(만료 시각이 되면 스스로 지워지는 키-값 저장소)에만 둔다. 메모리 대체 저장소는 없다. Redis 가
+내려가 있으면 위치 공유 API 만 503 을 돌려주고 다른 API 는
 영향이 없다.
 
 외부 API 로 받은 시설 데이터는 재시작으로 지워지지 않는다. 관리자 CSV 업로드는 업로드에 든 지역의 API 행만 지운다.
 
 ## 안심시설별 문서
 
-종류마다 들어오는 길과 갱신 방식이 달라 문서를 나눴다. 각 문서 끝에 "이 방식이 맞는가"를 적었다. "곳 수"는 2026-10-11 메모리 색인 시절에 같은 좌표를 한 곳으로 센 값이다.
+종류마다 들어오는 길과 갱신 방식이 달라 문서를 나눴다. 각 문서 끝에 "이 방식이 맞는가"를 적었다. "곳 수"는 2026-10-11
+메모리 색인 시절에 같은 좌표를 한 곳으로 센 값이다.
 
 | 종류                                             | 실데이터가 오는 곳              |   곳 수 | 판정                                                     |
 |--------------------------------------------------|---------------------------------|--------:|----------------------------------------------------------|
@@ -35,34 +40,45 @@
 
 ### 이 저장 방식은 적절한가
 
-**구조는 적절하다.** 공공 시설 데이터는 읽기만 하고, 새 판이 통째로 나오거나 지역 단위로 조회된다. 그래서 "출처/지역 단위로 통째로 바꾸고, 조회는 공간 인덱스로" 구조가 데이터 성격과 맞는다.
+**구조는 적절하다.** 공공 시설 데이터는 읽기만 하고, 새 판이 통째로 나오거나 지역 단위로 조회된다. 그래서 "출처/지역
+단위로 통째로 바꾸고, 조회는 공간 인덱스로" 구조가 데이터 성격과 맞는다.
 
 **문제는 구조보다 데이터 쪽에 있다.**
 
-1. **외부 API 데이터는 관리자가 받기를 실행한 범위에만 있다.** 경로 요청은 외부 API 를 부르지 않는다. 서버 안에 대신할 전국 파일이 없는 지킴이집이 가장 영향을 받는다.
-2. **가로등은 새 DB 에 자동으로 들어오지 않는다.** 2026-11-27 CDN 파일을 지워, 원본 CSV 두 개를 합쳐 업로드해야 들어온다. CSV 는 2026-10-11 관리자 업로드로 일원화해 교체
+1. **외부 API 데이터는 관리자가 받기를 실행한 범위에만 있다.** 경로 요청은 외부 API 를 부르지 않는다. 서버 안에 대신할
+   전국 파일이 없는 지킴이집이 가장 영향을 받는다.
+2. **가로등은 새 DB 에 자동으로 들어오지 않는다.** 2026-11-27 CDN 파일을 지워, 원본 CSV 두 개를 합쳐 업로드해야
+   들어온다. CSV 는 2026-10-11 관리자 업로드로 일원화해 교체
    시각이 화면에 남는다.
-3. **데이터가 없는 종류가 둘 있다.** 보행신호등과 범죄주의구간이다. 안심귀갓길은 자료가 없어 2026-11-30 점수 항목에서 지웠다.
+3. **데이터가 없는 종류가 둘 있다.** 보행신호등과 범죄주의구간이다. 안심귀갓길은 자료가 없어 2026-11-30 점수 항목에서
+   지웠다.
 
-샘플 원천으로 만든 CDN 파일(CCTV, 보안등, 비상벨, 지킴이집, 치안시설, 보행신호등, 안심귀갓길, 모두 17곳)과 그 실행의 `manifest.json`은 2026-10-11 에 지웠다. 실제 시설처럼
+샘플 원천으로 만든 CDN 파일(CCTV, 보안등, 비상벨, 지킴이집, 치안시설, 보행신호등, 안심귀갓길, 모두 17곳)과 그 실행의
+`manifest.json`은 2026-10-11 에 지웠다. 실제 시설처럼
 마커로 나가고 있었다.
 
 ### 코드에서 찾는 곳
 
-시설 한 곳은 종류와 상관없이 `SafetySpotPoint` 하나로 다룬다(`storage/db-core/.../safetyspot/common/model/SafetySpotPoint.kt`). 테이블
-`safety_spot`의 한 행과 같은 모양의 JPA 엔티티이고, 종류는 `type` 필드가 말한다. 2026-11-29 까지는 종류마다 타입이 따로 있었다(`CctvSpot` 등 8개).
+시설 한 곳은 종류와 상관없이 `SafetySpotPoint` 하나로
+다룬다(`storage/db-core/.../safetyspot/common/model/SafetySpotPoint.kt`). 테이블
+`safety_spot`의 한 행과 같은 모양의 JPA 엔티티이고, 종류는 `type` 필드가 말한다. 2026-11-29 까지는 종류마다 타입이 따로
+있었다(`CctvSpot` 등 8개).
 
-폴더는 저장 매체로 가른다. `SafetySpotPoint`, 좌표, 조회와 쓰기 창구, 지역 코드 찾기(`RegionCodeFinder`)는 `common/`이고, DB 저장과
+폴더는 저장 매체로 가른다. `SafetySpotPoint`, 좌표, 조회와 쓰기 창구, 지역 코드 찾기(`RegionCodeFinder`)는
+`common/`이고, DB 저장과
 조회(`PostgisSafetySpotStore`, `SafetySpotRepository`)는 `postgis/`, CSV 원본 보관과 읽기(`SafetySpotUploadStore`,
 `SafetySpotCsvFileStore`)는 `file/`이다. 테이블은
 `src/main/resources/db/migration/V202611251400__create_safety_spot.sql`(Flyway)이 만든다.
 
-core 는 DB 를 직접 모른다. 조회는 `SafetySpotSource`, 쓰기는 `SafetySpotWriter` 인터페이스만 본다. 테스트는 메모리 대역(`FakeSafetySpotSource`)을 쓴다.
+core 는 DB 를 직접 모른다. 조회는 `SafetySpotSource`, 쓰기는 `SafetySpotWriter` 인터페이스만 본다. 테스트는 메모리
+대역(`FakeSafetySpotSource`)을 쓴다.
 
 CSV 를 해석하는 코드는 storage 가 아니라 core 의 시설별 형식이다:
-`core-admin-safety-spot/.../domain/csvparser/format/SafetySpotCsvFormat.kt`. 업로드와 원본 미리보기가 이 형식 하나로 판정한다.
+`core-admin-safety-spot/.../domain/csvparser/format/SafetySpotCsvFormat.kt`. 업로드와 원본 미리보기가 이 형식 하나로
+판정한다.
 
-외부 API 로 받는 코드는 storage 가 아니라 `core/core-safety-spot/.../domain/{streetlamp,securitylamp,safehouse,police}/`에 있다. 무엇이 언제
+외부 API 로 받는 코드는 storage 가 아니라
+`core/core-safety-spot/.../domain/{streetlamp,securitylamp,safehouse,police}/`에 있다. 무엇이 언제
 부르는지는 [EXTERNAL_SERVICES.md](EXTERNAL_SERVICES.md)에 있다.
 
 ## 1. 전체 그림
@@ -93,7 +109,8 @@ flowchart LR
 | `upload` | NULL        | 관리자 CSV 업로드 | 업로드할 때. 그 종류의 업로드 행을 통째로 바꾼다 |
 | `api`    | 받은 범위   | 외부 API 받기     | 관리자가 받기를 실행할 때. 추가만 한다           |
 
-받은 범위는 종류마다 다르다. 보안등은 시설마다의 개방자치단체코드, 가로등과 치안시설은 전국 한 덩이 `nationwide`, 지킴이집은 받기를 실행한 범위(`nationwide` 또는 자치단체 코드)다.
+받은 범위는 종류마다 다르다. 보안등은 시설마다의 개방자치단체코드, 가로등과 치안시설은 전국 한 덩이 `nationwide`,
+지킴이집은 받기를 실행한 범위(`nationwide` 또는 자치단체 코드)다.
 
 ## 2. 테이블
 
@@ -109,8 +126,10 @@ flowchart LR
 | `geog`                                                | `GEOGRAPHY(Point, 4326)` 생성 컬럼. GIST 인덱스로 공간 질의     |
 | `lat_e5`, `lng_e5`                                    | 좌표 소수 5자리(약 1.1m) 생성 컬럼. 같은 지점을 가리는 기준이다 |
 
-인덱스는 `geog`의 GIST 하나와 `(type, origin, api_scope)`, `(type, region_code)`, `(type, lat_e5, lng_e5)` B-tree 셋이다. 마지막 것은 유일
-인덱스다. 같은 종류의 같은 좌표는 한 행만 들어간다. 넣기 전에 앱이 1,000개 묶음마다 이미 있는 좌표를 읽어 겹치는 것을 뺀다.
+인덱스는 `geog`의 GIST 하나와 `(type, origin, api_scope)`, `(type, region_code)`, `(type, lat_e5, lng_e5)` B-tree
+셋이다. 마지막 것은 유일
+인덱스다. 같은 종류의 같은 좌표는 한 행만 들어간다. 넣기 전에 앱이 1,000개 묶음마다 이미 있는 좌표를 읽어 겹치는 것을
+뺀다.
 
 `id`는 시퀀스 `safety_spot_id_seq`(한 번에 1,000씩 증가)에서 받는다. JPA 가 키를 1,000개씩 미리 받아 두어야 INSERT 를
 묶어 보낼 수 있다(`hibernate.jdbc.batch_size: 1000`). 자동 증가(IDENTITY) 키는 행마다 키를 받아 와야 해서 묶이지 않는다.
@@ -118,7 +137,8 @@ flowchart LR
 `safety_spot_upload`는 종류마다 마지막 업로드를 한 행으로 담는다. 키는 `type`이고 `row_count`(파일에서 읽어 넘긴 줄 수),
 `uploaded_at`을 담는다. 관리자 시설 현황의 "마지막 갱신"이 이 표를 읽는다. 외부 API 받기는 여기에 기록하지 않는다.
 
-2026-11-30 마이그레이션 전에는 출처와 받은 범위를 `source` 칸 하나에 `api:3860000`처럼 붙여 적었고, 업로드 기록 표 이름이
+2026-11-30 마이그레이션 전에는 출처와 받은 범위를 `source` 칸 하나에 `api:3860000`처럼 붙여 적었고, 업로드 기록 표
+이름이
 `safety_spot_slice`였다. 옛 `source`, `from_api` 칸과 `safety_spot_slice` 표는 코드가 쓰지 않으며 다음 배포에서 지운다.
 
 ### 종류별 뷰
@@ -137,15 +157,18 @@ DB 를 직접 볼 때 종류를 나눠 보려고 `safety_spot` 위에 종류별 
 | `safety_spot_pedestrian_signal` | `pedestrian_signal` | 없음                          |
 | `safety_spot_crime_prone_area`  | `crime_prone_area`  | 없음                          |
 
-- 공통 칸은 `id`, `origin`, `api_scope`, `region_code`, `name`, `address`, `lat`, `lng`, `created_at`이다. 그 종류에 값이 들어오지 않는 칸은
+- 공통 칸은 `id`, `origin`, `api_scope`, `region_code`, `name`, `address`, `lat`, `lng`, `created_at`이다. 그 종류에
+  값이 들어오지 않는 칸은
   뷰에서 뺐다.
-- `safety_spot`의 칸을 바꾸거나 지우는 마이그레이션은 이 뷰들도 다시 만들어야 한다. 뷰가 쓰는 칸은 PostgreSQL 이 지우지 못하게 막는다.
+- `safety_spot`의 칸을 바꾸거나 지우는 마이그레이션은 이 뷰들도 다시 만들어야 한다. 뷰가 쓰는 칸은 PostgreSQL 이 지우지
+  못하게 막는다.
 
 ```sql
 SELECT name, address, purpose, camera_count FROM safety_spot_cctv WHERE region_code = '3000000';
 ```
 
-접속 설정은 `db-core.yml`이 `BUEONGI_DB_URL`, `BUEONGI_DB_USERNAME`, `BUEONGI_DB_PASSWORD`로 받는다. 비밀번호는 기본값이 없고, `local` 프로파일만
+접속 설정은 `db-core.yml`이 `BUEONGI_DB_URL`, `BUEONGI_DB_USERNAME`, `BUEONGI_DB_PASSWORD`로 받는다. 비밀번호는 기본값이
+없고, `local` 프로파일만
 개발용 값 `bueongi`를 준다. 마이그레이션 버전이 시각이라 `spring.flyway.out-of-order: true`로 둔다.
 
 ## 3. 서버가 켜질 때
@@ -165,7 +188,8 @@ SELECT name, address, purpose, camera_count FROM safety_spot_cctv WHERE region_c
 
 ### 4-1. 관리자가 외부 API 받기를 실행할 때
 
-관리자가 `POST /api/admin/safety-spots/{type}/fill`을 부르면 그 종류를 외부 API 로 받아 **없는 좌표만 추가한다**. 경로 요청은 외부 API 를 부르지 않는다. 계약은
+관리자가 `POST /api/admin/safety-spots/{type}/fill`을 부르면 그 종류를 외부 API 로 받아 **없는 좌표만 추가한다**. 경로
+요청은 외부 API 를 부르지 않는다. 계약은
 [`API.md`](API.md)에 있다.
 
 외부 API 는 쪽 단위로 준다. 한 번 실행에 `maxCalls` 쪽까지만 받고, 쪽마다 진행 위치를 `safety_spot_fill`에 남긴다.
@@ -196,10 +220,13 @@ sequenceDiagram
 | `call_count`, `received_count`, `saved_count` | 1쪽부터 받기 시작한 뒤의 누적                    |
 | `completed`                                   | 마지막 쪽까지 받았는지. true 면 더 부르지 않는다 |
 
-중복 판정은 **같은 종류에 좌표 소수 5자리(약 1.1m)가 같은 행이 이미 있는가**다. 업로드와 전에 받은 API 데이터를 모두 본다. 한 번에 받은 묶음 안에서 좌표가 같은 것도 하나만 들어간다. 위
-숫자는 2026-11-28 빈 DB 에 부천시를 받은 실측이고, 10쪽을 다 받으면 9,539건 가운데 7,407건이 들어간다. 다 받은 뒤 처음부터 다시 받으면 전부 중복이라 0건이 들어간다.
+중복 판정은 **같은 종류에 좌표 소수 5자리(약 1.1m)가 같은 행이 이미 있는가**다. 업로드와 전에 받은 API 데이터를 모두
+본다. 한 번에 받은 묶음 안에서 좌표가 같은 것도 하나만 들어간다. 위
+숫자는 2026-11-28 빈 DB 에 부천시를 받은 실측이고, 10쪽을 다 받으면 9,539건 가운데 7,407건이 들어간다. 다 받은 뒤
+처음부터 다시 받으면 전부 중복이라 0건이 들어간다.
 
-전에 받은 API 데이터는 지우지 않는다. 그래서 원천에서 없어진 시설은 DB 에 남고, 같은 좌표의 주소나 전화가 바뀌어도 옛 값이 남는다. 바로잡으려면 CSV 를 올린다(4-2).
+전에 받은 API 데이터는 지우지 않는다. 그래서 원천에서 없어진 시설은 DB 에 남고, 같은 좌표의 주소나 전화가 바뀌어도 옛
+값이 남는다. 바로잡으려면 CSV 를 올린다(4-2).
 
 받는 범위는 종류마다 다르다.
 
@@ -211,11 +238,14 @@ sequenceDiagram
 
 ### 4-2. 관리자가 CSV 를 올릴 때
 
-업로드는 그 종류의 **업로드 행(`origin = upload`)을 대신한다.** 업로드에 든 지역 코드와 `api_scope`가 같은 API 행은 지운다. 같은
-시설을 좌표만 조금 달리 두 번 세지 않기 위해서다. 다른 지역의 API 행은 남는다. 남은 API 행과 좌표(소수 5자리)가 같은 줄, 파일 안에서
+업로드는 그 종류의 **업로드 행(`origin = upload`)을 대신한다.** 업로드에 든 지역 코드와 `api_scope`가 같은 API 행은
+지운다. 같은
+시설을 좌표만 조금 달리 두 번 세지 않기 위해서다. 다른 지역의 API 행은 남는다. 남은 API 행과 좌표(소수 5자리)가 같은 줄,
+파일 안에서
 좌표가 겹치는 줄은 넣지 않는다. 그래서 응답의 `saved`(넘긴 줄 수)보다 실제 행 수가 적을 수 있다.
 
-`.gz`로 올려도 되고(한도 128MB, `BUEONGI_FACILITY_UPLOAD_MAX_SIZE`), CCTV 원본은 압축 그대로 올린다. 원본 CSV 는 관리자 CSV 보기
+`.gz`로 올려도 되고(한도 128MB, `BUEONGI_FACILITY_UPLOAD_MAX_SIZE`), CCTV 원본은 압축 그대로 올린다. 원본 CSV 는 관리자
+CSV 보기
 화면용으로 `{BUEONGI_FACILITY_UPLOAD_DIR}/originals/{종류}.csv`에 종류마다 최신 하나만 둔다.
 
 메서드 호출 순서, 위치를 WGS84 로 맞추는 과정, 지역 코드 채우기, 원본 CSV 별 건수는 [CSV_TO_DB.md](CSV_TO_DB.md)에 있다.
@@ -225,7 +255,8 @@ sequenceDiagram
 서버는 `data/source/`의 CSV 를 직접 적재하지 않으므로, 새 판은 관리자 화면에서 업로드한다.
 
 1. **CCTV**: 공공데이터포털에서 받은 `CCTV정보.csv`(또는 `.gz` 그대로)를 CCTV 종류로 업로드한다.
-2. **보안등**: 파일이 여러 개면 하나로 합쳐 올린다. 업로드는 종류마다 파일 하나이기 때문이다. 머리글이 가장 긴 파일(전국 표준데이터 13칸)을 기준으로 삼고, 칸이 적은 지자체 파일 행은 뒤를 빈칸으로
+2. **보안등**: 파일이 여러 개면 하나로 합쳐 올린다. 업로드는 종류마다 파일 하나이기 때문이다. 머리글이 가장 긴 파일(전국
+   표준데이터 13칸)을 기준으로 삼고, 칸이 적은 지자체 파일 행은 뒤를 빈칸으로
    채운다.
 
    ```python
@@ -245,7 +276,8 @@ sequenceDiagram
        csv.writer(f).writerows(merged)
    ```
 
-3. **가로등**: 머리글이 다른 두 파일을 머리글 이름 기준으로 합쳐 올린다. 절차는 [가로등 문서](safety-spots/street-lamp.md)에 있다.
+3. **가로등**: 머리글이 다른 두 파일을 머리글 이름 기준으로 합쳐 올린다. 절차는 [가로등
+   문서](safety-spots/street-lamp.md)에 있다.
 4. 받은 원본은 `data/source/`에도 보관해 둔다(관리자 CSV 화면의 원본 미리보기, 출처 추적용).
 
 업로드하면 바로 반영되고 재시작 없이 유지된다. 교체 시각과 건수는 관리자 시설 현황 화면에 남는다.
@@ -265,13 +297,16 @@ core 는 `SafetySpotSource`의 질의 메서드만 부른다. 구현은 `Postgis
 | `countByOrigin`         | 파일 출처와 API 출처 건수(관리자 현황)                    |
 | `countByRegion`         | 지역별 집계(관리자 지역 현황)                             |
 
-`findAlongPath`와 `findWithinRadius`는 종류 여러 개를 한 번에 받는다. 요청 하나가 종류 수만큼 SQL 을 보내지 않게 하기 위해서다. 돌려주는 순서는 요청한 종류
+`findAlongPath`와 `findWithinRadius`는 종류 여러 개를 한 번에 받는다. 요청 하나가 종류 수만큼 SQL 을 보내지 않게 하기
+위해서다. 돌려주는 순서는 요청한 종류
 순이고 같은 종류 안에서는 좌표 순이다.
 
-같은 종류의 같은 좌표(소수 5자리)는 넣을 때 한 행만 남으므로 읽을 때 합치지 않는다. 겹치면 **API 출처가 남는다** (업로드가 API 행과 겹치는 줄을 넣지
+같은 종류의 같은 좌표(소수 5자리)는 넣을 때 한 행만 남으므로 읽을 때 합치지 않는다. 겹치면 **API 출처가 남는다**
+(업로드가 API 행과 겹치는 줄을 넣지
 않는다). 2026-11-29 까지는 행을 다 넣고 조회마다 `DISTINCT ON (lat_e5, lng_e5)`로 합쳤다.
 
-시설 읽기는 `SafetySpotRepository`(JPA, 네이티브 SQL)가 하고, 묶음 넣기와 지역별 집계, 업로드 기록은 `PostgisSafetySpotStore`의 JDBC SQL 이
+시설 읽기는 `SafetySpotRepository`(JPA, 네이티브 SQL)가 하고, 묶음 넣기와 지역별 집계, 업로드 기록은
+`PostgisSafetySpotStore`의 JDBC SQL 이
 한다. 수십만 줄을 겹침 없이 넣는 일은 엔티티 저장으로 하지 않는다.
 
 **실측(2026-11-29, 시설 4종 약 34만 행)**: 요청 하나가 보내는 SQL 수와 시간.
@@ -282,7 +317,8 @@ core 는 `SafetySpotSource`의 질의 메서드만 부른다. 구현은 `Postgis
 | 경로(강남역-서울시청 10km) | 181번, 12.8초 | 10번, 0.33초 |
 | 경로(시청-종로3가)         | 89번, 0.11초  | 13번, 0.03초 |
 
-10km 경로의 12.8초는 같은 조회 문장이 여섯 번째 실행부터 도형을 모르는 실행 계획으로 굳어 한 번에 1.1초씩 걸린 것이다. 도형을 서브쿼리로 감싸 풀었다
+10km 경로의 12.8초는 같은 조회 문장이 여섯 번째 실행부터 도형을 모르는 실행 계획으로 굳어 한 번에 1.1초씩 걸린 것이다.
+도형을 서브쿼리로 감싸 풀었다
 (`SafetySpotRepository.findNear`의 주석).
 
 **확정**: 실측(2026-11-25). 주변 안심시설 API 가 약 16ms(워밍 뒤), 서울 약 3km 경로의 회랑 질의가 종류당 4~20ms 였다.
@@ -325,7 +361,8 @@ redis.expire(key, timeLeft)
 세션은 최대 3시간 뒤 사라진다. 이름, 전화번호 같은 개인정보는 저장하지 않는다.
 
 연결 주소는 `BUEONGI_REDIS_URL`(기본 `redis://localhost:6379`)이고, Spring Boot 자동구성의 `spring.data.redis.url`로
-들어간다(`redis-core.yml`). 연결은 첫 사용 때 맺는다. 운영 코드의 저장소는 `RedisShareSessionStore` 하나뿐이고, `InMemoryShareSessionStore`는 테스트
+들어간다(`redis-core.yml`). 연결은 첫 사용 때 맺는다. 운영 코드의 저장소는 `RedisShareSessionStore` 하나뿐이고,
+`InMemoryShareSessionStore`는 테스트
 픽스처(`storage/redis-core/src/testFixtures`)에만 있다.
 
 ```mermaid

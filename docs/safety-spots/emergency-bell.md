@@ -1,6 +1,7 @@
 # 비상벨: 데이터 수집과 표시
 
-안전비상벨 데이터가 어디서 와서 어떻게 저장되고 어디에 보이는지 정리한다. 여러 시설에 공통인 저장 구조는 [DATA_STORAGE.md](../DATA_STORAGE.md)를 본다.
+안전비상벨 데이터가 어디서 와서 어떻게 저장되고 어디에 보이는지 정리한다. 여러 시설에 공통인 저장 구조는
+[DATA_STORAGE.md](../DATA_STORAGE.md)를 본다.
 
 > 기준: 2026-11-25, 브랜치 `feat/nearby-safety-spot-counts`<br>
 > 건수: `data/source` 원본을 관리자 업로드 API로 올려 센 값
@@ -57,6 +58,7 @@ flowchart LR
 
 ## 알아둘 점
 
-- 2026-11-25 전에는 원본 CSV를 업로드하면 0건이 들어갔다. 업로드 규격이 `WGS84위도`, `WGS84경도`, `설치위치`를 찾지 않았기 때문이고, 지금은 고쳐졌다.
+- 2026-11-25 전에는 원본 CSV를 업로드하면 0건이 들어갔다. 업로드 규격이 `WGS84위도`, `WGS84경도`, `설치위치`를 찾지
+  않았기 때문이고, 지금은 고쳐졌다.
 - 업로드한 시설은 DB(운영 compose의 `db-data` 볼륨)에, 관리자 미리보기용 원본 CSV(`originals/emergency_bell.csv`)는
   `facility-uploads` 볼륨에 남는다.
