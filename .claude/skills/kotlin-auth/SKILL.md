@@ -34,7 +34,9 @@ description: 인증과 인가 규칙. core-auth 의 SecurityConfig(관리자 체
   Bearer 토큰 인증이면 끈다.  
   쿠키로 인증하게 되면 끄지 않는다.
 
-- 401/403 응답도 `ProblemDetail` + `code` 로 낸다 - `AuthenticationEntryPoint`, `AccessDeniedHandler` 가 `MissingTokenException`, `AdminRoleRequiredException` 을 같은 모양으로 쓴다(**kotlin-error**).
+- 401/403 응답도 `ProblemDetail` + `code` 로 낸다(**kotlin-error**).  
+  `AuthenticationEntryPoint`, `AccessDeniedHandler` 가 두 예외를 같은 모양으로 쓴다.  
+  두 예외는 `MissingTokenException`, `AdminRoleRequiredException` 이다.
 
 ## 인증(누구인가)과 인가(무엇을 할 수 있나)는 다른 자리에서 다룬다
 

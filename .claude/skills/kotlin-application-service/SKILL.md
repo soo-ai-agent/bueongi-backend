@@ -7,7 +7,8 @@ description: 애플리케이션 서비스 작성과 리뷰 규칙. application/s
 
 # Application Service
 
-**자리:** `core/core-<도메인>/…/core/<도메인>/application/service/XxxService.kt` (예: `TodoService`), 유스케이스 입력은 `application/command/XxxCommand.kt` (예: `TodoCreateCommand`)
+**자리:** `core/core-<도메인>/…/core/<도메인>/application/service/XxxService.kt` 에 둔다(예: `TodoService`).  
+유스케이스 입력은 `application/command/XxxCommand.kt` 에 둔다(예: `TodoCreateCommand`).
 
 이 문서에서 "서비스"라고만 쓰면 애플리케이션 서비스다.
 
@@ -71,7 +72,8 @@ class TodoService(
   조회 전용은 `@Transactional(readOnly = true)`, 쓰기는 `@Transactional`.  
   DB 를 쓰지 않는 서비스(Redis/파일/외부 API 만 쓰는 것)에는 붙이지 않는다.
 
-- 예외 하나 - storage 의 Store 구현이 **한 메서드 안에서 끝나는 저장 단위**(대량 적재의 "조각 삭제 + 삽입")는 그 구현이 스스로 트랜잭션을 건다(**kotlin-repository** "대량 적재").  
+- 예외가 하나 있다.  
+  storage 의 Store 구현이 **한 메서드 안에서 끝나는 저장 단위**(대량 적재의 "조각 삭제 + 삽입")는 그 구현이 스스로 트랜잭션을 건다(**kotlin-repository** "대량 적재").  
   서비스는 그 메서드를 한 번 부르기만 하고 바깥에 또 걸지 않는다.
 
 - 도메인 서비스(`Finder`/`Appender`/`Sender`)에는 트랜잭션을 걸지 않는다.  
@@ -137,7 +139,8 @@ orderEventPublisher.orderCompleted(orderId)
 **세 가지를 지킨다.**
 
 1. **발행 전용 클래스를 도메인마다 `application/event/` 에 둔다.**  
-   애플리케이션 서비스가 `ApplicationEventPublisher.publishEvent` 를 직접 부르지 않는다 - `OrderEventPublisher`(`@Component`)처럼 그 일만 하는 클래스가 맡는다.  
+   애플리케이션 서비스가 `ApplicationEventPublisher.publishEvent` 를 직접 부르지 않는다.  
+   `OrderEventPublisher`(`@Component`)처럼 그 일만 하는 클래스가 맡는다.  
    `domain/` 에 두지 않는다 - Spring 의 발행기를 쥔 클래스라 도메인 서비스가 아니고, 도메인 서비스는 사건을 발행하지 않는다.  
    사건 이름이 도메인 어휘로 드러나고(`orderCompleted`), 테스트가 그 클래스만 가짜로 바꾸면 된다.
 

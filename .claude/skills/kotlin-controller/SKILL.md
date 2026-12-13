@@ -96,7 +96,9 @@ fun create(@RequestBody request: TodoCreateRequest): TodoEntity {   // 엔티티
   쿼리 파라미터는 `toValidatedQuery` 같은 스키마 계층 함수로 검증한다.
 
 - **컨트롤러에서 예외를 던지지 않는다**(`if (...) { throw ... }`).  
-  경로 변수/쿼리 파라미터를 enum 으로 바꾸는 일은 스프링 `Converter` 가 한다 - 파라미터를 그 타입으로 선언하면 된다(`@PathVariable status: TodoStatus`, 변환기는 `core-common` 의 `StringToTodoStatusConverter`).  
+  경로 변수/쿼리 파라미터를 enum 으로 바꾸는 일은 스프링 `Converter` 가 한다.  
+  파라미터를 그 타입으로 선언하면 된다(`@PathVariable status: TodoStatus`).  
+  변환기는 `core-common` 의 `StringToTodoStatusConverter` 다.  
   변환기가 던진 `ApiException` 은 `ApiControllerAdvice` 가 그대로 응답으로 바꾼다.
 
 - 예외를 `try/catch` 로 잡지 않는다.  

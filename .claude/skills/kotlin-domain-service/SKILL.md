@@ -19,7 +19,9 @@ description: 도메인 서비스 작성과 리뷰 규칙. domain/service/ 의 Fi
 이름이 곧 역할이다.
 
 **이 레이어는 Spring 템플릿에 없다.**  
-따로 추가한 것이고, 목적은 둘이다 - 여러 유스케이스가 같은 조회/저장/판단을 재사용하게 하는 것, 그리고 **엔티티/저장 모델을 도메인 모델로 바꿔 저장 사정이 위로 새지 않게** 막는 것 (`kotlin-module-layout`).
+따로 추가한 것이고, 목적은 둘이다.  
+하나는 여러 유스케이스가 같은 조회/저장/판단을 재사용하게 하는 것이다.  
+다른 하나는 **엔티티/저장 모델을 도메인 모델로 바꿔 저장 사정이 위로 새지 않게** 막는 것이다 (`kotlin-module-layout`).
 
 한 클래스가 한 가지 일만 한다.  
 `TodoService` 하나에 다 넣지 않고 `TodoFinder`, `TodoAppender` 로 쪼개는 이유다.  
@@ -67,7 +69,8 @@ class TodoFinder(
 
 - **엔티티 ↔ 도메인 모델 변환은 여기가 유일한 자리다.**  
   위로는 도메인 모델만 올려보낸다.  
-  변환은 도메인 서비스 파일의 **최상위 `internal` 확장 함수**로 둔다 - `TodoResult.from(entity)` 를 도메인 모델의 companion 에 두면 **모델이 storage 를 import 하게 되어** 경계가 그리로 샌다.
+  변환은 도메인 서비스 파일의 **최상위 `internal` 확장 함수**로 둔다.  
+  `TodoResult.from(entity)` 를 도메인 모델의 companion 에 두면 **모델이 storage 를 import 하게 되어** 경계가 그리로 샌다.
 
   ```kotlin
   // domain/service/TodoEntityMapper.kt — 도메인 서비스 소유
@@ -115,7 +118,8 @@ class TodoFinder(
 - 외부 시스템 호출은 어댑터(`clients:*`)에 두고, 여기서는 그것을 부르기만 한다.
 
 - **storage/clients 의 실패를 우리 예외로 바꾸는 자리가 여기다.**  
-  그 모듈들은 `core-common` 을 모르므로 `null`, 자기 예외로 알린다 - 도메인 서비스가 받아 `ApiException` 하위 예외(`TodoNotFoundException`, `ExternalCallFailedException`)로 바꾸고, 원인(`cause`)을 안고 간다.
+  그 모듈들은 `core-common` 을 모르므로 `null`, 자기 예외로 알린다.  
+  도메인 서비스가 받아 `ApiException` 하위 예외(`TodoNotFoundException`, `ExternalCallFailedException`)로 바꾸고, 원인(`cause`)을 안고 간다.
 
 ## 적발 신호
 

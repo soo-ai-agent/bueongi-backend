@@ -16,7 +16,8 @@ description: 외부 시스템 연동 규칙. 처음 붙이는 API 를 실응답�
 ## 모듈 하나가 외부 시스템 하나
 
 **외부와 통신하는 코드는 예외 없이 이 `clients` 모듈에 둔다.**  
-HTTP 든 SDK 든 소켓이든, 도메인(core)/storage/support 모듈 안에서 외부를 직접 부르는 코드가 보이면 그 자리에서 `clients/client-<이름>` 으로 옮긴다 - "작은 호출이라 그냥 뒀다"는 예외를 만들지 않는다.
+HTTP 든 SDK 든 소켓이든, 도메인(core)/storage/support 모듈 안에서 외부를 직접 부르는 코드가 보이면 그 자리에서 `clients/client-<이름>` 으로 옮긴다.  
+"작은 호출이라 그냥 뒀다"는 예외를 만들지 않는다.
 
 결제, 알림, 지도처럼 붙일 외부 시스템마다 모듈을 만든다.  
 `settings.gradle.kts` 에 `clients:client-<이름>` 을 등록하고, 그 외부 시스템을 부르는 도메인 모듈이 `implementation` 으로 가져다 쓴다.
@@ -33,7 +34,8 @@ HTTP 든 SDK 든 소켓이든, 도메인(core)/storage/support 모듈 안에서 
 | `<이름>CallFailedException.kt`          | 이 외부 시스템의 호출 실패 (`RuntimeException` 상속)                    | `public`                                |
 
 설정 클래스(`<이름>ApiProperties`)도 `internal` 로 둔다.  
-공개 클래스의 **공개 생성자**가 `internal` 타입을 받으면 `exposes its internal parameter type` 으로 컴파일이 안 되므로, `Client` 의 생성자를 `internal constructor` 로 둔다.  
+공개 클래스의 **공개 생성자**가 `internal` 타입을 받으면 `exposes its internal parameter type` 으로 컴파일이 안 된다.  
+그래서 `Client` 의 생성자를 `internal constructor` 로 둔다.  
 JVM 에서는 공개 생성자라 Spring 이 그대로 주입한다.
 
 ## 처음 붙이는 API 는 문서보다 실응답이 먼저다
@@ -328,7 +330,8 @@ core/core-app                implementation(project(":clients:client-acme-paymen
 - core 모듈이 공급자 모듈을 의존하지 않으므로 빌드가 경계를 지킨다.  
   소스를 훑는 import 테스트를 따로 두지 않는다.
 - **구현은 그 계약 전용 공급자 모듈에 둔다.**  
-  다른 도메인이 계속 쓰는 공급자 모듈(정산용 `client-acme`) 안에 두면 그 모듈이 클래스패스에 남아, 새 공급자를 붙였을 때 같은 계약의 빈이 둘이 되어 부팅이 멈춘다 - '모듈 한 줄 교체'가 거짓이 된다.
+  다른 도메인이 계속 쓰는 공급자 모듈(정산용 `client-acme`) 안에 두면 그 모듈이 클래스패스에 남아, 새 공급자를 붙였을 때 같은 계약의 빈이 둘이 되어 부팅이 멈춘다.  
+  '모듈 한 줄 교체'가 거짓이 된다.
 - 계약 쪽 이름(에러 code/로그 문구)에도 공급자 이름을 넣지 않는다(`PAYMENT_UNAVAILABLE`).  
   넣으면 공급자를 바꿀 때 core 를 고친다.
 - 공급자 모듈은 계약을 `api(...)` 로 노출한다 - 공개 클래스가 계약을 구현하므로 그 타입이 바깥에 보여야 한다.

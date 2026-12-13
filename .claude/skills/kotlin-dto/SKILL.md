@@ -53,7 +53,8 @@ data class TodoCreateRequest(
 - Kotlin 에서 Bean Validation 은 **`@field:`** 접두가 필요하다.  
   빠뜨리면 검증이 걸리지 않는다.
 
-- `Unresolved reference 'validation'` 이 나면 `core/core-<도메인>/build.gradle.kts` 에 `spring-boot-starter-validation` 이 빠진 것이다.  
+- `Unresolved reference 'validation'` 이 나면 `spring-boot-starter-validation` 이 빠진 것이다.  
+  넣을 자리는 `core/core-<도메인>/build.gradle.kts` 다.  
   그 도메인 모듈에 `implementation("org.springframework.boot:spring-boot-starter-validation")` 을 더한다.
 
 - 쿼리 파라미터의 검증은 스키마 계층 함수(`toValidatedQuery` 류)를 쓴다.
@@ -63,7 +64,8 @@ data class TodoCreateRequest(
 
 - 유스케이스 입력 모델(`Command`)로 바꾸는 `toXxx()` 를 DTO 가 가진다.  
   컨트롤러가 손으로 조립하지 않는다.  
-  `Command` 는 `application/command/` 에 산다 - `api` -> `application` 방향이고, 도메인 서비스는 `Command` 를 받지 않는다(**kotlin-application-service**).
+  `Command` 는 `application/command/` 에 산다.  
+  `api` -> `application` 방향이고, 도메인 서비스는 `Command` 를 받지 않는다(**kotlin-application-service**).
 
 ## 응답 DTO: 도메인 결과에서 만든다
 

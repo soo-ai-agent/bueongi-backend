@@ -12,8 +12,11 @@ description: >-
 # 제 4원칙: 데이터 흐름
 
 > 상위 문서: [스킬 GUIDE](../GUIDE.md) "5대 원칙" - 원칙 목록<br>
-> 함께 보는 스킬: **kotlin-dto** - 요청/응답 타입, **kotlin-module-layout** - 계층 경계,
-> **kotlin-client** - 외부 API 응답을 받는 경계
+> 함께 보는 스킬:
+>
+> - **kotlin-dto** - 요청/응답 타입
+> - **kotlin-module-layout** - 계층 경계
+> - **kotlin-client** - 외부 API 응답을 받는 경계
 
 하나의 값은 경계를 지나도 그 이름과 형태가 변하지 않는다.
 

@@ -55,7 +55,8 @@ V202608141530__add_todo_due_date.sql
   하나면 Flyway 가 인식하지 못한다.
 
 - **storage 모듈이 둘 이상 테이블을 가지면 Flyway 기록표를 나눈다.**  
-  모든 모듈의 `db/migration` 이 같은 클래스패스 위치로 합쳐지므로, 모듈마다 위치(`classpath:db/migration/<이름>`)를 따로 두거나 버전이 겹치지 않게 한다 - 같은 버전 두 파일은 부팅 실패다.
+  모든 모듈의 `db/migration` 이 같은 클래스패스 위치로 합쳐지므로, 모듈마다 위치(`classpath:db/migration/<이름>`)를 따로 두거나 버전이 겹치지 않게 한다.  
+  같은 버전 두 파일은 부팅 실패다.
 
 ## 쓰는 법: PostgreSQL 문법
 
@@ -70,7 +71,8 @@ COMMENT ON COLUMN todo.due_date IS '마감일';
 - **엔티티/Store 변경과 마이그레이션은 같은 커밋에 넣는다.**  
   따로 커밋하면 그 사이 커밋에서 부팅/테스트가 깨진다.
 
-- 자료형은 PostgreSQL 것을 쓴다 - 식별자 `BIGINT GENERATED ALWAYS AS IDENTITY`(또는 `bigserial`), 시각 `TIMESTAMPTZ`, 참/거짓 `BOOLEAN`, 문자열 `VARCHAR(n)`/`TEXT`.  
+- 자료형은 PostgreSQL 것을 쓴다.  
+  식별자 `BIGINT GENERATED ALWAYS AS IDENTITY`(또는 `bigserial`), 시각 `TIMESTAMPTZ`, 참/거짓 `BOOLEAN`, 문자열 `VARCHAR(n)`/`TEXT`.  
   MySQL 의 `AUTO_INCREMENT`, `TINYINT(1)`, `DATETIME`, 인라인 `COMMENT`, `KEY` 는 없다.
 
 - 인덱스는 `CREATE INDEX` 문으로 따로 만든다.  

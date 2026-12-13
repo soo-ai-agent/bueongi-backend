@@ -12,8 +12,11 @@ description: >-
 # 제 5원칙: 데이터 통제
 
 > 상위 문서: [스킬 GUIDE](../GUIDE.md) "5대 원칙" - 원칙 목록<br>
-> 함께 보는 스킬: **kotlin-common** "불변성" - 세터를 만들지 않는다, **kotlin-entity** - `protected set` 과 행위 메서드,
-> **kotlin-dto** - 요청/응답 타입
+> 함께 보는 스킬:
+>
+> - **kotlin-common** "불변성" - 세터를 만들지 않는다
+> - **kotlin-entity** - `protected set` 과 행위 메서드
+> - **kotlin-dto** - 요청/응답 타입
 
 **한 번 만들어진 값은 중간에 바뀌지 않는다.**  
 바꿔야 한다면 원본을 고치지 말고 새 값을 만든다.
@@ -110,7 +113,8 @@ class Node(
 
 ## 상태는 도메인 메서드로만 바꾼다
 
-정말 바뀌어야 하는 상태는 도메인 동작 이름을 가진 메서드로만 연다 - `todo.status = TodoStatus.CANCELED` 가 아니라 `todo.cancel()` 이어야 취소 가능한지 검사할 자리가 생긴다.
+정말 바뀌어야 하는 상태는 도메인 동작 이름을 가진 메서드로만 연다.  
+`todo.status = TodoStatus.CANCELED` 가 아니라 `todo.cancel()` 이어야 취소 가능한지 검사할 자리가 생긴다.
 
 세터로 프로퍼티를 하나씩 열어 두면 객체가 스스로 규칙을 지킬 수 없고, 검증 책임이 호출부마다 흩어진다.  
 판단이 필요하면 값을 꺼내 밖에서 계산하지 말고 객체에 물어본다.

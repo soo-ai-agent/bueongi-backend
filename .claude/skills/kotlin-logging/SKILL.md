@@ -7,7 +7,8 @@ description: 로그 규칙. 로거 선언, 레벨 고르는 기준, 파라미터
 
 # 로그와 모니터링
 
-**설정 자리:** 레벨/문자셋은 `support/logging/src/main/resources/logging.yml`, 추적 키는 `support/logging/…/support/logging/LogTrace.kt`
+**설정 자리:** 레벨/문자셋은 `support/logging/src/main/resources/logging.yml` 에 둔다.  
+추적 키는 `support/logging/…/support/logging/LogTrace.kt` 에 둔다.
 
 ## 로그는 나중에 나를 부를 사람을 위한 것
 

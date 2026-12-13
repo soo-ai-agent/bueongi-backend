@@ -10,7 +10,8 @@ description: API 문서 규칙. 손으로 쓰는 API 계약 문서를 엔드포�
 
 ## 기본: 손으로 쓰는 API 계약 문서가 계약이다
 
-Spring REST Docs 를 도입하지 않았다면(`restdocs`, `asciidoctor` 설정, `RestDocsTest` 가 없다면) API 요청/응답 계약은 손으로 쓰는 API 계약 문서가 기준이고, 웹/모바일 클라이언트가 그것을 보고 붙는다.
+Spring REST Docs 를 도입하지 않았다면(`restdocs`, `asciidoctor` 설정, `RestDocsTest` 가 없다면) API 요청/응답 계약은 손으로 쓰는 API 계약 문서가 기준이다.  
+웹/모바일 클라이언트가 그것을 보고 붙는다.
 
 **엔드포인트를 추가/변경하면 같은 변경에 API 계약 문서를 고친다.**  
 손으로 쓰는 문서는 코드와 어긋날 수 있으므로 셋을 지킨다.
@@ -26,9 +27,11 @@ Spring REST Docs 를 도입하지 않았다면(`restdocs`, `asciidoctor` 설정,
 
 ## (도입 시) Spring REST Docs
 
-**자리:** 테스트는 웹 테스트 규칙대로 부팅 모듈 `core/core-app/src/test/…/XxxControllerDocsTest.kt`, 문서는 `core/core-app/src/docs/asciidoc/index.adoc`
+**자리:** 테스트는 웹 테스트 규칙대로 부팅 모듈 `core/core-app/src/test/…/XxxControllerDocsTest.kt` 에 둔다.  
+문서는 `core/core-app/src/docs/asciidoc/index.adoc` 에 둔다.
 
-**도입 때 함께 할 것:** `core-app/build.gradle.kts` 에 `org.asciidoctor.jvm.convert` 플러그인과 `spring-restdocs-mockmvc` 를 더하고, `restdocs` 태그만 도는 `restDocsTest` 태스크를 만들어 `asciidoctor` 가 그것에 의존하게 한다.  
+**도입 때 함께 할 것:** `core-app/build.gradle.kts` 에 `org.asciidoctor.jvm.convert` 플러그인과 `spring-restdocs-mockmvc` 를 더한다.  
+`restdocs` 태그만 도는 `restDocsTest` 태스크를 만들어 `asciidoctor` 가 그것에 의존하게 한다.  
 루트의 `unitTest` 는 `restdocs` 태그도 빼게 고친다.
 
 ### 문서를 손으로 쓰지 않는다

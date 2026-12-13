@@ -8,7 +8,9 @@ description: 실패를 표현하는 규칙. 예외가 실패 종류(ErrorKind)·
 
 # 에러 설계
 
-**자리:** 베이스는 `core/core-common/…/core/common/error/`(`ApiException`, `ErrorKind`, `ApiFieldError`, `ApiControllerAdvice`), 구체 예외는 **던지는 도메인**의 `domain/error/`(예: `core-todo/…/domain/error/TodoNotFoundException.kt`)
+**자리:** 베이스는 `core/core-common/…/core/common/error/` 에 둔다.  
+`ApiException`, `ErrorKind`, `ApiFieldError`, `ApiControllerAdvice` 가 베이스다.  
+구체 예외는 **던지는 도메인**의 `domain/error/` 에 둔다(예: `core-todo/…/domain/error/TodoNotFoundException.kt`).
 
 ## 응답 모양: `ProblemDetail` + `code`
 
@@ -93,10 +95,15 @@ private fun ErrorKind.toHttpStatus(): HttpStatus =
 `@RestControllerAdvice` 에 예외 클래스마다 핸들러를 더하고 있다면, advice 가 클래스를 하나씩 확인해 대신 결정하고 있는 것이다.  
 새 예외는 이미 있는 종류를 고르기만 한다 - 핸들러도 대응표도 그대로다.
 
-**베이스에 원인(`cause`)을 넘길 자리가 없다면,** 외부 예외를 감싸는 하위 예외가 처음 생길 때 베이스에 `cause: Throwable? = null` 파라미터를 더하고 `RuntimeException(message, cause)` 로 넘긴다 - 기존 하위 예외는 그대로 컴파일된다.
+**베이스에 원인(`cause`)을 넘길 자리가 없다면,** 외부 예외를 감싸는 하위 예외가 처음 생길 때 자리를 만든다.  
+베이스에 `cause: Throwable? = null` 파라미터를 더하고 `RuntimeException(message, cause)` 로 넘긴다.  
+기존 하위 예외는 그대로 컴파일된다.
 
 **프레임워크 예외**는 `ApiException` 을 상속할 수 없어 개별 핸들러가 남는다.  
-`ApiControllerAdvice` 에 있는 것이 그 목록이고 (`MethodArgumentNotValidException`, `HttpMessageNotReadableException`, `MethodArgumentTypeMismatchException`, `MissingServletRequestParameterException` 등), 모두 같은 `ProblemDetail` + `code`(`VALIDATION_FAILED`, `MALFORMED_REQUEST` 등) 모양으로 낸다.  
+`ApiControllerAdvice` 에 있는 것이 그 목록이다.  
+`MethodArgumentNotValidException`, `HttpMessageNotReadableException` 이 그 예다.  
+`MethodArgumentTypeMismatchException`, `MissingServletRequestParameterException` 등도 있다.  
+모두 같은 `ProblemDetail` + `code`(`VALIDATION_FAILED`, `MALFORMED_REQUEST` 등) 모양으로 낸다.  
 프레임워크 예외가 새로 문제를 일으킬 때만 늘린다.
 
 | 프레임워크 예외                   | 언제                | 응답                                                        |
@@ -120,7 +127,9 @@ private fun ErrorKind.toHttpStatus(): HttpStatus =
 **옮긴 뒤 "다른 도메인이 이 예외를 import 하는가"를 세어 0인지 확인한다.**
 
 **storage/clients 의 실패는 core 가 번역한다.**  
-그 모듈들은 `null`, 표준 예외(`check`, `require` -> `IllegalStateException`), 또는 자기 모듈의 예외(`AcmeCallFailedException` 같은 `RuntimeException`)로 알린다.  
+그 모듈들은 `null`, 표준 예외, 자기 모듈의 예외 가운데 하나로 알린다.  
+표준 예외는 `check`, `require` -> `IllegalStateException` 이다.  
+자기 모듈의 예외는 `AcmeCallFailedException` 같은 `RuntimeException` 이다.  
 그것을 받는 core 의 도메인 서비스가 `ApiException` 하위 예외로 바꿔 던진다(**kotlin-domain-service**).
 
 ## 새 실패를 만났을 때: 순서대로

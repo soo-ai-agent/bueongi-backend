@@ -13,15 +13,18 @@ description: >-
 
 # 에이전틱 코딩: 에이전트가 일하는 방식
 
-> **출처** - 카카오(Kakao Corp.)의
-> [kakao/agentic-coding-principles-practices](https://github.com/kakao/agentic-coding-principles-practices) 의
-> `README.md` (커밋 `a2c4811`), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode)
-> (Copyright 2025 Kakao Corp.)<br>
-> 영어 원문을 한국어로 번역하고 Kotlin 백엔드 작업에 맞게 고쳤다. 원문은 사람 개발자에게 쓴 글이라,
-> 이 문서는 에이전트가 지킬 행동으로 다시 썼다. 원본과 자동으로 동기화되지 않는다.
+> **출처** - 카카오(Kakao Corp.)의 [kakao/agentic-coding-principles-practices][kakao-repo] 의 `README.md` (커밋 `a2c4811`)<br>
+> [CC BY 4.0][cc-by-4] (Copyright 2025 Kakao Corp.)<br>
+> 영어 원문을 한국어로 번역하고 Kotlin 백엔드 작업에 맞게 고쳤다.  
+> 원문은 사람 개발자에게 쓴 글이라, 이 문서는 에이전트가 지킬 행동으로 다시 썼다.  
+> 원본과 자동으로 동기화되지 않는다.
 >
-> **5대 원칙이 앞선다.** 코드를 어떻게 쓰는가는 [스킬 GUIDE](../GUIDE.md) "5대 원칙"과 계층별 스킬이 정하고,
-> 이 스킬은 일을 맡았을 때의 순서/확인/보고만 정한다. 둘이 어긋나면 5대 원칙을 따른다.
+> **5대 원칙이 앞선다.**  
+> 코드를 어떻게 쓰는가는 [스킬 GUIDE](../GUIDE.md) "5대 원칙"과 계층별 스킬이 정하고, 이 스킬은 일을 맡았을 때의 순서/확인/보고만 정한다.  
+> 둘이 어긋나면 5대 원칙을 따른다.
+
+[kakao-repo]: https://github.com/kakao/agentic-coding-principles-practices
+[cc-by-4]: https://creativecommons.org/licenses/by/4.0/legalcode
 
 ## 6원칙: 에이전트 쪽에서 읽기
 

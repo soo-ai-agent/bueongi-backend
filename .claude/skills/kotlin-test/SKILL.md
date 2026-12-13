@@ -10,7 +10,8 @@ description: 유닛 테스트 작성과 리뷰 규칙. 테스트 메서드 하�
 
 > 이 문서는 테스트를 **언제 쓰고 무엇을 검증하나**와 그것을 **코틀린으로 어떻게 쓰나**(JUnit5/AssertJ/mockito-kotlin/Gradle 태스크)를 함께 다룬다.
 >
-> 쓸지 말지, 몇 개 쓸지, 무엇을 확인할지, 가짜를 언제 쓸지는 **kotlin-minimal-tests** 가 정한다. 두 문서가 다르면 그 문서를 따른다.
+> 쓸지 말지, 몇 개 쓸지, 무엇을 확인할지, 가짜를 언제 쓸지는 **kotlin-minimal-tests** 가 정한다.  
+> 두 문서가 다르면 그 문서를 따른다.
 
 **자리:** 대상과 같은 패키지의 `src/test/kotlin/...`, 파일명은 `<대상>Test.kt`.  
 웹 테스트(`@WebMvcTest`, `@SpringBootTest`)만 예외로 부팅 모듈 `core/core-app/src/test/` 에 둔다.  
@@ -108,7 +109,8 @@ fun `todo 생성 테스트`() {
 | Store/리포지토리 구현 (SQL/PostGIS 공간 쿼리/대량 적재) | 실제 PostGIS 에 대고                           | 없음                                                           | `context` |
 
 - **DB 가 필요한 테스트는 `@Tag("context")` 를 붙이고 실제 PostGIS 에 대고 돈다.**  
-  개발 PC/CI 는 docker compose 의 `postgis/postgis` 를, Docker 가 없는 환경은 로컬에 설치한 PostgreSQL + PostGIS 를 쓴다(**kotlin-config** "로컬 DB").  
+  개발 PC/CI 는 docker compose 의 `postgis/postgis` 를 쓴다(**kotlin-config** "로컬 DB").  
+  Docker 가 없는 환경은 로컬에 설치한 PostgreSQL + PostGIS 를 쓴다.  
   H2 같은 메모리 DB 로 대신하지 않는다 - PostGIS 함수(`ST_DWithin` 등)와 `geometry` 타입을 돌릴 수 없다.  
   Testcontainers 는 요구하지 않는다.
 

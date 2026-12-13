@@ -93,7 +93,8 @@ domain/
 주제끼리(`upload`, `csvviewer`, `status`)는 서로 참조하지 않고, 도구(`csvparser`)는 주제를 모른다.  
 예외는 그것을 던지는 주제 밑 `error/` 에 둔다.  
 도메인을 모르는 범용 CSV 파서는 `support:util` 에 둔다.  
-이 방향과 "`application/service/` 에는 `@Service` 만", "`api/` 는 아무도 import 하지 않는다", "`domain/` 은 `application/` 을 모른다"는 패키지 규칙 테스트로 검사한다(아래 "모듈을 접을 때 - 방향 테스트를 남긴다").
+이 방향과 아래 세 규칙은 패키지 규칙 테스트로 검사한다(아래 "모듈을 접을 때: 방향 테스트를 남긴다").  
+세 규칙은 "`application/service/` 에는 `@Service` 만", "`api/` 는 아무도 import 하지 않는다", "`domain/` 은 `application/` 을 모른다"다.
 
 컨트롤러는 `application/service` 만 부른다.  
 **응답 DTO 는 컨트롤러가 만든다** - 애플리케이션 서비스는 도메인 모델을 돌려주고, 컨트롤러가 `XxxResponse.from(result)` 으로 바꿔 내보낸다.  
@@ -253,7 +254,9 @@ core/core-todo/…/core/todo/api/controller/TodoController.kt
 core/core-app/src/test/…/TodoControllerTest.kt                       웹 테스트(부팅 모듈)
 ```
 
-새 모듈이면 `settings.gradle.kts` 의 `include` 와 `core-app/build.gradle.kts` 의 `implementation`, `application.yml` 의 `spring.config.import` 세 곳에 한 줄씩 더한다(**kotlin-config**).
+새 모듈이면 세 곳에 한 줄씩 더한다(**kotlin-config**).  
+`settings.gradle.kts` 의 `include` 와 `core-app/build.gradle.kts` 의 `implementation` 이 두 곳이다.  
+나머지 한 곳은 `application.yml` 의 `spring.config.import` 다.
 
 **만드는 순서는 위에서 아래로.**  
 아래에서 위로 쌓아야 상위 레이어가 이미 있는 것을 조립하게 된다.
@@ -291,7 +294,8 @@ Controller  →  Application Service  →  Domain Service  →  Repository / Cli
 
 - 도메인 모델은 JPA/Spring Web 애너테이션을 갖지 않는다.  
   프레임워크 의존은 엔티티/컨트롤러/어댑터에만 둔다.  
-  도메인 서비스가 아는 Spring 은 `@Component` 등록과 생성자 주입뿐이다 - 시그니처에 Spring 타입(`Pageable`, `Page`)을 쓰지 않고, 이벤트 발행기/리스너는 `application/event/` 에 둔다(**kotlin-domain-service**).
+  도메인 서비스가 아는 Spring 은 `@Component` 등록과 생성자 주입뿐이다.  
+  시그니처에 Spring 타입(`Pageable`, `Page`)을 쓰지 않고, 이벤트 발행기/리스너는 `application/event/` 에 둔다(**kotlin-domain-service**).
 
 - **HTTP 번역은 컨트롤러 계층의 일이다.**  
   `application/`, `domain/` 과 예외는 `HttpStatus`, `ResponseEntity`, `ProblemDetail` 을 모른다.  
@@ -302,7 +306,9 @@ Controller  →  Application Service  →  Domain Service  →  Repository / Cli
 - **도메인 모듈끼리는 서로 의존하지 않는다.**  
   `core-todo` 의 `build.gradle.kts` 에 `project(":core:core-user")` 가 보이면 위반이다.
 
-- 다른 도메인의 데이터가 필요하면 둘 중 하나로 푼다 - ① 그 데이터를 가진 **storage 의 Store 인터페이스**를 직접 의존한다(`core-todo` -> `storage:db-core`), ② 답을 기다리지 않는 통지라면 **`core-common` 의 사건 타입**으로 이벤트를 발행한다(**kotlin-application-service**).
+- 다른 도메인의 데이터가 필요하면 둘 중 하나로 푼다.  
+  하나는 그 데이터를 가진 **storage 의 Store 인터페이스**를 직접 의존하는 것이다(`core-todo` -> `storage:db-core`).  
+  다른 하나는 답을 기다리지 않는 통지일 때 **`core-common` 의 사건 타입**으로 이벤트를 발행하는 것이다(**kotlin-application-service**).
 
 - 애그리게이트 경계를 넘는 상태 변경은 루트 엔티티를 통해 수행한다 (kotlin-entity 참고).
 

@@ -7,7 +7,8 @@ description: 저장소 접근 작성과 리뷰 규칙. storage/db-core·redis-co
 
 # Repository / Store
 
-**자리:** `storage/db-core/…/storage/db/core/<도메인>/<매체>/store/` - 예: `storage/db-core/…/storage/db/core/station/postgis/store/`
+**자리:** `storage/db-core/…/storage/db/core/<도메인>/<매체>/store/` 에 둔다.  
+예: `storage/db-core/…/storage/db/core/station/postgis/store/`
 
 ## 저장소 접근은 여기서 끝난다
 
@@ -36,7 +37,8 @@ interface StationSource {
   `GeoPoint`, `Station` 처럼 위도/경도/이름 같은 값만 담는다.
 
 - **기술 타입을 시그니처에 올리지 않는다.**  
-  JTS `Geometry`, `Point`, Hibernate 타입, `ResultSet`, Redis 직렬화 DTO, 격자 인덱스 같은 자료구조(`GridSpatialIndex` 류)가 인터페이스에 보이면 저장 기술이 core 로 샌 것이다.  
+  인터페이스에 저장 기술의 타입이 보이면 저장 기술이 core 로 샌 것이다.  
+  JTS `Geometry`, `Point`, Hibernate 타입, `ResultSet`, Redis 직렬화 DTO, 격자 인덱스 같은 자료구조(`GridSpatialIndex` 류)가 그런 타입이다.  
   `index(type): GridSpatialIndex` 같은 메서드는 위 질의형으로 고친다.
 
 - 구현 선택은 `@Conditional`, `@ConditionalOnProperty` 로 설정이 한다.  
@@ -154,7 +156,8 @@ interface TodoRepository : JpaRepository<TodoEntity, Long> {
   없을 수 있으면 `?`, 목록이면 `List<T>`.
 
 - 단건 조회는 파생 쿼리(`findByIdAndMemberId`, `findOneById`)로 이름이 조건을 말하게 하는 편이 낫다.  
-  Spring Data 의 `findByIdOrNull` 확장 함수를 써도 되며, 테스트에서는 그 안에서 불리는 `findById` 를 `whenever(...).thenReturn(Optional.of(...))` 로 스텁한다(**kotlin-test**).
+  Spring Data 의 `findByIdOrNull` 확장 함수를 써도 된다.  
+  테스트에서는 그 안에서 불리는 `findById` 를 `whenever(...).thenReturn(Optional.of(...))` 로 스텁한다(**kotlin-test**).
 
 **JPA 는 Store 래퍼를 만들지 않는다.**  
 `JpaRepository` 인터페이스가 이미 그 역할이다 - 쓰지도 않을 교체 가능성을 위해 Store 를 한 겹 더 두는 것은 과잉이다.  

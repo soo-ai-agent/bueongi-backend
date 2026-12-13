@@ -13,8 +13,11 @@ description: >-
 # 제 1원칙: 단순함이 최우선
 
 > 상위 문서: [스킬 GUIDE](../GUIDE.md) "5대 원칙" - 원칙 목록<br>
-> 함께 보는 스킬: **ponytail** - 지금 필요 없는 것을 만들지 않는 규칙(YAGNI, 가장 작은 완전한 변경),
-> **kotlin-abstraction** - 이름과 추상화 높이, **kotlin-style** - 조건, 분기, 반복의 Kotlin 문법
+> 함께 보는 스킬:
+>
+> - **ponytail** - 지금 필요 없는 것을 만들지 않는 규칙(YAGNI, 가장 작은 완전한 변경)
+> - **kotlin-abstraction** - 이름과 추상화 높이
+> - **kotlin-style** - 조건, 분기, 반복의 Kotlin 문법
 
 누구든지 처음 봐도 위에서 아래로 읽어 내려가며 이해되는 코드를 쓴다.  
 영리함보다 명료함, 압축보다 풀어쓰기.

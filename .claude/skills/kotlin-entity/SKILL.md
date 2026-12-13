@@ -7,7 +7,8 @@ description: JPA 엔티티 작성과 리뷰 규칙. storage/db-core 의 @Entity 
 
 # Entity
 
-**자리:** `storage/db-core/…/storage/db/core/<도메인>/postgis/model/XxxEntity.kt` (예: `storage/db-core/…/storage/db/core/station/postgis/model/`)
+**자리:** `storage/db-core/…/storage/db/core/<도메인>/postgis/model/XxxEntity.kt` 에 둔다.  
+예: `storage/db-core/…/storage/db/core/station/postgis/model/`
 
 ## 엔티티가 필요한가부터 본다
 
@@ -15,8 +16,10 @@ DB 는 **PostgreSQL 16 + PostGIS** 다.
 JPA 엔티티는 **읽기 매핑이 편할 때만** 둔다.
 
 - 읽고 넣기만 하는 행(예: 정류장 `station`)은 엔티티(`StationPoint`)로 읽고 넣되, 공간 조회(경로 30m 안, 반경 500m)만 리포지토리의 네이티브 `@Query` 로 둔다.  
-  필드가 전부 `val` 이고 바꾸지 않고 지우고 다시 넣기만 한다면, 창구(`StationSource`)의 반환 타입으로 core 까지 올라가도 된다 - **kotlin-module-layout** 의 "엔티티는 도메인 서비스 위로 올리지 않는다"의 예외다.
-- 수십만 건을 넣는 엔티티는 키를 `IDENTITY` 가 아니라 시퀀스(`allocationSize` = `hibernate.jdbc.batch_size`)로 받는다 - `IDENTITY` 는 JDBC 배치를 끈다(**kotlin-repository** "대량 적재").
+  필드가 전부 `val` 이고 바꾸지 않고 지우고 다시 넣기만 한다면, 창구(`StationSource`)의 반환 타입으로 core 까지 올라가도 된다.  
+  **kotlin-module-layout** 의 "엔티티는 도메인 서비스 위로 올리지 않는다"의 예외다.
+- 수십만 건을 넣는 엔티티는 키를 `IDENTITY` 가 아니라 시퀀스(`allocationSize` = `hibernate.jdbc.batch_size`)로 받는다.  
+  `IDENTITY` 는 JDBC 배치를 끈다(**kotlin-repository** "대량 적재").
 - `@Id` 에는 `AttributeConverter` 가 걸리지 않는다(JPA 규격, `autoApply` 도 마찬가지).  
   enum 키는 와이어 값 문자열로 두고 enum 은 계산 프로퍼티로 읽는다(`StationFill.typeCode` -> `type`).
 - 상태가 바뀌고 불변식이 있는 행(관리자 설정, 세션 등)에 엔티티가 값을 한다.  
@@ -89,7 +92,8 @@ class TodoEntity(
   생성자로는 값만 받고, 본문에서 `var x: T = x` 로 받아 선언한다.
 
 - **`private set` 이 아니라 `protected set` 이다.**  
-  위 `allOpen` 이 `@Entity`, `@MappedSuperclass`, `@Embeddable` 을 `open` 으로 만드는데, 코틀린은 `open` 프로퍼티에 `private set` 을 금지한다 (`Private setters for open properties are prohibited`).
+  위 `allOpen` 이 `@Entity`, `@MappedSuperclass`, `@Embeddable` 을 `open` 으로 만든다.  
+  코틀린은 `open` 프로퍼티에 `private set` 을 금지한다 (`Private setters for open properties are prohibited`).
 
   엔티티가 `open` 이어야 Hibernate 가 지연 로딩 프록시를 만들 수 있으므로 `allOpen` 은 끄지 않는다.
 
@@ -110,7 +114,8 @@ class TodoEntity(
   ```
 
 - 식별자/생성시각/수정시각은 **그 모듈이 `BaseEntity`(`@MappedSuperclass`)를 정의했다면** 그것이 갖는다 - 다시 선언하지 않는다.  
-  정의하지 않았다면 위 예시의 `: BaseEntity()` 를 빼고 엔티티에 `@Id @GeneratedValue(strategy = GenerationType.IDENTITY) val id: Long = 0` 을 직접 둔다.  
+  정의하지 않았다면 위 예시의 `: BaseEntity()` 를 빼고 엔티티에 `id` 를 직접 둔다.  
+  선언은 `@Id @GeneratedValue(strategy = GenerationType.IDENTITY) val id: Long = 0` 이다.  
   `BaseEntity` 는 엔티티가 둘 이상 생길 때 만든다.
 
 ## 애그리게이트

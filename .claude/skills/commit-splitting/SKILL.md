@@ -109,7 +109,9 @@ git diff HEAD | grep -n '^+.*shortcut:'
 - 커밋마다 `git show --stat HEAD` 로 의도하지 않은 경로가 없는지 봅니다.
 - 스크립트와 메시지 파일을 두는 scratch 폴더는 작업마다 새 이름(`split-<작업>-<날짜>/`)으로 만듭니다.
 
-기본 방법은 [중간본 만들기와 올리기](references/staging.md), 이름 바꾸기와 큰 리팩터링은 [이름 바꾸기와 큰 리팩터링 쪼개기](references/renames-and-large-refactors.md), 이미 커밋된 이력은 [이미 만든 커밋 고치기](references/history.md)에 있습니다.
+기본 방법은 [중간본 만들기와 올리기](references/staging.md)에 있습니다.  
+이름 바꾸기와 큰 리팩터링은 [이름 바꾸기와 큰 리팩터링 쪼개기](references/renames-and-large-refactors.md)에 있습니다.  
+이미 커밋된 이력은 [이미 만든 커밋 고치기](references/history.md)에 있습니다.
 
 ### 4. 검증합니다
 

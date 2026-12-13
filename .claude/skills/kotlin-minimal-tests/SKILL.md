@@ -350,9 +350,15 @@ JUnit5 는 테스트 함수마다 클래스의 새 인스턴스를 만들므로,
 
 이 문서는 아래 글에서 핵심만 가져와 Kotlin 백엔드에 맞게 고쳐 쓴 것이다.
 
-- 카카오페이 기술 블로그, ["실무에서 적용하는 테스트 코드 작성 방법과 노하우 Part 1: 효율적인 Mock Test"](https://tech.kakaopay.com/post/mock-test-code/) (2023) - 7절 "작은 객체 하나에 모은다"
-- 카카오페이 기술 블로그, ["... Part 2: 테스트 코드로부터 피드백 받기"](https://tech.kakaopay.com/post/mock-test-code-part-2/) (2023) - 8절
-- 카카오페이 기술 블로그, ["... Part 3: Given 지옥에서 벗어나기 - 객체 기반 데이터 셋업의 한계"](https://tech.kakaopay.com/post/given-test-code/) (2024) - 6절
-- 인프랩 기술 블로그, ["테스트 코드를 왜 그리고 어떻게 작성해야 할까?"](https://tech.inflab.com/20230404-test-code/) (2023) - 4, 5절
-- 토스 기술 블로그, ["가치있는 테스트를 위한 전략과 구현"](https://toss.tech/article/test-strategy-server) (2024) - 1, 3, 4, 7절
+- 카카오페이 기술 블로그, ["실무에서 적용하는 테스트 코드 작성 방법과 노하우 Part 1: 효율적인 Mock Test"][kakaopay-part-1] (2023) - 7절 "작은 객체 하나에 모은다"
+- 카카오페이 기술 블로그, ["... Part 2: 테스트 코드로부터 피드백 받기"][kakaopay-part-2] (2023) - 8절
+- 카카오페이 기술 블로그, ["... Part 3: Given 지옥에서 벗어나기 - 객체 기반 데이터 셋업의 한계"][kakaopay-part-3] (2024) - 6절
+- 인프랩 기술 블로그, ["테스트 코드를 왜 그리고 어떻게 작성해야 할까?"][inflab-test-code] (2023) - 4, 5절
+- 토스 기술 블로그, ["가치있는 테스트를 위한 전략과 구현"][toss-test-strategy] (2024) - 1, 3, 4, 7절
 - F.I.R.S.T - Robert C. Martin, "Clean Code" 9장 - 3절
+
+[kakaopay-part-1]: https://tech.kakaopay.com/post/mock-test-code/
+[kakaopay-part-2]: https://tech.kakaopay.com/post/mock-test-code-part-2/
+[kakaopay-part-3]: https://tech.kakaopay.com/post/given-test-code/
+[inflab-test-code]: https://tech.inflab.com/20230404-test-code/
+[toss-test-strategy]: https://toss.tech/article/test-strategy-server
