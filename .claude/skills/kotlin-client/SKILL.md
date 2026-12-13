@@ -237,7 +237,7 @@ class ExampleCallFailedException(
 `Client` 는 **도메인 서비스**가 부른다.  
 애플리케이션 서비스가 직접 부르지 않는다 - 리포지토리를 직접 부르지 않는 것과 같은 이유다.
 
-```
+```text
 애플리케이션 서비스 → XxxSender(도메인 서비스) → ExampleClient → 외부
 ```
 
@@ -318,7 +318,7 @@ DB 트랜잭션을 열어 둔 채 외부를 호출하면, 외부가 느린 만�
 공급자를 바꿔 끼우기로 정한 기능은, **core 가 공급자 이름을 모르게** 계약(인터페이스 + 결과 타입)을 `clients:client-<기능>` 계약 전용 모듈에 둔다.  
 clients 는 core 를 의존할 수 없어서, 계약은 양쪽이 함께 보는 이 자리에만 둘 수 있다.
 
-```
+```text
 clients/client-payment       interface PaymentClient · data class Payment               ← 외부 호출 없음
 clients/client-acme-payment  class AcmePaymentClient : PaymentClient                    ← api(project(":clients:client-payment"))
 core/core-order              OrderPayService(paymentClient: PaymentClient)              ← client-payment 만 의존

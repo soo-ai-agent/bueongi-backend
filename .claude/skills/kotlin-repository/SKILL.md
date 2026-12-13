@@ -44,7 +44,7 @@ interface StationSource {
 - 구현 선택은 `@Conditional`, `@ConditionalOnProperty` 로 설정이 한다.  
   core 나 부팅 모듈이 `if (postgis 있음)` 분기를 갖지 않는다.
 
-```
+```text
 storage/db-core/…/station/common/store/
   StationSource.kt          인터페이스 — core 가 아는 유일한 이름
 storage/db-core/…/station/postgis/store/

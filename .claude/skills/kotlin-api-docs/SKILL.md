@@ -40,7 +40,7 @@ REST Docs 는 **테스트를 실제로 돌려서** 요청/응답 조각(스니�
 
 그래서 문서가 코드와 어긋날 수 없다 - 응답 필드가 바뀌면 **문서 테스트가 먼저 실패한다.**
 
-```
+```text
 XxxControllerDocsTest 실행 → build/generated-snippets/<식별자>/*.adoc 생성
                            → index.adoc 이 include → asciidoctor 가 HTML 로
 ```
@@ -66,7 +66,8 @@ class TodoControllerDocsTest {
 
     @Test
     fun `할 일 등록`() {
-        whenever(todoService.create(any(), any())).thenReturn(TodoResult(id = 1L, title = "장보기", done = false, createdAt = Instant.now()))
+        whenever(todoService.create(any(), any()))
+            .thenReturn(TodoResult(id = 1L, title = "장보기", done = false, createdAt = Instant.now()))
 
         mockMvc.perform(
             post("/api/todos")

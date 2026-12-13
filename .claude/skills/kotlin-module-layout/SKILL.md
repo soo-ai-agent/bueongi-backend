@@ -21,7 +21,7 @@ description: 멀티모듈 배치와 레이어 의존 방향 규칙. 새 파일�
 모듈 목록은 `settings.gradle.kts` 가 정본이다.  
 모양은 이렇다.
 
-```
+```text
 core/     core-app(부팅) · core-<도메인> … · core-auth · core-common · core-enum
 storage/  db-core(PostGIS) · redis-core(Redis)
 clients/  client-<계약>(계약) · client-<공급자>-<계약>(구현) · client-<공급자>
@@ -60,12 +60,12 @@ JPA **엔티티**는 변경 감지 문맥에 묶여 있어 도메인 서비스 �
 
 ### 도메인 모듈 안은 세 겹이다
 
-```
+```text
 core/core-<도메인>/…/core/<도메인>/
   api/          controller/ · request/ · response/
-  application/  service/ · command/ · (event/)      애플리케이션 서비스(XxxService) — 유스케이스, 트랜잭션 · 유스케이스 입력(Command) · 이벤트 발행기·리스너
-  domain/       service/ · model/ · error/          도메인 서비스(Finder·Appender·Calculator…) · 도메인 모델
-  (config/)                                         Spring 설정(@Configuration). 세 겹 밖 — 필요한 모듈에만 둔다
+  application/  service/ · command/ · (event/)    애플리케이션 서비스(XxxService) — 유스케이스, 트랜잭션 · 유스케이스 입력(Command) · 이벤트 발행기·리스너
+  domain/       service/ · model/ · error/        도메인 서비스(Finder·Appender·Calculator…) · 도메인 모델
+  (config/)                                       Spring 설정(@Configuration). 세 겹 밖 — 필요한 모듈에만 둔다
 ```
 
 `config/` 는 `domain/` 아래에 두지 않는다.  
@@ -78,7 +78,7 @@ core/core-<도메인>/…/core/<도메인>/
 도메인이 커져 주제가 여럿이면 두 겹 모두 주제 폴더로 가른다.  
 업로드, 저장된 CSV 보기, 현황 세 주제를 가진 관리 도메인이라면 이런 모양이다.
 
-```
+```text
 application/
   upload/    service/                     업로드 유스케이스
   csvviewer/ service/                     저장된 CSV 보기 유스케이스
@@ -109,7 +109,7 @@ storage 는 **저장 기술마다 모듈 하나**다 - `storage:db-core`(Postgre
 도메인은 모듈이 아니라 패키지로 가른다.  
 새 도메인의 테이블이 생기면 `db-core` 안에 도메인 패키지를 더한다.
 
-```
+```text
 storage/db-core/…/storage/db/core/<도메인>/
   common/   store/ · model/     매체에 묶이지 않는 것 — core 가 보는 창구 인터페이스와 값 타입
   postgis/  store/ · model/     DB 를 읽고 쓰는 것
@@ -237,7 +237,7 @@ grep -rl "@WebMvcTest\|@SpringBootTest" --include='*.kt' src/test | wc -l
 
 ## 새 도메인 하나를 추가할 때의 파일 자리
 
-```
+```text
 core/core-enum/…/core/enums/TodoStatus.kt                            enum (여러 모듈이 쓸 때만)
 storage/db-todo/src/main/resources/db/migration/V…__create_todo.sql  마이그레이션
 storage/db-todo/…/storage/db/todo/TodoStore.kt                       Store 인터페이스 또는 리포지토리
@@ -263,7 +263,7 @@ core/core-app/src/test/…/TodoControllerTest.kt                       웹 테�
 
 ## 의존 방향: 상위에서 하위로만
 
-```
+```text
 Controller  →  Application Service  →  Domain Service  →  Repository / Client
                      ↓
                 Domain Model
