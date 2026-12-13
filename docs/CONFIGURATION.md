@@ -45,7 +45,7 @@
   비어 있으면 그 종류의 받기가 503 `FILL_SOURCE_DISABLED`를 돌려줍니다.
 - 운영 알림은 앱이 보내지 않습니다.  
   서버의 로그 감시가 ERROR 로그와 5xx 요청 로그를 보고 알립니다.
-- CCTV 원천 CSV는 [`data/source/README.md`](../data/source/README.md)를 참고합니다.
+- CCTV 원천 CSV는 [`docs/SOURCE_CSV.md`](SOURCE_CSV.md)를 참고합니다.
 
 ## 관리자 로그인 준비
 

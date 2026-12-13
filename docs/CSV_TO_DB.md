@@ -7,7 +7,7 @@
 
 - [DATA_STORAGE.md](DATA_STORAGE.md)(테이블 구조)
 - [API.md](API.md)
-- [원본 CSV 원장](../data/source/README.md)
+- [원본 CSV 원장](SOURCE_CSV.md)
 - [안심시설별 문서](safety-spots/)
 
 > 기준: 2026-12-01, `main`(한국 범위 검사 반영)<br>

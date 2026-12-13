@@ -12,7 +12,7 @@
 - 데이터
   - [데이터 저장 구조](docs/DATA_STORAGE.md)
   - [CSV 가 DB 에 저장되는 과정](docs/CSV_TO_DB.md)
-  - [원본 CSV 원장](data/source/README.md)
+  - [원본 CSV 원장](docs/SOURCE_CSV.md)
   - 안심시설 종류별 문서
     - [CCTV](docs/safety-spots/cctv.md)
     - [비상벨](docs/safety-spots/emergency-bell.md)
@@ -27,5 +27,5 @@
   - [위치 공유 설계](docs/LOCATION_SHARING_DESIGN.md)
   - [route, safetyspot 서비스 함수 목록](docs/route-safetyspot-function-inventory.md)
 - 배포와 웹
-  - [운영 배포](deploy/README.md)
-  - [관리자, 보호자 웹](web/README.md)
+  - [운영 배포](docs/DEPLOYMENT.md)
+  - [관리자, 보호자 웹](web/docs/development.md)
