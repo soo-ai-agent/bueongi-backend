@@ -4,8 +4,8 @@ bueongi의 **공통 코딩 스타일 문서**다. `.claude/skills/backend-spring
 두 코딩 스킬은 공통 규칙(타입 명시·guard clause·과한 설계 금지·주석·에러 처리)을 각자 반복하지 않고
 이 문서를 전제로 그 위에 언어별 규칙을 얹는다.
 
-**우선순위**: 충돌 시 `CLAUDE.md`와 `backend/README.md`("코드 작성 규칙")가 이 문서보다 우선한다.
-프로젝트 고유의 패턴·계층 계약은 `CLAUDE.md`(5·6절), `backend/README.md`, `docs/plan.md`를 본다.
+**우선순위**: 충돌 시 `CLAUDE.md`와 `docs/CODING_RULES.md`가 이 문서보다 우선한다.
+프로젝트 고유의 패턴·계층 계약은 `CLAUDE.md`(5·6절), `docs/CODING_RULES.md`, `docs/plan.md`를 본다.
 
 ## Quick Rules
 
@@ -145,7 +145,7 @@ bueongi의 **공통 코딩 스타일 문서**다. `.claude/skills/backend-spring
 - business rule은 가능한 한 입력값만으로 결과를 계산하게 둔다.
 - side effect 함수는 호출 경계, 실패 처리, 재시도 정책이 드러나게 이름과 타입을 정한다.
 - lower-level layer가 higher-level layer에 의존하지 않게 한다.
-- 계층 경계는 `CLAUDE.md`(5·6절)와 `backend/README.md`("코드 작성 규칙")를 따른다.
+- 계층 경계는 `CLAUDE.md`(5·6절)와 `docs/CODING_RULES.md`를 따른다.
 - public API, database field, externally used function은 명시 승인 없이 이름이나 의미를 바꾸지 않는다.
 - public contract에는 import path, method signature, wire field, enum value, error shape, lifecycle guarantee가 포함될 수 있다.
 

@@ -129,7 +129,7 @@ GitHub Actions 워크플로는 다음과 같습니다.
 
 - `.env.example`의 `KAKAO_REST_API_KEY`는 compose가 어느 서비스에도 넘기지 않습니다.
 - compose는 `SAFE182_ESNTL_ID`, `SAFE182_AUTH_KEY`를 넘기지 않으므로 아동안전지킴이집 받기는 꺼진 상태입니다.
-- 각 변수의 백엔드 쪽 의미는 [`README.md`](../README.md)의 환경변수 절을 참고합니다.
+- 각 변수의 백엔드 쪽 의미는 [`docs/CONFIGURATION.md`](../docs/CONFIGURATION.md)를 참고합니다.
 
 ### 반드시 알아야 할 것
 
