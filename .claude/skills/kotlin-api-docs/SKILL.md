@@ -10,16 +10,17 @@ description: API 문서 규칙. 손으로 쓰는 API 계약 문서를 엔드포�
 
 ## 기본 — 손으로 쓰는 API 계약 문서가 계약이다
 
-Spring REST Docs 를 도입하지 않았다면(`restdocs`·`asciidoctor` 설정, `RestDocsTest` 가 없다면)
-API 요청·응답 계약은 손으로 쓰는 API 계약 문서가 기준이고, 웹·모바일 클라이언트가 그것을 보고 붙는다.
+Spring REST Docs 를 도입하지 않았다면(`restdocs`·`asciidoctor` 설정, `RestDocsTest` 가 없다면) API 요청·응답 계약은 손으로 쓰는 API 계약 문서가 기준이고, 웹·모바일 클라이언트가 그것을 보고 붙는다.
 
-**엔드포인트를 추가·변경하면 같은 변경에 API 계약 문서를 고친다.** 손으로 쓰는 문서는 코드와 어긋날 수 있으므로 셋을 지킨다.
+**엔드포인트를 추가·변경하면 같은 변경에 API 계약 문서를 고친다.**  
+손으로 쓰는 문서는 코드와 어긋날 수 있으므로 셋을 지킨다.
 
 - 응답 필드·`ProblemDetail` 의 `code` 를 문서에 적을 때는 **실제로 호출한 응답**을 보고 적는다(`curl http://localhost:<포트>/...`).
 - `core-app` 의 `@WebMvcTest` 가 같은 필드·상태코드를 단언하게 한다 — 문서와 코드가 어긋나면 테스트가 먼저 알려 준다(**kotlin-test**).
 - 엔드포인트 요약 표를 따로 두었다면 거기에도 한 줄을 더한다.
 
-아래는 **REST Docs 를 도입하기로 정했을 때**의 규칙이다. 도입 결정 없이 이 절을 근거로 REST Docs 를 요구하거나 리뷰에서 지적하지 않는다.
+아래는 **REST Docs 를 도입하기로 정했을 때**의 규칙이다.  
+도입 결정 없이 이 절을 근거로 REST Docs 를 요구하거나 리뷰에서 지적하지 않는다.
 
 ---
 
@@ -27,8 +28,8 @@ API 요청·응답 계약은 손으로 쓰는 API 계약 문서가 기준이고,
 
 **자리:** 테스트는 웹 테스트 규칙대로 부팅 모듈 `core/core-app/src/test/…/XxxControllerDocsTest.kt`, 문서는 `core/core-app/src/docs/asciidoc/index.adoc`
 
-**도입 때 함께 할 것:** `core-app/build.gradle.kts` 에 `org.asciidoctor.jvm.convert` 플러그인과 `spring-restdocs-mockmvc` 를 더하고,
-`restdocs` 태그만 도는 `restDocsTest` 태스크를 만들어 `asciidoctor` 가 그것에 의존하게 한다. 루트의 `unitTest` 는 `restdocs` 태그도 빼게 고친다.
+**도입 때 함께 할 것:** `core-app/build.gradle.kts` 에 `org.asciidoctor.jvm.convert` 플러그인과 `spring-restdocs-mockmvc` 를 더하고, `restdocs` 태그만 도는 `restDocsTest` 태스크를 만들어 `asciidoctor` 가 그것에 의존하게 한다.  
+루트의 `unitTest` 는 `restdocs` 태그도 빼게 고친다.
 
 ### 문서를 손으로 쓰지 않는다
 
@@ -43,7 +44,8 @@ XxxControllerDocsTest 실행 → build/generated-snippets/<식별자>/*.adoc 생
 
 ### 컨트롤러 테스트가 곧 문서 테스트다
 
-`@Tag("restdocs")` 를 붙여 `restDocsTest` 태스크에만 잡히게 한다. 스프링 컨텍스트를 띄우지 않고 `MockMvcBuilders.standaloneSetup` 으로 컨트롤러 하나만 세운다.
+`@Tag("restdocs")` 를 붙여 `restDocsTest` 태스크에만 잡히게 한다.  
+스프링 컨텍스트를 띄우지 않고 `MockMvcBuilders.standaloneSetup` 으로 컨트롤러 하나만 세운다.
 
 ```kotlin
 @Tag("restdocs")
@@ -89,19 +91,25 @@ class TodoControllerDocsTest {
 }
 ```
 
-- 애플리케이션 서비스는 mockito-kotlin `mock()` 으로 세운다. 문서 테스트는 **컨트롤러의 입출력 모양**을 검증하는 것이지 업무 규칙을 검증하는 것이 아니다.
+- 애플리케이션 서비스는 mockito-kotlin `mock()` 으로 세운다.  
+  문서 테스트는 **컨트롤러의 입출력 모양**을 검증하는 것이지 업무 규칙을 검증하는 것이 아니다.
 
-- 응답은 래퍼 없이 응답 DTO 본문 그대로다 — `result`·`data` 같은 껍데기 필드는 없다. 실패 응답을 문서화할 때는 `ProblemDetail` 필드(`title`·`status`·`detail`·`code`·`errors`)를 적는다.
+- 응답은 래퍼 없이 응답 DTO 본문 그대로다 — `result`·`data` 같은 껍데기 필드는 없다.  
+  실패 응답을 문서화할 때는 `ProblemDetail` 필드(`title`·`status`·`detail`·`code`·`errors`)를 적는다.
 
-- `document()` 의 첫 인자가 **스니펫 폴더 이름**이다. `<도메인><동작>` 카멜케이스로 쓴다 (`todoCreate`, `todoList`, `todoDelete`). 이 이름으로 `index.adoc` 에서 끌어 쓴다.
+- `document()` 의 첫 인자가 **스니펫 폴더 이름**이다.  
+  `<도메인><동작>` 카멜케이스로 쓴다 (`todoCreate`, `todoList`, `todoDelete`).  
+  이 이름으로 `index.adoc` 에서 끌어 쓴다.
 
-- **응답 필드를 하나라도 빠뜨리면 테스트가 실패한다.** 쓰지 않는 필드는 `.ignored()`.
+- **응답 필드를 하나라도 빠뜨리면 테스트가 실패한다.**  
+  쓰지 않는 필드는 `.ignored()`.
 
 - 경로 변수는 `pathParameters`, 쿼리는 `queryParameters` 로 함께 문서화한다.
 
 ### 문서에 끼워 넣기
 
-스니펫만 만들면 아무 데도 안 나온다. `index.adoc` 에 절을 추가해야 보인다.
+스니펫만 만들면 아무 데도 안 나온다.  
+`index.adoc` 에 절을 추가해야 보인다.
 
 ```asciidoc
 == Todo API
@@ -121,7 +129,8 @@ include::{snippets}/todoCreate/response-fields.adoc[]
 
 ### 손으로 쓰는 문서와의 관계
 
-도입한 뒤에도 손으로 쓰는 API 계약 문서는 개요·흐름 설명으로 남기고, 필드 상세는 REST Docs 결과물을 가리키게 한다. 둘이 어긋나면 **REST Docs 가 맞다** — 실제로 실행해서 뽑은 것이기 때문이다.
+도입한 뒤에도 손으로 쓰는 API 계약 문서는 개요·흐름 설명으로 남기고, 필드 상세는 REST Docs 결과물을 가리키게 한다.  
+둘이 어긋나면 **REST Docs 가 맞다** — 실제로 실행해서 뽑은 것이기 때문이다.
 
 ## 적발 신호
 

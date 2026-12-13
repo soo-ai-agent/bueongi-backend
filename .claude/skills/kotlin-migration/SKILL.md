@@ -12,10 +12,11 @@ description: DB 스키마 변경 규칙(PostgreSQL 16 + PostGIS, Flyway). 마이
 
 ## 왜 필요한가 — 스키마의 원본은 마이그레이션 파일이다
 
-DB 는 **PostgreSQL 16 + PostGIS** 하나다. 로컬도 운영도 같은 엔진을 쓴다 — H2 같은 메모리 DB 는 PostGIS 함수와
-`geometry` 타입을 돌리지 못하므로 쓰지 않는다.
+DB 는 **PostgreSQL 16 + PostGIS** 하나다.  
+로컬도 운영도 같은 엔진을 쓴다 — H2 같은 메모리 DB 는 PostGIS 함수와 `geometry` 타입을 돌리지 못하므로 쓰지 않는다.
 
-스키마를 만드는 것은 Flyway 뿐이다. 앱이 뜰 때 Flyway 가 아직 안 돈 파일을 버전 순서대로 실행한다.
+스키마를 만드는 것은 Flyway 뿐이다.  
+앱이 뜰 때 Flyway 가 아직 안 돈 파일을 버전 순서대로 실행한다.
 
 | 무엇 | 로컬(`local` 프로파일) | 운영(default) |
 |---|---|---|
@@ -23,8 +24,9 @@ DB 는 **PostgreSQL 16 + PostGIS** 하나다. 로컬도 운영도 같은 엔진�
 | Flyway | 켜짐 | 켜짐 |
 | `ddl-auto` | JPA 엔티티가 있는 모듈만 `validate` | 같음 |
 
-**JPA 엔티티를 둔 모듈은 `ddl-auto: validate` 로만 둔다.** Hibernate 가 뜰 때 엔티티와 실제 테이블이 다르면 앱이 뜨지 않는다 —
-그래서 엔티티에 필드를 더하고 마이그레이션을 빠뜨리면 부팅에 실패한다. `create`·`update` 는 어느 프로파일에서도 쓰지 않는다.
+**JPA 엔티티를 둔 모듈은 `ddl-auto: validate` 로만 둔다.**  
+Hibernate 가 뜰 때 엔티티와 실제 테이블이 다르면 앱이 뜨지 않는다 — 그래서 엔티티에 필드를 더하고 마이그레이션을 빠뜨리면 부팅에 실패한다.  
+`create`·`update` 는 어느 프로파일에서도 쓰지 않는다.  
 JdbcTemplate 만 쓰는 모듈은 `ddl-auto` 를 두지 않는다.
 
 ## 파일 이름 — 버전은 날짜와 시각으로
@@ -36,19 +38,24 @@ V202608141530__add_todo_due_date.sql
 └ 접두 V 는 고정
 ```
 
-- 버전은 **`YYYYMMDDHHmm`** 로 쓴다. 순번(`V1`, `V2`)을 쓰지 않는다.
+- 버전은 **`YYYYMMDDHHmm`** 로 쓴다.  
+  순번(`V1`, `V2`)을 쓰지 않는다.
 
-  여러 브랜치가 **병렬로** 스키마를 바꾼다. 두 작업이 동시에 `V3` 을 만들면 Flyway 가 중복 버전으로 실패한다. 시각 기반이면 부딪히지 않는다.
+  여러 브랜치가 **병렬로** 스키마를 바꾼다.  
+  두 작업이 동시에 `V3` 을 만들면 Flyway 가 중복 버전으로 실패한다.  
+  시각 기반이면 부딪히지 않는다.
 
-- 시각 버전은 먼저 머지된 브랜치보다 **더 이른 버전**이 나중에 들어올 수 있다. Flyway 는 기본으로 그것을 거부하므로
-  `spring.flyway.out-of-order: true` 를 그 storage 모듈의 yml 에 둔다(아래 「처음 한 번」).
+- 시각 버전은 먼저 머지된 브랜치보다 **더 이른 버전**이 나중에 들어올 수 있다.  
+  Flyway 는 기본으로 그것을 거부하므로 `spring.flyway.out-of-order: true` 를 그 storage 모듈의 yml 에 둔다(아래 「처음 한 번」).
 
-- 설명은 파일만 보고 무엇을 하는지 알 수 있게 쓴다. `V202608141530__update.sql` 은 이름이 없는 것과 같다.
+- 설명은 파일만 보고 무엇을 하는지 알 수 있게 쓴다.  
+  `V202608141530__update.sql` 은 이름이 없는 것과 같다.
 
-- 구분자는 **밑줄 두 개**(`__`)다. 하나면 Flyway 가 인식하지 못한다.
+- 구분자는 **밑줄 두 개**(`__`)다.  
+  하나면 Flyway 가 인식하지 못한다.
 
-- **storage 모듈이 둘 이상 테이블을 가지면 Flyway 기록표를 나눈다.** 모든 모듈의 `db/migration` 이 같은 클래스패스
-  위치로 합쳐지므로, 모듈마다 위치(`classpath:db/migration/<이름>`)를 따로 두거나 버전이 겹치지 않게 한다 — 같은 버전 두 파일은 부팅 실패다.
+- **storage 모듈이 둘 이상 테이블을 가지면 Flyway 기록표를 나눈다.**  
+  모든 모듈의 `db/migration` 이 같은 클래스패스 위치로 합쳐지므로, 모듈마다 위치(`classpath:db/migration/<이름>`)를 따로 두거나 버전이 겹치지 않게 한다 — 같은 버전 두 파일은 부팅 실패다.
 
 ## 쓰는 법 — PostgreSQL 문법
 
@@ -60,12 +67,14 @@ ALTER TABLE todo
 COMMENT ON COLUMN todo.due_date IS '마감일';
 ```
 
-- **엔티티·Store 변경과 마이그레이션은 같은 커밋에 넣는다.** 따로 커밋하면 그 사이 커밋에서 부팅·테스트가 깨진다.
+- **엔티티·Store 변경과 마이그레이션은 같은 커밋에 넣는다.**  
+  따로 커밋하면 그 사이 커밋에서 부팅·테스트가 깨진다.
 
-- 자료형은 PostgreSQL 것을 쓴다 — 식별자 `BIGINT GENERATED ALWAYS AS IDENTITY`(또는 `bigserial`), 시각 `TIMESTAMPTZ`,
-  참·거짓 `BOOLEAN`, 문자열 `VARCHAR(n)`/`TEXT`. MySQL 의 `AUTO_INCREMENT`·`TINYINT(1)`·`DATETIME`·인라인 `COMMENT`·`KEY` 는 없다.
+- 자료형은 PostgreSQL 것을 쓴다 — 식별자 `BIGINT GENERATED ALWAYS AS IDENTITY`(또는 `bigserial`), 시각 `TIMESTAMPTZ`, 참·거짓 `BOOLEAN`, 문자열 `VARCHAR(n)`/`TEXT`.  
+  MySQL 의 `AUTO_INCREMENT`·`TINYINT(1)`·`DATETIME`·인라인 `COMMENT`·`KEY` 는 없다.
 
-- 인덱스는 `CREATE INDEX` 문으로 따로 만든다. 엔티티가 있으면 `@Table(indexes = [...])` 와 이름을 맞춘다.
+- 인덱스는 `CREATE INDEX` 문으로 따로 만든다.  
+  엔티티가 있으면 `@Table(indexes = [...])` 와 이름을 맞춘다.
 
 ```sql
 -- V202608141600__create_todo.sql
@@ -92,11 +101,12 @@ CREATE INDEX idx_todo_member_id ON todo (member_id);
 CREATE EXTENSION IF NOT EXISTS postgis;
 ```
 
-`CREATE EXTENSION` 은 **확장을 만들 권한이 있는 역할**로만 돈다(슈퍼유저, 또는 PostgreSQL 13+ 의 신뢰 확장이면 DB 소유자).
-앱 계정에 그 권한이 없으면 이 파일에서 Flyway 가 멈춘다 — 운영에서는 DBA 가 미리 확장을 만들어 두거나, Flyway 만
-권한 있는 계정(`spring.flyway.user`)으로 돌린다. `postgis/postgis` 도커 이미지는 기본 사용자가 슈퍼유저라 로컬은 그대로 된다.
+`CREATE EXTENSION` 은 **확장을 만들 권한이 있는 역할**로만 돈다(슈퍼유저, 또는 PostgreSQL 13+ 의 신뢰 확장이면 DB 소유자).  
+앱 계정에 그 권한이 없으면 이 파일에서 Flyway 가 멈춘다 — 운영에서는 DBA 가 미리 확장을 만들어 두거나, Flyway 만 권한 있는 계정(`spring.flyway.user`)으로 돌린다.  
+`postgis/postgis` 도커 이미지는 기본 사용자가 슈퍼유저라 로컬은 그대로 된다.
 
-**좌표는 `geometry(Point,4326)` 한 컬럼으로 둔다.** 위도·경도 두 숫자 컬럼에 거리 계산을 맡기지 않는다 — 인덱스를 못 탄다.
+**좌표는 `geometry(Point,4326)` 한 컬럼으로 둔다.**  
+위도·경도 두 숫자 컬럼에 거리 계산을 맡기지 않는다 — 인덱스를 못 탄다.
 
 ```sql
 -- V202611250910__create_station.sql
@@ -113,26 +123,32 @@ CREATE INDEX idx_station_location ON station USING GIST (location);
 CREATE INDEX idx_station_type_source ON station (type, source);
 ```
 
-- 공간 조회(`ST_DWithin`·`ST_Intersects`)를 하는 컬럼에는 **GIST 인덱스**를 반드시 만든다. 없으면 전 행을 훑는다.
-- 미터 단위 거리가 필요하면 쿼리에서 `location::geography` 로 바꿔 쓴다(**kotlin-repository**). 컬럼은 4326 하나로 둔다.
+- 공간 조회(`ST_DWithin`·`ST_Intersects`)를 하는 컬럼에는 **GIST 인덱스**를 반드시 만든다.  
+  없으면 전 행을 훑는다.
+- 미터 단위 거리가 필요하면 쿼리에서 `location::geography` 로 바꿔 쓴다(**kotlin-repository**).  
+  컬럼은 4326 하나로 둔다.
 - 대량 적재 단위(종류·출처)로 지우고 다시 넣는다면 그 조합에 인덱스를 둔다(위 `type, source`).
 
 ## 절대 하면 안 되는 것 — 적용된 파일 수정
 
 **한 번이라도 실행된 마이그레이션 파일은 고치지도, 지우지도, 이름을 바꾸지도 않는다.**
 
-Flyway 는 실행한 파일의 체크섬을 DB 에 기록해 둔다. 내용이 바뀌면 다음 배포에서 체크섬 불일치로 **멈춘다.**
+Flyway 는 실행한 파일의 체크섬을 DB 에 기록해 둔다.  
+내용이 바뀌면 다음 배포에서 체크섬 불일치로 **멈춘다.**
 
 잘못 만들었으면 그 파일을 고치는 대신 **바로잡는 새 파일을 추가한다.**
 
-아직 아무 데도 배포되지 않았다고 확신할 수 있을 때만(= 내 브랜치에서 방금 만들었고 아직 머지 전) 고쳐도 된다.
+아직 아무 데도 배포되지 않았다고 확신할 수 있을 때만(= 내 브랜치에서 방금 만들었고 아직 머지 전) 고쳐도 된다.  
 그때도 내 로컬 DB 에는 이미 기록이 남아 있으니 `flyway_schema_history` 의 그 줄을 지우거나 로컬 DB 를 다시 만든다.
 
 ## 배포 중에도 앱은 돌고 있다 — 확장 후 수축
 
-배포는 순간이 아니다. 새 버전이 뜨는 동안 **구버전 앱이 같은 DB 를 보고 돌아간다.** 그래서 순서가 중요하다.
+배포는 순간이 아니다.  
+새 버전이 뜨는 동안 **구버전 앱이 같은 DB 를 보고 돌아간다.**  
+그래서 순서가 중요하다.
 
-**컬럼 추가** — 한 번에 해도 안전하다. 단, `NULL` 허용이거나 `DEFAULT` 가 있어야 한다.
+**컬럼 추가** — 한 번에 해도 안전하다.  
+단, `NULL` 허용이거나 `DEFAULT` 가 있어야 한다.
 
 ```sql
 ALTER TABLE todo ADD COLUMN due_date DATE NULL;
@@ -149,13 +165,15 @@ ALTER TABLE todo ADD COLUMN due_date DATE NULL;
 
 이름 변경은 삭제와 같다 — `RENAME` 대신 **새 컬럼 추가 → 데이터 복사 → 구 컬럼 삭제** 세 단계로 나눈다.
 
-**데이터를 옮기는 SQL 과 스키마를 바꾸는 SQL 은 파일을 나눈다.** 하나가 실패했을 때 어디까지 됐는지 알 수 있어야 한다.
+**데이터를 옮기는 SQL 과 스키마를 바꾸는 SQL 은 파일을 나눈다.**  
+하나가 실패했을 때 어디까지 됐는지 알 수 있어야 한다.
 
 큰 테이블에 인덱스를 더할 때는 `CREATE INDEX CONCURRENTLY` 를 쓰고, 그 파일은 트랜잭션 밖에서 돌아야 하므로 문장 하나만 둔다.
 
 ## 처음 한 번 — 의존성과 설정
 
-테이블을 처음 갖게 되는 storage 모듈에 넣는다. 이미 되어 있으면 넘어간다.
+테이블을 처음 갖게 되는 storage 모듈에 넣는다.  
+이미 되어 있으면 넘어간다.
 
 ```kotlin
 // storage/db-core/build.gradle.kts
@@ -173,7 +191,8 @@ spring:
     out-of-order: true     # 병렬 브랜치의 시각 버전이 늦게 들어와도 받는다
 ```
 
-접속 정보(`spring.datasource.*`)는 환경변수로 채운다(**kotlin-config**). 버전은 적지 않는다 — Spring Boot 의 의존성 관리가 맞는 버전을 넣어 준다.
+접속 정보(`spring.datasource.*`)는 환경변수로 채운다(**kotlin-config**).  
+버전은 적지 않는다 — Spring Boot 의 의존성 관리가 맞는 버전을 넣어 준다.
 
 ## 적발 신호
 

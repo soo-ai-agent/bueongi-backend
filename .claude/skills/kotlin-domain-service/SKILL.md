@@ -10,16 +10,19 @@ description: 도메인 서비스 작성과 리뷰 규칙. domain/service/ 의 Fi
 
 **자리:** `core/core-<도메인>/…/core/<도메인>/domain/service/` (관심사 하위 폴더가 있으면 `domain/<관심사>/service/`)
 
-애플리케이션 서비스(`application/service/` 의 `XxxService`)와는 다른 계층이다 — 그쪽은 유스케이스 흐름과 트랜잭션 경계를 갖고,
-이쪽은 그 흐름이 조립할 단위를 갖는다. 둘의 구분표는 **kotlin-application-service** 「서비스는 둘이다」에 있다.
+애플리케이션 서비스(`application/service/` 의 `XxxService`)와는 다른 계층이다 — 그쪽은 유스케이스 흐름과 트랜잭션 경계를 갖고, 이쪽은 그 흐름이 조립할 단위를 갖는다.  
+둘의 구분표는 **kotlin-application-service** 「서비스는 둘이다」에 있다.
 
 ## 역할 — 재사용 단위로 쪼갠다
 
-애플리케이션 서비스가 조립할 **재사용 가능한 단위**다. 이름이 곧 역할이다.
+애플리케이션 서비스가 조립할 **재사용 가능한 단위**다.  
+이름이 곧 역할이다.
 
-**이 레이어는 Spring 템플릿에 없다.** 따로 추가한 것이고, 목적은 둘이다 — 여러 유스케이스가 같은 조회·저장·판단을 재사용하게 하는 것, 그리고 **엔티티·저장 모델을 도메인 모델로 바꿔 저장 사정이 위로 새지 않게** 막는 것 (`kotlin-module-layout`).
+**이 레이어는 Spring 템플릿에 없다.**  
+따로 추가한 것이고, 목적은 둘이다 — 여러 유스케이스가 같은 조회·저장·판단을 재사용하게 하는 것, 그리고 **엔티티·저장 모델을 도메인 모델로 바꿔 저장 사정이 위로 새지 않게** 막는 것 (`kotlin-module-layout`).
 
-한 클래스가 한 가지 일만 한다. `TodoService` 하나에 다 넣지 않고 `TodoFinder`·`TodoAppender` 로 쪼개는 이유다.
+한 클래스가 한 가지 일만 한다.  
+`TodoService` 하나에 다 넣지 않고 `TodoFinder`·`TodoAppender` 로 쪼개는 이유다.  
 이름에 `Service` 를 붙이지 않는다 — `XxxService` 는 애플리케이션 서비스의 이름이다.
 
 | 이름 | 하는 일 |
@@ -59,11 +62,12 @@ class TodoFinder(
 
 ## 규칙
 
-- 클래스 하나가 **역할 하나**를 갖는다. `TodoManager` 처럼 뭐든 하는 이름을 만들지 않는다.
+- 클래스 하나가 **역할 하나**를 갖는다.  
+  `TodoManager` 처럼 뭐든 하는 이름을 만들지 않는다.
 
-- **엔티티 ↔ 도메인 모델 변환은 여기가 유일한 자리다.** 위로는 도메인 모델만 올려보낸다.
-  변환은 도메인 서비스 파일의 **최상위 `internal` 확장 함수**로 둔다 — `TodoResult.from(entity)` 를
-  도메인 모델의 companion 에 두면 **모델이 storage 를 import 하게 되어** 경계가 그리로 샌다.
+- **엔티티 ↔ 도메인 모델 변환은 여기가 유일한 자리다.**  
+  위로는 도메인 모델만 올려보낸다.  
+  변환은 도메인 서비스 파일의 **최상위 `internal` 확장 함수**로 둔다 — `TodoResult.from(entity)` 를 도메인 모델의 companion 에 두면 **모델이 storage 를 import 하게 되어** 경계가 그리로 샌다.
 
   ```kotlin
   // domain/service/TodoEntityMapper.kt — 도메인 서비스 소유
@@ -76,36 +80,42 @@ class TodoFinder(
   }
   ```
 
-  **storage 쪽에 둘 수도 없다.** 변환 결과(`TodoResult`)가 core 소유라 storage 가 core 를
-  import 하게 된다 — 방향 위반. 갈 수 있는 자리는 도메인 서비스 하나뿐이다.
+  **storage 쪽에 둘 수도 없다.**  
+  변환 결과(`TodoResult`)가 core 소유라 storage 가 core 를 import 하게 된다 — 방향 위반.  
+  갈 수 있는 자리는 도메인 서비스 하나뿐이다.
 
 - `@Component` 로 등록하고 생성자 주입만 쓴다.
 
-- **Spring 은 거기까지만 안다.** 공개 함수의 파라미터·반환에 Spring 타입(`Pageable`·`Page`·`ApplicationEventPublisher`)이
-  나오지 않는다 — 값과 도메인 모델만 주고받는다. 페이징은 `page`·`size` 값으로 받는다.
-  이벤트를 발행하지 않는다 — 발행은 애플리케이션 계층의 발행기가 한다(**kotlin-application-service**).
+- **Spring 은 거기까지만 안다.**  
+  공개 함수의 파라미터·반환에 Spring 타입(`Pageable`·`Page`·`ApplicationEventPublisher`)이 나오지 않는다 — 값과 도메인 모델만 주고받는다.  
+  페이징은 `page`·`size` 값으로 받는다.  
+  이벤트를 발행하지 않는다 — 발행은 애플리케이션 계층의 발행기가 한다(**kotlin-application-service**).  
   이 선을 지켜야 도메인 서비스를 Spring 없이 `TodoFinder(fakeStore)` 로 만들어 테스트할 수 있다.
 
-- `@Transactional` 을 붙이지 않는다. 트랜잭션 경계는 애플리케이션 서비스가 소유한다.
+- `@Transactional` 을 붙이지 않는다.  
+  트랜잭션 경계는 애플리케이션 서비스가 소유한다.
 
-- 애플리케이션 서비스, 유스케이스 입력(`Command`), `api/`(요청·응답 DTO)를 import 하지 않는다. 참조는 `application` → `domain` 한 방향이다.
+- 애플리케이션 서비스, 유스케이스 입력(`Command`), `api/`(요청·응답 DTO)를 import 하지 않는다.  
+  참조는 `application` → `domain` 한 방향이다.  
   입력은 값이나 도메인 모델로 받는다(`append(memberId, title)`).
 
-- **HTTP 를 모른다.** `HttpStatus`·`ResponseEntity`·`ProblemDetail` 을 쓰지 않는다. 실패는 종류(`ErrorKind`)와 `code` 를 가진
-  예외로 알리고, 그것을 상태코드로 옮기는 것은 컨트롤러 계층(`ApiControllerAdvice`)이다(**kotlin-error**).
+- **HTTP 를 모른다.**  
+  `HttpStatus`·`ResponseEntity`·`ProblemDetail` 을 쓰지 않는다.  
+  실패는 종류(`ErrorKind`)와 `code` 를 가진 예외로 알리고, 그것을 상태코드로 옮기는 것은 컨트롤러 계층(`ApiControllerAdvice`)이다(**kotlin-error**).
 
-- **판단·계산은 먼저 그 값을 가진 도메인 모델에 둔다**(**oop-responsibility-design**). 여러 모델에 걸쳐 한 모델에 둘 수 없을 때만
-  `XxxCalculator`·`XxxPolicy` 로 만든다. 이런 도메인 서비스는 값을 가져오지 않는다 — 가져오는 일은 `Finder` 가 하고,
-  넘겨받은 값만으로 판단해야 값만 넣어 테스트할 수 있다(**kotlin-minimal-tests** 8절).
+- **판단·계산은 먼저 그 값을 가진 도메인 모델에 둔다**(**oop-responsibility-design**).  
+  여러 모델에 걸쳐 한 모델에 둘 수 없을 때만 `XxxCalculator`·`XxxPolicy` 로 만든다.  
+  이런 도메인 서비스는 값을 가져오지 않는다 — 가져오는 일은 `Finder` 가 하고, 넘겨받은 값만으로 판단해야 값만 넣어 테스트할 수 있다(**kotlin-minimal-tests** 8절).
 
 - 없음 처리 방식을 이름으로 구분한다: `getXxx` 는 없으면 예외, `findXxx` 는 `null` 반환.
 
-- 다른 도메인 모듈의 코드를 주입하지 않는다(도메인 모듈끼리 의존하지 않는다). 남의 데이터는 그 데이터를 가진 storage 의 Store 인터페이스로 읽는다.
+- 다른 도메인 모듈의 코드를 주입하지 않는다(도메인 모듈끼리 의존하지 않는다).  
+  남의 데이터는 그 데이터를 가진 storage 의 Store 인터페이스로 읽는다.
 
 - 외부 시스템 호출은 어댑터(`clients:*`)에 두고, 여기서는 그것을 부르기만 한다.
 
-- **storage·clients 의 실패를 우리 예외로 바꾸는 자리가 여기다.** 그 모듈들은 `core-common` 을 모르므로 `null`·자기 예외로 알린다 —
-  도메인 서비스가 받아 `ApiException` 하위 예외(`TodoNotFoundException`·`ExternalCallFailedException`)로 바꾸고, 원인(`cause`)을 안고 간다.
+- **storage·clients 의 실패를 우리 예외로 바꾸는 자리가 여기다.**  
+  그 모듈들은 `core-common` 을 모르므로 `null`·자기 예외로 알린다 — 도메인 서비스가 받아 `ApiException` 하위 예외(`TodoNotFoundException`·`ExternalCallFailedException`)로 바꾸고, 원인(`cause`)을 안고 간다.
 
 ## 적발 신호
 
