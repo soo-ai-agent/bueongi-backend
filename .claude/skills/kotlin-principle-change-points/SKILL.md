@@ -11,7 +11,7 @@ description: >-
 
 # 제 3원칙: 변경 지점 통제
 
-> 상위 문서: [스킬 README](../README.md) 「5대 원칙」 - 원칙 목록<br>
+> 상위 문서: [스킬 GUIDE](../GUIDE.md) 「5대 원칙」 - 원칙 목록<br>
 > 함께 보는 스킬: **kotlin-common** 「data class 도 메서드를 갖는다」 - 판단을 어느 객체에 둘지,
 > **kotlin-style** - `else` 없는 `when`, **ponytail** - 과설계 막기
 
