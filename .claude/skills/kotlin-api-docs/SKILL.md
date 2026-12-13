@@ -8,15 +8,15 @@ description: API 문서 규칙. 손으로 쓰는 API 계약 문서를 엔드포�
 
 # API 문서
 
-## 기본 — 손으로 쓰는 API 계약 문서가 계약이다
+## 기본: 손으로 쓰는 API 계약 문서가 계약이다
 
-Spring REST Docs 를 도입하지 않았다면(`restdocs`·`asciidoctor` 설정, `RestDocsTest` 가 없다면) API 요청·응답 계약은 손으로 쓰는 API 계약 문서가 기준이고, 웹·모바일 클라이언트가 그것을 보고 붙는다.
+Spring REST Docs 를 도입하지 않았다면(`restdocs`, `asciidoctor` 설정, `RestDocsTest` 가 없다면) API 요청/응답 계약은 손으로 쓰는 API 계약 문서가 기준이고, 웹/모바일 클라이언트가 그것을 보고 붙는다.
 
-**엔드포인트를 추가·변경하면 같은 변경에 API 계약 문서를 고친다.**  
+**엔드포인트를 추가/변경하면 같은 변경에 API 계약 문서를 고친다.**  
 손으로 쓰는 문서는 코드와 어긋날 수 있으므로 셋을 지킨다.
 
-- 응답 필드·`ProblemDetail` 의 `code` 를 문서에 적을 때는 **실제로 호출한 응답**을 보고 적는다(`curl http://localhost:<포트>/...`).
-- `core-app` 의 `@WebMvcTest` 가 같은 필드·상태코드를 단언하게 한다 — 문서와 코드가 어긋나면 테스트가 먼저 알려 준다(**kotlin-test**).
+- 응답 필드, `ProblemDetail` 의 `code` 를 문서에 적을 때는 **실제로 호출한 응답**을 보고 적는다(`curl http://localhost:<포트>/...`).
+- `core-app` 의 `@WebMvcTest` 가 같은 필드/상태코드를 단언하게 한다 - 문서와 코드가 어긋나면 테스트가 먼저 알려 준다(**kotlin-test**).
 - 엔드포인트 요약 표를 따로 두었다면 거기에도 한 줄을 더한다.
 
 아래는 **REST Docs 를 도입하기로 정했을 때**의 규칙이다.  
@@ -33,9 +33,9 @@ Spring REST Docs 를 도입하지 않았다면(`restdocs`·`asciidoctor` 설정,
 
 ### 문서를 손으로 쓰지 않는다
 
-REST Docs 는 **테스트를 실제로 돌려서** 요청·응답 조각(스니펫)을 뽑고, 그것을 문서에 끼워 넣는다.
+REST Docs 는 **테스트를 실제로 돌려서** 요청/응답 조각(스니펫)을 뽑고, 그것을 문서에 끼워 넣는다.
 
-그래서 문서가 코드와 어긋날 수 없다 — 응답 필드가 바뀌면 **문서 테스트가 먼저 실패한다.**
+그래서 문서가 코드와 어긋날 수 없다 - 응답 필드가 바뀌면 **문서 테스트가 먼저 실패한다.**
 
 ```
 XxxControllerDocsTest 실행 → build/generated-snippets/<식별자>/*.adoc 생성
@@ -94,8 +94,8 @@ class TodoControllerDocsTest {
 - 애플리케이션 서비스는 mockito-kotlin `mock()` 으로 세운다.  
   문서 테스트는 **컨트롤러의 입출력 모양**을 검증하는 것이지 업무 규칙을 검증하는 것이 아니다.
 
-- 응답은 래퍼 없이 응답 DTO 본문 그대로다 — `result`·`data` 같은 껍데기 필드는 없다.  
-  실패 응답을 문서화할 때는 `ProblemDetail` 필드(`title`·`status`·`detail`·`code`·`errors`)를 적는다.
+- 응답은 래퍼 없이 응답 DTO 본문 그대로다 - `result`, `data` 같은 껍데기 필드는 없다.  
+  실패 응답을 문서화할 때는 `ProblemDetail` 필드(`title`, `status`, `detail`, `code`, `errors`)를 적는다.
 
 - `document()` 의 첫 인자가 **스니펫 폴더 이름**이다.  
   `<도메인><동작>` 카멜케이스로 쓴다 (`todoCreate`, `todoList`, `todoDelete`).  
@@ -129,20 +129,20 @@ include::{snippets}/todoCreate/response-fields.adoc[]
 
 ### 손으로 쓰는 문서와의 관계
 
-도입한 뒤에도 손으로 쓰는 API 계약 문서는 개요·흐름 설명으로 남기고, 필드 상세는 REST Docs 결과물을 가리키게 한다.  
-둘이 어긋나면 **REST Docs 가 맞다** — 실제로 실행해서 뽑은 것이기 때문이다.
+도입한 뒤에도 손으로 쓰는 API 계약 문서는 개요/흐름 설명으로 남기고, 필드 상세는 REST Docs 결과물을 가리키게 한다.  
+둘이 어긋나면 **REST Docs 가 맞다** - 실제로 실행해서 뽑은 것이기 때문이다.
 
 ## 적발 신호
 
-| 신호 | 문제 | 심각도 |
-|---|---|---|
-| 엔드포인트·응답 필드·에러 `code` 를 바꾸고 API 계약 문서를 안 고침 | 클라이언트가 옛 계약을 보고 붙는다 | Important |
-| API 계약 문서의 예시를 실호출 없이 추측으로 적음 | 문서가 코드와 어긋난다 | Important |
-| (도입 시) 응답 필드 일부만 문서화 | 테스트 실패 — 빠진 필드가 있으면 REST Docs 가 거부한다 | Critical |
-| (도입 시) 문서 테스트에서 `@SpringBootTest`·실제 애플리케이션 서비스 사용 | 느려지고 통합 테스트로 변질 | Important |
-| (도입 시) 스니펫만 만들고 `index.adoc` 에 include 누락 | 문서에 안 나옴 | Important |
-| (도입 시) 스니펫 이름이 중복되거나 도메인·동작을 안 드러냄 | 문서에서 찾을 수 없음 | Important |
-| `description` 이 필드명 반복 (`"title"` → `"title"`) | 문서로서 가치 없음 | Code Smell |
+| 신호                                                                       | 문제                                                   | 심각도     |
+|----------------------------------------------------------------------------|--------------------------------------------------------|------------|
+| 엔드포인트/응답 필드/에러 `code` 를 바꾸고 API 계약 문서를 안 고침         | 클라이언트가 옛 계약을 보고 붙는다                     | Important  |
+| API 계약 문서의 예시를 실호출 없이 추측으로 적음                           | 문서가 코드와 어긋난다                                 | Important  |
+| (도입 시) 응답 필드 일부만 문서화                                          | 테스트 실패 - 빠진 필드가 있으면 REST Docs 가 거부한다 | Critical   |
+| (도입 시) 문서 테스트에서 `@SpringBootTest`, 실제 애플리케이션 서비스 사용 | 느려지고 통합 테스트로 변질                            | Important  |
+| (도입 시) 스니펫만 만들고 `index.adoc` 에 include 누락                     | 문서에 안 나옴                                         | Important  |
+| (도입 시) 스니펫 이름이 중복되거나 도메인/동작을 안 드러냄                 | 문서에서 찾을 수 없음                                  | Important  |
+| `description` 이 필드명 반복 (`"title"` -> `"title"`)                      | 문서로서 가치 없음                                     | Code Smell |
 
 ## 체크리스트
 
@@ -150,6 +150,6 @@ include::{snippets}/todoCreate/response-fields.adoc[]
 
 - [ ] 문서의 응답 예시를 실제 호출로 확인했는가
 
-- [ ] `core-app` 웹 테스트가 같은 필드·상태코드·`code` 를 단언하는가
+- [ ] `core-app` 웹 테스트가 같은 필드, 상태코드, `code` 를 단언하는가
 
 - [ ] (도입 시) 스니펫 이름이 `<도메인><동작>` 이고 `index.adoc` 에 include 했는가

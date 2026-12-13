@@ -45,7 +45,7 @@ description: >-
 
   새 테스트는 그 모양을 따라 하지 않는다
 
-- 테스트 함수 하나의 범위는 **kotlin-test** 「한 메서드 = 한 기능」과 「쪼개는 기준」을, 얼마나 적게 만들지는 **ponytail** 을 함께 따른다
+- 테스트 함수 하나의 범위는 **kotlin-test** "한 메서드 = 한 기능"과 "쪼개는 기준"을, 얼마나 적게 만들지는 **ponytail** 을 함께 따른다
 
 ## 1. 쓸지 말지: 가치가 있는 곳에만
 
@@ -185,7 +185,7 @@ fun `받을 수 없는 URL 은 거부한다`(url: String) {
 
 **테스트 이름은 "어떤 상황에서 어떻게 된다" 를 업무 말로 쓴다.**  
 코드를 모르는 사람도 이름만 읽고 무엇을 확인하는지 알 수 있어야 한다.  
-이름은 백틱 한글로 쓴다(**kotlin-test** 「이름과 형식」).
+이름은 백틱 한글로 쓴다(**kotlin-test** "이름과 형식").
 
 | 피할 이름 (메서드 이름만) | 쓸 이름 (상황 + 결과)                                      |
 |---------------------------|------------------------------------------------------------|
@@ -278,7 +278,7 @@ mockito-kotlin 의 `mock()` 은 위 방법으로 가짜를 몇 줄에 만들 수
 
 예: `TodoStatsFinder` 가 할 일을 가져오고 `TodoStatsCalculator` 가 넘겨받은 값만으로 통계를 계산한다.
 
-판단을 어느 객체에 둘지는 **kotlin-common** 「data class 도 메서드를 갖는다」를 따른다.  
+판단을 어느 객체에 둘지는 **kotlin-common** "data class 도 메서드를 갖는다"를 따른다.  
 객체를 나누는 일은 동작을 바꾸지 않는 리팩터링이므로, 테스트를 추가하는 작업과 따로 한다.
 
 ## 9. 어디에 두고 어떻게 돌리나
@@ -350,9 +350,9 @@ JUnit5 는 테스트 함수마다 클래스의 새 인스턴스를 만들므로,
 
 이 문서는 아래 글에서 핵심만 가져와 Kotlin 백엔드에 맞게 고쳐 쓴 것이다.
 
-- 카카오페이 기술 블로그, [「실무에서 적용하는 테스트 코드 작성 방법과 노하우 Part 1: 효율적인 Mock Test」](https://tech.kakaopay.com/post/mock-test-code/) (2023) - 7절 「작은 객체 하나에 모은다」
-- 카카오페이 기술 블로그, [「... Part 2: 테스트 코드로부터 피드백 받기」](https://tech.kakaopay.com/post/mock-test-code-part-2/) (2023) - 8절
-- 카카오페이 기술 블로그, [「... Part 3: Given 지옥에서 벗어나기 - 객체 기반 데이터 셋업의 한계」](https://tech.kakaopay.com/post/given-test-code/) (2024) - 6절
-- 인프랩 기술 블로그, [「테스트 코드를 왜 그리고 어떻게 작성해야 할까?」](https://tech.inflab.com/20230404-test-code/) (2023) - 4, 5절
-- 토스 기술 블로그, [「가치있는 테스트를 위한 전략과 구현」](https://toss.tech/article/test-strategy-server) (2024) - 1, 3, 4, 7절
-- F.I.R.S.T - Robert C. Martin, 『Clean Code』 9장 - 3절
+- 카카오페이 기술 블로그, ["실무에서 적용하는 테스트 코드 작성 방법과 노하우 Part 1: 효율적인 Mock Test"](https://tech.kakaopay.com/post/mock-test-code/) (2023) - 7절 "작은 객체 하나에 모은다"
+- 카카오페이 기술 블로그, ["... Part 2: 테스트 코드로부터 피드백 받기"](https://tech.kakaopay.com/post/mock-test-code-part-2/) (2023) - 8절
+- 카카오페이 기술 블로그, ["... Part 3: Given 지옥에서 벗어나기 - 객체 기반 데이터 셋업의 한계"](https://tech.kakaopay.com/post/given-test-code/) (2024) - 6절
+- 인프랩 기술 블로그, ["테스트 코드를 왜 그리고 어떻게 작성해야 할까?"](https://tech.inflab.com/20230404-test-code/) (2023) - 4, 5절
+- 토스 기술 블로그, ["가치있는 테스트를 위한 전략과 구현"](https://toss.tech/article/test-strategy-server) (2024) - 1, 3, 4, 7절
+- F.I.R.S.T - Robert C. Martin, "Clean Code" 9장 - 3절

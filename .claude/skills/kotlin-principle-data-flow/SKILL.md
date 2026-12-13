@@ -11,7 +11,7 @@ description: >-
 
 # 제 4원칙: 데이터 흐름
 
-> 상위 문서: [스킬 GUIDE](../GUIDE.md) 「5대 원칙」 - 원칙 목록<br>
+> 상위 문서: [스킬 GUIDE](../GUIDE.md) "5대 원칙" - 원칙 목록<br>
 > 함께 보는 스킬: **kotlin-dto** - 요청/응답 타입, **kotlin-module-layout** - 계층 경계,
 > **kotlin-client** - 외부 API 응답을 받는 경계
 
@@ -54,7 +54,7 @@ val nodeName: String = node.name ?: ""
 val nodeName: String = node.name
 ```
 
-nullable(`?`)은 "정말 없을 수 있는 값"에만 쓴다(**kotlin-common** 「자료형」).  
+nullable(`?`)은 "정말 없을 수 있는 값"에만 쓴다(**kotlin-common** "자료형").  
 보내는 쪽 선언을 열어 확인하고 정한다.
 
 판단 기준: 보정 코드를 지웠을 때 깨지는 것이 실제 데이터인가, 어긋난 타입 선언인가.  

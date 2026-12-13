@@ -11,8 +11,8 @@ description: >-
 
 # 제 5원칙: 데이터 통제
 
-> 상위 문서: [스킬 GUIDE](../GUIDE.md) 「5대 원칙」 - 원칙 목록<br>
-> 함께 보는 스킬: **kotlin-common** 「불변성」 - 세터를 만들지 않는다, **kotlin-entity** - `protected set` 과 행위 메서드,
+> 상위 문서: [스킬 GUIDE](../GUIDE.md) "5대 원칙" - 원칙 목록<br>
+> 함께 보는 스킬: **kotlin-common** "불변성" - 세터를 만들지 않는다, **kotlin-entity** - `protected set` 과 행위 메서드,
 > **kotlin-dto** - 요청/응답 타입
 
 **한 번 만들어진 값은 중간에 바뀌지 않는다.**  

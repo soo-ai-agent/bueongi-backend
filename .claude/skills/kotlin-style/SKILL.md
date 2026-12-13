@@ -5,34 +5,34 @@ name: kotlin-style
 description: Kotlin 의 조건·분기·반복 문법 규칙. sealed 타입 상태 표현, else 없는 when, null 좁히기, `?.` 사슬 풀어쓰기, 변수 선언에 조건문 금지, 람다 분기(?.let·takeIf) 금지, 화살표(->) 최소화, forEach 와 for 의 구분, 빈 컬렉션 접근, 컬렉션 조인, 함수 본문 모양(블록 본문·식 본문), 코루틴 취소 예외를 다룬다. when 분기·sealed·null 처리·코루틴 예외를 작성하거나 리뷰할 때 kotlin-common 과 항상 함께 사용한다. "코틀린 스타일", "when 분기", "sealed", "null 처리" 요청에도 사용할 것.
 ---
 
-# Kotlin 문법: 조건·분기·반복
+# Kotlin 문법: 조건/분기/반복
 
-**원칙 — 코드에 의도와 로직이 그대로 읽혀야 하고, 처음 보는 사람도 설명 없이 이해할 수 있어야 한다.**
+**원칙 - 코드에 의도와 로직이 그대로 읽혀야 하고, 처음 보는 사람도 설명 없이 이해할 수 있어야 한다.**
 
 아래 규칙은 전부 이 원칙의 적용이다: 분기를 람다와 `->` 뒤에 숨기지 않고, 케이스 누락을 컴파일러가 잡게 하고, 불가능한 상태를 타입에서 지운다.
 
-규칙에 없는 상황은 이 질문으로 판단한다 — "처음 보는 사람이 이 조건과 흐름을 설명 없이 따라갈 수 있는가?"
+규칙에 없는 상황은 이 질문으로 판단한다 - "처음 보는 사람이 이 조건과 흐름을 설명 없이 따라갈 수 있는가?"
 
-**다루는 것** — 분기·반복·상태 표현에서 Kotlin 문법 때문에 달라지는 규칙.
+**다루는 것** - 분기/반복/상태 표현에서 Kotlin 문법 때문에 달라지는 규칙.
 
-**다루지 않는 것** — 자료형·불변성·람다 체이닝 일반 규칙은 `kotlin-common` 에, 실패 표현(예외 설계)은 `kotlin-error` 에, 서버-클라이언트 계약은 API 계약 문서와 `kotlin-dto`·`kotlin-controller` 에 있다.
+**다루지 않는 것** - 자료형/불변성/람다 체이닝 일반 규칙은 `kotlin-common` 에, 실패 표현(예외 설계)은 `kotlin-error` 에, 서버-클라이언트 계약은 API 계약 문서와 `kotlin-dto`, `kotlin-controller` 에 있다.
 
 바쁘면 아래 표만 보면 된다.  
 근거와 예시는 본문에 있다.
 
 ## 핵심 요약
 
-| 상황 | 규칙 |
-|---|---|
-| 도메인 상태 표현 | `sealed interface` — enum + nullable 조합으로 불가능한 상태를 만들지 않는다 |
-| 상태 분기 | `else` 없는 `when`, 식(expression)으로 사용 |
-| null 처리 | `?:` 조기 반환으로 좁히기 (`!!` 금지는 `kotlin-common`) |
-| 조건 실행 | `?.let`·`takeIf` 같은 람다 분기 금지 — 여러 줄 `if () { }` 블록으로 (한 줄 `if … else …` 금지) |
-| `->` 기호 | 람다 파라미터 이름·콜백 타입 최소화 — `when` 가지는 예외 |
-| 실패 표현 | `kotlin-error` 를 따른다 — 도메인 실패를 `Result`·`runCatching` 으로 바꾸지 않는다 |
-| 코루틴에서 예외 잡기 | `CancellationException` 은 반드시 다시 던지기 |
-| 컬렉션 접근 | `first()` 대신 `firstOrNull()` |
-| 함수 본문 | 블록 본문(`{ return … }`)이 기본. 식 본문은 `=` 바로 뒤에서 줄을 바꿀 때만 — 한 줄 `fun x(): T = …` 은 쓰지 않는다 |
+| 상황                 | 규칙                                                                                                               |
+|----------------------|--------------------------------------------------------------------------------------------------------------------|
+| 도메인 상태 표현     | `sealed interface` - enum + nullable 조합으로 불가능한 상태를 만들지 않는다                                        |
+| 상태 분기            | `else` 없는 `when`, 식(expression)으로 사용                                                                        |
+| null 처리            | `?:` 조기 반환으로 좁히기 (`!!` 금지는 `kotlin-common`)                                                            |
+| 조건 실행            | `?.let`, `takeIf` 같은 람다 분기 금지 - 여러 줄 `if () { }` 블록으로 (한 줄 `if … else …` 금지)                    |
+| `->` 기호            | 람다 파라미터 이름/콜백 타입 최소화 - `when` 가지는 예외                                                           |
+| 실패 표현            | `kotlin-error` 를 따른다 - 도메인 실패를 `Result`, `runCatching` 으로 바꾸지 않는다                                |
+| 코루틴에서 예외 잡기 | `CancellationException` 은 반드시 다시 던지기                                                                      |
+| 컬렉션 접근          | `first()` 대신 `firstOrNull()`                                                                                     |
+| 함수 본문            | 블록 본문(`{ return … }`)이 기본. 식 본문은 `=` 바로 뒤에서 줄을 바꿀 때만 - 한 줄 `fun x(): T = …` 은 쓰지 않는다 |
 
 ## 1. 상태를 먼저 올바르게 표현한다
 
@@ -60,13 +60,13 @@ sealed interface OrderResult {
 }
 ```
 
-sealed 타입의 자리는 도메인 모델과 같다 — `core/core-<도메인>/.../domain/model/`.  
+sealed 타입의 자리는 도메인 모델과 같다 - `core/core-<도메인>/.../domain/model/`.  
 상태에 딸린 값이 없어 단순 열거로 충분하면 기존 enum 규칙(`kotlin-module-layout` 의 `core-enum` 배치)을 그대로 쓴다.  
-엔티티의 상태 컬럼은 enum + `@Enumerated(STRING)` 그대로다(`kotlin-entity`) — sealed 변환은 도메인 서비스가 한다.
+엔티티의 상태 컬럼은 enum + `@Enumerated(STRING)` 그대로다(`kotlin-entity`) - sealed 변환은 도메인 서비스가 한다.
 
-**`Pair`·`Triple` 은 함수 경계를 넘기지 않는다.**  
+**`Pair`, `Triple` 은 함수 경계를 넘기지 않는다.**  
 `result.first` 가 무엇인지는 작성자만 안다.  
-지역 임시값을 넘어서면 `data class` 로 이름을 붙인다 ("raw map·tuple 대신 명시적 모델" — **kotlin-common** 「자료형」의 Kotlin 적용).
+지역 임시값을 넘어서면 `data class` 로 이름을 붙인다 ("raw map/tuple 대신 명시적 모델" - **kotlin-common** "자료형"의 Kotlin 적용).
 
 ## 2. 분기
 
@@ -103,8 +103,8 @@ require(user.isActive) { "inactive user: $id" }
 // 여기부터는 정상 흐름
 ```
 
-**`?.` 를 두 번 이상 잇지 않는다 — 단계마다 `if` 로 푼다.**  
-끝에 `.orEmpty()`·`?: 기본값`이 붙어 있어도 같다.  
+**`?.` 를 두 번 이상 잇지 않는다 - 단계마다 `if` 로 푼다.**  
+끝에 `.orEmpty()`, `?: 기본값`이 붙어 있어도 같다.  
 한 줄로 보이지만 그 안에 null 검사가 단계 수만큼 숨어 있고, 어느 단계에서 비었는지 읽는 사람이 알 수 없다.
 
 ```kotlin
@@ -126,7 +126,7 @@ if (page == null) {
 val items: List<SearchItem> = page.items
 ```
 
-`?.` 한 번과 그 자리의 기본값(`name?.trim().orEmpty()`, `x ?: default`)은 그대로 쓴다 — 단계가 하나라 숨는 것이 없다.
+`?.` 한 번과 그 자리의 기본값(`name?.trim().orEmpty()`, `x ?: default`)은 그대로 쓴다 - 단계가 하나라 숨는 것이 없다.
 
 **변수 선언에 조건문을 넣지 않는다.**  
 `val x = if (…) { … } else { … }` 처럼 선언 오른쪽에 분기 블록을 두면, 변수 하나를 읽으려고 블록 전체를 따라가야 하고 선언 줄이 길어진다.
@@ -150,12 +150,12 @@ if (!query.openOnly) {
 ```
 
 선언이 평범한 값 하나로 끝나고, 분기가 자라도 선언 줄은 그대로다.  
-같은 분기가 여러 곳에서 반복될 때만 함수로 내린다 — 한 번 쓰이는 분기를 이 규칙 때문에 함수로 빼지는 않는다(kotlin-common 「지나가기만 하는 함수는 호출부로 합친다」).
+같은 분기가 여러 곳에서 반복될 때만 함수로 내린다 - 한 번 쓰이는 분기를 이 규칙 때문에 함수로 빼지는 않는다(kotlin-common "지나가기만 하는 함수는 호출부로 합친다").
 
-예외는 enum·sealed 의 소진 검사뿐이다 — `val label: String = when (type) { … }` 는 컴파일러에게 누락을 잡히려고 쓰는 관용구다(위 1·2절).  
+예외는 enum/sealed 의 소진 검사뿐이다 - `val label: String = when (type) { … }` 는 컴파일러에게 누락을 잡히려고 쓰는 관용구다(위 1/2절).  
 `x ?: default` 같은 값 선택 한 줄은 분기문이 아니므로 그대로 쓴다.
 
-**분기에 람다를 쓰지 않는다 — `if () {}` 로 쓴다.**  
+**분기에 람다를 쓰지 않는다 - `if () {}` 로 쓴다.**  
 `?.let { }`, `takeIf { }`, `?.let { } ?: run { }` 은 `if` 를 람다로 흉내 낸 것이다.  
 조건이 어디 있는지 숨기고, 동작마저 다르다.
 
@@ -187,7 +187,7 @@ if (file == null) {
 }
 ```
 
-람다 금지는 제어 흐름에만 적용된다 — 컬렉션 변환 람다는 3번 규칙을 따른다.
+람다 금지는 제어 흐름에만 적용된다 - 컬렉션 변환 람다는 3번 규칙을 따른다.
 
 **`->` 기호도 최소화한다.**  
 `->` 가 나오는 자리는 셋이고, 각각 다르게 다룬다.
@@ -219,8 +219,8 @@ if (user != null) {
 
 ## 3. 반복
 
-**판단·누적이 들어가는 반복은 `kotlin-common` 대로 `for` 로 풀어서 쓴다.**  
-`map`·`associateBy` 는 최소한으로 쓴다(kotlin-common 「조건문·반복문」).
+**판단/누적이 들어가는 반복은 `kotlin-common` 대로 `for` 로 풀어서 쓴다.**  
+`map`, `associateBy` 는 최소한으로 쓴다(kotlin-common "조건문/반복문").
 
 **`forEach` 는 부수효과 전용이다.**  
 값을 만들려면 `for` 로 모은다.
@@ -241,7 +241,7 @@ for (item in items) {
 ```
 
 **빈 컬렉션에서 던지는 접근을 기본값으로 쓰지 않는다.**  
-`first()`·`last()`·인덱스 접근 대신 `firstOrNull()`·`getOrNull()`.  
+`first()`, `last()`, 인덱스 접근 대신 `firstOrNull()`, `getOrNull()`.  
 없음을 어떻게 다룰지는 그 자리에서 명시한다(`if (x == null) { throw ... }` 블록, `?: 기본값`).
 
 **중첩 루프로 두 컬렉션을 맞추고 있다면 조인이다.**  
@@ -264,7 +264,7 @@ for (order in orders) {
 }
 ```
 
-## 4. 함수 본문 — 블록 본문이 기본, 한 줄 식 본문은 쓰지 않는다
+## 4. 함수 본문: 블록 본문이 기본, 한 줄 식 본문은 쓰지 않는다
 
 **함수 본문은 블록(`{ return … }`)으로 쓰는 것이 기본이다.  
 `fun x(): T = …` 를 한 줄에 쓰는 식 본문은 쓰지 않는다.**
@@ -283,8 +283,8 @@ fun todoStats(): TodoStatsResponse {
 }
 ```
 
-**식 본문을 허용하는 경우는 하나 — `=` 바로 뒤에서 줄을 바꾸고, 본문이 식 하나뿐일 때다.**  
-`when` 소진 검사나 여러 줄 생성자 호출·빌더처럼 식 자체가 여러 줄로 펴지는 경우에 쓴다.  
+**식 본문을 허용하는 경우는 하나 - `=` 바로 뒤에서 줄을 바꾸고, 본문이 식 하나뿐일 때다.**  
+`when` 소진 검사나 여러 줄 생성자 호출/빌더처럼 식 자체가 여러 줄로 펴지는 경우에 쓴다.  
 반환 타입은 그때도 적는다.
 
 ```kotlin
@@ -304,12 +304,12 @@ private fun ApiException.toProblemDetail(): ProblemDetail =
 
 프로퍼티 getter(`val size: Int get() = items.size`)는 함수 본문이 아니므로 이 규칙의 대상이 아니다.
 
-## 5. 예외 — 잡는 쪽 규칙
+## 5. 예외: 잡는 쪽 규칙
 
 **실패 표현은 `kotlin-error` 가 기준이다.**  
-도메인 실패는 실패 종류·code 를 가진 `ApiException` 하위 예외로 던진다.  
+도메인 실패는 실패 종류/code 를 가진 `ApiException` 하위 예외로 던진다.  
 상태코드로 옮기는 것은 컨트롤러 계층이다.  
-예상 가능한 실패를 `Result`·`runCatching` 반환으로 바꾸지 않는다 — 실패 표현이 두 갈래가 되어 호출부마다 다루는 법이 달라진다.
+예상 가능한 실패를 `Result`, `runCatching` 반환으로 바꾸지 않는다 - 실패 표현이 두 갈래가 되어 호출부마다 다루는 법이 달라진다.
 
 **코루틴 안에서 광범위하게 잡았다면 취소를 되살린다.**  
 이 백엔드의 기본은 Spring MVC 라 코루틴이 필수는 아니지만, 코루틴을 쓰는 코드에는 예외 없이 적용한다.  
@@ -332,23 +332,23 @@ try {
 
 ## 적발 신호
 
-| 신호 | 문제 | 심각도 |
-|---|---|---|
-| sealed 타입 분기의 `else` | 새 하위 타입 누락이 조용히 통과 | Critical |
-| `forEach` 안의 `return` 으로 조기 종료 의도 | 바깥 함수가 통째로 종료 — 동작 버그 | Critical |
-| 코루틴에서 `CancellationException` 을 삼키는 포괄 catch·`runCatching` | 취소 불능 | Critical |
-| `Pair`·`Triple` 이 함수 경계를 넘음 | raw tuple — 이름 없는 값이 경계를 넘는다 (kotlin-common 「자료형」) | Critical |
-| enum + nullable 조합으로 불가능한 상태가 표현 가능 | 쓰는 곳마다 방어 분기 | Important |
-| 변수 선언 오른쪽의 `if`·`when` 블록 (소진 검사 제외) | 선언 한 줄을 읽으려고 블록을 따라가야 함 | Important |
-| `?.` 를 두 번 이상 이은 사슬 (`a?.b?.c.orEmpty()`) | null 검사 단계가 한 줄에 숨음 | Important |
-| `?.let { } ?: run { }` 등 람다로 만든 제어 흐름 | 조건 은폐 + let 이 null 반환 시 run 도 실행 | Important |
-| 도메인 실패를 `Result`·`runCatching` 으로 반환 | `kotlin-error` 의 예외 규칙과 이원화 | Important |
-| 빈 컬렉션에 `first()`·인덱스 접근 | 런타임 예외 | Important |
-| 콜백 파라미터로 제어 흐름 전달 | 흐름이 람다 안에 숨음 | Important |
-| 문(statement)으로 쓴 `when` + 빠진 가지 | 누락이 컴파일러에 안 잡힘 | Important |
-| 한 줄 식 본문 함수 (`fun x(): T = …` 를 한 줄에) | 로직이 자라면 체인화, 블록 전환 diff 가 로직과 섞임 | Code Smell |
-| `?:` 뒤의 `throw`·`return`·`continue`·`break`·`error(...)` | 예외·이탈이 줄 끝에 숨음 — nullable 로 받고 `if` 블록으로 푼다 | Important |
-| 한 줄로 접은 `if (…) a else b`·`if (…) return` (값 선택 `?: 기본값` 제외) | 분기가 한 줄에 숨음 | Important |
+| 신호                                                                       | 문제                                                              | 심각도     |
+|----------------------------------------------------------------------------|-------------------------------------------------------------------|------------|
+| sealed 타입 분기의 `else`                                                  | 새 하위 타입 누락이 조용히 통과                                   | Critical   |
+| `forEach` 안의 `return` 으로 조기 종료 의도                                | 바깥 함수가 통째로 종료 - 동작 버그                               | Critical   |
+| 코루틴에서 `CancellationException` 을 삼키는 포괄 catch, `runCatching`     | 취소 불능                                                         | Critical   |
+| `Pair`, `Triple` 이 함수 경계를 넘음                                       | raw tuple - 이름 없는 값이 경계를 넘는다 (kotlin-common "자료형") | Critical   |
+| enum + nullable 조합으로 불가능한 상태가 표현 가능                         | 쓰는 곳마다 방어 분기                                             | Important  |
+| 변수 선언 오른쪽의 `if`, `when` 블록 (소진 검사 제외)                      | 선언 한 줄을 읽으려고 블록을 따라가야 함                          | Important  |
+| `?.` 를 두 번 이상 이은 사슬 (`a?.b?.c.orEmpty()`)                         | null 검사 단계가 한 줄에 숨음                                     | Important  |
+| `?.let { } ?: run { }` 등 람다로 만든 제어 흐름                            | 조건 은폐 + let 이 null 반환 시 run 도 실행                       | Important  |
+| 도메인 실패를 `Result`, `runCatching` 으로 반환                            | `kotlin-error` 의 예외 규칙과 이원화                              | Important  |
+| 빈 컬렉션에 `first()`, 인덱스 접근                                         | 런타임 예외                                                       | Important  |
+| 콜백 파라미터로 제어 흐름 전달                                             | 흐름이 람다 안에 숨음                                             | Important  |
+| 문(statement)으로 쓴 `when` + 빠진 가지                                    | 누락이 컴파일러에 안 잡힘                                         | Important  |
+| 한 줄 식 본문 함수 (`fun x(): T = …` 를 한 줄에)                           | 로직이 자라면 체인화, 블록 전환 diff 가 로직과 섞임               | Code Smell |
+| `?:` 뒤의 `throw`, `return`, `continue`, `break`, `error(...)`             | 예외/이탈이 줄 끝에 숨음 - nullable 로 받고 `if` 블록으로 푼다    | Important  |
+| 한 줄로 접은 `if (…) a else b`, `if (…) return` (값 선택 `?: 기본값` 제외) | 분기가 한 줄에 숨음                                               | Important  |
 
 ## 체크리스트
 
@@ -356,7 +356,7 @@ try {
 
 - [ ] 불가능한 상태가 타입으로 막혀 있는가 (enum + nullable 조합이 없는가)
 
-- [ ] 변수 선언 오른쪽에 `if`·`when` 블록이 없는가 (기본값으로 선언하고 아래 `if` 문으로 풀었는가 — 소진 검사 `when` 제외)
+- [ ] 변수 선언 오른쪽에 `if`, `when` 블록이 없는가 (기본값으로 선언하고 아래 `if` 문으로 풀었는가 - 소진 검사 `when` 제외)
 
 - [ ] 조건 분기가 한 줄로 접히지 않고 여러 줄 블록인가
 
@@ -364,7 +364,7 @@ try {
 
 - [ ] `?.` 사슬이 두 단계 이상 이어진 곳이 없는가 (단계마다 `if` 로 풀렸는가)
 
-- [ ] 제어 흐름이 람다(`?.let`·`takeIf`·콜백) 없이 `if`/`when` 으로 보이는가
+- [ ] 제어 흐름이 람다(`?.let`, `takeIf`, 콜백) 없이 `if`/`when` 으로 보이는가
 
 - [ ] `forEach` 조기 종료가 `for` 로 되어 있는가
 
