@@ -319,10 +319,10 @@ DB 트랜잭션을 열어 둔 채 외부를 호출하면, 외부가 느린 만�
 clients 는 core 를 의존할 수 없어서, 계약은 양쪽이 함께 보는 이 자리에만 둘 수 있다.
 
 ```text
-clients/client-payment       interface PaymentClient · data class Payment               ← 외부 호출 없음
-clients/client-acme-payment  class AcmePaymentClient : PaymentClient                    ← api(project(":clients:client-payment"))
-core/core-order              OrderPayService(paymentClient: PaymentClient)              ← client-payment 만 의존
-core/core-app                implementation(project(":clients:client-acme-payment"))    ← 공급자를 고르는 한 줄
+clients/client-payment       interface PaymentClient · data class Payment   ← 외부 호출 없음
+clients/client-acme-payment  class AcmePaymentClient : PaymentClient        ← api(project(":clients:client-payment"))
+core/core-order              OrderPayService(paymentClient: PaymentClient)  ← client-payment 만 의존
+core/core-app                implementation(project(":clients:client-acme-payment"))  ← 공급자를 고르는 한 줄
 ```
 
 - 공급자를 바꾸면 계약을 구현한 새 clients 모듈 + `core-app` 의존 한 줄만 바뀐다.  
